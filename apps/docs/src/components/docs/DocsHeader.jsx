@@ -79,7 +79,7 @@ export default function DocsHeader({
         {/* Tiêu đề chính */}
         <div className="space-y-2">
           <h1 className="text-foreground m-0 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[2.6rem]">
-            Thư Viện Tài Liệu &amp; Manual Hãng
+            Tổng hợp Tài Liệu
           </h1>
           <p className="text-muted-foreground m-0 mx-auto max-w-2xl text-sm leading-relaxed sm:text-base">
             Chọn thương hiệu để tra cứu các bộ sổ tay kỹ thuật mục tổng theo

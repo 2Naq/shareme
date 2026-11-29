@@ -46,7 +46,7 @@ export default function BrandDirectoryView({
           </h2>
           <p className="text-muted-foreground m-0 text-xs sm:text-sm">
             {viewMode === "brands"
-              ? "Bấm vào thương hiệu bất kỳ để mở danh sách các bộ Docs & Manual chính hãng"
+              ? "Nhấp vào thương hiệu bất kỳ để mở danh sách các bộ Tài Liệu & Manual"
               : "Hiển thị toàn bộ các trang mục tổng, tự động ẩn các chương con chi tiết"}
           </p>
         </div>

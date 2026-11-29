@@ -215,7 +215,7 @@ export default function BrandDetailView({
                         {group.fullLabel}
                       </h3>
                       <p className="text-muted-foreground m-0 text-xs">
-                        Danh mục tài liệu {group.label} chính hãng{" "}
+                        Danh mục tài liệu {group.label}
                         {brand.shortName}
                       </p>
                     </div>
