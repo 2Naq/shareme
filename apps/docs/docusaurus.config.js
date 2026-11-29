@@ -8,6 +8,7 @@
 import { themes as prismThemes } from "prism-react-renderer";
 import { categorys } from "./src/constants/category.js";
 import { myData } from "./src/constants/my_data.js";
+import docsCatalogPlugin from "./src/plugins/docsCatalogPlugin.js";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import fs from "fs";
@@ -216,6 +217,7 @@ const config = {
 
   plugins: [
     ...dynamicPlugins,
+    docsCatalogPlugin,
     async function myPlugin(context, options) {
       return {
         name: "docusaurus-tailwindcss",

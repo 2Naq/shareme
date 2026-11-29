@@ -1,18 +1,27 @@
 import React from "react";
+import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NotFileIcon } from "@/components/icons";
 
-export default function DocsEmptyState({ onReset }) {
+export default function DocsEmptyState({ onReset, query }) {
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-8 py-16 text-center dark:border-slate-800 dark:bg-slate-900/50">
-      <NotFileIcon />
-      <h3 className="mb-1 text-xl font-bold text-slate-800 dark:text-slate-200">
-        Không tìm thấy tài liệu phù hợp
+    <div className="border-border bg-card/60 flex flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-16 text-center">
+      <div className="mb-3 opacity-80">
+        <NotFileIcon />
+      </div>
+      <h3 className="text-foreground m-0 mb-1.5 text-lg font-bold">
+        {query
+          ? `Không tìm thấy tài liệu khớp với "${query}"`
+          : "Không có tài liệu nào trong bộ lọc này"}
       </h3>
-      <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
-        Thử lại với từ khóa khác hoặc xóa bộ lọc để xem toàn bộ danh mục.
+      <p className="text-muted-foreground m-0 mb-5 max-w-md text-sm">
+        Thử tìm với mã thiết bị khác (ví dụ: FX3U, LX6V, VD3E, E720, 3G3MX2,
+        E5CC, RD400) hoặc đặt lại bộ lọc danh mục.
       </p>
-      <Button onClick={onReset}>Đặt lại bộ lọc</Button>
+      <Button variant="outline" onClick={onReset} className="gap-1.5">
+        <RotateCcw className="size-3.5" />
+        <span>Đặt lại bộ lọc</span>
+      </Button>
     </div>
   );
 }
