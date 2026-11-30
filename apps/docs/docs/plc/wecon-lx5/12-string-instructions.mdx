@@ -1,0 +1,684 @@
+---
+id: "12-string-instructions"
+sidebar_position: 12
+title: "12 Tập lệnh xử lý chuỗi ký tự (String)"
+sidebar_label: "12 String Instructions"
+brand: "wecon"
+tags: ["wecon", "lx5v", "lx5s", "plc-editor-2", "manual"]
+---
+
+# 12 Tập lệnh xử lý chuỗi ký tự (String Instructions)
+
+## LEN — Phát hiện độ dài chuỗi ký tự
+
+**LEN(P)**
+
+Phát hiện độ dài của chuỗi ký tự được chỉ định tại `(s)` và lưu kết quả vào thiết bị `(d)`.
+
+Dữ liệu từ thiết bị `(s)` đến thiết bị lưu giá trị 00H được coi là một chuỗi ký tự.
+
+```
+LEN (s) (d)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Chuỗi ký tự hoặc số thiết bị đầu lưu chuỗi | - | String | ANYSTRING_SINGLE |
+| (d) | Số thiết bị lưu độ dài chuỗi đã phát hiện | - | Signed BIN 16 bit | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| LEN | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| LEN | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Phát hiện độ dài của chuỗi ký tự từ thiết bị `(s)` đến vị trí lưu 00H đầu tiên, lưu kết quả vào `(d)`.
+
+![Sơ đồ kỹ thuật LEN](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_ed8cc486d8b12803.png?rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Địa chỉ đọc từ `(s)` vượt ngoài phạm vi thiết bị |
+| 408AH | Độ dài chuỗi đọc từ `(s)` vượt quá 400 ký tự liên tiếp |
+| 408BH | Đã đọc đến cuối phạm vi thiết bị nhưng không tìm thấy ký tự kết thúc 00H |
+| 4086H | Địa chỉ offset tại `(d)` vượt ngoài phạm vi thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh LEN](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_bcef3cb437d484ef.png?rev=1.1)
+
+Dùng lệnh `ASC` ghi chuỗi "abcdef" vào địa chỉ từ R0, sau đó dùng lệnh `LEN` để xác định độ dài — D0 sẽ hiển thị giá trị 6.
+
+---
+
+## LEFT — Trích ký tự từ bên trái chuỗi
+
+**LEFT(P)**
+
+Trích `(N)` ký tự từ bên trái (đầu) chuỗi ký tự lưu từ thiết bị `(s)`, lưu vào thiết bị `(d)`.
+
+```
+LEFT (s) (d) (N)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Chuỗi ký tự hoặc số thiết bị đầu lưu chuỗi | - | String | ANYSTRING_SINGLE |
+| (d) | Số thiết bị đầu lưu `(N)` ký tự trích từ bên trái | - | String | ANYSTRING_SINGLE |
+| (N) | Số ký tự cần trích | 1 đến 400 | Signed BIN 16 bit | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| LEFT | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| LEFT | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| LEFT | Tham số 3 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Trích `(N)` ký tự từ bên trái chuỗi ký tự lưu từ thiết bị `(s)`, lưu vào thiết bị `(d)`.
+
+Chuỗi chỉ định tại `(s)` là dữ liệu từ thiết bị được chỉ định đến vị trí phát hiện "00H" đầu tiên (theo đơn vị byte).
+
+![Sơ đồ kỹ thuật LEFT (N)=7](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_dff27d9f4aac5f04.png?rev=1.1)
+
+![Kết quả LEFT (N)=7](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_3ce6e66cbc96474a.png?rev=1.1)
+
+Mã NULL (00H) đại diện cho kết thúc chuỗi sẽ được tự động thêm vào cuối dữ liệu:
+- Nếu số ký tự trích là **lẻ**: "00H" được lưu ở byte cao của thiết bị lưu ký tự cuối cùng.
+- Nếu số ký tự trích là **chẵn**: "0000H" được lưu vào thiết bị sau thiết bị lưu ký tự cuối cùng.
+- Khi `(N)` = 0: mã NULL (00H) được lưu vào `(d)`.
+
+:::note[Lưu ý kỹ thuật]
+Khi xử lý mã ký tự khác ASCII (ví dụ Shift JIS), số ký tự được tính theo đơn vị byte (8-bit). Do đó mỗi ký tự Shift JIS chiếm 2 byte (số ký tự = 2). Khi trích chuỗi có ký tự 2-byte, cần chú ý trích theo đơn vị ký tự đầy đủ — nếu chỉ trích 1 byte của ký tự 2-byte sẽ không tạo ra mã ký tự đúng.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Địa chỉ đọc từ `(s)` vượt ngoài phạm vi thiết bị |
+| 408AH | Độ dài chuỗi đọc từ `(s)` vượt quá 400 ký tự liên tiếp |
+| 408BH | Đã đọc đến cuối phạm vi thiết bị nhưng không tìm thấy 00H |
+| 4084H | `(N)` nhỏ hơn 1 hoặc lớn hơn độ dài chuỗi |
+| 4086H | Địa chỉ ghi tại `(d)` vượt ngoài phạm vi thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh LEFT](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_962780efc149e8d7.png?rev=1.1)
+
+Từ chuỗi "abcdef" bắt đầu từ D0, trích 5 ký tự từ bên trái lưu vào R0. Chuỗi tại R0 là "abcde".
+
+![Kết quả ví dụ LEFT](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_fdba3f85ad8d63a.png?rev=1.1)
+
+---
+
+## RIGHT — Trích ký tự từ bên phải chuỗi
+
+**RIGHT(P)**
+
+Trích `(N)` ký tự từ bên phải (cuối) chuỗi ký tự lưu từ thiết bị `(s)`, lưu vào thiết bị `(d)`.
+
+```
+RIGHT (s) (d) (N)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Chuỗi ký tự hoặc số thiết bị đầu lưu chuỗi | - | String | ANYSTRING_SINGLE |
+| (d) | Số thiết bị đầu lưu `(N)` ký tự trích từ bên phải | - | String | ANYSTRING_SINGLE |
+| (N) | Số ký tự cần trích | 1 đến 400 | Signed BIN 16 bit | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| RIGHT | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  |  |  |
+| RIGHT | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  |  |  |
+| RIGHT | Tham số 3 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  |
+
+#### Chức năng và nguyên lý hoạt động
+
+Trích `(N)` ký tự từ bên phải chuỗi ký tự lưu từ thiết bị `(s)`, lưu vào thiết bị `(d)`.
+
+![Sơ đồ kỹ thuật RIGHT (N)=5](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_9d5972269e607737.png?rev=1.1)
+
+![Kết quả RIGHT (N)=5](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_f4911228f8c2dbe9.png?rev=1.1)
+
+Mã NULL (00H) được tự động thêm vào cuối. Quy tắc lưu trữ tương tự như lệnh `LEFT`.
+
+:::note[Lưu ý kỹ thuật]
+Tương tự lệnh `LEFT`, khi xử lý mã ký tự 2-byte (như Shift JIS), cần chú ý trích theo đơn vị ký tự đầy đủ.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Địa chỉ đọc từ `(s)`, `(N)` vượt ngoài phạm vi thiết bị |
+| 408AH | Độ dài chuỗi đọc từ `(s)` vượt quá 400 ký tự liên tiếp |
+| 408BH | Đã đọc đến cuối phạm vi thiết bị nhưng không tìm thấy 00H |
+| 4084H | `(N)` nhỏ hơn 1 hoặc lớn hơn độ dài chuỗi |
+| 4086H | Địa chỉ ghi tại `(d)` vượt ngoài phạm vi thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh RIGHT](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_ac9143331fbe5c33.png?rev=1.1)
+
+Lấy 3 ký tự "890" từ bên phải của chuỗi "1234567890" và lưu vào R0.
+
+![Kết quả ví dụ RIGHT](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_41ec2f74c80685b8.png?rev=1.1)
+
+---
+
+## MIDR — Trích ký tự tại vị trí bất kỳ trong chuỗi
+
+**MIDR(P)**
+
+Trích dữ liệu tại vị trí bất kỳ trong chuỗi ký tự lưu từ thiết bị `(s1)`, lưu vào thiết bị `(d)`.
+
+```
+MIDR (s1) (d) (s2)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s1) | Chuỗi ký tự hoặc số thiết bị đầu lưu chuỗi | - | String | ANYSTRING_SINGLE |
+| (d) | Số thiết bị đầu lưu kết quả trích | - | String | ANYSTRING_SINGLE |
+| (s2) | Số thiết bị đầu lưu vị trí bắt đầu và số ký tự cần trích<br/>`(s2)+0`: vị trí ký tự bắt đầu; `(s2)+1`: số ký tự cần trích | - | Signed BIN 16 bit | ANY16_ARRAY |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| MIDR | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| MIDR | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| MIDR | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Với chuỗi ký tự lưu từ thiết bị `(s1)`, trích số ký tự được chỉ định tại `(s2)+1` bắt đầu từ vị trí `(s2)`, lưu vào từ thiết bị `(d)` trở đi.
+
+![Sơ đồ kỹ thuật MIDR](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_f20321bfd116b1a8.png?rev=1.1)
+
+- Mã NULL (00H) được tự động thêm vào cuối kết quả trích.
+- Nếu `(s2)+1` = 0: không xử lý gì.
+- Nếu `(s2)+1` = -1: trích toàn bộ dữ liệu từ vị trí `(s2)` đến ký tự cuối của `(s1)`.
+
+![Trường hợp MIDR với số ký tự -1](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_d1975a12aac01998.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Tương tự các lệnh chuỗi khác, khi xử lý mã ký tự 2-byte (Shift JIS), cần trích theo đơn vị ký tự đầy đủ để tránh tạo ra mã ký tự không đúng.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Địa chỉ đọc từ `(s1)`, `(s2)` vượt ngoài phạm vi thiết bị |
+| 408AH | Độ dài chuỗi đọc từ `(s1)` vượt quá 400 ký tự liên tiếp |
+| 408BH | Đã đọc đến cuối phạm vi thiết bị nhưng không tìm thấy 00H |
+| 4084H | Giá trị `(s2)+1` nhỏ hơn hoặc bằng -2; hoặc giá trị `(s2)` vượt quá số ký tự trong `(s1)`; hoặc `(s2)` âm; hoặc `(s2)+1` vượt quá số ký tự còn lại |
+| 4086H | Địa chỉ ghi tại `(d)` vượt ngoài phạm vi thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh MIDR](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_f08fb20d06bbf205.png?rev=1.1)
+
+Lấy 3 ký tự "234" bắt đầu từ ký tự thứ hai trong chuỗi "123456", lưu vào R0.
+
+![Kết quả ví dụ MIDR](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_9c0e1c89a16023f8.png?rev=1.1)
+
+---
+
+## $MOV — Sao chép chuỗi ký tự
+
+**$MOV(P)**
+
+Sao chép dữ liệu chuỗi ký tự từ `(s)` sang từ thiết bị `(d)` trở đi.
+
+```
+$MOV (s) (d)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Chuỗi truyền (tối đa 255 ký tự) hoặc số thiết bị đầu lưu chuỗi | - | String | ANYSTRING_SINGLE |
+| (d) | Số thiết bị đầu lưu chuỗi đích | - | String | ANYSTRING_SINGLE |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| $MOV | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| $MOV | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Sao chép chuỗi ký tự từ `(s)` sang `(d)`. Chuỗi nguồn được xác định từ thiết bị được chỉ định đến vị trí lưu 00H đầu tiên. Khi `(s)` chứa chuỗi trong dấu ngoặc kép `""`, toàn bộ chuỗi đó được sao chép.
+
+![Sơ đồ kỹ thuật $MOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_a7032fc187916cbb.png?rev=1.1)
+
+Cho dù vùng lưu chuỗi nguồn `(s) đến (s)+n` và vùng lưu chuỗi đích `(d) đến (d)+n` có chồng lên nhau, lệnh vẫn xử lý bình thường:
+
+![Ví dụ trường hợp chồng vùng nhớ $MOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_1e6ba98418b9bddd.png?rev=1.1)
+
+Khi 00H lưu ở byte thấp của `(s)+n`: cả byte cao và byte thấp của `(d)+n` đều lưu 00H.
+
+![Lưu ý về 00H trong $MOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_16e7ec8cd76e305d.png?rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Địa chỉ đọc từ `(s)` vượt ngoài phạm vi thiết bị |
+| 408AH | Độ dài chuỗi đọc từ `(s)` vượt quá 400 ký tự liên tiếp |
+| 408BH | Đã đọc đến cuối phạm vi thiết bị nhưng không tìm thấy 00H |
+| 4086H | Địa chỉ ghi tại `(d)` vượt ngoài phạm vi thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh $MOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_e5c7ac173fafd437.png?rev=1.1)
+
+Sao chép chuỗi "abcde" từ D0 sang R0.
+
+![Kết quả $MOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_d4f5be5a8a3b4c6c.png?rev=1.1)
+
+---
+
+## MIDW — Thay thế ký tự tại vị trí bất kỳ trong chuỗi
+
+**MIDW(P)**
+
+Thay thế `(s2)+1` ký tự tại vị trí `(s2)` trong chuỗi lưu từ thiết bị `(d)` bằng dữ liệu chuỗi từ `(s1)`.
+
+```
+MIDW (s1) (d) (s2)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s1) | Chuỗi ký tự nguồn hoặc số thiết bị đầu lưu chuỗi | - | String | ANYSTRING_SINGLE |
+| (d) | Số thiết bị đầu lưu chuỗi kết quả | - | String | ANYSTRING_SINGLE |
+| (s2) | Số thiết bị đầu lưu vị trí bắt đầu và số ký tự<br/>`(s2)+0`: vị trí ký tự bắt đầu; `(s2)+1`: số ký tự thay thế | - | Signed BIN 16 bit | ANY16_ARRAY |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| MIDW | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| MIDW | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| MIDW | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Thay thế `(s2)+1` ký tự bắt đầu từ vị trí `(s2)` trong chuỗi lưu từ thiết bị `(d)` bằng dữ liệu từ chuỗi `(s1)`.
+
+![Sơ đồ kỹ thuật MIDW](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_eaf06779c7008d8d.png?rev=1.1)
+
+- Mã NULL (00H) được tự động thêm vào cuối kết quả.
+- Nếu `(s2)+1` = 0: không xử lý gì.
+- Nếu `(s2)+1` vượt quá ký tự cuối của chuỗi `(d)`: chỉ lưu đến ký tự cuối của `(d)`.
+
+![Trường hợp MIDW vượt cuối chuỗi đích](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_22b26f8331ae8bf1.png?rev=1.1)
+
+- Nếu `(s2)+1` = -1: lưu toàn bộ dữ liệu từ `(s1)` vào từ vị trí `(s2)` trở đi.
+
+![Trường hợp MIDW số ký tự = -1](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_93e0c05274baf0f8.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Tương tự các lệnh chuỗi khác, khi xử lý mã ký tự 2-byte (Shift JIS), cần thao tác theo đơn vị ký tự đầy đủ.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Địa chỉ đọc từ `(s1)`, `(s2)`, `(d)` vượt ngoài phạm vi thiết bị |
+| 408AH | Độ dài chuỗi `(s1)` hoặc `(d)` vượt quá 400 ký tự liên tiếp |
+| 408BH | Đã đọc đến cuối phạm vi thiết bị nhưng không tìm thấy 00H |
+| 4084H | `(s2)+1` nhỏ hơn hoặc bằng -2; hoặc `(s2)` vượt số ký tự của `(d)`; hoặc `(s2)` âm; hoặc `(s2)+1` vượt số ký tự của `(s1)` |
+| 4086H | Địa chỉ ghi tại `(d)` vượt ngoài phạm vi thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh MIDW](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_3ddcabdcaf657946.png?rev=1.1)
+
+Thay thế 3 ký tự bắt đầu từ ký tự thứ 2 trong chuỗi "qwery" lưu tại R0 bằng 3 ký tự đầu từ D20.
+
+Kết quả của R0 là "q123y".
+
+![Kết quả MIDW](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_336d7baf1ba02b9e.png?rev=1.1)
+
+---
+
+## STR — Dữ liệu BIN 16-bit sang chuỗi ký tự
+
+**STR(P)**
+
+Chuyển đổi dữ liệu BIN 16-bit tại `(s2)` thành chuỗi ký tự (thêm dấu chấm thập phân theo vị trí chỉ định tại `(s1)`), lưu vào từ thiết bị `(d)` trở đi.
+
+```
+STR (s1) (s2) (d)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s1) | Số thiết bị đầu lưu số chữ số của giá trị cần chuyển đổi | - | Signed BIN 16 bit | ANY16_S_ARRAY |
+| (s2) | Dữ liệu BIN cần chuyển đổi | -32768 đến +32767 | Signed BIN 16 bit | ANY16_S |
+| (d) | Số thiết bị đầu lưu chuỗi kết quả | - | String | ANYSTRING_SINGLE |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| STR | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| STR | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| STR | Tham số 3 |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu BIN 16-bit tại `(s2)` được chuyển thành chuỗi với dấu chấm thập phân theo vị trí chỉ định tại `(s1)`:
+- **Tổng số chữ số** có thể chỉ định tại `(s1)`: 2 đến 8 chữ số.
+- **Số chữ số thập phân** có thể chỉ định tại `(s1)+1`: 0 đến 5. Điều kiện: số chữ số thập phân ≤ (tổng chữ số - 3).
+
+Quy tắc lưu trữ chuỗi kết quả:
+- **Dấu số**: Khi BIN 16-bit dương → lưu 20H (khoảng trắng); khi âm → lưu 2DH ("—").
+- Khi số chữ số thập phân ≠ 0: tự động thêm 2EH (".") vào vị trí chỉ định +1.
+- Khi số chữ số thập phân = 0: không thêm dấu chấm.
+
+![Sơ đồ kỹ thuật STR](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_ab97c25bb7ec51e8.png?rev=1.1)
+
+![Lưu trữ dữ liệu STR](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_ac029ec797f87912.png?rev=1.1)
+
+Nếu số chữ số thập phân lớn hơn số chữ số của dữ liệu BIN, tự động thêm "0" và căn phải theo dạng "0.***":
+
+![STR tự động thêm 0](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_ab5fdaf7985c6b0f.png?rev=1.1)
+
+00H tự động được thêm vào cuối chuỗi kết quả.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Địa chỉ đọc từ `(s1)`, `(s2)` vượt ngoài phạm vi thiết bị |
+| 4084H | Giá trị `(s1)` hoặc `(s1+1)` vượt ngoài phạm vi: `(s1)` không trong 2–8; `(s1+1)` không trong 0–5; hoặc `(s1+1)` lớn hơn `(s1)-3`; hoặc số chữ số `(s1)` ít hơn số chữ số dữ liệu `(s2)` cộng ký tự dấu và dấu chấm |
+| 4086H | Địa chỉ offset tại `(d)` vượt ngoài phạm vi thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh STR](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_247596356e588e50.png?rev=1.1)
+
+Khi M8 bật ON, với tổng 6 chữ số và 0 chữ số thập phân, giá trị được chuyển thành chuỗi " 12345" (có khoảng trắng trước "1").
+
+![Kết quả STR](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_d9023eb3c8ddb67d.png?rev=1.1)
+
+---
+
+## DSTR — Dữ liệu BIN 32-bit sang chuỗi ký tự
+
+**DSTR(P)**
+
+Chuyển đổi dữ liệu BIN 32-bit tại `(s2)` thành chuỗi ký tự, lưu vào từ thiết bị `(d)` trở đi.
+
+```
+DSTR (s1) (s2) (d)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s1) | Số thiết bị đầu lưu số chữ số của giá trị cần chuyển đổi | - | Signed BIN 16 bit | ANY16_S_ARRAY |
+| (s2) | Dữ liệu BIN cần chuyển đổi | -2147483648 đến 2147483647 | Signed BIN 32 bit | ANY32_S |
+| (d) | Số thiết bị đầu lưu chuỗi kết quả | - | String | ANYSTRING_SINGLE |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| DSTR | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  |  |  | ● | ● |
+| DSTR | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DSTR | Tham số 3 |  |  |  |  | ● | ● | ● | ● | ● |  |  |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Tương tự lệnh `STR` nhưng xử lý dữ liệu BIN 32-bit. Giá trị `-654.321` được chỉ định tại S2:
+
+![Sơ đồ kỹ thuật DSTR](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_3cca0f6ef2d0c3d9.png?rev=1.1)
+
+- **Tổng số chữ số**: 2 đến 13 chữ số.
+- **Số chữ số thập phân**: 0 đến 10. Điều kiện: số chữ số thập phân ≤ (tổng chữ số - 3).
+
+![Lưu trữ dữ liệu DSTR](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_3f7d9df483d77cb7.png?rev=1.1)
+
+![DSTR tự động thêm 0](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_cd46d5b63b1ebedd.png?rev=1.1)
+
+![Lưu ý khoảng trắng trong DSTR](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_a998daadb6fd7e64.png?rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Địa chỉ đọc từ `(s1)`, `(s2)` vượt ngoài phạm vi thiết bị |
+| 4084H | Giá trị `(s1)` không trong 2–13; `(s1+1)` không trong 0–10; hoặc `(s1+1)` lớn hơn `(s1)-3`; hoặc số chữ số tổng ít hơn yêu cầu |
+| 4086H | Địa chỉ offset tại `(d)` vượt ngoài phạm vi thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh DSTR](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_5b0a20751a964e17.png?rev=1.1)
+
+Chuyển đổi 123456 thành chuỗi dấu phẩy động với tổng 9 chữ số và 3 chữ số thập phân → kết quả là "  123.456" (2 khoảng trắng bổ sung phía trước).
+
+![Kết quả DSTR](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_430d3795add9e0b4.png?rev=1.1)
+
+---
+
+## $+ — Nối chuỗi ký tự
+
+**$+(P)**
+
+Nối chuỗi ký tự từ `(s2)` vào sau chuỗi từ `(s1)`, lưu kết quả vào từ thiết bị `(d)` trở đi.
+
+```
+$+ (s1) (s2) (d)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s1) | Dữ liệu nối hoặc số thiết bị đầu lưu chuỗi nối (hoặc chuỗi chỉ định trực tiếp) | - | String | ANYSTRING_SINGLE |
+| (s2) | Dữ liệu được nối hoặc số thiết bị đầu lưu chuỗi đó (hoặc chuỗi chỉ định trực tiếp) | - | String | ANYSTRING_SINGLE |
+| (d) | Số thiết bị đầu lưu kết quả nối | - | String | ANYSTRING_SINGLE |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| $+ | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| $+ | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| $+ | Tham số 3 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Nối chuỗi từ `(s2)` vào sau chuỗi từ `(s1)`, lưu vào `(d)`. Mã 00H kết thúc chuỗi `(s1)` được bỏ qua khi nối.
+
+Sau khi nối, 00H tự động được thêm vào cuối:
+- Nếu số ký tự sau nối là **lẻ**: 00H lưu ở byte cao của thiết bị lưu ký tự cuối.
+- Nếu số ký tự sau nối là **chẵn**: 0000H lưu vào thiết bị sau thiết bị lưu ký tự cuối.
+
+![Sơ đồ kỹ thuật $+](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_f7a3e0a5d0287093.png?rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Địa chỉ đọc từ `(s1)` hoặc `(s2)` vượt ngoài phạm vi thiết bị |
+| 408AH | Độ dài chuỗi `(s1)` hoặc `(s2)` vượt quá 400 ký tự liên tiếp |
+| 408BH | Đã đọc đến cuối phạm vi thiết bị nhưng không tìm thấy 00H |
+| 4086H | Địa chỉ ghi tại `(d)` vượt ngoài phạm vi thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh $+](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_ef811f595067af30.png?rev=1.1)
+
+Kết quả nối chuỗi "12345" với "abcde" là "12345abcde".
+
+![Kết quả $+](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_870490af1bec3c8c.png?rev=1.1)
+
+---
+
+## INSTR — Tìm kiếm chuỗi ký tự
+
+**INSTR(P)**
+
+Tìm kiếm chuỗi `(s1)` trong chuỗi `(s2)` bắt đầu từ vị trí ký tự `(s3)`, lưu kết quả vào thiết bị `(d)`.
+
+```
+INSTR (s1) (s2) (d) (s3)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s1) | Chuỗi cần tìm hoặc số thiết bị đầu lưu chuỗi đó | - | String | ANYSTRING_SINGLE |
+| (s2) | Chuỗi đích tìm kiếm hoặc số thiết bị đầu lưu chuỗi đó | - | String | ANYSTRING_SINGLE |
+| (d) | Số thiết bị đầu lưu kết quả tìm kiếm | - | Signed BIN 16 bit | ANY16 |
+| (s3) | Vị trí bắt đầu tìm kiếm | 1 đến 400 | Signed BIN 16 bit | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| INSTR | Tham số 1 |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| INSTR | Tham số 2 |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| INSTR | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| INSTR | Tham số 4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Bắt đầu từ ký tự thứ `(s3)` (tính từ bên trái) trong chuỗi `(s2)`, tìm kiếm chuỗi `(s1)`. Kết quả lưu vào `(d)` là vị trí ký tự đầu tiên của chuỗi `(s1)` (tính từ đầu chuỗi `(s2)`).
+
+![Sơ đồ kỹ thuật INSTR](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_fb3930cfe47ce231.png?rev=1.1)
+
+- Nếu không tìm thấy chuỗi trùng khớp: lưu 0 vào `(d)`.
+- Nếu vị trí bắt đầu `(s3)` = 0: không xử lý gì.
+- Chuỗi tìm kiếm `(s1)` có thể được chỉ định trực tiếp.
+
+![Ví dụ INSTR chỉ định trực tiếp](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_f423f049e854194f.png?rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Địa chỉ đọc từ `(s1)`, `(s2)`, `(s3)` vượt ngoài phạm vi thiết bị |
+| 408AH | Độ dài chuỗi `(s1)` hoặc `(s2)` vượt quá 400 ký tự liên tiếp |
+| 408BH | Đã đọc đến cuối phạm vi thiết bị nhưng không tìm thấy 00H |
+| 4086H | Địa chỉ ghi tại `(d)` vượt ngoài phạm vi thiết bị |
+| 4084H | `(s3)` nhỏ hơn 0 hoặc lớn hơn hoặc bằng độ dài chuỗi |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh INSTR](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_bd3a37e71062cac5.png?rev=1.1)
+
+Tìm kiếm chuỗi "ef" trong chuỗi "abcdefg" từ ký tự đầu tiên đến ký tự thứ năm.
+
+---
+
+## ASC — Nhập dữ liệu ASCII
+
+**ASC**
+
+Lệnh chuyển đổi chuỗi ký tự nửa độ rộng/chữ số tiếng Anh sang mã ASCII.
+
+Dùng để chọn và hiển thị nhiều thông báo trên màn hình ngoại vi.
+
+```
+ASC (s) (d)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Chuỗi ký tự nửa độ rộng/chữ số Anh nhập từ máy tính (tối đa 32 ký tự) | - | String (ASCII only) | ANY_ASC |
+| (d) | Số thiết bị từ đầu lưu dữ liệu ASCII | - | BIN16 bit | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | SD | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| ASC | Tham số 1 |  |  |  |  |  |  |  |
+| ASC | Tham số 2 | ● | ● | ● | ● | ● | ● |  |
+
+#### Chức năng và nguyên lý hoạt động
+
+**Chế độ 16-bit (ASC):**
+
+Chuyển đổi chuỗi ký tự nửa độ rộng/chữ số/ký hiệu tại `(s)` sang mã ASCII, lưu tuần tự vào `(d)` với 2 ký tự mỗi từ theo thứ tự byte thấp rồi byte cao.
+
+- Chỉ xử lý A–Z, 0–9 và ký hiệu nửa độ rộng. (Không xử lý ký tự toàn độ rộng.)
+- Mã ASCII được lưu vào `(d)` theo 2 ký tự/1 từ theo thứ tự byte thấp rồi byte cao.
+
+**Chức năng mở rộng (SM161 = ON):**
+
+Sau khi bật SM161, chức năng mở rộng có hiệu lực: chuỗi ký tự nửa độ rộng tại `(s)` được chuyển đổi sang ASCII và lưu tuần tự vào byte thấp 8-bit (1 byte) của `(d)`.
+
+:::note[Lưu ý kỹ thuật]
+**Số điểm thiết bị bị chiếm dụng:**
+1. Khi chức năng mở rộng OFF: D chiếm số ký tự ÷ 2 điểm (làm tròn lên nếu không chia hết).
+2. Khi chức năng mở rộng ON: số điểm D chiếm bằng số ký tự.
+
+Cờ chức năng mở rộng SM161 được chia sẻ chung với các lệnh khác (ASCI, BCC, CCD, CRC). Khi sử dụng cùng các lệnh đó và lệnh ASC, cần viết chương trình bật/tắt SM161 trước lệnh ASC để tránh ảnh hưởng.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Kết quả đọc từ `(s)` vượt ngoài phạm vi thiết bị |
+| 4086H | Kết quả ghi vào `(D)` vượt ngoài phạm vi thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh ASC](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_e275c447761351e0.png?height=34&rev=1.1)
+
+Khi X20 = ON, kết quả phân bổ D200 đến D203:
+
+![Kết quả ASC 16-bit](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_4d73a151fc88e54a.png?rev=1.1)
+
+Khi SM161 = ON (chế độ 8-bit), mỗi ký tự ASCII chiếm 1 biến 16-bit với byte cao = 0x00:
+
+| | D• | D• | S |
+| :--- | :--- | :--- | :--- |
+| | Byte cao 8-bit | Byte thấp 8-bit | Ký tự |
+| ![icon](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/12%20String/WebHome/12_html_2ef48fa39ec10c22.png?rev=1.1) | 00 | 41 | A |
+| +1 | 00 | 42 | B |
+| +2 | 00 | 43 | C |
+| +3 | 00 | 44 | D |
+| +4 | 00 | 45 | E |
+| +5 | 00 | 46 | F |
+| +6 | 00 | 47 | G |
+| +7 | 00 | 48 | H |

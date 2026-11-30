@@ -157,8 +157,8 @@ Kết quả tính toán lưu tại (d) sẽ như dưới đây.
 
 • Khi lưu dữ liệu vào thiết bị được chỉ định tại (d)+3, nếu SM191 (tín hiệu chuyển đổi số lượng ký tự xuất) đang OFF thì giá trị 0 được lưu, và không thay đổi khi SM191 đang ON.
 
-:::tip
-✎Note: The number of occupied points of (d) is 3 when SM191 is ON, and it is 4 when SM191 is OFF.
+:::note[Lưu ý số điểm chiếm dụng]
+Số điểm vùng nhớ bị chiếm dụng tại `(d)` là **3 điểm** khi `SM191 = ON`, và là **4 điểm** khi `SM191 = OFF`.
 :::
 
 #### Mã lỗi (Error Code)
@@ -210,8 +210,8 @@ Kết quả tính toán lưu tại (d) sẽ như dưới đây.
 
 • Đối với dữ liệu lưu trong 8 bit cao của thiết bị được chỉ định tại (d)+5, giá trị 0 sẽ được lưu khi SM191 (tín hiệu chuyển đổi số lượng ký tự xuất) đang OFF, và 20H sẽ được lưu khi đang ON.
 
-:::tip
-✎Note: (d) Occupies 6 points.
+:::note[Lưu ý số điểm chiếm dụng]
+Thiết bị đích `(d)` chiếm dụng liên tiếp **6 điểm** vùng nhớ.
 :::
 
 #### Mã lỗi (Error Code)
@@ -739,36 +739,27 @@ Trong trường hợp đặc tính chuyển đổi tỷ lệ như minh họa tro
 | Tọa độ X         | Điểm tọa độ 1    | (s2)+1                                                       | R1                           | K5                                              |                  |
 | Tọa độ X         | Điểm tọa độ 2    | (s2)+2                                                       | R2                           | K20                                             |                  |
 | Tọa độ X         | Điểm tọa độ 3    | (s2)+3                                                       | R3                           | K50                                             |                  |
-| Tọa độ X         | Điểm tọa độ 4    | (s2)+4                                                       | R4                           | K200                                            | Xem chú thích ✎1 |
-| Tọa độ X         | Điểm tọa độ 5    | (s2)+5                                                       | R5                           | K200                                            | Xem chú thích ✎1 |
-| Tọa độ X         | Điểm tọa độ 6    | (s2)+6                                                       | R6                           | K200                                            | Xem chú thích ✎1 |
+| Tọa độ X         | Điểm tọa độ 4    | (s2)+4                                                       | R4                           | K200                                            | Xem chú thích (*1) |
+| Tọa độ X         | Điểm tọa độ 5    | (s2)+5                                                       | R5                           | K200                                            | Xem chú thích (*1) |
+| Tọa độ X         | Điểm tọa độ 6    | (s2)+6                                                       | R6                           | K200                                            | Xem chú thích (*1) |
 | Tọa độ X         | Điểm tọa độ 7    | (s2)+7                                                       | R7                           | K250                                            |                  |
-| Tọa độ X         | Điểm tọa độ 8    | (s2)+8                                                       | R8                           | K350                                            | Xem chú thích ✎2 |
-| Tọa độ X         | Điểm tọa độ 9    | (s2)+9                                                       | R9                           | K350                                            | Xem chú thích ✎2 |
+| Tọa độ X         | Điểm tọa độ 8    | (s2)+8                                                       | R8                           | K350                                            | Xem chú thích (*2) |
+| Tọa độ X         | Điểm tọa độ 9    | (s2)+9                                                       | R9                           | K350                                            | Xem chú thích (*2) |
 | Tọa độ X         | Điểm tọa độ 10   | (s2)+10                                                      | R10                          | K400                                            |                  |
 | Tọa độ Y         | Điểm tọa độ 1    | (s2)+11                                                      | R11                          | K7                                              |                  |
 | Tọa độ Y         | Điểm tọa độ 2    | (s2)+12                                                      | R12                          | K30                                             |                  |
 | Tọa độ Y         | Điểm tọa độ 3    | (s2)+13                                                      | R13                          | K100                                            |                  |
-| Tọa độ Y         | Điểm tọa độ 4    | (s2)+14                                                      | R14                          | K25                                             | Refer to✎1       |
-| Tọa độ Y         | Điểm tọa độ 5    | (s2)+15                                                      | R15                          | K70                                             | Refer to✎1       |
-| Tọa độ Y         | Điểm tọa độ 6    | (s2)+16                                                      | R16                          | K250                                            | Refer to✎1       |
+| Tọa độ Y         | Điểm tọa độ 4    | (s2)+14                                                      | R14                          | K25                                             | Xem chú thích (*1)|
+| Tọa độ Y         | Điểm tọa độ 5    | (s2)+15                                                      | R15                          | K70                                             | Xem chú thích (*1)|
+| Tọa độ Y         | Điểm tọa độ 6    | (s2)+16                                                      | R16                          | K250                                            | Xem chú thích (*1)|
 | Tọa độ Y         | Điểm tọa độ 7    | (s2)+17                                                      | R17                          | K90                                             |                  |
-| Tọa độ Y         | Điểm tọa độ 8    | (s2)+18                                                      | R18                          | K90                                             | Xem chú thích ✎2 |
-| Tọa độ Y         | Điểm tọa độ 9    | (s2)+19                                                      | R19                          | K30                                             | Xem chú thích ✎2 |
+| Tọa độ Y         | Điểm tọa độ 8    | (s2)+18                                                      | R18                          | K90                                             | Xem chú thích (*2) |
+| Tọa độ Y         | Điểm tọa độ 9    | (s2)+19                                                      | R19                          | K30                                             | Xem chú thích (*2) |
 | Tọa độ Y         | Điểm tọa độ 10   | (s2)+20                                                      | R20                          | K7                                              |                  |
 
-:::tip
-✎1 Tương tự các điểm 4, 5 và 6: Nếu tọa độ được xác định bởi 3 điểm thì giá trị trung gian sẽ được lấy làm giá trị ngõ ra.
-
-Trong ví dụ này, giá trị ngõ ra (giá trị trung vị) được chỉ định bởi tọa độ Y của điểm 5.
-
-Khi tọa độ X giống nhau tại 3 điểm trở lên, giá trị của điểm thứ hai cũng được xuất ra.
-:::
-
-:::tip
-✎2 Like points 8 and 9, if the coordinates are specified by 2 points, the output value is the value of the Y coordinate of next point.
-
-Trong ví dụ này, giá trị ngõ ra được chỉ định bởi tọa độ Y của điểm 9.
+:::note[Chú thích bảng tọa độ]
+- **(*1)** Tương tự các điểm 4, 5 và 6: Nếu cùng một tọa độ X được xác định bởi 3 điểm thì giá trị trung gian sẽ được lấy làm giá trị ngõ ra (trong ví dụ này là tọa độ Y của điểm 5). Khi tọa độ X trùng nhau tại 3 điểm trở lên, giá trị của điểm thứ hai cũng được xuất ra.
+- **(*2)** Tương tự các điểm 8 và 9: Nếu cùng một tọa độ X được xác định bởi 2 điểm liên tiếp, giá trị ngõ ra sẽ lấy theo tọa độ Y của điểm kế tiếp (trong ví dụ này là tọa độ Y của điểm 9).
 :::
 
 #### Mã lỗi (Error Code)
@@ -859,36 +850,27 @@ Trong trường hợp đặc tính chuyển đổi tỷ lệ như minh họa tro
 | X                | Điểm tọa độ 1    | (s2)+3, (s2)+2                                               | R3, R2                       | K5                                              |                  |
 | X                | Điểm tọa độ 2    | (s2)+5, (s2)+4                                               | R5, R4                       | K20                                             |                  |
 | X                | Điểm tọa độ 3    | (s2)+7, (s2)+6                                               | R7, R6                       | K50                                             |                  |
-| X                | Điểm tọa độ 4    | (s2)+9, (s2)+8                                               | R9, R8                       | K200                                            | Xem chú thích ✎1 |
-| X                | Điểm tọa độ 5    | (s2)+11, (s2)+10                                             | R10, R11                     | K200                                            | Xem chú thích ✎1 |
-| X                | Điểm tọa độ 6    | (s2)+13, (s2)+12                                             | R13, R12                     | K200                                            | Xem chú thích ✎1 |
+| X                | Điểm tọa độ 4    | (s2)+9, (s2)+8                                               | R9, R8                       | K200                                            | Xem chú thích (*1) |
+| X                | Điểm tọa độ 5    | (s2)+11, (s2)+10                                             | R10, R11                     | K200                                            | Xem chú thích (*1) |
+| X                | Điểm tọa độ 6    | (s2)+13, (s2)+12                                             | R13, R12                     | K200                                            | Xem chú thích (*1) |
 | X                | Điểm tọa độ 7    | (s2)+15, (s2)+14                                             | R15, R14                     | K250                                            |                  |
-| X                | Điểm tọa độ 8    | (s2)+17, (s2)+16                                             | R17, R16                     | K350                                            | Xem chú thích ✎2 |
-| X                | Điểm tọa độ 9    | (s2)+19, (s2)+18                                             | R19, R18                     | K350                                            | Xem chú thích ✎2 |
+| X                | Điểm tọa độ 8    | (s2)+17, (s2)+16                                             | R17, R16                     | K350                                            | Xem chú thích (*2) |
+| X                | Điểm tọa độ 9    | (s2)+19, (s2)+18                                             | R19, R18                     | K350                                            | Xem chú thích (*2) |
 | X                | Điểm tọa độ 10   | (s2)+21, (s2)+20                                             | R21, R20                     | K400                                            |                  |
 | Tọa độ Y         | Điểm tọa độ 1    | (s2)+23, (s2)+22                                             | R23, R22                     | K7                                              |                  |
 | Tọa độ Y         | Điểm tọa độ 2    | (s2)+25, (s2)+24                                             | R25, R24                     | K30                                             |                  |
 | Tọa độ Y         | Điểm tọa độ 3    | (s2)+27, (s2)+26                                             | R27, R26                     | K100                                            |                  |
-| Tọa độ Y         | Điểm tọa độ 4    | (s2)+29, (s2)+28                                             | R29, R28                     | K25                                             | Xem chú thích ✎1 |
-| Tọa độ Y         | Điểm tọa độ 5    | (s2)+31, (s2)+30                                             | R31, R30                     | K70                                             | Xem chú thích ✎1 |
-| Tọa độ Y         | Điểm tọa độ 6    | (s2)+33, (s2)+32                                             | R33, R32                     | K250                                            | Xem chú thích ✎1 |
+| Tọa độ Y         | Điểm tọa độ 4    | (s2)+29, (s2)+28                                             | R29, R28                     | K25                                             | Xem chú thích (*1) |
+| Tọa độ Y         | Điểm tọa độ 5    | (s2)+31, (s2)+30                                             | R31, R30                     | K70                                             | Xem chú thích (*1) |
+| Tọa độ Y         | Điểm tọa độ 6    | (s2)+33, (s2)+32                                             | R33, R32                     | K250                                            | Xem chú thích (*1) |
 | Tọa độ Y         | Điểm tọa độ 7    | (s2)+35, (s2)+34                                             | R35, R34                     | K90                                             |                  |
-| Tọa độ Y         | Điểm tọa độ 8    | (s2)+37, (s2)+36                                             | R37, R36                     | K90                                             | Xem chú thích ✎2 |
-| Tọa độ Y         | Điểm tọa độ 9    | (s2)+39, (s2)+38                                             | R39, R38                     | K30                                             | Xem chú thích ✎2 |
+| Tọa độ Y         | Điểm tọa độ 8    | (s2)+37, (s2)+36                                             | R37, R36                     | K90                                             | Xem chú thích (*2) |
+| Tọa độ Y         | Điểm tọa độ 9    | (s2)+39, (s2)+38                                             | R39, R38                     | K30                                             | Xem chú thích (*2) |
 | Tọa độ Y         | Điểm tọa độ 10   | (s2)+41, (s2)+40                                             | R41, R40                     | K7                                              |                  |
 
-:::tip
-✎1 Tương tự các điểm 4, 5 và 6: Nếu tọa độ được xác định bởi 3 điểm thì giá trị trung gian sẽ được lấy làm giá trị ngõ ra.
-
-Trong ví dụ này, giá trị ngõ ra (giá trị trung vị) được chỉ định bởi tọa độ Y của điểm 5.
-
-Khi tọa độ X giống nhau tại 3 điểm trở lên, giá trị của điểm thứ hai cũng được xuất ra.
-:::
-
-:::tip
-✎2 Like points 8 and 9, if the coordinates are specified by 2 points, the output value is the value of the Y coordinate of the next point.
-
-Trong ví dụ này, giá trị ngõ ra được chỉ định bởi tọa độ Y của điểm 9.
+:::note[Chú thích bảng tọa độ]
+- **(*1)** Tương tự các điểm 4, 5 và 6: Nếu cùng một tọa độ X được xác định bởi 3 điểm thì giá trị trung gian sẽ được lấy làm giá trị ngõ ra (trong ví dụ này là tọa độ Y của điểm 5). Khi tọa độ X trùng nhau tại 3 điểm trở lên, giá trị của điểm thứ hai cũng được xuất ra.
+- **(*2)** Tương tự các điểm 8 và 9: Nếu cùng một tọa độ X được xác định bởi 2 điểm liên tiếp, giá trị ngõ ra sẽ lấy theo tọa độ Y của điểm kế tiếp (trong ví dụ này là tọa độ Y của điểm 9).
 :::
 
 #### Mã lỗi (Error Code)

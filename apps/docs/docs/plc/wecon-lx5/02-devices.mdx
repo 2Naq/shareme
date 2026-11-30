@@ -1,0 +1,276 @@
+---
+id: "02-devices"
+title: "02 Vùng nhớ thiết bị và Thanh ghi (Devices)"
+sidebar_position: 2
+sidebar_label: "02 Devices"
+brand: "wecon"
+tags: ["wecon", "lx5v", "lx5s", "plc-editor-2", "manual"]
+description: "Tổng quan danh sách vùng nhớ thiết bị người dùng, thiết bị hệ thống, thanh ghi chỉ số, hằng số và cấu hình lưu giữ dữ liệu khi mất điện trên PLC WECON LX5V/LX5S."
+---
+
+## Danh sách vùng nhớ thiết bị
+
+| Phân loại | Kiểu dữ liệu | Tên thiết bị | Ký hiệu | Phạm vi địa chỉ | Hệ đếm |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Vùng nhớ thiết bị người dùng | Bit | Ngõ vào (Input) | `X` | 0 đến 1777 | Hệ bát phân |
+| Vùng nhớ thiết bị người dùng | Bit | Ngõ ra (Output) | `Y` | 0 đến 1777 | Hệ bát phân |
+| Vùng nhớ thiết bị người dùng | Bit | Rơ-le trung gian nội bộ | `M` | 0 đến 7999 | Hệ thập phân |
+| Vùng nhớ thiết bị người dùng | Bit | Rơ-le bước (Step relay) | `S` | 0 đến 4095 | Hệ thập phân |
+| Vùng nhớ thiết bị người dùng | Bit / Word | Bộ định thời (Timer) | `T` | 0 đến 511 | Hệ thập phân |
+| Vùng nhớ thiết bị người dùng | Bit / Word | Bộ đếm (Counter) | `C` | 0 đến 255 | Hệ thập phân |
+| Vùng nhớ thiết bị người dùng | Bit / Double Word | Bộ đếm dài 32-bit (Long counter) | `LC` | 0 đến 255 | Hệ thập phân |
+| Vùng nhớ thiết bị người dùng | Bit / Double Word | Bộ đếm tốc độ cao (High-speed counter) | `HSC` | 0 đến 15 | Hệ thập phân |
+| Vùng nhớ thiết bị người dùng | Word | Thanh ghi dữ liệu | `D` | 0 đến 7999 | Hệ thập phân |
+| Vùng nhớ thiết bị người dùng | Word | Thanh ghi dữ liệu mở rộng | `R` | 0 đến 29999 | Hệ thập phân |
+| Thiết bị hệ thống | Bit | Rơ-le đặc biệt | `SM` | 0 đến 4095 | Hệ thập phân |
+| Thiết bị hệ thống | Word | Thanh ghi đặc biệt | `SD` | 0 đến 4095 | Hệ thập phân |
+| Thanh ghi chỉ số | Word | Thanh ghi chỉ số | `[D]` | 0 đến 7999 | Hệ thập phân |
+| Thanh ghi chỉ số | Word | Thanh ghi chỉ số | `V` | 0 đến 7 | Hệ thập phân |
+| Thanh ghi chỉ số | Double Word | Thanh ghi chỉ số dài (32-bit) | `Z` | 0 đến 7 | Hệ thập phân |
+| Thiết bị lồng nhau | Bit | Cấp lồng nhau (Nested) | `N` | 0 đến 7 | Hệ thập phân |
+| Con trỏ | - | Con trỏ (Pointer) | `P` | 0 đến 4095 | Hệ thập phân |
+| Hằng số | - | Hằng số thập phân | `K` | - | Hệ thập phân |
+| Hằng số | - | Hằng số thập lục phân | `H` | - | Hệ thập lục phân |
+| Hằng số | Số thực dấu phẩy động độ chính xác đơn | Hằng số thực | `E` | - | - |
+
+## Vùng nhớ thiết bị người dùng
+
+### Rơ-le ngõ vào (X)
+
+Rơ-le ngõ vào biểu thị trạng thái tín hiệu ngõ vào bên ngoài ban đầu của PLC, và trạng thái tín hiệu bên ngoài này được phát hiện thông qua cổng ngõ vào `X`. Giá trị `0` biểu thị tín hiệu bên ngoài đang hở (OFF), và `1` biểu thị tín hiệu bên ngoài đang đóng (ON).
+
+Khi sử dụng phương pháp lệnh chương trình, không thể thay đổi trực tiếp trạng thái của rơ-le ngõ vào, nhưng các tín hiệu tiếp điểm của nó (thường mở NO, thường đóng NC) có thể được sử dụng không giới hạn số lần trong chương trình người dùng.
+
+Tín hiệu rơ-le ngõ vào được định danh bằng các ký hiệu như `X0`, `X1`, ..., `X7`, `X10`, `X11`, ... và số thứ tự được đánh số theo hệ bát phân (Octal).
+
+Khi kết nối mô-đun mở rộng, các điểm `X` mở rộng cũng sử dụng vùng nhớ `X` làm phần tử trạng thái tín hiệu ngõ vào. Địa chỉ bắt đầu của mô-đun mở rộng sẽ tiếp nối sau khối địa chỉ `X` mà PLC chính chiếm dụng và luôn bắt đầu từ địa chỉ có chữ số tận cùng là `0`. Chẳng hạn, nếu PLC chính chiếm từ 17 đến 24 điểm `X` (`X0` đến `X20`...`X27`), thì các điểm `X` của mô-đun mở rộng sẽ được gán địa chỉ bắt đầu từ `X30`.
+
+### Rơ-le ngõ ra (Y)
+
+Rơ-le ngõ ra là vùng nhớ thiết bị kết nối trực tiếp với cổng phần cứng điều khiển thiết bị chấp hành bên ngoài của người dùng, tương ứng về mặt logic với cổng ngõ ra vật lý của PLC. Sau mỗi chu kỳ PLC quét chương trình người dùng, trạng thái phần tử của rơ-le `Y` sẽ được xuất ra cổng phần cứng của PLC. Giá trị `0` nghĩa là cổng ngõ ra đang hở (OFF); `1` nghĩa là cổng ngõ ra đang đóng (ON).
+
+Số hiệu rơ-le `Y` được định danh bằng các ký hiệu như `Y0`, `Y1`, ..., `Y7`, `Y10`, `Y11`, v.v. và số thứ tự được đánh số theo hệ bát phân. Các tiếp điểm của phần tử rơ-le `Y` có thể được người dùng sử dụng không giới hạn số lần trong chương trình.
+
+Về mặt phần cứng, tùy theo linh kiện xuất ngõ ra khác nhau mà có thể chia thành loại ngõ ra rơ-le (Relay), loại transistor, loại rơ-le bán dẫn (SSR), v.v. Nếu có gắn thêm các cổng mô-đun mở rộng ngõ ra, chúng sẽ được đánh số nối tiếp tuần tự bắt đầu từ mô-đun chính.
+
+### Rơ-le trung gian nội bộ (M)
+
+Phần tử rơ-le phụ trợ (trung gian nội bộ) `M` được sử dụng làm biến trung gian trong quá trình thực thi chương trình người dùng, đóng vai trò tương tự như rơ-le trung gian trong hệ thống mạch điện điều khiển thực tế để truyền thông tin trạng thái; ngoài ra nhiều biến bit `M` liên tiếp cũng có thể được ghép lại thành biến từ (Word). Các biến `M` không có kết nối vật lý trực tiếp với các cổng bên ngoài, nhưng người dùng có thể sao chép trạng thái từ `X` sang `M` thông qua các câu lệnh chương trình, hoặc xuất từ `M` ra `Y` để giao tiếp với thiết bị bên ngoài. Tiếp điểm của một biến `M` có thể được sử dụng không giới hạn số lần.
+
+Rơ-le trung gian nội bộ `M` được định danh bằng các ký hiệu `M0`, `M1`, ..., `M7999`, và số thứ tự được đánh theo hệ thập phân.
+
+### Rơ-le trạng thái (S)
+
+Rơ-le trạng thái `S` được sử dụng để thiết kế và thực thi chương trình điều khiển tuần tự theo bước. Lệnh bước `STL` được dùng để điều khiển quá trình chuyển tiếp của trạng thái bước `S`, giúp đơn giản hóa việc thiết kế chương trình. Nếu không sử dụng phương pháp lập trình `STL`, vùng nhớ `S` có thể được dùng giống như biến trung gian `M`. Các biến trạng thái `S` được định danh bằng các ký hiệu `S0`, `S1`, ..., `S4095`, và số thứ tự được đánh theo hệ thập phân.
+
+### Bộ định thời (T)
+
+Bộ định thời `T` tương đương với rơ-le thời gian trong hệ thống điều khiển rơ-le và được sử dụng để thực hiện chức năng định thời. Bộ định thời hoạt động theo kiểu đếm tăng. Khi bộ định thời đếm hết thời gian cài đặt, giá trị hiện tại và giá trị cài đặt có cùng giá trị.
+
+Quá trình đo thời gian bắt đầu khi cuộn dây bộ định thời chuyển sang trạng thái ON. Khi giá trị hiện tại của bộ định thời trùng khớp với giá trị cài đặt, bộ định thời đạt giới hạn thời gian và tiếp điểm bộ định thời sẽ chuyển sang ON. Khi cuộn dây bộ định thời chuyển sang OFF, giá trị hiện tại sẽ trở về `0`, đồng thời tiếp điểm bộ định thời cũng chuyển về OFF (đối với bộ định thời thông thường).
+
+Dải giá trị đếm của bộ định thời `T` là từ `0` đến `32767`.
+
+Khi lệnh cuộn dây bộ định thời (lệnh `OUT T`) được thực thi, cuộn dây bộ định thời được bật/tắt (ON/OFF), giá trị hiện tại được cập nhật và các tiếp điểm được đóng/ngắt tương ứng.
+
+| Thanh ghi thiết bị | Quy cách bộ định thời |
+| :--- | :--- |
+| `T0` đến `T191` | Bộ định thời 100 ms |
+| `T192` đến `T199` | Bộ định thời chương trình con 100 ms (dùng trong chương trình con; ngay cả khi chương trình con không được gọi, giá trị vẫn tiếp tục được cập nhật) |
+| `T200` đến `T245` | Bộ định thời 10 ms |
+| `T246` đến `T249` | Bộ định thời tích lũy 1 ms |
+| `T250` đến `T255` | Bộ định thời tích lũy 10 ms |
+| `T256` đến `T383` | Bộ định thời 1 ms |
+| `T384` đến `T511` | Bộ định thời 0.1 ms |
+
+**Bộ định thời thông thường (`T0` đến `T245`)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/02%20Registers/WebHome/02%281%29_html_b1b48247f79e373c.gif?height=165&rev=1.1)
+
+Như minh họa trong sơ đồ trên: khi tiếp điểm thường mở (NO) của `X0` đóng lại, bộ đếm giá trị hiện tại của `T200` bắt đầu tính thời gian từ `0` và đếm tăng theo xung nhịp chuẩn 10 ms.
+
+Khi giá trị hiện tại bằng giá trị cài đặt `223`, tiếp điểm thường mở (NO) của bộ định thời đóng lại và tiếp điểm thường đóng (NC) mở ra, tức là tiếp điểm ngõ ra của `T200` sẽ tác động sau khi cuộn dây của nó được cấp nguồn kích hoạt trong `2.23 s`. Sau khi tiếp điểm thường mở của `X0` ngắt ra, `T200` tự động được đặt lại (Reset) do cuộn dây mất điện. Sau khi đặt lại, tiếp điểm thường mở của nó mở ra, tiếp điểm thường đóng nối lại và giá trị hiện tại trở về `0`.
+
+**Bộ định thời tích lũy (`T246` đến `T255`)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/02%20Registers/WebHome/02%281%29_html_ad4dcbfaa1b0c0af.gif?height=228&rev=1.1)
+
+- Khi tiếp điểm thường mở của `X1` trong Hình b đóng lại, bộ đếm giá trị hiện tại của `T250` đếm tích lũy theo xung nhịp 10 ms.
+- Khi tiếp điểm thường mở của `X1` ngắt ra hoặc dừng, quá trình đếm tạm dừng và giá trị hiện tại được giữ nguyên không đổi.
+- Khi tiếp điểm thường mở của `X1` đóng trở lại, quá trình đếm tiếp tục từ giá trị đang lưu giữ.
+- Khi tổng thời gian tích lũy `t1 + t2` đạt `4.2 s`, giá trị hiện tại bằng giá trị cài đặt là `420`, tiếp điểm thường mở của `T250` đóng lại và tiếp điểm thường đóng mở ra.
+- Khi tiếp điểm thường mở của `X2` đóng lại, `T250` sẽ được đặt lại về `0` (do cuộn dây của bộ định thời tích lũy không tự xóa khi ngắt nguồn kích hoạt, người dùng cần kết hợp tiếp điểm thường mở của `X2` với lệnh `RST` để cưỡng bức đặt lại `T250`).
+
+**Giá trị cài đặt**
+
+Thời gian định thời của bộ định thời có thể sử dụng trực tiếp các hằng số (`K`, `H`) trong bộ nhớ chương trình làm giá trị cài đặt, hoặc được chỉ định gián tiếp thông qua nội dung lưu trong thanh ghi dữ liệu (`D`).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/02%20Registers/WebHome/02%281%29_html_dcbc4c6a61066b8e.png?height=128&rev=1.1)
+
+Sau khi PLC được cấp nguồn, phép nhân được thực hiện với `D3 = D0 * 2`, sau đó dữ liệu của `D3` được dùng làm giá trị cài đặt thời gian định thời cho `T10`.
+
+### Bộ đếm (C)
+
+Bộ đếm được sử dụng để thực hiện chức năng đếm xung sự kiện. Mỗi bộ đếm bao gồm một cuộn dây, các tiếp điểm và một thanh ghi lưu giá trị đếm hiện tại. Mỗi khi tín hiệu kích hoạt cuộn dây bộ đếm chuyển trạng thái từ OFF sang ON (cạnh lên), giá trị hiện tại của bộ đếm sẽ tăng thêm `1`.
+
+Nếu giá trị đếm hiện tại đạt đến giá trị cài đặt trước, tiếp điểm của bộ đếm sẽ tác động: tiếp điểm a (tiếp điểm thường mở NO) đóng lại và tiếp điểm b (tiếp điểm thường đóng NC) mở ra.
+
+Nếu giá trị đếm bị xóa (Reset), tiếp điểm a ngõ ra sẽ mở ra và tiếp điểm b (thường đóng NC) sẽ đóng lại. Một số bộ đếm được trang bị tính năng lưu giữ khi mất điện (Retentive), tích lũy, v.v., giúp duy trì giá trị trước khi mất nguồn sau khi cấp điện trở lại.
+
+Các bộ đếm được định danh bằng `C0`, `C1`, ..., `C255`, và thứ tự được đánh số theo hệ thập phân.
+
+Bộ đếm (`C`) là bộ đếm 16-bit.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/02%20Registers/WebHome/02%281%29_html_740e6ef971b9c6de.gif?height=175&rev=1.1)
+
+Giá trị cài đặt của bộ đếm tiến 16-bit nằm trong khoảng từ `1` đến `32767`. Như minh họa trong quy trình làm việc của bộ đếm tiến ở Hình C, sau khi tiếp điểm thường mở của `X1` đóng lại, `C0` được đặt lại (Reset): ô nhớ bit tương ứng được đặt về `0`, tiếp điểm thường mở của `C0` ngắt ra, tiếp điểm thường đóng đóng lại và giá trị đếm hiện tại đồng thời được xóa về `0`.
+
+`X2` cung cấp tín hiệu xung đếm ngõ vào. Khi mạch ngõ vào đặt lại (Reset) của bộ đếm đang ngắt và mạch ngõ vào đếm chuyển trạng thái từ ngắt sang đóng (tức cạnh lên của xung đếm), giá trị hiện tại của bộ đếm `C0` tăng thêm `1`. Sau `10` xung đếm, giá trị hiện tại của `C0` bằng giá trị cài đặt là `10`, ô nhớ bit trạng thái tương ứng chuyển lên `1` và ngõ ra `Y0` đóng lại tại thời điểm này. Khi tiếp tục có thêm xung đếm mới, giá trị hiện tại vẫn giữ nguyên không đổi cho đến khi tín hiệu ngõ vào đặt lại (`X1`) được bật lên để xóa giá trị hiện tại của bộ đếm về `0`.
+
+### Bộ đếm dài 32-bit (LC)
+
+Bộ đếm dài (`LC`) về cơ bản hoạt động giống với bộ đếm chuẩn (`C`), nhưng so với bộ đếm 16-bit (`C`), bộ đếm dài (`LC`) sử dụng thanh ghi 32-bit nên phạm vi giá trị có thể đếm được lớn hơn rất nhiều.
+
+Bộ đếm dài được định danh bằng `LC0`, `LC1`, ..., `LC255`, và thứ tự được đánh số theo hệ thập phân.
+
+### Bộ đếm tốc độ cao (HSC)
+
+Bộ đếm tốc độ cao (`HSC`) là thiết bị chuyên dụng để đếm các tín hiệu xung tốc độ cao đưa vào từ ngõ vào vật lý bên ngoài. `HSC` là thanh ghi 32-bit.
+
+Cấu hình tham số tương ứng có thể được thiết lập trong phần mềm tại đường dẫn: **"Quản lý dự án (Project Management)" → "Tham số (Parameters)" → "Cấu hình bộ đếm tốc độ cao (High-speed counter configuration)"**:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/02%20Registers/WebHome/02%281%29_html_d2ac1dfce0424263.png?height=198&rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/02%20Registers/WebHome/02%281%29_html_a2d0f82f3579adff.png?rev=1.1)
+
+### Thanh ghi dữ liệu (D và R)
+
+Các thanh ghi dữ liệu được sử dụng để tính toán và lưu trữ số liệu, chẳng hạn như tính toán và lưu trữ tham số của bộ định thời, bộ đếm cũng như các giá trị tương tự (Analog). Độ rộng của mỗi thanh ghi đơn là 16 bit. Nếu sử dụng các lệnh 32-bit, hai thanh ghi liền kề sẽ tự động ghép thành một cặp thanh ghi 32-bit để xử lý, trong đó thanh ghi có địa chỉ thấp hơn đóng vai trò từ thấp (Low Word) và thanh ghi có địa chỉ cao hơn đóng vai trò từ cao (High Word).
+
+- Dải địa chỉ của thanh ghi `D`: `D0` đến `D7999`;
+- Dải địa chỉ của thanh ghi `R`: `R0` đến `R29999`.
+
+Dữ liệu tham gia vào các phép toán trong hầu hết các lệnh của dòng PLC WECON được xử lý dưới dạng số nguyên có dấu (Signed). Đối với thanh ghi 16-bit, `bit 15` là bit dấu (`0` biểu thị số dương, `1` biểu thị số âm) và dải giá trị biểu diễn là `-32768` đến `32767`; đối với thanh ghi 32-bit, `bit 15` của từ cao là bit dấu.
+
+Khi cần xử lý dữ liệu 32-bit, hai thanh ghi `D` liền kề được ghép thành một từ kép (Double Word) 32-bit. Ví dụ, khi truy cập `D100` theo định dạng 32-bit, PLC sử dụng thanh ghi địa chỉ cao `D101` làm từ cao (High Word) và `bit 15` của từ cao làm bit dấu của từ kép, cho phép xử lý dải giá trị từ `-2147483648` đến `2147483647`.
+
+## Thiết bị hệ thống
+
+### Rơ-le đặc biệt (SM)
+
+Rơ-le đặc biệt `SM` là các rơ-le nội bộ có chức năng và quy cách được định nghĩa sẵn bên trong bộ điều khiển lập trình (PLC), do đó không thể sử dụng tùy ý trong chương trình như các rơ-le trung gian nội bộ thông thường. Người dùng có thể đọc trạng thái hoặc bật/tắt (ON/OFF) các cờ `SM` cho phép ghi khi cần thiết để điều khiển hoạt động của PLC.
+
+Để biết chi tiết từng địa chỉ, vui lòng tham khảo danh sách Rơ-le đặc biệt (`SM`) trong chương Phụ lục.
+
+### Thanh ghi đặc biệt (SD)
+
+Thanh ghi đặc biệt `SD` là các thanh ghi nội bộ có quy cách được xác định sẵn bên trong bộ điều khiển lập trình (PLC), vì vậy không thể sử dụng như thanh ghi dữ liệu thông thường; người dùng có thể đọc thông tin hệ thống hoặc ghi dữ liệu tương ứng vào các thanh ghi `SD` cho phép ghi khi cần thiết để điều khiển PLC.
+
+Để biết chi tiết từng địa chỉ, vui lòng tham khảo danh sách Thanh ghi đặc biệt (`SD`) trong chương Phụ lục.
+
+## Thanh ghi chỉ số
+
+### Thanh ghi chỉ số ([D])
+
+Thanh ghi chỉ số được dùng để hiệu chỉnh độ lệch địa chỉ (chỉ số) của các vùng nhớ thiết bị. Thanh ghi chỉ số `[D]` thực chất chính là thanh ghi dữ liệu `D`, có phạm vi từ `D0` đến `D7999`. Cú pháp nhập như sau — chỉ cần viết trực tiếp `[D]` ngay phía sau tên thiết bị:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/02%20Registers/WebHome/02%281%29_html_a363303e0fb39bd.png?rev=1.1)
+
+Các phần tử thiết bị hỗ trợ hiệu chỉnh chỉ số bao gồm:
+
+- Hằng số `K`, `H` kết hợp hiệu chỉnh chỉ số: ví dụ khi `D0 = 10`, kết quả của `K10[D0]` là `10 + 10 = 20`.
+- Hằng số số thực `E` và hằng số chuỗi ký tự không hỗ trợ hiệu chỉnh chỉ số.
+- Thiết bị dữ liệu kết hợp hiệu chỉnh chỉ số: ví dụ khi `D0 = 10`, kết quả của `D10[D0]` là giá trị lưu trong `D20`. Ngay cả khi `D10[D0]` được sử dụng trong lệnh từ kép (32-bit), giá trị từ kép thu được sẽ gồm `D20` (từ thấp) và `D21` (từ cao).
+- Thiết bị bit kết hợp hiệu chỉnh chỉ số: ví dụ khi `D0 = 10`, kết quả của `M0[D0]` chính là trạng thái của `M10`.
+- Tổ hợp các bit ghép thành từ (Word) kết hợp hiệu chỉnh chỉ số: ví dụ khi `D0 = 10`, biểu thức `K4M10[D0]` trước tiên dịch địa chỉ gốc `M10` đi `10` đơn vị (thành `M20`), sau đó mới ghép nhóm 16 bit (tương đương `K4M20`).
+
+Việc có thể áp dụng hiệu chỉnh chỉ số hay không phụ thuộc vào việc từng lệnh cụ thể có hỗ trợ định dạng này hay không; người dùng có thể tra cứu cột "Hiệu chỉnh độ lệch (Offset modification)" trong bảng vùng nhớ thiết bị hỗ trợ của từng lệnh.
+
+## Thiết bị lồng nhau (Nesting)
+
+### Cấp lồng nhau (N)
+
+Thiết bị lồng nhau (`N`) được sử dụng trong cặp lệnh điều khiển trạm chủ / đường nguồn chung (`MC` / `MCR`) `(*1)` nhằm lập trình các điều kiện vận hành theo cấu trúc lồng nhau nhiều cấp. Khi lập trình, hãy chỉ định số thứ tự từ nhỏ đến lớn (theo thứ tự từ `N0` đến `N7`) tính từ vòng ngoài vào vòng trong của cấu trúc lồng nhau.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/02%20Registers/WebHome/02%281%29_html_9f527858e72d3a79.gif?rev=1.1)
+
+- `(*1)`: Là lệnh dùng để xây dựng chương trình đóng cắt mạch thang (Ladder) hiệu quả thông qua việc đóng và ngắt đường nguồn chung (common bus) của chương trình mạch điện.
+
+## Con trỏ (Pointer)
+
+### Con trỏ (P)
+
+Con trỏ (`P`) là thiết bị nhãn đích được sử dụng trong lệnh nhảy có điều kiện (lệnh `CJ`).
+
+Hiện tại, lệnh gọi chương trình con `CALL` sử dụng trực tiếp tên chương trình con để gọi mà không còn dùng con trỏ `P` nữa.
+
+## Hằng số (Constant)
+
+Các loại hằng số sử dụng trong chương trình được giải thích chi tiết dưới đây.
+
+### Hằng số thập phân (K)
+
+`"K"` là ký hiệu biểu diễn số nguyên hệ thập phân, được viết theo cú pháp `K□` (ví dụ: `K123`). Ký hiệu này chủ yếu dùng để chỉ định giá trị cài đặt của bộ định thời, bộ đếm hoặc giá trị toán hạng trong các lệnh ứng dụng. Trong các lệnh 16-bit, dải giá trị của hằng số `K` là từ `-32768` đến `32767`; trong các lệnh 32-bit, dải giá trị của hằng số `K` là từ `-2147483648` đến `2147483647`.
+
+### Hằng số thập lục phân (H)
+
+`"H"` là ký hiệu biểu diễn số hệ thập lục phân (Hexadecimal), được viết theo cú pháp `H□` (ví dụ: `H123`), chủ yếu dùng để chỉ định giá trị toán hạng của các lệnh ứng dụng. Trong các lệnh 16-bit, dải giá trị của hằng số `H` là từ `0000` đến `FFFF`; trong các lệnh 32-bit, dải giá trị của hằng số `H` là từ `00000000` đến `FFFFFFFF` (`0000, 0000` đến `FFFF, FFFF`).
+
+### Hằng số số thực (E)
+
+`"E"` là ký hiệu biểu diễn số thực dấu phẩy động độ chính xác đơn (32-bit IEEE 754), được viết theo cú pháp `E□` (ví dụ: `E1.23`), chủ yếu dùng để chỉ định giá trị toán hạng trong các lệnh xử lý số thực. Dải giá trị của số thực dấu phẩy động độ chính xác đơn `E` nằm trong khoảng `±1.175495 × 10^-38` đến `±3.402823 × 10^+38` (`±1.175495E-38` đến `±3.402823E+38`) và giá trị `0` (với 7 chữ số có nghĩa).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/02%20Registers/WebHome/02%281%29_html_8a090037e802011b.png?rev=1.1)
+
+(Trong ví dụ trên, dữ liệu số thực chiếm 2 thanh ghi `D1` và `D0`).
+
+### Hằng số chuỗi ký tự (String)
+
+Hằng số chuỗi ký tự là toán hạng dùng để chỉ định trực tiếp một chuỗi văn bản, chỉ hỗ trợ bộ mã ký tự chuẩn ASCII và mọi chuỗi ký tự đều kết thúc bằng ký tự rỗng `NULL` (`00H`). Để sử dụng hằng số chuỗi, người dùng bắt buộc phải đặt chuỗi ký tự bên trong cặp dấu ngoặc kép `"..."`, ví dụ như câu lệnh dưới đây chuyển đổi chuỗi ký tự sang mã ASCII và lưu nối tiếp vào các thanh ghi bắt đầu từ `D0`:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/02%20Registers/WebHome/02%281%29_html_61bdd1807e91322f.png?rev=1.1)
+
+## Cài đặt lưu giữ khi mất điện (Retentive)
+
+Người dùng có thể tự do cấu hình phân vùng lưu giữ dữ liệu khi mất nguồn (Latch) trong phạm vi địa chỉ của từng loại vùng nhớ thiết bị.
+
+Mục cấu hình lưu giữ nằm tại đường dẫn: **"Quản lý dự án (Project Management)" → "Tham số (Parameters)" → "Tham số PLC (PLC Parameters)" → "Chốt giữ thiết bị (Device Latch)"**.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/02%20Registers/WebHome/02%281%29_html_6ba62f454f76a539.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Hai vùng nhớ ngõ vào `X` và ngõ ra `Y` không hỗ trợ chức năng lưu giữ trạng thái khi mất điện.
+:::
+
+## Cách sử dụng đặc biệt của thiết bị
+
+### Ghép nhóm các bit thành từ (Word)
+
+Định dạng: `KnB`
+
+- `K` là ký tự tiền tố cố định.
+- Giá trị của `n` nằm trong khoảng từ `1` đến `8`, biểu thị số nhóm `(n × 4)` bit liên tiếp được ghép lại thành dữ liệu từ (Word / Double Word); chẳng hạn `K4M0` là tổ hợp 16 bit từ `M0` đến `M15`.
+- `B` là địa chỉ bắt đầu của thiết bị bit.
+
+Ví dụ: Đặt đồng thời tổng cộng 32 bit từ `M0` đến `M31`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/02%20Registers/WebHome/02%281%29_html_93f997406ac1572a.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Định dạng tổ hợp bit `KnB` cũng hỗ trợ kết hợp với thanh ghi hiệu chỉnh chỉ số `[D]`.
+:::
+
+### Trích xuất bit trong từ (Word)
+
+Định dạng: `D.b`
+
+- `D` là số hiệu của thanh ghi dữ liệu `D` (không áp dụng cho thanh ghi `R`).
+- `b` là vị trí bit cần trích xuất, viết theo hệ thập lục phân với phạm vi giá trị từ `0` đến `F` (tương ứng từ bit 0 đến bit 15).
+
+Ví dụ: Khi `bit 14` (`E` ở hệ thập lục phân) trong thanh ghi `D2000` được bật lên `1`, ngõ ra `Y0` sẽ được kích hoạt:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/02%20Registers/WebHome/02%281%29_html_8908a96754754a6.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Định dạng truy cập bit `D.b` cũng hỗ trợ kết hợp với thanh ghi hiệu chỉnh chỉ số `[D]`.
+:::

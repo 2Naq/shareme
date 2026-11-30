@@ -1,0 +1,482 @@
+---
+id: "17-lx3v-lx5v-lx5s-comparison"
+sidebar_position: 17
+title: "17 Bảng đối chiếu thông số dòng PLC LX3V / LX5V / LX5S"
+sidebar_label: "17 LX3V/5V/5S Comparison"
+brand: "wecon"
+tags: ["wecon", "lx5v", "lx5s", "plc-editor-2", "manual"]
+---
+
+# 17 Bảng đối chiếu thông số dòng PLC LX3V / LX5V / LX5S
+
+## Khác biệt cơ bản
+
+| Tính năng | LX5V | LX5S | LX3V |
+| :--- | :--- | :--- | :--- |
+| Chế độ chạy | Quét vòng / Ngắt |  |  |
+| Nguồn điện | A: AC 220V; D: DC 24V |  |  |
+| Kiểu đầu ra | MT: Transistor | MT: Transistor; MR: Relay | MT: Transistor; MR: Relay |
+| Số I/O | 1212; 1412; 1616; 2416; 2424; 3624 | 0806; 1208; 1212; 1412;<br/>1616; 2416; 2424; 3624 | 0806; 1208; 1212; 1412;<br/>1616; 2416; 2424; 3624 |
+| Ngôn ngữ lập trình | Ladder (Sơ đồ thang) |  |  |
+| Thời gian thực thi | Lệnh cơ bản: 0,01–0,03 µs | Lệnh cơ bản: 0,03–0,08 µs | Lệnh cơ bản: 0,06 µs / Lệnh ứng dụng: 1–10 µs |
+| Dung lượng chương trình | 512 KB |  | 16 K bước |
+| Xung tốc độ cao | `<=` 1412MT: 4 × 200 KHz;<br/>`>=` 1616MT: 8 × 200 KHz | MT/MR2H: 2 × 200 KHz;<br/>MT4H: 4 × 200 KHz | MT/2H: 2 × 100 KHz hoặc 4H: 4 × 100 KHz, đơn: 200 KHz |
+| Ngắt bộ đếm tốc độ cao | 100 kênh |  | 21 kênh |
+| Ngắt bộ định thời | 100 kênh, hỗ trợ ngắt 0,1 ms |  | 95 kênh |
+| Ngắt X | X0–X7 cạnh lên & xuống | X0–X5 cạnh lên & xuống | X0–X5 cạnh lên & xuống |
+| Bộ đếm tốc độ cao 1 pha | `<=` 1412: 4 × 150 KHz<br/>`>=` 1616: 8 × 150 KHz | `<=` 1412: 2 × 150 KHz; 4 × 10 KHz<br/>`>=` 1616: 6 × 150 KHz | Phần cứng (2 kênh đầu): 2 × 200 KHz;<br/>Phần mềm (2 kênh đầu): 2 × 100 KHz;<br/>Phần mềm (4 kênh cuối): 4 × 10 KHz |
+| Bộ đếm tốc độ cao pha AB | `<=` 1412: 4 × 100 KHz<br/>`>=` 1616: 8 × 100 KHz | `<=` 1412: 1 × 100 KHz + 2 × 10 KHz<br/>`>=` 1616: 3 × 100 KHz | Phần cứng (2 kênh đầu): 2 × 100 KHz;<br/>Phần mềm (2 kênh đầu): 2 × 50 KHz;<br/>Phần mềm (4 kênh cuối): 4 × 5 KHz |
+| Loại bộ nhớ | FLASH |  |  |
+| Truyền thông nối tiếp | COM1: RS422, RS485; COM2: RS485 | 1208 trở xuống: COM1: RS422; COM2: RS485;<br/>1212 trở lên: COM1: RS422, RS485; COM2: RS485 | 1208 trở xuống: COM1: RS422; COM2: RS485;<br/>1212 trở lên: COM1: RS422, RS485; COM2: RS485 |
+| Hỗ trợ board BD | Có | Có | Có |
+| Board BD truyền thông | Hỗ trợ LX5V-2RS485-BD và LX5V-ETH-BD |  | Hỗ trợ RS485 BD; LX3Vp hỗ trợ board BD Ethernet |
+| Module mở rộng | Có (1212 trở lên) |  | Có (1212 trở lên) |
+| Electronic CAM | Có (2 bảng chuyển mạch) | Có – MT (2 bảng chuyển mạch) | Không hỗ trợ |
+| S-type CAM | Có | Có – MT | Không hỗ trợ |
+| PLClink | Có | Có | Không hỗ trợ |
+| Nội suy tuyến tính | Có | Có – MT | Không hỗ trợ |
+| Nội suy hình tròn | Có | Có – MT | Không hỗ trợ |
+| Chương trình con | Có | Có | Không hỗ trợ |
+
+---
+
+## Khác biệt phần mềm giữa LX5S và LX5V
+
+### Cấu hình bộ đếm tốc độ cao
+
+**LX5V:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/image-20220614151005-1.png?rev=1.1)
+
+**LX5S:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_16762524911554.png?rev=1.1)
+
+:::tip[Điểm chính]
+Để biết thêm thông tin chi tiết, vui lòng tham khảo catalog sản phẩm của từng dòng.
+:::
+
+---
+
+## Tính năng LX3V có nhưng LX5V không có
+
+### Module BD
+
+- LX5V **không** hỗ trợ LX3V-2RS485-BD.
+- LX5V **không** hỗ trợ LX3V-ETH-BD.
+
+### Địa chỉ mở rộng module BD analog
+
+Cung cấp chức năng thay đổi thông số module analog BD (ví dụ: lọc tín hiệu). Chi tiết xem:
+
+1. Dòng LX3: **5-9 System-special address** – Wecon (we-con.com.cn)
+2. Dòng LX5: **15 Appendix** – Wecon (we-con.com.cn)
+
+### PLDID
+
+Chức năng nhãn chương trình (Program Label): khi nhãn chương trình khớp với nhãn PLC, thì ladder diagram có thể upload/download. Xóa bộ nhớ **không** xóa nhãn này. Chủ yếu dùng để hạn chế ladder diagram sử dụng trên PLC cụ thể.
+
+### Lệnh chỉ có trên LX3V
+
+| STT | Lệnh | Mô tả |
+| :--- | :--- | :--- |
+| 1 | NOP | Lệnh rỗng (null instruction) |
+| 2 | TRAN | Bắt đầu chuyển trạng thái SFC |
+| 3 | FEND | Kết thúc chương trình chính |
+| 4 | IRET | Trở về từ ngắt |
+| 5 | SRET | Trở về từ chương trình con |
+| 6 | SPD | Đo tốc độ xung |
+| 7 | DRVI2 | Định vị tương đối (phiên bản 2) |
+| 8 | PTO/DPTO | Lệnh xung hình thang |
+| 9 | DABS | Giá trị tuyệt đối double |
+| 10 | RSLIST | Danh sách RS |
+| 11 | CPAVL | Cấu hình board BD truyền thông |
+
+### Thanh ghi đặc biệt không hỗ trợ (M8000, D8000)
+
+#### Liên quan đến đồng hồ thời gian thực
+
+Các thanh ghi đồng hồ sau đây **không được** LX5V hỗ trợ:
+
+| Địa chỉ | Mô tả |
+| :--- | :--- |
+| M8014 | Xung dao động chu kỳ 1 phút |
+| M8015 | Dừng và đặt trước đồng hồ |
+| M8016 | Dừng thời gian để đọc hiển thị |
+| M8017 | Hiệu chỉnh ±30 giây |
+| M8018 | Cài đặt và kiểm tra |
+| M8019 | Lỗi đồng hồ thời gian thực (RTC) |
+
+#### Chức năng đếm vòng bộ đếm tốc độ cao
+
+| Địa chỉ | Mô tả |
+| :--- | :--- |
+| M8099 | Bắt đầu đếm vòng bộ đếm tốc độ cao |
+| M8099 | Cấu hình đếm vòng |
+
+#### Chức năng bắt xung X0–X5
+
+| Địa chỉ | Mô tả |
+| :--- | :--- |
+| M8170 | Bắt xung X000 |
+| M8171 | Bắt xung X001 |
+| M8172 | Bắt xung X002 |
+| M8173 | Bắt xung X003 |
+| M8174 | Bắt xung X004 |
+| M8175 | Bắt xung X005 |
+
+### Mô phỏng offline
+
+Hiện tại chỉ **PLC Editor** (dành cho dòng LX3) hỗ trợ mô phỏng offline. **PLC Editor2** (dành cho LX5 và LX6) chưa hỗ trợ chức năng này.
+
+---
+
+## Các tính năng không tương thích giữa LX3V và LX5V
+
+:::note[Lưu ý kỹ thuật]
+Các mục không tương thích dưới đây **có thể được chuyển đổi tự động trong tương lai**.
+:::
+
+### Thanh ghi chung
+
+| Thanh ghi | LX3V | LX5V | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| Đầu vào | X0–X377 | X0–X1777 |  |
+| Đầu ra | Y0–Y377 | Y0–Y1777 |  |
+| Phụ trợ | M0–M3071 | M0–M7999 |  |
+| Trạng thái | S0–S999 | S0–S4095 |  |
+| Timer | T0–T255 | T0–T511 |  |
+| Counter | C0–C199 | C0–C255 |  |
+| Counter double word | C200–C219 | LC0–LC99 | Không lưu khi mất điện |
+| Counter double word | C220–C234 | LC100–LC255 | Lưu khi mất điện |
+| Bộ đếm tốc độ cao | C235–C255 | HSC0–HSC7 | Xem chức năng đầu vào tốc độ cao |
+| Thanh ghi dữ liệu | D0–D7999 | D0–D7999 (R0–R29999) |  |
+| Con trỏ P | P0–P127 | P0–P4095 |  |
+| Lệnh I | I0–I8xx | Không có |  |
+| Hằng số | K, H, E | K, H, E |  |
+
+**Phần không tương thích:**
+
+1. T250–T255 của LX3V là timer 100 ms, trong khi T250–T255 của LX5V là timer 10 ms.
+
+2. C200–C234 của LX3V là counter double word, LX5V chuyển thành counter đơn word và bổ sung LC0–LC255 làm counter double word.
+
+3. Bộ đếm tốc độ cao C235–C255 của LX3V không còn được dùng trong LX5V. LX5V cấu hình loại bộ đếm qua bảng cấu hình và chọn HSC0–HSC7 theo kênh.
+
+4. Lệnh CJ dùng con trỏ P63 để nhảy thẳng đến lệnh END trong LX3V, nhưng P63 của LX5V là nhãn thông thường.
+
+5. Con trỏ I đã bị bỏ trong LX5V; xem mục chế độ lập trình để biết chi tiết.
+
+### Phương pháp lập trình
+
+#### Chương trình con (Subroutine)
+
+:::tip[Điểm chính]
+Chi tiết xem **Chương 1.4 – Subroutine Branch** trong Tài liệu Lập trình LX5V.
+:::
+
+**Sử dụng chương trình con trên LX3V:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652684087594-147.png?rev=1.1)
+
+**Sử dụng chương trình con trên LX5V:**
+
+Thêm chương trình con mới: **Quản lý dự án → Subroutine → Chuột phải → New**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652684473552-267.png?rev=1.1)
+
+Chương trình con có thể được gọi trực tiếp trong chương trình chính bằng tên của nó.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652684829740-769.png?rev=1.1)
+
+#### Ngắt (Interrupt)
+
+:::tip[Điểm chính]
+Chi tiết xem **Chương 1.4 – Branch** trong Tài liệu Lập trình LX5V.
+:::
+
+**Ngắt LX3V:**
+
+Chương trình ngắt nằm sau lệnh FEND và trả về bằng IRET. Loại ngắt được phân biệt qua số con trỏ I. (Xem lệnh EI/DI trong LX3V)
+
+Chương trình ngắt 1 ms của LX3V:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652685542135-419.png?rev=1.1)
+
+**Ngắt LX5V:**
+
+Thêm ngắt mới: **Quản lý dự án → Program → Interrupt → New**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652685665041-340.png?rev=1.1)
+
+Cấu hình ngắt: chọn chế độ ngắt
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652685809566-630.png?rev=1.1)
+
+#### Các lệnh có sự khác biệt
+
+**Lệnh OUT – Counter double word**
+
+- LX3V: `OUT C200 KXXX`
+- LX5V: `OUT LC0 KXXX`
+
+C200–C219 của LX3V được chuyển thành LC0–LC19 của LX5V (không lưu khi mất điện).
+
+`OUT C220–C234` của LX3V được chuyển thành `OUT LC100–LC114` của LX5V (lưu khi mất điện).
+
+**Lệnh CALL**
+
+- LX3V: `OUT C200 PXXX`
+- LX5V: `OUT LC0 <tên_chương_trình_con>` (xem tài liệu lập trình LX5V)
+
+**Lệnh CJ**
+
+- LX5V **không** hỗ trợ `CJ P63` để nhảy thẳng đến lệnh END.
+- LX5V **không** hỗ trợ lệnh CJ nhảy vào trong chương trình con hoặc ngắt.
+
+**Lệnh DI, EI**
+
+Với LX3V, không cần kết nối tiếp điểm trước lệnh DI:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652687225743-267.png?rev=1.1)
+
+Với LX5V, **bắt buộc** phải kết nối tiếp điểm trước lệnh DI:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652687930224-987.png?rev=1.1)
+
+**Lệnh DHSCS**
+
+- LX3V: gọi ngắt bằng `IXX`
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652688357931-327.png?rev=1.1)
+
+- LX5V: gọi ngắt bằng **tên chương trình ngắt**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652688536392-339.png?rev=1.1)
+
+**Lệnh CPAVL**
+
+- CPAVL dùng để cấu hình board BD truyền thông trong LX3V. LX5V hiện **không** hỗ trợ.
+- CPAVL dùng để chuyển bảng electronic cam trong LX3V. LX5V dùng lệnh **ECAMCUT** (xem Chương 9.1 Tài liệu Lập trình LX5V).
+
+**Lệnh TRH**
+
+- LX3V: tham số đầu vào là số thực (floating point).
+- LX5V: tham số đầu vào là số nguyên (integer).
+
+**Lệnh ASC**
+
+- LX3V: chuỗi nhập **không** cần dấu nháy kép.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652689598958-799.png?rev=1.1)
+
+- LX5V: chuỗi nhập **bắt buộc** phải có dấu nháy kép.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652689626279-240.png?rev=1.1)
+
+---
+
+## Chức năng đầu vào tốc độ cao
+
+### Sử dụng trên LX3V
+
+Tra cứu bộ đếm tốc độ cao cần dùng theo bảng sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652689864332-317.png?rev=1.1)
+
+Thông qua các thanh ghi đặc biệt, cấu hình các chức năng như nhân tần số và hướng đếm.
+
+Dùng lệnh OUT để bắt đầu đếm bộ đếm tốc độ cao:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652690126303-800.png?rev=1.1)
+
+### Sử dụng trên LX5V
+
+Chọn thanh ghi HSC theo kênh:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652692297496-626.png?rev=1.1)
+
+Cấu hình chế độ bộ đếm tốc độ cao qua bảng cấu hình trên máy tính:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652692281566-353.png?rev=1.1)
+
+Dùng lệnh OUT để bắt đầu đếm:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/17%20LX3V5V5S%20Comparison/WebHome/1652692388207-617.png?rev=1.1)
+
+### Điểm khác biệt giữa LX5V và LX3V
+
+- LX3V cập nhật giá trị đếm khi lệnh OUT được thực thi, bị ảnh hưởng bởi chu kỳ quét.
+- LX5V cập nhật trong ngắt 100 µs, **không** bị ảnh hưởng bởi chu kỳ quét; cung cấp lệnh REF để làm mới giá trị đếm ngay lập tức.
+- Bộ đếm tốc độ cao 1 pha của LX5V hỗ trợ chức năng lọc, có thể cấu hình 0–17 µs.
+- LX5V cập nhật tần số đầu vào vào thanh ghi đặc biệt (SD) mỗi 100 µs.
+
+---
+
+## Chức năng đầu ra tốc độ cao
+
+:::tip[Điểm chính]
+Các lệnh xung tốc độ cao có cùng cú pháp sử dụng trên cả LX3V và LX5V.
+:::
+
+| Lệnh | LX3V | LX5V |
+| :--- | :--- | :--- |
+| DRVI | Có | Có |
+| DRVA | Có | Có |
+| PLSR | Có | Có |
+| PLSV | Có | Có |
+| PLSY | Có | Có |
+| DVIT | Có | Có |
+| ZRN | Có | Có |
+| PLSR2 | Có | Có |
+
+**Điểm khác biệt của lệnh xung tốc độ cao:**
+
+Lệnh PLSR2 có địa chỉ tham số khác nhau giữa hai dòng.
+
+**Thay đổi thiết bị đặc biệt:**
+
+1. LX3V dùng chung nhiều thiết bị xung tốc độ cao cho nhiều trục, trong khi LX5V tách riêng từng trục. Vì vậy khi chuyển đổi chương trình, cần gán địa chỉ đặc biệt cho từng trục. Ví dụ: D8148 của LX3V là thời gian tăng/giảm tốc cho 4 trục Y0–Y3; trên LX5V cần đặt riêng SD902/SD962 (Y0), SD1022/SD1082 (Y1), SD1142/SD1202 (Y2), SD1262/SD1322 (Y3) bằng giá trị của D8148.
+
+2. So sánh thiết bị bit:
+
+| LX3V | Mô tả | LX5V | Mô tả |
+| :--- | :--- | :--- | :--- |
+| M8145 | Dừng xung ra Y000 | SM898 | Dừng xung ra Y000 |
+| M8146 | Dừng xung ra Y001 | SM958 | Dừng xung ra Y001 |
+| M8152 | Dừng xung ra Y002 | SM1018 | Dừng xung ra Y002 |
+| M8153 | Dừng xung ra Y003 | SM1078 | Dừng xung ra Y003 |
+| M8147 | Giám sát xung ra Y000 | SM880 | Giám sát xung ra Y000 |
+| M8148 | Giám sát xung ra Y001 | SM940 | Giám sát xung ra Y001 |
+| M8149 | Giám sát xung ra Y002 | SM1000 | Giám sát xung ra Y002 |
+| M8150 | Giám sát xung ra Y003 | SM1060 | Giám sát xung ra Y003 |
+| M8029 | Hoàn thành lệnh (PLSR...) Y0–Y3 | SM882 | Hoàn thành gửi xung Y0 |
+| M8029 | Hoàn thành lệnh (PLSR...) Y0–Y3 | SM942 | Hoàn thành gửi xung Y1 |
+| M8029 | Hoàn thành lệnh (PLSR...) Y0–Y3 | SM1002 | Hoàn thành gửi xung Y2 |
+| M8029 | Hoàn thành lệnh (PLSR...) Y0–Y3 | SM1062 | Hoàn thành gửi xung Y3 |
+| M8134 | Bit điều khiển chu vi Y0 | SM897 | Bit điều khiển chu vi Y0 |
+| M8135 | Bit điều khiển chu vi Y1 | SM957 | Bit điều khiển chu vi Y1 |
+| M8136 | Bit điều khiển chu vi Y2 | SM1017 | Bit điều khiển chu vi Y2 |
+| M8137 | Bit điều khiển chu vi Y3 | SM1077 | Bit điều khiển chu vi Y3 |
+
+3. So sánh thiết bị word:
+
+| LX3V | Mô tả | LX5V | Mô tả |
+| :--- | :--- | :--- | :--- |
+| D8104 | Thời gian tăng/giảm tốc Y0 (khi M8135 bật) | SD902/SD962 | Thời gian tăng/giảm tốc Y0 |
+| D8105 | Thời gian tăng/giảm tốc Y1 (khi M8135 bật) | SD1022/SD1082 | Thời gian tăng/giảm tốc Y1 |
+| D8106 | Thời gian tăng/giảm tốc Y2 (khi M8135 bật) | SD1142/SD1202 | Thời gian tăng/giảm tốc Y2 |
+| D8107 | Thời gian tăng/giảm tốc Y3 (khi M8135 bật) | SD1262/SD1322 | Thời gian tăng/giảm tốc Y3 |
+| D8140 | Vị trí hiện tại Y000 (thấp) | SD880 | Vị trí hiện tại Y000 (thấp) |
+| D8141 | Vị trí hiện tại Y000 (cao) | SD881 | Vị trí hiện tại Y000 (cao) |
+| D8142 | Vị trí hiện tại Y001 (thấp) | SD940 | Vị trí hiện tại Y001 (thấp) |
+| D8143 | Vị trí hiện tại Y001 (cao) | SD941 | Vị trí hiện tại Y001 (cao) |
+| D8150 | Vị trí hiện tại Y002 (thấp) | SD1000 | Vị trí hiện tại Y002 (thấp) |
+| D8151 | Vị trí hiện tại Y002 (cao) | SD1001 | Vị trí hiện tại Y002 (cao) |
+| D8152 | Vị trí hiện tại Y003 (thấp) | SD1060 | Vị trí hiện tại Y003 (thấp) |
+| D8153 | Vị trí hiện tại Y003 (cao) | SD1061 | Vị trí hiện tại Y003 (cao) |
+| D8145 | Tốc độ cẩn thận Y0–Y3 (single word) | SD900, SD901 | Tốc độ cẩn thận Y0 (double word) |
+| D8145 | Tốc độ cẩn thận Y0–Y3 (single word) | SD960, SD961 | Tốc độ cẩn thận Y1 (double word) |
+| D8145 | Tốc độ cẩn thận Y0–Y3 (single word) | SD1020, SD1021 | Tốc độ cẩn thận Y2 (double word) |
+| D8145 | Tốc độ cẩn thận Y0–Y3 (single word) | SD1080, SD1081 | Tốc độ cẩn thận Y3 (double word) |
+| D8146, D8147 | Tần số tối đa Y0–Y3 (double word) | SD898 | Tốc độ tối đa Y0 (thấp) |
+| D8146, D8147 | Tần số tối đa Y0–Y3 (double word) | SD899 | Tốc độ tối đa Y0 (cao) |
+| D8146, D8147 | Tần số tối đa Y0–Y3 (double word) | SD958 | Tốc độ tối đa Y1 (thấp) |
+| D8146, D8147 | Tần số tối đa Y0–Y3 (double word) | SD959 | Tốc độ tối đa Y1 (cao) |
+| D8146, D8147 | Tần số tối đa Y0–Y3 (double word) | SD1018 | Tốc độ tối đa Y2 (thấp) |
+| D8146, D8147 | Tần số tối đa Y0–Y3 (double word) | SD1019 | Tốc độ tối đa Y2 (cao) |
+| D8146, D8147 | Tần số tối đa Y0–Y3 (double word) | SD1078 | Tốc độ tối đa Y3 (thấp) |
+| D8146, D8147 | Tần số tối đa Y0–Y3 (double word) | SD1079 | Tốc độ tối đa Y3 (cao) |
+| D8148 | Thời gian tăng/giảm tốc 4 trục (khi M8135 chưa bật) | SD902/SD962 | Thời gian tăng/giảm tốc Y0 |
+| D8148 | Thời gian tăng/giảm tốc 4 trục (khi M8135 chưa bật) | SD1022/SD1082 | Thời gian tăng/giảm tốc Y1 |
+| D8148 | Thời gian tăng/giảm tốc 4 trục (khi M8135 chưa bật) | SD1142/SD1202 | Thời gian tăng/giảm tốc Y2 |
+| D8148 | Thời gian tăng/giảm tốc 4 trục (khi M8135 chưa bật) | SD1262/SD1322 | Thời gian tăng/giảm tốc Y3 |
+
+4. Tính năng mới của lệnh xung tốc độ cao trên LX5V:
+
+- Hỗ trợ tần số đầu ra thấp hơn: LX3V: 10 Hz–200 KHz / LX5V: 1 Hz–200 KHz
+- Hỗ trợ dải thời gian tăng/giảm tốc rộng hơn, tách biệt tăng/giảm tốc: LX3V: 50 ms–5000 ms / LX5V: 15 ms–32000 ms
+- Hỗ trợ đặt trực tiếp tần số bắt đầu
+- Hỗ trợ thay đổi tần số xung trong khi đang chạy
+- Hỗ trợ thay đổi vị trí xung (số lượng) trong khi đang chạy
+- Hỗ trợ trễ hướng (xuất tín hiệu hướng trước, trễ, rồi mới xuất xung)
+- Hỗ trợ giới hạn dương và âm
+- Cung cấp nhiều phương thức dừng (giảm tốc rồi dừng hoặc dừng ngay)
+- Hỗ trợ đảo chiều (có thể đặt chiều thuận là mức thấp)
+
+---
+
+## Chức năng truyền thông
+
+### 1. Cấu hình tham số truyền thông
+
+Có sự khác biệt trong cài đặt thông số cổng nối tiếp, chủ yếu ở bit bắt đầu STX và ETX của giao thức tùy chỉnh. LX3V dùng B8/B9; LX5V dùng B10/B11, do LX5V bổ sung tốc độ baud 921600.
+
+### 2. Khác biệt cài đặt giao thức
+
+**Cài đặt LX3V (D8126):**
+
+| Giao thức | Giá trị D8126 |
+| :--- | :--- |
+| Lệnh RS (giao thức tùy chỉnh) | 00H |
+| Giao thức giám sát HMI (PLC protocol) | 01H |
+| MODBUS-RTU slave | 02H |
+| MODBUS-ASCII slave | 03H |
+| N:N network slave | 04H |
+| Lệnh RS (giao thức tùy chỉnh, master) | 10H |
+| MODBUS-RTU master | 20H |
+| MODBUS-ASCII master | 30H |
+| N:N network master | 40H |
+
+**Cài đặt LX5V (SD2592):**
+
+| Giá trị SD2592 | Giao thức |
+| :--- | :--- |
+| 0H | Wecon Modbus slave |
+| 2H | ModbusRTU slave |
+| 3H | ModbusASCII slave |
+| 10H | Giao thức tùy chỉnh (User-defined) |
+| 20H | ModbusRTU master |
+| 30H | ModbusASCII master |
+
+:::note[Lưu ý kỹ thuật]
+Mặc dù LX5V không có giao thức giám sát HMI như LX3V, nhưng HMI hiện tại đã tương thích với giao thức **Wecon Modbus slave** của LX5V. Giao thức này được xây dựng dựa trên ModbusRTU slave và tương thích toàn bộ nội dung ModbusRTU slave.
+:::
+
+### 3. Khác biệt thiết bị đặc biệt
+
+LX3V chỉ hỗ trợ cài đặt tham số cổng nối tiếp trong chu kỳ quét đầu tiên. Chỉ có thể chuyển chế độ cài đặt chu kỳ đầu bằng cách sửa đổi thanh ghi đặc biệt tương ứng theo bảng so sánh.
+
+### 4. Khác biệt địa chỉ slave
+
+**Địa chỉ LX5V:**
+
+| Cổng | Số lượng | Phạm vi địa chỉ | Địa chỉ Hex | Tổng vùng dự phòng |
+| :--- | :--- | :--- | :--- | :--- |
+| **Địa chỉ Word** |  |  |  |  |
+| T0–T511 | 512 WORD | 0x0000–0x01FF | 0–511 | 1536 |
+| C0–C255 | 256 WORD | 0x0600–0x06FF | 1536–1791 | 1024 |
+| LC0–LC255 | 512 WORD | 0x0A00–0x0BFF | 2560–3071 | 1024 |
+| HSC0–HSC15 | 32 WORD | 0x0E00–0x0E1F | 3584–3615 | 512 |
+| D0–D7999 | 8000 WORD | 0x1000–0x2F3F | 4096–12095 | 16384 |
+| SD0–SD4095 | 4096 WORD | 0x5000–0x5FFF | 20480–24575 | 12288 |
+| R0–R30000 | 30000 WORD | 0x8000–0xF52F | 32768–62767 | 30000 |
+| **Địa chỉ Bit** |  |  |  |  |
+| T0–T511 | 512 bit | 0x0000–0x01FF | 0–511 | 1536 |
+| C0–C255 | 256 bit | 0x0600–0x06FF | 1536–1791 | 1024 |
+| LC0–LC255 | 256 bit | 0x0A00–0x0AFF | 2560–2815 | 1024 |
+| HSC0–HSC15 | 16 bit | 0x0E00–0x0E0F | 3584–3599 | 512 |
+| M0–M8000 | 8000 bit | 0x1000–0x2F3F | 4096–12095 | 16384 |
+| SM0–SM4095 | 4096 bit | 0x5000–0x5FFF | 20480–24575 | 12288 |
+| Dự phòng |  | 0x8000–0xBFFF |  | 16383 |
+| S0–S4095 | 4096 bit | 0xC000–0xCFFF | 49152–53247 | 8192 |
+| X0–X1023 | 1024 bit | 0xE000–0xE3FF | 57344–58367 | 4096 |
+| Y0–Y1023 | 1024 bit | 0xF000–0xF3FF | 61440–62463 | 4096 |
+
+### 5. Tính năng mới của LX5V
+
+Hỗ trợ thay đổi tham số truyền thông nối tiếp trong khi PLC đang ở trạng thái RUN. Ví dụ: dùng lệnh PROTOCOL để thay đổi giao thức trong khi chạy. Mô tả lệnh cũng cung cấp phương pháp cài đặt không cần lệnh. Chi tiết xem các lệnh liên quan:
+
+- **PROTOCOL** – Cài đặt giao thức cổng nối tiếp
+- **PROTPARA** – Cài đặt tham số cổng nối tiếp
+- **STATION** – Cài đặt số trạm (station number)

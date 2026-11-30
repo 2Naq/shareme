@@ -1,0 +1,783 @@
+---
+id: "15-appendixes"
+title: "15 Phụ lục tra cứu Cờ đặc biệt SM, Thanh ghi SD & Bảng mã lỗi (Appendix)"
+sidebar_position: 15
+sidebar_label: "15 Appendix"
+brand: "wecon"
+tags: ["wecon", "lx5v", "lx5s", "plc-editor-2", "manual"]
+description: "Phụ lục tra cứu toàn bộ danh sách cờ rơ-le đặc biệt (SM), thanh ghi đặc biệt (SD), bảng mã lỗi hệ thống và thông số thiết bị PLC WECON LX5V / LX5S."
+---
+
+# Phụ lục tra cứu Cờ đặc biệt SM, Thanh ghi SD & Bảng mã lỗi (Appendix)
+
+## Phụ lục 1: Rơ-le đặc biệt (SM - Special Relay)
+
+### Thông báo lỗi (Error Message)
+
+| Địa chỉ SM | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SM0 | Thông báo lỗi mới nhất | OFF: Không có lỗi<br/>ON: Có lỗi xảy ra | R | × |
+| SM1 | Dự phòng | | | |
+| SM2 | Xóa lỗi (Error resolution) | OFF → ON: Yêu cầu xóa lỗi<br/>ON → OFF: Đã hoàn tất xóa lỗi | R/W | × |
+| SM3 | Điện áp pin quá thấp | OFF: Bình thường<br/>ON: Điện áp pin quá thấp | R | × |
+| SM4 | Chốt trạng thái điện áp pin thấp | OFF: Bình thường<br/>ON: Điện áp pin quá thấp (trạng thái chốt) | R | × |
+| SM5 | Dự phòng | | R | × |
+| SM6 | Lỗi phần cứng PLC | OFF: Không có lỗi<br/>ON: Có lỗi xảy ra | R | × |
+| SM7 | Lỗi truyền thông PLC | OFF: Không có lỗi<br/>ON: Có lỗi xảy ra | R | × |
+| SM10 | Lỗi tham số (Parameters error) | OFF: Không có lỗi<br/>ON: Có lỗi xảy ra | R | × |
+| SM11 | Lỗi vận hành / tính toán (Operation Error) | OFF: Không có lỗi<br/>ON: Có lỗi xảy ra | R | × |
+| SM14 | Chốt lỗi vận hành / tính toán | OFF: Không có lỗi<br/>ON: Có lỗi xảy ra | R | × |
+
+### Thông tin hệ thống (System Message)
+
+| Địa chỉ SM | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SM30 | Che chắn cảnh báo pin yếu | OFF: Tắt che chắn (mặc định)<br/>ON: Bật che chắn cảnh báo | R/W | × |
+| SM31 | Xóa toàn bộ thanh ghi không lưu (non-retentive) | OFF → ON: Yêu cầu xóa<br/>ON → OFF: Hoàn tất xóa | R/W | × |
+| SM32 | Xóa toàn bộ thanh ghi chốt giữ (holding/retentive) | OFF → ON: Yêu cầu xóa<br/>ON → OFF: Hoàn tất xóa | R/W | × |
+| SM33 | Giữ nguyên trạng thái tất cả thiết bị khi STOP | OFF: Tắt (mặc định)<br/>ON: Bật | R/W | × |
+| SM34 | Cưỡng bức tắt (OFF) toàn bộ ngõ ra PLC | OFF: Tắt chức năng<br/>ON: Bật chức năng (tắt toàn bộ ngõ ra) | R/W | × |
+| SM35 | Trạng thái đèn báo pin yếu BAT | OFF: Đèn BAT không kích hoạt<br/>ON: Đèn báo pin yếu BAT sáng | R/W | × |
+| SM36 đến SM49 | Dự phòng | | | |
+| SM53 đến SM99 | Dự phòng | | | |
+
+### Thông tin xung nhịp & thời gian thực (Clock Information)
+
+| Địa chỉ SM | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SM100 | Luôn ON sau khi chuyển sang RUN | | R | × |
+| SM101 | Luôn OFF sau khi chuyển sang RUN | | R | × |
+| SM102 | ON duy nhất ở chu kỳ quét đầu tiên sau khi RUN | | R | × |
+| SM103 | OFF duy nhất ở chu kỳ quét đầu tiên sau khi RUN | | R | × |
+| SM104 | Cấp nguồn qua cổng USB | Khi ON là chế độ cấp nguồn từ USB. Ở chế độ này chỉ cho phép nạp chương trình (download), cài đặt đồng hồ và cài đặt mật khẩu. | R | × |
+| SM105 đến SM106 | Dự phòng | | R | × |
+| SM107 | Dừng và đặt trước đồng hồ thời gian thực | Dừng hoạt động và dừng hiển thị đồng hồ thời gian thực | R/W | × |
+| SM108 | Dừng cập nhật hiển thị đọc đồng hồ | Đồng hồ vẫn chạy ngầm bên dưới nhưng dừng cập nhật giá trị hiển thị | R/W | × |
+| SM109 | Xung nhịp dao động chu kỳ 1 phút | Đảo trạng thái mỗi 30 giây | R | × |
+| SM110 | Xung nhịp dao động chu kỳ 1 ms | Đảo trạng thái mỗi 0.5 ms | R | × |
+| SM111 | Xung nhịp dao động chu kỳ 10 ms | Đảo trạng thái mỗi 5 ms | R | × |
+| SM112 | Xung nhịp dao động chu kỳ 100 ms | Đảo trạng thái mỗi 50 ms | R | × |
+| SM113 | Xung nhịp dao động chu kỳ 1 s | Đảo trạng thái mỗi 500 ms | R | × |
+| SM114 | Xung nhịp dao động chu kỳ `n` ms | Đảo trạng thái mỗi `(n/2)` ms, trong đó `n` được cài đặt bởi thanh ghi SD114 | R | × |
+| SM115 | Xung nhịp dao động chu kỳ `n` s | Đảo trạng thái mỗi `(n/2)` s, trong đó `n` được cài đặt bởi thanh ghi SD115 | R | × |
+| SM116 | Hiệu chỉnh đồng hồ ±30 giây | Nếu số giây hiện tại nhỏ hơn 30s thì xóa giây về 0; nếu lớn hơn 30s thì cộng thêm 1 phút và xóa giây về 0 | R/W | × |
+| SM117 đến SM119 | Dự phòng | | R | × |
+
+### Thông tin chu kỳ quét (Scan Information)
+
+| Địa chỉ SM | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SM120 | Chế độ chu kỳ quét cố định (Constant scan) | OFF: Không bật (mặc định)<br/>ON: Bật chế độ chu kỳ quét cố định | R/W | × |
+| SM121 | Điều khiển trạng thái RUN / STOP | OFF: STOP<br/>ON: RUN | R/W | × |
+| SM122 | Công tắc chức năng Watchdog chương trình | OFF: Không bật<br/>ON: Bật giám sát Watchdog (mặc định) | R/W | × |
+
+### Cờ liên quan đến tập lệnh ứng dụng (Instruction Related)
+
+| Địa chỉ SM | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SM151 | Cờ nhớ (Carry flag) | OFF: Phép toán không phát sinh số nhớ<br/>ON: Phép toán có phát sinh số nhớ | R | × |
+| SM152 | Cờ mượn (Borrow flag) | OFF: Phép toán không phát sinh số mượn<br/>ON: Phép toán có phát sinh số mượn | R | × |
+| SM153 | Cờ bằng không (Zero flag) | OFF: Kết quả khác 0<br/>ON: Kết quả bằng 0 | R | × |
+| SM160 | Chế độ hoán đổi dữ liệu lệnh `XCH` | OFF: Hoán đổi giá trị giữa toán hạng 1 và toán hạng 2<br/>ON: Hoán đổi 8-bit cao và 8-bit thấp ngay trong bản thân từng toán hạng | R/W | × |
+| SM161 | Chế độ xử lý bit (`ASC`, `ASCI`, `BCC`, `CCD`, `CRC`) | OFF: Chế độ xử lý 16-bit<br/>ON: Chế độ xử lý 8-bit | R/W | × |
+| SM165 | Chọn thứ tự sắp xếp tăng/giảm cho lệnh `SORT`/`SORT2` | OFF: Sắp xếp tăng dần (Ascending)<br/>ON: Sắp xếp giảm dần (Descending) | R/W | × |
+| SM167 | Xử lý dữ liệu HEX của lệnh bàn phím `HKY` | OFF: Phím số + Phím chức năng<br/>ON: Phím thập lục phân (Hex key) | R/W | × |
+| SM168 | Xử lý hệ thập lục phân của lệnh `SMOV` | OFF: Thực hiện chuyển đổi BIN → BCD<br/>ON: Không thực hiện chuyển đổi BIN → BCD | R/W | × |
+| SM191 | Tín hiệu chuyển đổi ký tự xuất của lệnh `BINDA` | OFF: Xuất `00H` ở cuối chuỗi<br/>ON: Giữ nguyên không thay đổi | R/W | × |
+| SM224 | Chiều truyền dữ liệu khối của lệnh `BMOV` | OFF: Truyền xuôi (từ địa chỉ thấp lên cao)<br/>ON: Truyền ngược (từ địa chỉ cao xuống thấp) | R/W | × |
+| SM226 | Chế độ thực thi lệnh `RAMP` | OFF: Chế độ thực thi lặp lại liên tục<br/>ON: Giữ nguyên giá trị đích sau khi hoàn tất | R/W | × |
+| SM227 | Chế độ xuất của lệnh `PR` | OFF: Xuất nối tiếp 8 byte (cố định 8 ký tự)<br/>ON: Xuất nối tiếp 16 byte (từ 1 đến 16 ký tự) | R/W | × |
+| SM229 | Cờ hoàn tất thực thi một số lệnh ứng dụng | OFF: Lệnh chưa thực thi hoặc đang thực thi<br/>ON: Lệnh đã thực thi hoàn tất | R/W | × |
+| SM240 | Cấm chuyển trạng thái lệnh `STL` | OFF: Hoạt động chuyển trạng thái bình thường<br/>ON: Cấm chuyển tiếp trạng thái | R/W | × |
+| SM241 | Bắt đầu chuyển trạng thái lệnh `IST` | OFF: Lệnh `IST` không thực thi<br/>ON: Bắt đầu chuyển trạng thái lệnh `IST` | R/W | × |
+| SM242 | Cờ xuất xung ngõ vào khởi động tương ứng lệnh `IST` | OFF: Chưa khởi động<br/>ON: Đã khởi động | R/W | × |
+| SM243 | Cờ kết thúc trạng thái về gốc của lệnh `IST` (do chương trình người dùng điều khiển) | OFF: Quá trình quay về gốc chưa hoàn tất<br/>ON: Quá trình quay về gốc đã hoàn tất | R/W | × |
+| SM244 | Lệnh `IST` phát hiện chuyển động tại gốc cơ khí (do chương trình người dùng điều khiển) | OFF: Chưa ở vị trí gốc cơ khí<br/>ON: Đang ở vị trí gốc cơ khí | R/W | × |
+| SM245 | Lệnh `STL`: Vô hiệu hóa xóa toàn bộ ngõ ra khi chuyển chế độ (do chương trình người dùng điều khiển) | OFF: Xóa toàn bộ ngõ ra khi chuyển đổi trạng thái<br/>ON: Không tác động xóa khi chuyển đổi trạng thái | | × |
+| SM246 | Lệnh `IST`: Báo ON khi đang có trạng thái `STL` hoạt động | OFF: Khi hiệu lực giám sát `STL` đang OFF, hoặc khi giám sát `STL` đang ON nhưng tất cả rơ-le trạng thái bước (phần tử mềm `S`) đều OFF<br/>ON: Khi giám sát `STL` đang ON và có bất kỳ rơ-le bước (`S`) nào đang ON | | × |
+| SM247 | Cho phép giám sát trạng thái `STL` | OFF: Vô hiệu hóa<br/>ON: Giám sát `STL` có hiệu lực; số hiệu các trạng thái đang hoạt động (`S0` đến `S4095`) được lưu vào các thanh ghi đặc biệt `SD240` đến `SD247` theo thứ tự từ nhỏ đến lớn | R/W | × |
+| SM248 | Tác động cảnh báo tín hiệu của lệnh `ANS` | OFF: Cảnh báo không hoạt động<br/>ON: Cảnh báo đang hoạt động | R/W | × |
+| SM249 | Hiệu lực cảnh báo tín hiệu của lệnh `ANS` | OFF: Cảnh báo vô hiệu<br/>ON: Cảnh báo có hiệu lực | R/W | × |
+| SM340 | Ngõ ra xung nhịp định thời `DUTY` 1 | Ngõ ra xung nhịp `CLKOUT` cho lệnh `DUTY` (kênh 1) | R | × |
+| SM341 | Ngõ ra xung nhịp định thời `DUTY` 2 | Ngõ ra xung nhịp `CLKOUT` cho lệnh `DUTY` (kênh 2) | R | × |
+| SM342 | Ngõ ra xung nhịp định thời `DUTY` 3 | Ngõ ra xung nhịp `CLKOUT` cho lệnh `DUTY` (kênh 3) | R | × |
+| SM343 | Ngõ ra xung nhịp định thời `DUTY` 4 | Ngõ ra xung nhịp `CLKOUT` cho lệnh `DUTY` (kênh 4) | R | × |
+| SM344 | Ngõ ra xung nhịp định thời `DUTY` 5 | Ngõ ra xung nhịp `CLKOUT` cho lệnh `DUTY` (kênh 5) | R | × |
+
+### Cấm ngắt ngoài (Interrupt Prohibited)
+
+| Địa chỉ SM | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SM352 | Cấm ngắt sườn lên `X0` | OFF: Cho phép ngắt sườn lên `X0`<br/>ON: Cấm ngắt sườn lên `X0` | R | × |
+| SM353 | Cấm ngắt sườn xuống `X0` | OFF: Cho phép ngắt sườn xuống `X0`<br/>ON: Cấm ngắt sườn xuống `X0` | R | × |
+| SM354 | Cấm ngắt sườn lên `X1` | OFF: Cho phép ngắt sườn lên `X1`<br/>ON: Cấm ngắt sườn lên `X1` | R | × |
+| SM355 | Cấm ngắt sườn xuống `X1` | OFF: Cho phép ngắt sườn xuống `X1`<br/>ON: Cấm ngắt sườn xuống `X1` | R/W | × |
+| SM356 | Cấm ngắt sườn lên `X2` | OFF: Cho phép ngắt sườn lên `X2`<br/>ON: Cấm ngắt sườn lên `X2` | R/W | × |
+| SM357 | Cấm ngắt sườn xuống `X2` | OFF: Cho phép ngắt sườn xuống `X2`<br/>ON: Cấm ngắt sườn xuống `X2` | R/W | × |
+| SM358 | Cấm ngắt sườn lên `X3` | OFF: Cho phép ngắt sườn lên `X3`<br/>ON: Cấm ngắt sườn lên `X3` | R/W | × |
+| SM359 | Cấm ngắt sườn xuống `X3` | OFF: Cho phép ngắt sườn xuống `X3`<br/>ON: Cấm ngắt sườn xuống `X3` | R/W | × |
+| SM360 | Cấm ngắt sườn lên `X4` | OFF: Cho phép ngắt sườn lên `X4`<br/>ON: Cấm ngắt sườn lên `X4` | R/W | × |
+| SM361 | Cấm ngắt sườn xuống `X4` | OFF: Cho phép ngắt sườn xuống `X4`<br/>ON: Cấm ngắt sườn xuống `X4` | R/W | × |
+| SM362 | Cấm ngắt sườn lên `X5` | OFF: Cho phép ngắt sườn lên `X5`<br/>ON: Cấm ngắt sườn lên `X5` | R/W | × |
+| SM363 | Cấm ngắt sườn xuống `X5` | OFF: Cho phép ngắt sườn xuống `X5`<br/>ON: Cấm ngắt sườn xuống `X5` | R/W | × |
+| SM364 | Cấm ngắt sườn lên `X6` | OFF: Cho phép ngắt sườn lên `X6`<br/>ON: Cấm ngắt sườn lên `X6` | R/W | × |
+| SM365 | Cấm ngắt sườn xuống `X6` | OFF: Cho phép ngắt sườn xuống `X6`<br/>ON: Cấm ngắt sườn xuống `X6` | R/W | × |
+| SM366 | Cấm ngắt sườn lên `X7` | OFF: Cho phép ngắt sườn lên `X7`<br/>ON: Cấm ngắt sườn lên `X7` | R/W | × |
+| SM367 | Cấm ngắt sườn xuống `X7` | OFF: Cho phép ngắt sườn xuống `X7`<br/>ON: Cấm ngắt sườn xuống `X7` | R/W | × |
+
+### Ngõ vào và ngõ ra tốc độ cao (High-Speed Input and Output)
+
+| Địa chỉ SM | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SM400 | Trạng thái tiếp điểm HSC0 | OFF: Giá trị đếm chưa đạt giá trị đặt<br/>ON: Giá trị đếm đã đạt giá trị đặt | R | × |
+| SM401 | Chiều chuyển động của HSC0 | OFF: Chiều thuận<br/>ON: Chiều nghịch | R | × |
+| SM405 | Chiều đếm của HSC0 | OFF: Đếm tiến (Count up)<br/>ON: Đếm lùi (Count down) | R/W | × |
+| SM406 đến SM429 | Dự phòng | | | |
+| SM430 | Trạng thái tiếp điểm HSC1 | OFF: Giá trị đếm chưa đạt giá trị đặt<br/>ON: Giá trị đếm đã đạt giá trị đặt | R | × |
+| SM431 | Chiều chuyển động của HSC1 | OFF: Chiều thuận<br/>ON: Chiều nghịch | R | × |
+| SM435 | Chiều đếm của HSC1 | OFF: Đếm tiến (Count up)<br/>ON: Đếm lùi (Count down) | R/W | × |
+| SM436 đến SM459 | Dự phòng | | | |
+| SM460 | Trạng thái tiếp điểm HSC2 | OFF: Giá trị đếm chưa đạt giá trị đặt<br/>ON: Giá trị đếm đã đạt giá trị đặt | R | × |
+| SM461 | Chiều chuyển động của HSC2 | OFF: Chiều thuận<br/>ON: Chiều nghịch | R | × |
+| SM465 | Chiều đếm của HSC2 | OFF: Đếm tiến (Count up)<br/>ON: Đếm lùi (Count down) | R/W | × |
+| SM466 đến SM489 | Dự phòng | | | |
+| SM490 | Trạng thái tiếp điểm HSC3 | OFF: Giá trị đếm chưa đạt giá trị đặt<br/>ON: Giá trị đếm đã đạt giá trị đặt | R | × |
+| SM491 | Chiều chuyển động của HSC3 | OFF: Chiều thuận<br/>ON: Chiều nghịch | R | × |
+| SM495 | Chiều đếm của HSC3 | OFF: Đếm tiến (Count up)<br/>ON: Đếm lùi (Count down) | R/W | × |
+| SM496 đến SM519 | Dự phòng | | | |
+| SM520 | Trạng thái tiếp điểm HSC4 | OFF: Giá trị đếm chưa đạt giá trị đặt<br/>ON: Giá trị đếm đã đạt giá trị đặt | R | × |
+| SM521 | Chiều chuyển động của HSC4 | OFF: Chiều thuận<br/>ON: Chiều nghịch | R | × |
+| SM525 | Chiều đếm của HSC4 | OFF: Đếm tiến (Count up)<br/>ON: Đếm lùi (Count down) | R/W | × |
+| SM526 đến SM549 | Dự phòng | | | |
+| SM550 | Trạng thái tiếp điểm HSC5 | OFF: Giá trị đếm chưa đạt giá trị đặt<br/>ON: Giá trị đếm đã đạt giá trị đặt | R | × |
+| SM551 | Chiều chuyển động của HSC5 | OFF: Chiều thuận<br/>ON: Chiều nghịch | R | × |
+| SM555 | Chiều đếm của HSC5 | OFF: Đếm tiến (Count up)<br/>ON: Đếm lùi (Count down) | R/W | × |
+| SM556 đến SM579 | Dự phòng | | | |
+| SM580 | Trạng thái tiếp điểm HSC6 | OFF: Giá trị đếm chưa đạt giá trị đặt<br/>ON: Giá trị đếm đã đạt giá trị đặt | R | × |
+| SM581 | Chiều chuyển động của HSC6 | OFF: Chiều thuận<br/>ON: Chiều nghịch | R | × |
+| SM585 | Chiều đếm của HSC6 | OFF: Đếm tiến (Count up)<br/>ON: Đếm lùi (Count down) | R/W | × |
+| SM586 đến SM609 | Dự phòng | | | |
+| SM610 | Trạng thái tiếp điểm HSC7 | OFF: Giá trị đếm chưa đạt giá trị đặt<br/>ON: Giá trị đếm đã đạt giá trị đặt | R | × |
+| SM611 | Chiều chuyển động của HSC7 | OFF: Chiều thuận<br/>ON: Chiều nghịch | R | × |
+| SM615 | Chiều đếm của HSC7 | OFF: Đếm tiến (Count up)<br/>ON: Đếm lùi (Count down) | R/W | × |
+| SM616 đến SM639 | Dự phòng | | | |
+
+### Ngõ ra phát xung (Trục định vị - Positioning Axis)
+
+| Địa chỉ SM | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SM880 | CH1 Đang phát xung | OFF: Chưa bắt đầu phát xung hoặc đã hoàn tất<br/>ON: Đang phát xung | R/W | × |
+| SM881 | CH1 Lỗi phát xung | OFF: Bình thường<br/>ON: Có lỗi | R/W | × |
+| SM882 | CH1 Hoàn tất / dừng phát xung | OFF: Đang bắt đầu hoặc đang phát xung<br/>ON: Quá trình phát xung đã hoàn tất | R/W | × |
+| SM883 | CH1 Giới hạn hành trình thuận | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều thuận | R/W | × |
+| SM884 | CH1 Giới hạn hành trình nghịch | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều nghịch | R/W | × |
+| SM885 | CH1 Cài đặt chiều quay | OFF: Giá trị bộ đếm xung tăng khi quay thuận<br/>ON: Giá trị bộ đếm xung tăng khi quay nghịch | R/W | × |
+| SM886 | CH1 Cho phép lệnh về gốc (Origin return) | OFF: Vô hiệu hóa chức năng về gốc (không thể dùng lệnh về gốc)<br/>ON: Bật chức năng về gốc, cho phép sử dụng lệnh về gốc bình thường (mặc định) | R/W | × |
+| SM887 | CH1 Chiều quay về gốc | Dự phòng | R/W | × |
+| SM888 | Dự phòng | | R/W | × |
+| SM889 | Dự phòng | | R/W | × |
+| SM890 | Dự phòng | | R/W | × |
+| SM891 | Dự phòng | | R/W | × |
+| SM892 | CH1 Kích hoạt tín hiệu khởi động ngoài | OFF: Nhận tín hiệu ngoài khi mức không tích cực<br/>ON: Nhận tín hiệu ngoài khi mức tích cực | R/W | × |
+| SM893 | CH1 Logic tín hiệu ngoài | OFF: Chưa nhận được tín hiệu ngoài<br/>ON: Đã nhận tín hiệu ngoài | R/W | × |
+| SM894 | CH1 Cho phép tín hiệu ngắt định vị | OFF: Tắt tín hiệu ngắt, không thể sử dụng lệnh `DVIT`<br/>ON: Bật tín hiệu ngắt (mặc định) | R/W | × |
+| SM895 | CH1 Logic tín hiệu ngắt | OFF: Chưa nhận được tín hiệu ngắt<br/>ON: Đã nhận tín hiệu ngắt | R/W | × |
+| SM896 | CH1 Bật tín hiệu giới hạn ngoài | Tín hiệu giới hạn ngoài CH1 bật | R/W | |
+| SM897 | CH1 Chế độ PWM | OFF: Chế độ xuất xung 16-bit<br/>ON: Chế độ tỷ lệ phần nghìn (1000 ratio mode) | R/W | × |
+| SM898 | CH1 Dừng khẩn cấp ngay lập tức | OFF: Không thực hiện thao tác<br/>ON: Dừng phát xung ngay lập tức không qua tăng/giảm tốc | R/W | × |
+| SM899 | CH1 Chế độ không chờ chu kỳ quét | OFF: Chế độ thông thường, dừng sau khi phát xong (mặc định)<br/>ON: Dừng hoặc giảm tốc ngay lập tức | R/W | × |
+| SM900 | CH1 Cài đặt tốc độ khởi động | OFF: Sử dụng gia tốc/giảm tốc nội tại của lệnh<br/>ON: Sử dụng gia tốc/giảm tốc cài đặt riêng | R/W | × |
+| SM940 | CH2 Đang phát xung | OFF: Chưa bắt đầu phát xung hoặc đã hoàn tất<br/>ON: Đang phát xung | R/W | × |
+| SM941 | CH2 Lỗi phát xung | OFF: Bình thường<br/>ON: Có lỗi | R/W | × |
+| SM942 | CH2 Hoàn tất / dừng phát xung | OFF: Đang bắt đầu hoặc đang phát xung<br/>ON: Quá trình phát xung đã hoàn tất | R/W | × |
+| SM943 | CH2 Giới hạn hành trình thuận | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều thuận | R/W | × |
+| SM944 | CH2 Giới hạn hành trình nghịch | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều nghịch | R/W | × |
+| SM945 | CH2 Cài đặt chiều quay | OFF: Giá trị bộ đếm xung tăng khi quay thuận<br/>ON: Giá trị bộ đếm xung tăng khi quay nghịch | R/W | × |
+| SM946 | CH2 Cho phép lệnh về gốc | OFF: Vô hiệu hóa chức năng về gốc (không thể dùng lệnh về gốc)<br/>ON: Bật chức năng về gốc, cho phép sử dụng lệnh về gốc bình thường (mặc định) | R/W | × |
+| SM947 | CH2 Chiều quay về gốc | Dự phòng | R/W | × |
+| SM948 | Dự phòng | | | |
+| SM949 | Dự phòng | | | |
+| SM950 | Dự phòng | | | |
+| SM951 | Dự phòng | | | |
+| SM952 | CH2 Kích hoạt tín hiệu khởi động ngoài | OFF: Nhận tín hiệu ngoài khi mức không tích cực<br/>ON: Nhận tín hiệu ngoài khi mức tích cực | R/W | × |
+| SM953 | CH2 Logic tín hiệu khởi động ngoài | OFF: Chưa nhận được tín hiệu ngoài<br/>ON: Đã nhận tín hiệu ngoài | R/W | × |
+| SM954 | CH2 Cho phép tín hiệu ngắt định vị | OFF: Tắt tín hiệu ngắt, không thể sử dụng lệnh `DVIT`<br/>ON: Bật tín hiệu ngắt (mặc định) | R/W | × |
+| SM955 | CH2 Logic tín hiệu ngõ vào ngắt | OFF: Chưa nhận được tín hiệu ngắt<br/>ON: Đã nhận tín hiệu ngắt | R/W | × |
+| SM956 | CH2 Bật tín hiệu giới hạn ngoài | Tín hiệu giới hạn ngoài CH2 bật | R/W | × |
+| SM957 | CH2 Chế độ PWM | OFF: Chế độ xuất xung 16-bit<br/>ON: Chế độ tỷ lệ phần nghìn (1000 ratio mode) | R/W | × |
+| SM958 | CH2 Dừng khẩn cấp ngay lập tức | OFF: Không thực hiện thao tác<br/>ON: Dừng phát xung ngay lập tức không qua tăng/giảm tốc | R/W | × |
+| SM959 | CH2 Chế độ không chờ chu kỳ quét | OFF: Chế độ thông thường, dừng sau khi phát xong (mặc định)<br/>ON: Dừng hoặc giảm tốc ngay lập tức | R/W | × |
+| SM960 | CH2 Cài đặt tốc độ khởi động | OFF: Sử dụng gia tốc/giảm tốc nội tại của lệnh<br/>ON: Sử dụng gia tốc/giảm tốc cài đặt riêng | R/W | × |
+| SM1000 | CH3 Đang phát xung | OFF: Chưa bắt đầu phát xung hoặc đã hoàn tất<br/>ON: Đang phát xung | R/W | × |
+| SM1001 | CH3 Lỗi phát xung | OFF: Bình thường<br/>ON: Có lỗi | R/W | × |
+| SM1002 | CH3 Hoàn tất / dừng phát xung | OFF: Đang bắt đầu hoặc đang phát xung<br/>ON: Quá trình phát xung đã hoàn tất | R/W | × |
+| SM1003 | CH3 Giới hạn hành trình thuận | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều thuận | R/W | × |
+| SM1004 | CH3 Giới hạn hành trình nghịch | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều nghịch | R/W | × |
+| SM1005 | CH3 Cài đặt chiều quay | OFF: Giá trị bộ đếm xung tăng khi quay thuận<br/>ON: Giá trị bộ đếm xung tăng khi quay nghịch | R/W | × |
+| SM1006 | CH3 Cho phép lệnh về gốc | OFF: Vô hiệu hóa chức năng về gốc (không thể dùng lệnh về gốc)<br/>ON: Bật chức năng về gốc, cho phép sử dụng lệnh về gốc bình thường (mặc định) | R/W | × |
+| SM1007 | CH3 Chiều quay về gốc | Dự phòng | R/W | × |
+| SM1008 | Dự phòng | | | |
+| SM1009 | Dự phòng | | | |
+| SM1010 | Dự phòng | | | |
+| SM1011 | Dự phòng | | | |
+| SM1012 | CH3 Kích hoạt tín hiệu khởi động ngoài | OFF: Nhận tín hiệu ngoài khi mức không tích cực<br/>ON: Nhận tín hiệu ngoài khi mức tích cực | R/W | × |
+| SM1013 | CH3 Logic tín hiệu khởi động ngoài | OFF: Chưa nhận được tín hiệu ngoài<br/>ON: Đã nhận tín hiệu ngoài | R/W | × |
+| SM1014 | CH3 Cho phép tín hiệu ngắt định vị | OFF: Tắt tín hiệu ngắt, không thể sử dụng lệnh `DVIT`<br/>ON: Bật tín hiệu ngắt (mặc định) | R/W | × |
+| SM1015 | CH3 Logic tín hiệu ngõ vào ngắt | OFF: Chưa nhận được tín hiệu ngắt<br/>ON: Đã nhận tín hiệu ngắt | R/W | × |
+| SM1016 | CH3 Bật tín hiệu giới hạn ngoài | Tín hiệu giới hạn ngoài CH3 bật | R/W | × |
+| SM1017 | CH3 Chế độ PWM | OFF: Chế độ xuất xung 16-bit<br/>ON: Chế độ tỷ lệ phần nghìn (1000 ratio mode) | R/W | × |
+| SM1018 | CH3 Dừng khẩn cấp ngay lập tức | OFF: Không thực hiện thao tác<br/>ON: Dừng phát xung ngay lập tức không qua tăng/giảm tốc | R/W | × |
+| SM1019 | CH3 Chế độ không chờ chu kỳ quét | OFF: Chế độ thông thường, dừng sau khi phát xong (mặc định)<br/>ON: Dừng hoặc giảm tốc ngay lập tức | R/W | × |
+| SM1020 | CH3 Cài đặt tốc độ khởi động | OFF: Sử dụng gia tốc/giảm tốc nội tại của lệnh<br/>ON: Sử dụng gia tốc/giảm tốc cài đặt riêng | R/W | × |
+| SM1060 | CH4 Đang phát xung | OFF: Chưa bắt đầu phát xung hoặc đã hoàn tất<br/>ON: Đang phát xung | R/W | × |
+| SM1061 | CH4 Lỗi phát xung | OFF: Bình thường<br/>ON: Có lỗi | R/W | × |
+| SM1062 | CH4 Hoàn tất / dừng phát xung | OFF: Đang bắt đầu hoặc đang phát xung<br/>ON: Quá trình phát xung đã hoàn tất | R/W | × |
+| SM1063 | CH4 Giới hạn hành trình thuận | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều thuận | R/W | × |
+| SM1064 | CH4 Giới hạn hành trình nghịch | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều nghịch | R/W | × |
+| SM1065 | CH4 Cài đặt chiều quay | OFF: Giá trị bộ đếm xung tăng khi quay thuận<br/>ON: Giá trị bộ đếm xung tăng khi quay nghịch | R/W | × |
+| SM1066 | CH4 Cho phép lệnh về gốc | OFF: Vô hiệu hóa chức năng về gốc (không thể dùng lệnh về gốc)<br/>ON: Bật chức năng về gốc, cho phép sử dụng lệnh về gốc bình thường (mặc định) | R/W | × |
+| SM1067 | CH4 Chiều quay về gốc | Dự phòng | R/W | × |
+| SM1068 | Dự phòng | | | |
+| SM1069 | Dự phòng | | | |
+| SM1070 | Dự phòng | | | |
+| SM1071 | Dự phòng | | | |
+| SM1072 | CH4 Kích hoạt tín hiệu khởi động ngoài | OFF: Nhận tín hiệu ngoài khi mức không tích cực<br/>ON: Nhận tín hiệu ngoài khi mức tích cực | R/W | × |
+| SM1073 | CH4 Logic tín hiệu khởi động ngoài | OFF: Chưa nhận được tín hiệu ngoài<br/>ON: Đã nhận tín hiệu ngoài | R/W | × |
+| SM1074 | CH4 Cho phép tín hiệu ngắt định vị | OFF: Tắt tín hiệu ngắt, không thể sử dụng lệnh `DVIT`<br/>ON: Bật tín hiệu ngắt (mặc định) | R/W | × |
+| SM1075 | CH4 Logic tín hiệu ngõ vào ngắt | OFF: Chưa nhận được tín hiệu ngắt<br/>ON: Đã nhận tín hiệu ngắt | R/W | × |
+| SM1076 | CH4 Bật tín hiệu giới hạn ngoài | Tín hiệu giới hạn ngoài CH4 bật | | |
+| SM1077 | CH4 Chế độ PWM | OFF: Chế độ xuất xung 16-bit<br/>ON: Chế độ tỷ lệ phần nghìn (1000 ratio mode) | R/W | × |
+| SM1078 | CH4 Dừng khẩn cấp ngay lập tức | OFF: Không thực hiện thao tác<br/>ON: Dừng phát xung ngay lập tức không qua tăng/giảm tốc | R/W | × |
+| SM1079 | CH4 Chế độ không chờ chu kỳ quét | OFF: Chế độ thông thường, dừng sau khi phát xong (mặc định)<br/>ON: Dừng hoặc giảm tốc ngay lập tức | R/W | × |
+| SM1120 | CH5 Đang phát xung | OFF: Chưa bắt đầu phát xung hoặc đã hoàn tất<br/>ON: Đang phát xung | R/W | × |
+| SM1121 | CH5 Lỗi phát xung | OFF: Bình thường<br/>ON: Có lỗi | R/W | × |
+| SM1122 | CH5 Hoàn tất / dừng phát xung | OFF: Đang bắt đầu hoặc đang phát xung<br/>ON: Quá trình phát xung đã hoàn tất | R/W | × |
+| SM1123 | CH5 Giới hạn hành trình thuận | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều thuận | R/W | × |
+| SM1124 | CH5 Giới hạn hành trình nghịch | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều nghịch | R/W | × |
+| SM1125 | CH5 Cài đặt chiều quay | OFF: Giá trị bộ đếm xung tăng khi quay thuận<br/>ON: Giá trị bộ đếm xung tăng khi quay nghịch | R/W | × |
+| SM1126 | CH5 Cho phép lệnh về gốc | OFF: Vô hiệu hóa chức năng về gốc (không thể dùng lệnh về gốc)<br/>ON: Bật chức năng về gốc, cho phép sử dụng lệnh về gốc bình thường (mặc định) | R/W | × |
+| SM1127 | CH5 Chiều quay về gốc | Dự phòng | R/W | × |
+| SM1128 | Dự phòng | | | |
+| SM1129 | Dự phòng | | | |
+| SM1130 | Dự phòng | | | |
+| SM1131 | Dự phòng | | | |
+| SM1132 | CH5 Kích hoạt tín hiệu khởi động ngoài | OFF: Nhận tín hiệu ngoài khi mức không tích cực<br/>ON: Nhận tín hiệu ngoài khi mức tích cực | R/W | × |
+| SM1133 | CH5 Logic tín hiệu ngoài | OFF: Chưa nhận được tín hiệu ngoài<br/>ON: Đã nhận tín hiệu ngoài | R/W | × |
+| SM1134 | CH5 Cho phép tín hiệu ngắt định vị | OFF: Tắt tín hiệu ngắt, không thể sử dụng lệnh `DVIT`<br/>ON: Bật tín hiệu ngắt (mặc định) | R/W | × |
+| SM1135 | CH5 Logic tín hiệu ngắt | OFF: Chưa nhận được tín hiệu ngắt<br/>ON: Đã nhận tín hiệu ngắt | R/W | × |
+| SM1136 | CH5 Bật tín hiệu giới hạn ngoài | Tín hiệu giới hạn ngoài CH5 bật | R/W | × |
+| SM1137 | CH5 Chế độ PWM | OFF: Chế độ xuất xung 16-bit<br/>ON: Chế độ tỷ lệ phần nghìn (1000 ratio mode) | R/W | × |
+| SM1138 | CH5 Dừng khẩn cấp ngay lập tức | OFF: Không thực hiện thao tác<br/>ON: Dừng phát xung ngay lập tức không qua tăng/giảm tốc | R/W | × |
+| SM1139 | CH5 Chế độ không chờ chu kỳ quét | OFF: Chế độ thông thường, dừng sau khi phát xong (mặc định)<br/>ON: Dừng hoặc giảm tốc ngay lập tức | R/W | × |
+| SM1140 | CH5 Cài đặt tốc độ khởi động | OFF: Sử dụng gia tốc/giảm tốc nội tại của lệnh<br/>ON: Sử dụng gia tốc/giảm tốc cài đặt riêng | R/W | × |
+| SM1180 | CH6 Đang phát xung | OFF: Chưa bắt đầu phát xung hoặc đã hoàn tất<br/>ON: Đang phát xung | R/W | × |
+| SM1181 | CH6 Lỗi phát xung | OFF: Bình thường<br/>ON: Có lỗi | R/W | × |
+| SM1182 | CH6 Hoàn tất / dừng phát xung | OFF: Đang bắt đầu hoặc đang phát xung<br/>ON: Quá trình phát xung đã hoàn tất | R/W | × |
+| SM1183 | CH6 Giới hạn hành trình thuận | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều thuận | R/W | × |
+| SM1184 | CH6 Giới hạn hành trình nghịch | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều nghịch | R/W | × |
+| SM1185 | CH6 Cài đặt chiều quay | OFF: Giá trị bộ đếm xung tăng khi quay thuận<br/>ON: Giá trị bộ đếm xung tăng khi quay nghịch | R/W | × |
+| SM1186 | CH6 Cho phép lệnh về gốc | OFF: Vô hiệu hóa chức năng về gốc (không thể dùng lệnh về gốc)<br/>ON: Bật chức năng về gốc, cho phép sử dụng lệnh về gốc bình thường (mặc định) | R/W | × |
+| SM1187 | CH6 Chiều quay về gốc | Dự phòng | R/W | × |
+| SM1188 | Dự phòng | | | |
+| SM1189 | Dự phòng | | | |
+| SM1190 | Dự phòng | | | |
+| SM1191 | Dự phòng | | | |
+| SM1192 | CH6 Kích hoạt tín hiệu khởi động ngoài | OFF: Nhận tín hiệu ngoài khi mức không tích cực<br/>ON: Nhận tín hiệu ngoài khi mức tích cực | R/W | × |
+| SM1193 | CH6 Logic tín hiệu ngoài | OFF: Chưa nhận được tín hiệu ngoài<br/>ON: Đã nhận tín hiệu ngoài | R/W | × |
+| SM1194 | CH6 Cho phép tín hiệu ngắt định vị | OFF: Tắt tín hiệu ngắt, không thể sử dụng lệnh `DVIT`<br/>ON: Bật tín hiệu ngắt (mặc định) | R/W | × |
+| SM1195 | CH6 Logic tín hiệu ngõ vào ngắt | OFF: Chưa nhận được tín hiệu ngắt<br/>ON: Đã nhận tín hiệu ngắt | R/W | × |
+| SM1196 | CH6 Bật tín hiệu giới hạn ngoài | Tín hiệu giới hạn ngoài CH6 bật | R/W | × |
+| SM1197 | CH6 Chế độ PWM | OFF: Chế độ xuất xung 16-bit<br/>ON: Chế độ tỷ lệ phần nghìn (1000 ratio mode) | R/W | × |
+| SM1198 | CH6 Dừng khẩn cấp ngay lập tức | OFF: Không thực hiện thao tác<br/>ON: Dừng phát xung ngay lập tức không qua tăng/giảm tốc | R/W | × |
+| SM1199 | CH6 Chế độ không chờ chu kỳ quét | OFF: Chế độ thông thường, dừng sau khi phát xong (mặc định)<br/>ON: Dừng hoặc giảm tốc ngay lập tức | R/W | × |
+| SM1200 | CH6 Cài đặt tốc độ khởi động | OFF: Sử dụng gia tốc/giảm tốc nội tại của lệnh<br/>ON: Sử dụng gia tốc/giảm tốc cài đặt riêng | R/W | × |
+| SM1240 | CH7 Đang phát xung | OFF: Chưa bắt đầu phát xung hoặc đã hoàn tất<br/>ON: Đang phát xung | R/W | × |
+| SM1241 | CH7 Lỗi phát xung | OFF: Bình thường<br/>ON: Có lỗi | R/W | × |
+| SM1242 | CH7 Hoàn tất / dừng phát xung | OFF: Đang bắt đầu hoặc đang phát xung<br/>ON: Quá trình phát xung đã hoàn tất | R/W | × |
+| SM1243 | CH7 Giới hạn hành trình thuận | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều thuận | R/W | × |
+| SM1244 | CH7 Giới hạn hành trình nghịch | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều nghịch | R/W | × |
+| SM1245 | CH7 Cài đặt chiều quay | OFF: Giá trị bộ đếm xung tăng khi quay thuận<br/>ON: Giá trị bộ đếm xung tăng khi quay nghịch | R/W | × |
+| SM1246 | CH7 Cho phép lệnh về gốc | OFF: Vô hiệu hóa chức năng về gốc (không thể dùng lệnh về gốc)<br/>ON: Bật chức năng về gốc, cho phép sử dụng lệnh về gốc bình thường (mặc định) | R/W | × |
+| SM1247 | CH7 Chiều quay về gốc | Dự phòng | R/W | × |
+| SM1248 | Dự phòng | | | |
+| SM1249 | Dự phòng | | | |
+| SM1250 | Dự phòng | | | |
+| SM1251 | Dự phòng | | | |
+| SM1252 | CH7 Kích hoạt tín hiệu khởi động ngoài | OFF: Nhận tín hiệu ngoài khi mức không tích cực<br/>ON: Nhận tín hiệu ngoài khi mức tích cực | R/W | × |
+| SM1253 | CH7 Logic tín hiệu khởi động ngoài | OFF: Chưa nhận được tín hiệu ngoài<br/>ON: Đã nhận tín hiệu ngoài | R/W | × |
+| SM1254 | CH7 Cho phép tín hiệu ngắt định vị | OFF: Tắt tín hiệu ngắt, không thể sử dụng lệnh `DVIT`<br/>ON: Bật tín hiệu ngắt (mặc định) | R/W | × |
+| SM1255 | CH7 Logic tín hiệu ngõ vào ngắt | OFF: Chưa nhận được tín hiệu ngắt<br/>ON: Đã nhận tín hiệu ngắt | R/W | × |
+| SM1256 | CH7 Bật tín hiệu giới hạn ngoài | Tín hiệu giới hạn ngoài CH7 bật | R/W | × |
+| SM1257 | CH7 Chế độ PWM | OFF: Chế độ xuất xung 16-bit<br/>ON: Chế độ tỷ lệ phần nghìn (1000 ratio mode) | R/W | × |
+| SM1258 | CH7 Dừng khẩn cấp ngay lập tức | OFF: Không thực hiện thao tác<br/>ON: Dừng phát xung ngay lập tức không qua tăng/giảm tốc | R/W | × |
+| SM1259 | CH7 Chế độ không chờ chu kỳ quét | OFF: Chế độ thông thường, dừng sau khi phát xong (mặc định)<br/>ON: Dừng hoặc giảm tốc ngay lập tức | R/W | × |
+| SM1300 | CH8 Đang phát xung | OFF: Chưa bắt đầu phát xung hoặc đã hoàn tất<br/>ON: Đang phát xung | R/W | × |
+| SM1301 | CH8 Lỗi phát xung | OFF: Bình thường<br/>ON: Có lỗi | R/W | × |
+| SM1302 | CH8 Hoàn tất / dừng phát xung | OFF: Đang bắt đầu hoặc đang phát xung<br/>ON: Quá trình phát xung đã hoàn tất | R/W | × |
+| SM1303 | CH8 Giới hạn hành trình thuận | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều thuận | R/W | × |
+| SM1304 | CH8 Giới hạn hành trình nghịch | OFF: Không kích hoạt<br/>ON: Khi chức năng được bật, dừng phát xung chiều nghịch | R/W | × |
+| SM1305 | CH8 Cài đặt chiều quay | OFF: Giá trị bộ đếm xung tăng khi quay thuận<br/>ON: Giá trị bộ đếm xung tăng khi quay nghịch | R/W | × |
+| SM1306 | CH8 Cho phép lệnh về gốc | OFF: Vô hiệu hóa chức năng về gốc (không thể dùng lệnh về gốc)<br/>ON: Bật chức năng về gốc, cho phép sử dụng lệnh về gốc bình thường (mặc định) | R/W | |
+| SM1307 | CH8 Chiều quay về gốc | Dự phòng | R/W | |
+| SM1308 | Dự phòng | | R/W | |
+| SM1309 | Dự phòng | | R/W | |
+| SM1310 | Dự phòng | | R/W | |
+| SM1311 | Dự phòng | | R/W | |
+| SM1312 | CH8 Kích hoạt tín hiệu khởi động ngoài | OFF: Nhận tín hiệu ngoài khi mức không tích cực<br/>ON: Nhận tín hiệu ngoài khi mức tích cực | R/W | |
+| SM1313 | CH8 Logic tín hiệu khởi động ngoài | OFF: Chưa nhận được tín hiệu ngoài<br/>ON: Đã nhận tín hiệu ngoài | R/W | |
+| SM1314 | CH8 Cho phép tín hiệu ngắt định vị | OFF: Tắt tín hiệu ngắt, không thể sử dụng lệnh `DVIT`<br/>ON: Bật tín hiệu ngắt (mặc định) | R/W | |
+| SM1315 | CH8 Logic tín hiệu ngõ vào ngắt | OFF: Chưa nhận được tín hiệu ngắt<br/>ON: Đã nhận tín hiệu ngắt | R/W | |
+| SM1316 | CH8 Bật tín hiệu giới hạn ngoài | Tín hiệu giới hạn ngoài CH8 bật | R/W | |
+| SM1317 | CH8 Chế độ PWM | OFF: Chế độ xuất xung 16-bit<br/>ON: Chế độ tỷ lệ phần nghìn (1000 ratio mode) | R/W | |
+| SM1318 | CH8 Dừng khẩn cấp ngay lập tức | OFF: Không thực hiện thao tác<br/>ON: Dừng phát xung ngay lập tức không qua tăng/giảm tốc | R/W | |
+| SM1319 | CH8 Chế độ không chờ chu kỳ quét (Dự phòng) | OFF: Chế độ thông thường, dừng sau khi phát xong (mặc định)<br/>ON: Dừng hoặc giảm tốc ngay lập tức | R/W | |
+| SM1320 | CH8 Cài đặt tốc độ khởi động | OFF: Sử dụng gia tốc/giảm tốc nội tại của lệnh<br/>ON: Sử dụng gia tốc/giảm tốc cài đặt riêng | | |
+
+### Mô-đun mở rộng BD (BD Module)
+
+| Địa chỉ SM | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| **Mô-đun BD 1** | | | | |
+| SM2010 | Công tắc kênh 1 của BD1 | Tùy theo từng mã mô-đun BD sẽ có chức năng khác nhau; chi tiết xem tài liệu hướng dẫn của mô-đun BD tương ứng | R/W | × |
+| SM2011 | Công tắc kênh 2 của BD1 | | R/W | × |
+| SM2012 | Công tắc kênh 3 của BD1 | | R/W | × |
+| SM2013 | Công tắc kênh 4 của BD1 | | R/W | × |
+| **Mô-đun BD 2** | | | | |
+| SM2030 | Công tắc kênh 1 của BD2 | Tùy theo từng mã mô-đun BD sẽ có chức năng khác nhau; chi tiết xem tài liệu hướng dẫn của mô-đun BD tương ứng | R/W | × |
+| SM2031 | Công tắc kênh 2 của BD2 | | R/W | × |
+| SM2032 | Công tắc kênh 3 của BD2 | | R/W | × |
+| SM2033 | Công tắc kênh 4 của BD2 | | R/W | × |
+
+### Truyền thông nối tiếp (Communication)
+
+| Địa chỉ SM | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| **Truyền thông COM1** | | | | |
+| SM2540 | COM1 Cho phép chức năng điều khiển gửi | OFF: Quá trình truyền dữ liệu được điều khiển bởi SM2541<br/>ON: Dữ liệu được gửi tự động | R/W | × |
+| SM2541 | COM1 Điều khiển gửi / báo nhắc đã gửi | OFF → ON: Bắt đầu truyền dữ liệu<br/>ON → OFF: Kết thúc truyền dữ liệu | R/W | × |
+| SM2542 | COM1 Cho phép chức năng điều khiển nhận | OFF: Tự động dừng nhận khi bộ đệm nhận đầy<br/>ON: Nhận bình thường, không bị ảnh hưởng bởi cờ SM2543 | R/W | × |
+| SM2543 | COM1 Điều khiển xác nhận / nhắc nhận dữ liệu | OFF: Chưa nhận đủ dữ liệu hoặc chưa nhận dữ liệu (tùy theo trạng thái SM2542)<br/>ON: Đã nhận đầy dữ liệu hoặc đang nhận dữ liệu (tùy theo trạng thái SM2542) | R/W | × |
+| SM2544 | COM1 Chế độ xử lý 8-bit | OFF: Chế độ 16-bit<br/>ON: Chế độ 8-bit (dùng cho giao thức tự định nghĩa `RS`) | R/W | × |
+| SM2560 | COM1 Cờ hoàn tất truyền thông | OFF: Truyền thông chưa hoàn tất<br/>ON: Truyền thông đã hoàn tất | R/W | × |
+| SM2561 | COM1 Cờ báo đang nhận dữ liệu | OFF: Không có dữ liệu nhận về<br/>ON: Đang nhận dữ liệu | R/W | × |
+| SM2562 | COM1 Phát sinh truyền lại (Retry) | OFF: Không có lần thử lại nào<br/>ON: Đã xảy ra truyền lại | R/W | × |
+| SM2563 | COM1 Lỗi truyền thông | OFF: Không có lỗi<br/>ON: Xảy ra lỗi truyền thông | R/W | × |
+| SM2564 | COM1 Quá thời gian truyền thông (Timeout) | OFF: Truyền thông bình thường<br/>ON: Quá thời gian chờ truyền thông | R/W | × |
+| SM2565 | Dự phòng | | | × |
+| SM2566 | Dự phòng | | | × |
+| SM2567 | Dự phòng | | | × |
+| SM2568 | Dự phòng | | | × |
+| SM2569 | Dự phòng | | | × |
+| SM2570 | Dự phòng | | | × |
+| SM2571 | Dự phòng | | | × |
+| **Truyền thông COM2** | | | | |
+| SM2590 | COM2 Cho phép chức năng điều khiển gửi | OFF: Quá trình truyền dữ liệu được điều khiển bởi SM2591<br/>ON: Dữ liệu được gửi tự động | R/W | × |
+| SM2591 | COM2 Điều khiển gửi / báo nhắc đã gửi | OFF → ON: Bắt đầu truyền dữ liệu<br/>ON → OFF: Kết thúc truyền dữ liệu | R/W | × |
+| SM2592 | COM2 Cho phép chức năng điều khiển nhận | OFF: Tự động dừng nhận khi bộ đệm nhận đầy<br/>ON: Nhận bình thường, không bị ảnh hưởng bởi cờ SM2593 | R/W | × |
+| SM2593 | COM2 Điều khiển xác nhận / nhắc nhận dữ liệu | OFF: Chưa nhận đủ dữ liệu hoặc chưa nhận dữ liệu (tùy theo trạng thái SM2592)<br/>ON: Đã nhận đầy dữ liệu hoặc đang nhận dữ liệu (tùy theo trạng thái SM2592) | R/W | × |
+| SM2594 | COM2 Chế độ xử lý 8-bit (dùng bởi giao thức tự định nghĩa `RS`) | OFF: Chế độ 16-bit<br/>ON: Chế độ 8-bit | | × |
+| SM2610 | COM2 Cờ hoàn tất truyền thông | OFF: Truyền thông chưa hoàn tất<br/>ON: Truyền thông đã hoàn tất | R/W | × |
+| SM2611 | COM2 Cờ báo đang nhận dữ liệu | OFF: Không có dữ liệu nhận về<br/>ON: Đang nhận dữ liệu | R/W | × |
+| SM2612 | COM2 Phát sinh truyền lại (Retry) | OFF: Không có lần thử lại nào<br/>ON: Đã xảy ra truyền lại | R/W | × |
+| SM2613 | COM2 Lỗi truyền thông | OFF: Không có lỗi<br/>ON: Xảy ra lỗi truyền thông | R/W | × |
+| SM2614 | COM2 Quá thời gian truyền thông (Timeout) | OFF: Truyền thông bình thường<br/>ON: Quá thời gian chờ truyền thông | R/W | × |
+| SM2615 | Dự phòng | | | |
+
+### Danh sách cờ đặc biệt liên quan đến Ethernet
+
+| Địa chỉ SM | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SM2681 | Hiển thị thông tin mạng hiện tại | Khi ON sẽ làm mới địa chỉ IP, Subnet Mask, Default Gateway hiện tại; tự động chuyển về OFF sau khi làm mới xong | R/W | × |
+| SM2682 | Hiển thị thông tin địa chỉ MAC hiện tại | Khi ON sẽ làm mới địa chỉ MAC hiện tại; tự động chuyển về OFF sau khi làm mới xong | R/W | × |
+| SM2683 | Cờ cho phép sửa đổi IP, Subnet Mask, Gateway | ON: Cho phép thay đổi<br/>OFF: Không cho phép thay đổi<br/>(Khi đặt lên ON, thông số được cập nhật khi chuyển trạng thái STOP → RUN, sau đó tự động về OFF khi hoàn tất sửa đổi) | R/W | √ |
+| SM2684 | Trạng thái kết nối card mạng (Network card) | ON: Đã kết nối mạng vật lý<br/>OFF: Chưa kết nối mạng, vui lòng kiểm tra dây cáp mạng | R | √ |
+| SM2692 | Cờ cho phép sửa đổi địa chỉ MAC | ON: Cho phép thay đổi<br/>OFF: Không cho phép thay đổi<br/>(Khi đặt lên ON, thông số được cập nhật khi chuyển trạng thái STOP → RUN, sau đó tự động về OFF khi hoàn tất sửa đổi) | R/W | √ |
+| SM2700 | Cơ chế giữ kết nối Modbus TCP (Keep-alive) | ON: Kích hoạt<br/>OFF: Vô hiệu hóa (mặc định) | R/W | √ |
+| SM2701 | Cưỡng bức đóng máy chủ Modbus TCP (Server) | ON: Kích hoạt đóng kết nối<br/>OFF: Vô hiệu hóa (mặc định)<br/>(Sau khi đóng kết nối thành công sẽ tự động trở về OFF) | R/W | × |
+| SM2710 | Cờ báo lỗi Ethernet | ON: Có lỗi Ethernet, vui lòng kiểm tra thanh ghi SD2710 và SD2711<br/>OFF: Không có lỗi Ethernet | R | × |
+| SM2740 | Trạng thái kết nối Modbus TCP Server 1 | ON: Client đang kết nối<br/>OFF: Client chưa kết nối | R | × |
+| SM2760 | Trạng thái kết nối Modbus TCP Server 2 | ON: Client đang kết nối<br/>OFF: Client chưa kết nối | R | × |
+| SM2780 | Trạng thái kết nối Modbus TCP Server 3 | ON: Client đang kết nối<br/>OFF: Client chưa kết nối | R | × |
+| SM2800 | Trạng thái kết nối Modbus TCP Server 4 | ON: Client đang kết nối<br/>OFF: Client chưa kết nối | R | × |
+| SM2820 | Trạng thái kết nối Modbus TCP Server 5 | ON: Client đang kết nối<br/>OFF: Client chưa kết nối | R | × |
+| SM2840 | Trạng thái kết nối Modbus TCP Server 6 | ON: Client đang kết nối<br/>OFF: Client chưa kết nối | R | × |
+| SM2860 | Trạng thái kết nối Modbus TCP Server 7 | ON: Client đang kết nối<br/>OFF: Client chưa kết nối | R | × |
+| SM2880 | Trạng thái kết nối Modbus TCP Server 8 | ON: Client đang kết nối<br/>OFF: Client chưa kết nối | R | × |
+
+## Phụ lục 2: Thanh ghi đặc biệt (SD - Special Register)
+
+### Thông báo lỗi (Error Message)
+
+| Địa chỉ SD | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SD0 | Mã lỗi của thông báo lỗi mới nhất | Lưu mã lỗi tự chẩn đoán mới nhất của PLC | R | × |
+| SD1 | Dự phòng | | | |
+| SD2 | Cài đặt ngưỡng điện áp pin tối thiểu | Giá trị mặc định: 26 (tương ứng 2.6 V)<br/>Đơn vị: 0.1 V | R/W | × |
+| SD3 | Điện áp pin hiện tại | Giá trị mặc định: 26 (tương ứng 2.6 V)<br/>Đơn vị: 0.1 V | R | × |
+| SD4 | Giá trị chốt điện áp pin | Lưu giá trị điện áp pin (đơn vị: 0.1 V) tại thời điểm điện áp pin quá thấp gây ra lỗi chốt | R | × |
+| SD5 | Số lần mất nguồn AC/DC | Ghi lại số lần nguồn cấp hiện tại bị mất điện và tự động khởi động lại | R | × |
+| SD6 | Mã lỗi phần cứng PLC | Lưu mã lỗi phần cứng PLC | R | × |
+| SD7 | Mã lỗi truyền thông PLC | Lưu mã lỗi truyền thông PLC | R | × |
+| SD8 | Số bước chương trình lỗi truyền thông PLC (từ thấp) | Lưu số bước chương trình thang xảy ra lỗi truyền thông (thanh ghi kép 32-bit kết hợp cùng SD9) | R | × |
+| SD9 | Số bước chương trình lỗi truyền thông PLC (từ cao) | Từ cao của số bước chương trình xảy ra lỗi truyền thông (kết hợp cùng SD8) | R | × |
+| SD10 | Mã lỗi tham số (Parameter Error code) | Lưu các mã lỗi liên quan đến cấu hình tham số | R | × |
+| SD11 | Mã lỗi vận hành / tính toán (Operation Error code) | Lưu các mã lỗi phát sinh khi thực thi phép toán / tập lệnh | R | × |
+| SD12 | Số bước chương trình lỗi vận hành (từ thấp) | Lưu số bước chương trình xảy ra lỗi vận hành (thanh ghi kép 32-bit kết hợp cùng SD13) | R | × |
+| SD13 | Số bước chương trình lỗi vận hành (từ cao) | Từ cao của số bước chương trình xảy ra lỗi vận hành (kết hợp cùng SD12) | R | × |
+| SD14 | Chốt mã lỗi vận hành (Operation Error code latch) | Lưu chốt mã lỗi vận hành và không thể xóa bằng chức năng xóa lỗi thông thường | R | × |
+| SD15 | Chốt số bước chương trình lỗi vận hành (từ thấp) | Lưu chốt số bước chương trình xảy ra lỗi vận hành (thanh ghi kép 32-bit kết hợp cùng SD16, không thể xóa bằng chức năng xóa lỗi) | R | × |
+| SD16 | Chốt số bước chương trình lỗi vận hành (từ cao) | Từ cao của chốt số bước chương trình xảy ra lỗi vận hành (kết hợp cùng SD15) | R | × |
+| SD17 | Mã lỗi chương trình (Program error code) | Ghi nhận lỗi bất thường phát sinh trong chương trình PLC | R | × |
+| SD18 | Thời gian phục hồi sau mất nguồn AC220V | Lưu thời gian phục hồi sau sự cố mất nguồn AC220V, đơn vị: ms | R | × |
+| SD19 đến SD29 | Dự phòng | Dự phòng hệ thống | | |
+
+### Thông tin hệ thống (System Message)
+
+| Địa chỉ SD | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SD30 | Mã định danh dòng máy (Model ID) | Lưu mã Model ID của PLC, không thể sửa đổi | R | × |
+| SD31 | Phiên bản phần mềm (Software version) | Lưu số phiên bản firmware/phần mềm của PLC, không thể sửa đổi | R | × |
+| SD32 | Phiên bản phần cứng (Hardware version) | Lưu số phiên bản phần cứng của PLC, không thể sửa đổi | R | × |
+| SD33 | Số điểm ngõ vào (Input points) | Lưu tổng số điểm ngõ vào của PLC, không thể sửa đổi | R | × |
+| SD34 | Số điểm ngõ ra (Output points) | Lưu tổng số điểm ngõ ra của PLC, không thể sửa đổi | R | × |
+| SD35 | Số kênh ngõ vào tốc độ cao | Lưu số lượng trục/kênh ngõ vào tốc độ cao, không thể sửa đổi | R | × |
+| SD36 | Số trục ngõ ra tốc độ cao | Lưu số lượng trục ngõ ra phát xung tốc độ cao của PLC, không thể sửa đổi | R | × |
+| SD37, SD38 | Nhận diện kiểu ngõ ra rơ-le | Xác định những điểm ngõ ra nào thuộc kiểu rơ-le theo phương pháp mặt nạ bit (mask): mỗi bit đại diện cho 1 điểm ngõ ra, giá trị `1` biểu thị ngõ ra kiểu rơ-le | R | × |
+| SD40 đến SD47 | Mã ID duy nhất của sản phẩm (16 byte) | Lưu mã định danh duy nhất (Unique ID) của thiết bị, không thể sửa đổi | R | × |
+| SD48 | Phiên bản liên kết trình biên dịch | Lưu phiên bản mô-đun liên kết trình biên dịch của PLC, không thể sửa đổi | R | × |
+| SD49 | Chuỗi thông tin sản xuất | Lưu thông tin sản xuất dưới dạng mã ASCII | | × |
+| SD50 đến SD99 | Mã định danh dòng máy / Dự phòng | Lưu mã định danh dòng máy PLC và vùng dự phòng hệ thống, không thể sửa đổi | R | × |
+
+### Thông tin đồng hồ thời gian thực (Clock Information)
+
+| Địa chỉ SD | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SD100 | Giây đồng hồ thời gian thực (0 đến 59) | Đồng hồ thời gian thực (RTC) tích hợp sẵn trong PLC | R | × |
+| SD101 | Phút đồng hồ thời gian thực (0 đến 59) | Đồng hồ thời gian thực (RTC) tích hợp sẵn trong PLC | R | × |
+| SD102 | Giờ đồng hồ thời gian thực (0 đến 23) | Đồng hồ thời gian thực (RTC) tích hợp sẵn trong PLC | R | × |
+| SD103 | Ngày đồng hồ thời gian thực (1 đến 31) | Đồng hồ thời gian thực (RTC) tích hợp sẵn trong PLC | R | × |
+| SD104 | Tháng đồng hồ thời gian thực (1 đến 12) | Đồng hồ thời gian thực (RTC) tích hợp sẵn trong PLC | R | × |
+| SD105 | Năm dương lịch đồng hồ thời gian thực (2000 đến 2099) | Đồng hồ thời gian thực (RTC) tích hợp sẵn trong PLC | R | × |
+| SD106 | Thứ trong tuần của đồng hồ thời gian thực | Đồng hồ thời gian thực (RTC) tích hợp sẵn trong PLC | R | × |
+| SD107 đến SD113 | Dự phòng | | | |
+| SD114 | Giá trị `n` của xung nhịp dao động `n` ms | Cài đặt hệ số `n` cho cờ tạo xung nhịp SM114, mặc định là 500 ms | R/W | × |
+| SD115 | Giá trị `n` của xung nhịp dao động `n` s | Cài đặt hệ số `n` cho cờ tạo xung nhịp SM115, mặc định là 2 s | R/W | × |
+| SD116 đến SD119 | Dự phòng | | | |
+
+### Thông tin chu kỳ quét (Scan Information)
+
+| Địa chỉ SD | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SD120 | Cài đặt thời gian chu kỳ quét cố định (ms) | Mặc định: 10 ms | R/W | × |
+| SD122 | Giá trị cài đặt bộ định thời giám sát Watchdog | Đơn vị: ms, mặc định: 200 | R/W | × |
+| SD128 | Giá trị chu kỳ quét hiện tại (phần ms) | - Thời gian quét hiện tại được lưu trong SD128 và SD129 (đo theo đơn vị 1 μs):<br/>SD128: Lưu phần ms (dải lưu trữ: 0 đến 65535)<br/>SD129: Lưu phần μs (dải lưu trữ: 0 đến 999)<br/>(Ví dụ) Khi thời gian quét hiện tại là 23.6 ms thì lưu như sau:<br/>`SD128 = 23`<br/>`SD129 = 600`<br/>- Thực hiện xóa về 0 một lần khi chuyển trạng thái STOP → RUN | R | × |
+| SD129 | Giá trị chu kỳ quét hiện tại (phần μs) | Lưu phần μs (0 đến 999) của chu kỳ quét hiện tại | R | × |
+| SD130 | Chu kỳ quét cực đại (phần ms) | - Thời gian quét lớn nhất (không tính thời gian quét chương trình khởi tạo ban đầu) được lưu trong SD130 và SD131 (đo theo đơn vị 1 μs):<br/>SD130: Lưu phần ms (dải lưu trữ: 0 đến 65535)<br/>SD131: Lưu phần μs (dải lưu trữ: 0 đến 999)<br/>- Thực hiện xóa về 0 một lần khi chuyển trạng thái STOP → RUN | R | × |
+| SD131 | Chu kỳ quét cực đại (phần μs) | Lưu phần μs (0 đến 999) của chu kỳ quét cực đại | R | × |
+| SD132 | Chu kỳ quét cực tiểu (phần ms) | - Thời gian quét nhỏ nhất (không tính thời gian quét chương trình khởi tạo ban đầu) được lưu trong SD132 và SD133 (đo theo đơn vị 1 μs):<br/>SD132: Lưu phần ms (dải lưu trữ: 0 đến 65535)<br/>SD133: Lưu phần μs (dải lưu trữ: 0 đến 999)<br/>- Thực hiện xóa về 0 một lần khi chuyển trạng thái STOP → RUN | R | × |
+| SD133 | Chu kỳ quét cực tiểu (phần μs) | Lưu phần μs (0 đến 999) của chu kỳ quét cực tiểu | R | × |
+| SD134 | Thời gian quét khởi tạo ban đầu (phần ms) | - Thời gian quét khởi tạo ban đầu được lưu trong SD134 và SD135 (đo theo đơn vị 1 μs):<br/>SD134: Lưu phần ms (dải lưu trữ: 0 đến 65535)<br/>SD135: Lưu phần μs (dải lưu trữ: 0 đến 999)<br/>- Thực hiện xóa về 0 một lần khi chuyển trạng thái STOP → RUN | R | × |
+| SD135 | Thời gian quét khởi tạo ban đầu (phần μs) | Lưu phần μs (0 đến 999) của thời gian quét khởi tạo ban đầu | R | × |
+| SD136 | Thời gian xử lý `END` (phần ms) | - Sau khi kết thúc quét chương trình, khoảng thời gian cho đến khi bắt đầu chu kỳ quét kế tiếp được lưu trong SD136 và SD137 (đo theo đơn vị 1 μs):<br/>SD136: Lưu phần ms (dải lưu trữ: 0 đến 65535)<br/>SD137: Lưu phần μs (dải lưu trữ: 0 đến 999)<br/>- Thực hiện xóa về 0 một lần khi chuyển trạng thái STOP → RUN | R | × |
+| SD137 | Thời gian xử lý `END` (phần μs) | Lưu phần μs (0 đến 999) của thời gian xử lý `END` | R | × |
+| SD138 | Thời gian thực thi chương trình (phần ms) | - Thời gian thực thi/chờ theo cài đặt quét được lưu trong SD138 và SD139 (đo theo đơn vị 1 μs):<br/>SD138: Lưu phần ms (dải lưu trữ: 0 đến 65535)<br/>SD139: Lưu phần μs (dải lưu trữ: 0 đến 999)<br/>- Thực hiện xóa về 0 một lần khi chuyển trạng thái STOP → RUN | R | × |
+| SD139 | Thời gian thực thi chương trình (phần μs) | Lưu phần μs (0 đến 999) của thời gian thực thi chương trình | R | × |
+| SD140 | Thời gian chờ chu kỳ quét cố định (phần ms) | - Thời gian chờ của chu kỳ quét cố định được lưu trong SD140 và SD141 (đo theo đơn vị 1 μs):<br/>SD140: Lưu phần ms (dải lưu trữ: 0 đến 65535)<br/>SD141: Lưu phần μs (dải lưu trữ: 0 đến 999)<br/>- Thực hiện xóa về 0 một lần khi chuyển trạng thái STOP → RUN | R | × |
+| SD141 | Thời gian chờ chu kỳ quét cố định (phần μs) | Lưu phần μs (0 đến 999) của thời gian chờ chu kỳ quét cố định | R | × |
+| SD150 | Mức ưu tiên ngắt hiện tại | Trong quá trình thực thi chương trình ngắt, mức ưu tiên của ngắt đang chạy sẽ được lưu lại:<br/>0 đến 2: Mức ưu tiên con trỏ ngắt của chương trình ngắt đang thực thi | R | × |
+| SD151 | Mức ưu tiên của các ngắt đang bị cấm | Theo lệnh cấm ngắt (`DI`), lệnh cấm ngắt dưới mức ưu tiên chỉ định và lệnh cho phép ngắt (`EI`), mức ưu tiên cấm ngắt hiện tại sẽ được lưu lại:<br/>0: Cấm ngắt ở tất cả các mức ưu tiên (mặc định)<br/>1: Cấm ngắt ở mức ưu tiên 1 và mức ưu tiên 2<br/>2: Cấm ngắt ở mức ưu tiên 2<br/>3: Cho phép ngắt ở tất cả các mức ưu tiên | R | × |
+
+### Thanh ghi liên quan đến tập lệnh ứng dụng (Instruction Related)
+
+| Địa chỉ SD | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SD150 | Mức ưu tiên ngắt hiện tại | Trong quá trình thực thi chương trình ngắt, mức ưu tiên của ngắt sẽ được lưu lại:<br/>- 1 đến 3: Mức ưu tiên con trỏ ngắt của chương trình ngắt đang thực thi<br/>- 0: Không có chương trình ngắt nào đang thực thi (mặc định) | R | × |
+| SD151 | Mức ưu tiên cấm ngắt hiện tại | Theo lệnh cấm ngắt (`DI`), lệnh cấm ngắt dưới mức ưu tiên chỉ định và lệnh cho phép ngắt (`EI`), mức ưu tiên cấm ngắt sẽ được lưu lại:<br/>- 0: Vô hiệu hóa tất cả các mức ưu tiên ngắt (mặc định)<br/>- 1: Vô hiệu hóa ngắt mức ưu tiên 1 và 2<br/>- 2: Vô hiệu hóa ngắt mức ưu tiên 2<br/>- 3: Cho phép tất cả các mức ưu tiên ngắt | R | × |
+| SD240 | Dùng cho `STL`: Số hiệu trạng thái đang ON thứ 1 | Lưu số hiệu phần tử mềm `S` đang ở trạng thái ON trong chương trình `STL` (tối đa lưu 8 trạng thái có số hiệu nhỏ nhất từ SD240 đến SD247) | R | × |
+| SD241 | Dùng cho `STL`: Số hiệu trạng thái đang ON thứ 2 | Lưu số hiệu phần tử mềm `S` đang ON thứ 2 | R | × |
+| SD242 | Dùng cho `STL`: Số hiệu trạng thái đang ON thứ 3 | Lưu số hiệu phần tử mềm `S` đang ON thứ 3 | R | × |
+| SD243 | Dùng cho `STL`: Số hiệu trạng thái đang ON thứ 4 | Lưu số hiệu phần tử mềm `S` đang ON thứ 4 | R | × |
+| SD244 | Dùng cho `STL`: Số hiệu trạng thái đang ON thứ 5 | Lưu số hiệu phần tử mềm `S` đang ON thứ 5 | R | × |
+| SD245 | Dùng cho `STL`: Số hiệu trạng thái đang ON thứ 6 | Lưu số hiệu phần tử mềm `S` đang ON thứ 6 | R | × |
+| SD246 | Dùng cho `STL`: Số hiệu trạng thái đang ON thứ 7 | Lưu số hiệu phần tử mềm `S` đang ON thứ 7 | R | × |
+| SD247 | Dùng cho `STL`: Số hiệu trạng thái đang ON thứ 8 | Lưu số hiệu phần tử mềm `S` đang ON thứ 8 | R | × |
+| SD249 | Số hiệu nhỏ nhất của trạng thái cảnh báo tín hiệu đang ON | Lưu số hiệu trạng thái nhỏ nhất đang ON của bộ cảnh báo tín hiệu (`ANS`) | R/W | × |
+| SD340 | Giá trị đếm xung nhịp định thời `DUTY` 1 | Đếm số chu kỳ quét cho ngõ ra xung nhịp định thời 1 của lệnh `DUTY` | R/W | × |
+| SD341 | Giá trị đếm xung nhịp định thời `DUTY` 2 | Đếm số chu kỳ quét cho ngõ ra xung nhịp định thời 2 của lệnh `DUTY` | R/W | × |
+| SD342 | Giá trị đếm xung nhịp định thời `DUTY` 3 | Đếm số chu kỳ quét cho ngõ ra xung nhịp định thời 3 của lệnh `DUTY` | R/W | × |
+| SD343 | Giá trị đếm xung nhịp định thời `DUTY` 4 | Đếm số chu kỳ quét cho ngõ ra xung nhịp định thời 4 của lệnh `DUTY` | R/W | × |
+| SD344 | Giá trị đếm xung nhịp định thời `DUTY` 5 | Đếm số chu kỳ quét cho ngõ ra xung nhịp định thời 5 của lệnh `DUTY` | R/W | × |
+
+### Mặt nạ cấm ngắt (Interrupt Prohibited)
+
+| Địa chỉ SD | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SD350 đến SD381 | Mặt nạ vô hiệu hóa ngắt định thời (Timer interrupt) | Mặt nạ ngắt của lệnh `SIMASK`. Mỗi bit đại diện cho một ngắt định thời; chi tiết xem mô tả lệnh `SIMASK`. | R/W | × |
+| SD382 đến SD388 | Mặt nạ vô hiệu hóa ngắt bộ đếm tốc độ cao (HSC interrupt) | Mặt nạ ngắt của lệnh `SIMASK`. Mỗi bit đại diện cho một ngắt HSC; chi tiết xem mô tả lệnh `SIMASK`. | R/W | × |
+
+### Ngõ vào và ngõ ra tốc độ cao (High-Speed Input and Output)
+
+| Địa chỉ SD | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SD400 | Giá trị đếm hiện tại HSC0 (từ thấp) | Giá trị đếm hiện tại của kênh bộ đếm tốc độ cao HSC0, cập nhật mỗi 100 μs | R/W | √ |
+| SD401 | Giá trị đếm hiện tại HSC0 (từ cao) | Từ cao giá trị đếm hiện tại của HSC0 | R/W | √ |
+| SD402 | Tần số hiện tại HSC0 (từ thấp) | Tần số xung hiện tại của kênh bộ đếm tốc độ cao HSC0, cập nhật mỗi 100 μs | R/W | × |
+| SD403 | Tần số hiện tại HSC0 (từ cao) | Từ cao tần số hiện tại của HSC0 | R/W | × |
+| SD405 | Chế độ HSC0 (hiển thị)<br/>0: I/O thông thường<br/>1: Đếm 1 pha<br/>2: Đếm pha AB | Mặc định: I/O thông thường | R/W | × |
+| SD420 | Hệ số nhân tần HSC0 (hiển thị)<br/>1: Nhân 1 lần tần số (1x)<br/>2: Nhân 2 lần tần số (2x)<br/>4: Nhân 4 lần tần số (4x) | Mặc định: Nhân 1 lần tần số (1x) | R/W | × |
+| SD421 | Thời gian lấy mẫu tần số HSC0 (ms) | Chu kỳ lấy mẫu để tính tần số bộ đếm tốc độ cao của kênh, mặc định là 1000 ms | R/W | × |
+| SD422 | Cài đặt lọc nhiễu ngõ vào HSC0 (0.01 μs) | Dải giá trị từ 0 đến 1700. Giá trị mặc định là 0 | R/W | × |
+| SD423 | Cài đặt mức ưu tiên kênh HSC0 cho các lệnh `DHSCS`, `DHSCR`, `DHSZ` | Dải giá trị từ 0 đến 2. Mức ưu tiên cao nhất là 0. Giá trị mặc định là 0 | R/W | × |
+| SD430 | Giá trị đếm hiện tại HSC1 (từ thấp) | Giá trị đếm hiện tại của kênh bộ đếm tốc độ cao HSC1, cập nhật mỗi 100 μs | R/W | × |
+| SD431 | Giá trị đếm hiện tại HSC1 (từ cao) | Từ cao giá trị đếm hiện tại của HSC1 | R/W | × |
+| SD432 | Tần số hiện tại HSC1 (từ thấp) | Tần số xung hiện tại của kênh bộ đếm tốc độ cao HSC1, cập nhật mỗi 100 μs | R/W | × |
+| SD433 | Tần số hiện tại HSC1 (từ cao) | Từ cao tần số hiện tại của HSC1 | R/W | × |
+| SD435 | Chế độ HSC1 (hiển thị)<br/>0: I/O thông thường<br/>1: Đếm 1 pha<br/>2: Đếm pha AB | Mặc định: I/O thông thường | R/W | × |
+| SD450 | Hệ số nhân tần HSC1<br/>1: Nhân 1 lần tần số (1x)<br/>2: Nhân 2 lần tần số (2x)<br/>4: Nhân 4 lần tần số (4x) | Mặc định: Nhân 1 lần tần số (1x) | R/W | × |
+| SD451 | Thời gian lấy mẫu tần số HSC1 (ms) | Chu kỳ lấy mẫu để tính tần số bộ đếm tốc độ cao của kênh, mặc định là 1000 ms | R/W | × |
+| SD452 | Cài đặt lọc nhiễu ngõ vào HSC1 (0.01 μs) | Dải giá trị từ 0 đến 1700. Giá trị mặc định là 0 | R/W | × |
+| SD453 | Cài đặt mức ưu tiên kênh HSC1 cho các lệnh `DHSCS`, `DHSCR`, `DHSZ` | Dải giá trị từ 0 đến 2. Mức ưu tiên cao nhất là 0. Giá trị mặc định là 0 | R/W | × |
+| SD460 | Giá trị đếm hiện tại HSC2 (từ thấp) | Giá trị đếm hiện tại của kênh bộ đếm tốc độ cao HSC2, cập nhật mỗi 100 μs | R/W | × |
+| SD461 | Giá trị đếm hiện tại HSC2 (từ cao) | Từ cao giá trị đếm hiện tại của HSC2 | R/W | × |
+| SD462 | Tần số hiện tại HSC2 (từ thấp) | Tần số xung hiện tại của kênh bộ đếm tốc độ cao HSC2, cập nhật mỗi 100 μs | R/W | × |
+| SD463 | Tần số hiện tại HSC2 (từ cao) | Từ cao tần số hiện tại của HSC2 | R/W | × |
+| SD464 | Dự phòng | | R/W | × |
+| SD465 | Chế độ HSC2 (hiển thị)<br/>0: I/O thông thường<br/>1: Đếm 1 pha<br/>2: Đếm pha AB | Mặc định: I/O thông thường | R/W | × |
+| SD480 | Hệ số nhân tần HSC2<br/>1: Nhân 1 lần tần số (1x)<br/>2: Nhân 2 lần tần số (2x)<br/>4: Nhân 4 lần tần số (4x) | Mặc định: Nhân 1 lần tần số (1x) | R/W | × |
+| SD481 | Thời gian lấy mẫu tần số HSC2 (ms) | Chu kỳ lấy mẫu để tính tần số bộ đếm tốc độ cao của kênh, mặc định là 1000 ms | R/W | × |
+| SD482 | Cài đặt lọc nhiễu ngõ vào HSC2 (0.01 μs) | Dải giá trị từ 0 đến 1700. Giá trị mặc định là 0 | R/W | × |
+| SD483 | Cài đặt mức ưu tiên kênh HSC2 cho các lệnh `DHSCS`, `DHSCR`, `DHSZ` | Dải giá trị từ 0 đến 2. Mức ưu tiên cao nhất là 0. Giá trị mặc định là 0 | R/W | × |
+| SD490 | Giá trị đếm hiện tại HSC3 (từ thấp) | Giá trị đếm hiện tại của kênh bộ đếm tốc độ cao HSC3, cập nhật mỗi 100 μs | R/W | × |
+| SD491 | Giá trị đếm hiện tại HSC3 (từ cao) | Từ cao giá trị đếm hiện tại của HSC3 | R/W | × |
+| SD492 | Tần số hiện tại HSC3 (từ thấp) | Tần số xung hiện tại của kênh bộ đếm tốc độ cao HSC3, cập nhật mỗi 100 μs | R/W | × |
+| SD493 | Tần số hiện tại HSC3 (từ cao) | Từ cao tần số hiện tại của HSC3 | R/W | × |
+| SD494 | Dự phòng | | R/W | × |
+| SD495 | Chế độ HSC3 (hiển thị)<br/>0: I/O thông thường<br/>1: Đếm 1 pha<br/>2: Đếm pha AB | Mặc định: I/O thông thường | R/W | × |
+| SD510 | Hệ số nhân tần HSC3<br/>1: Nhân 1 lần tần số (1x)<br/>2: Nhân 2 lần tần số (2x)<br/>4: Nhân 4 lần tần số (4x) | Mặc định: Nhân 1 lần tần số (1x) | R/W | × |
+| SD511 | Thời gian lấy mẫu tần số HSC3 (ms) | Chu kỳ lấy mẫu để tính tần số bộ đếm tốc độ cao của kênh, mặc định là 1000 ms | R/W | √ |
+| SD512 | Cài đặt lọc nhiễu ngõ vào HSC3 (0.01 μs) | Dải giá trị từ 0 đến 1700. Giá trị mặc định là 0 | R/W | √ |
+| SD513 | Cài đặt mức ưu tiên kênh HSC3 cho các lệnh `DHSCS`, `DHSCR`, `DHSZ` | Dải giá trị từ 0 đến 2. Mức ưu tiên cao nhất là 0. Giá trị mặc định là 0 | R/W | × |
+| SD521 | Giá trị đếm hiện tại HSC4 (từ cao) | Giá trị đếm hiện tại của kênh HSC4 (cùng SD520 từ thấp), cập nhật mỗi 100 μs | R/W | × |
+| SD522 | Tần số hiện tại HSC4 (từ thấp) | Tần số xung hiện tại của kênh bộ đếm tốc độ cao HSC4, cập nhật mỗi 100 μs | R/W | × |
+| SD523 | Tần số hiện tại HSC4 (từ cao) | Từ cao tần số hiện tại của HSC4 | R/W | × |
+| SD524 | Dự phòng | | R/W | × |
+| SD525 | Chế độ HSC4 (hiển thị)<br/>0: I/O thông thường<br/>1: Đếm 1 pha<br/>2: Đếm pha AB | Mặc định: I/O thông thường | R/W | × |
+| SD540 | Hệ số nhân tần HSC4<br/>1: Nhân 1 lần tần số (1x)<br/>2: Nhân 2 lần tần số (2x)<br/>4: Nhân 4 lần tần số (4x) | Mặc định: Nhân 1 lần tần số (1x) | R/W | × |
+| SD541 | Thời gian lấy mẫu tần số HSC4 (ms) | Chu kỳ lấy mẫu để tính tần số bộ đếm tốc độ cao của kênh, mặc định là 1000 ms | R/W | × |
+| SD542 | Cài đặt lọc nhiễu ngõ vào HSC4 (0.01 μs) | Dải giá trị từ 0 đến 1700. Giá trị mặc định là 0 | R/W | × |
+| SD543 | Cài đặt mức ưu tiên kênh HSC4 cho các lệnh `DHSCS`, `DHSCR`, `DHSZ` | Dải giá trị từ 0 đến 2. Mức ưu tiên cao nhất là 0. Giá trị mặc định là 0 | R/W | × |
+| SD550 | Giá trị đếm hiện tại HSC5 (từ thấp) | Giá trị đếm hiện tại của kênh bộ đếm tốc độ cao HSC5, cập nhật mỗi 100 μs | R/W | × |
+| SD551 | Giá trị đếm hiện tại HSC5 (từ cao) | Từ cao giá trị đếm hiện tại của HSC5 | R/W | × |
+| SD552 | Tần số hiện tại HSC5 (từ thấp) | Tần số xung hiện tại của kênh bộ đếm tốc độ cao HSC5, cập nhật mỗi 100 μs | R/W | × |
+| SD553 | Tần số hiện tại HSC5 (từ cao) | Từ cao tần số hiện tại của HSC5 | R/W | × |
+| SD554 | Dự phòng | | R/W | × |
+| SD555 | Chế độ HSC5 (hiển thị)<br/>0: I/O thông thường<br/>1: Đếm 1 pha<br/>2: Đếm pha AB | Mặc định: I/O thông thường | R/W | × |
+| SD570 | Hệ số nhân tần HSC5<br/>1: Nhân 1 lần tần số (1x)<br/>2: Nhân 2 lần tần số (2x)<br/>4: Nhân 4 lần tần số (4x) | Mặc định: Nhân 1 lần tần số (1x) | R/W | × |
+| SD571 | Thời gian lấy mẫu tần số HSC5 (ms) | Chu kỳ lấy mẫu để tính tần số bộ đếm tốc độ cao của kênh, mặc định là 1000 ms | R/W | × |
+| SD572 | Cài đặt lọc nhiễu ngõ vào HSC5 (0.01 μs) | Dải giá trị từ 0 đến 1700. Giá trị mặc định là 0 | R/W | × |
+| SD573 | Cài đặt mức ưu tiên kênh HSC5 cho các lệnh `DHSCS`, `DHSCR`, `DHSZ` | Dải giá trị từ 0 đến 2. Mức ưu tiên cao nhất là 0. Giá trị mặc định là 0 | R/W | × |
+| SD580 | Giá trị đếm hiện tại HSC6 (từ thấp) | Giá trị đếm hiện tại của kênh bộ đếm tốc độ cao HSC6, cập nhật mỗi 100 μs | R/W | × |
+| SD581 | Giá trị đếm hiện tại HSC6 (từ cao) | Từ cao giá trị đếm hiện tại của HSC6 | R/W | × |
+| SD582 | Tần số hiện tại HSC6 (từ thấp) | Tần số xung hiện tại của kênh bộ đếm tốc độ cao HSC6, cập nhật mỗi 100 μs | R/W | × |
+| SD583 | Tần số hiện tại HSC6 (từ cao) | Từ cao tần số hiện tại của HSC6 | R/W | × |
+| SD584 | Dự phòng | | R/W | × |
+| SD585 | Chế độ HSC6 (hiển thị)<br/>0: I/O thông thường<br/>1: Đếm 1 pha<br/>2: Đếm pha AB | Mặc định: I/O thông thường | R/W | × |
+| SD586 | Hệ số nhân tần HSC6<br/>1: Nhân 1 lần tần số (1x)<br/>2: Nhân 2 lần tần số (2x)<br/>4: Nhân 4 lần tần số (4x) | Mặc định: Nhân 1 lần tần số (1x) | R/W | × |
+| SD601 | Thời gian lấy mẫu tần số HSC6 (ms) | Chu kỳ lấy mẫu để tính tần số bộ đếm tốc độ cao của kênh, mặc định là 1000 ms | R/W | × |
+| SD602 | Cài đặt lọc nhiễu ngõ vào HSC6 (0.01 μs) | Dải giá trị từ 0 đến 1700. Giá trị mặc định là 0 | R/W | × |
+| SD603 | Cài đặt mức ưu tiên kênh HSC6 cho các lệnh `DHSCS`, `DHSCR`, `DHSZ` | Dải giá trị từ 0 đến 2. Mức ưu tiên cao nhất là 0. Giá trị mặc định là 0 | R/W | × |
+| SD610 | Giá trị đếm hiện tại HSC7 (từ thấp) | Giá trị đếm hiện tại của kênh bộ đếm tốc độ cao HSC7, cập nhật mỗi 100 μs | R/W | × |
+| SD611 | Giá trị đếm hiện tại HSC7 (từ cao) | Từ cao giá trị đếm hiện tại của HSC7 | R/W | × |
+| SD612 | Tần số hiện tại HSC7 (từ thấp) | Tần số xung hiện tại của kênh bộ đếm tốc độ cao HSC7, cập nhật mỗi 100 μs | R/W | × |
+| SD613 | Tần số hiện tại HSC7 (từ cao) | Từ cao tần số hiện tại của HSC7 | R/W | × |
+| SD614 | Dự phòng | | R/W | × |
+| SD615 | Chế độ HSC7 (hiển thị)<br/>0: I/O thông thường<br/>1: Đếm 1 pha<br/>2: Đếm pha AB | Mặc định: I/O thông thường | R/W | × |
+| SD630 | Hệ số nhân tần HSC7<br/>1: Nhân 1 lần tần số (1x)<br/>2: Nhân 2 lần tần số (2x)<br/>4: Nhân 4 lần tần số (4x) | Mặc định: Nhân 1 lần tần số (1x) | R/W | × |
+| SD631 | Thời gian lấy mẫu tần số HSC7 (ms) | Chu kỳ lấy mẫu để tính tần số bộ đếm tốc độ cao của kênh, mặc định là 1000 ms | R/W | × |
+| SD632 | Cài đặt lọc nhiễu ngõ vào HSC7 (0.01 μs) | Dải giá trị từ 0 đến 1700. Giá trị mặc định là 0 | R/W | × |
+| SD633 | Cài đặt mức ưu tiên kênh HSC7 (Dự phòng) | Dải giá trị từ 0 đến 2. Mức ưu tiên cao nhất là 0. Giá trị mặc định là 0 | R/W | × |
+
+### Ngõ ra phát xung (Trục định vị - Positioning Axis)
+
+| Địa chỉ SD | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| SD880 | CH1 Số xung phát ra trục định vị (từ thấp) | Giá trị đếm xung ngõ ra tốc độ cao hiện tại của CH1 | R/W | √ |
+| SD881 | CH1 Số xung phát ra trục định vị (từ cao) | Từ cao giá trị đếm xung ngõ ra tốc độ cao hiện tại của CH1 | R/W | √ |
+| SD882 | Dự phòng | | R/W | × |
+| SD883 | Dự phòng | | R/W | × |
+| SD884 | CH1 Tốc độ phát xung hiện tại (từ thấp) | Tần số phát xung tốc độ cao hiện tại của CH1 | R/W | × |
+| SD885 | CH1 Tốc độ phát xung hiện tại (từ cao) | Từ cao tần số phát xung tốc độ cao hiện tại của CH1 | R/W | × |
+| SD886 | Dự phòng | | R/W | × |
+| SD887 | Dự phòng | | R/W | × |
+| SD888 | Dự phòng | | R/W | × |
+| SD889 | Dự phòng | | R/W | × |
+| SD890 | Dự phòng | | R/W | × |
+| SD891 | Dự phòng | | R/W | × |
+| SD892 | Dự phòng | | R/W | × |
+| SD893 | Dự phòng | | R/W | × |
+| SD894 | Dự phòng | | R/W | × |
+| SD895 | Dự phòng | | R/W | × |
+| SD896 | Dự phòng | | R/W | × |
+| SD897 | Dự phòng | | R/W | × |
+| SD898 | CH1 Tốc độ tối đa (32-bit, từ thấp) | Mặc định: 100000 Hz | R/W | × |
+| SD899 | CH1 Tốc độ tối đa (32-bit, từ cao) | Từ cao tốc độ tối đa CH1 | R/W | × |
+| SD900 | CH1 Tốc độ nền / tốc độ lệch (Offset speed, 32-bit, từ thấp) | Mặc định: 1 Hz | R/W | × |
+| SD901 | CH1 Tốc độ nền / tốc độ lệch (Offset speed, 32-bit, từ cao) | Từ cao tốc độ nền CH1 | R/W | × |
+| SD902 | CH1 Thời gian tăng tốc (16-bit) | Mặc định: 100 ms | R/W | × |
+| SD903 | CH1 Thời gian giảm tốc (16-bit) | Mặc định: 100 ms | R/W | × |
+| SD904 | CH1 Chế độ dừng | 0: Giảm tốc rồi dừng<br/>1: Dừng ngay lập tức | R/W | × |
+| SD905 | CH1 Thời gian trễ tín hiệu đảo chiều (ms) | Mặc định: 0 ms | R/W | × |
+| SD906 | CH1 Tín hiệu khởi động ngoài (giá trị số hiệu `X`) | Sau khi bật chức năng khởi động ngoài, cài đặt số hiệu ngõ vào `X` tương ứng (ví dụ chọn `X10` thì đặt giá trị là `10`). Mặc định: 0 | R/W | × |
+| SD907 | Dự phòng | | R/W | × |
+| SD908 | CH1 Tốc độ khởi động (32-bit, từ thấp) | Mặc định: 0 Hz | R/W | × |
+| SD909 | CH1 Tốc độ khởi động (32-bit, từ cao) | Từ cao tốc độ khởi động CH1 | R/W | × |
+| SD910 | Dự phòng | | R/W | × |
+| SD911 | Dự phòng | | R/W | × |
+| SD912 | Dự phòng | | R/W | × |
+| SD913 | Dự phòng | | R/W | × |
+| SD914 | Dự phòng | | R/W | × |
+| SD915 | Dự phòng | | R/W | × |
+| SD940 | CH2 Số xung phát ra trục định vị (từ thấp) | Giá trị đếm xung ngõ ra tốc độ cao hiện tại của CH2 | R/W | √ |
+| SD941 | CH2 Số xung phát ra trục định vị (từ cao) | Từ cao giá trị đếm xung ngõ ra tốc độ cao hiện tại của CH2 | R/W | √ |
+| SD942 | Dự phòng | | R/W | × |
+| SD943 | Dự phòng | | R/W | × |
+| SD944 | CH2 Tốc độ phát xung hiện tại (từ thấp) | Tần số phát xung tốc độ cao hiện tại của CH2 | R/W | × |
+| SD945 | CH2 Tốc độ phát xung hiện tại (từ cao) | Từ cao tần số phát xung tốc độ cao hiện tại của CH2 | R/W | × |
+| SD946 | Dự phòng | | R/W | × |
+| SD947 | Dự phòng | | R/W | × |
+| SD948 | Dự phòng | | R/W | × |
+| SD949 | Dự phòng | | R/W | × |
+| SD950 | Dự phòng | | R/W | × |
+| SD951 | Dự phòng | | R/W | × |
+| SD952 | Dự phòng | | R/W | × |
+| SD953 | Dự phòng | | R/W | × |
+| SD954 | Dự phòng | | R/W | × |
+| SD955 | Dự phòng | | R/W | × |
+| SD956 | Dự phòng | | R/W | × |
+| SD957 | Dự phòng | | R/W | × |
+| SD958 | CH2 Tốc độ tối đa (32-bit, từ thấp) | Mặc định: 100000 Hz | R/W | × |
+| SD959 | CH2 Tốc độ tối đa (32-bit, từ cao) | Từ cao tốc độ tối đa CH2 | R/W | × |
+| SD960 | CH2 Tốc độ nền / tốc độ lệch (32-bit, từ thấp) | Mặc định: 1 Hz | R/W | × |
+| SD961 | CH2 Tốc độ nền / tốc độ lệch (32-bit, từ cao) | Từ cao tốc độ nền CH2 | R/W | × |
+| SD962 | CH2 Thời gian tăng tốc (16-bit) | Mặc định: 100 ms | R/W | × |
+| SD963 | CH2 Thời gian giảm tốc (16-bit) | Mặc định: 100 ms | R/W | × |
+| SD964 | CH2 Chế độ dừng | 0: Giảm tốc rồi dừng<br/>1: Dừng ngay lập tức | R/W | × |
+| SD965 | CH2 Thời gian trễ tín hiệu đảo chiều (ms) | Mặc định: 0 ms | R/W | × |
+| SD966 | CH2 Tín hiệu khởi động ngoài (giá trị số hiệu `X`) | Sau khi bật chức năng khởi động ngoài, cài đặt số hiệu ngõ vào `X` tương ứng (ví dụ chọn `X10` thì đặt giá trị là `10`).<br/>Mặc định: 0 | R/W | × |
+| SD967 | Dự phòng | | R/W | × |
+| SD968 | CH2 Tốc độ khởi động (32-bit, từ thấp) | Mặc định: 0 Hz | R/W | × |
+| SD969 | CH2 Tốc độ khởi động (32-bit, từ cao) | Từ cao tốc độ khởi động CH2 | R/W | × |
+| SD970 | Dự phòng | | R/W | × |
+| SD971 | Dự phòng | | R/W | × |
+| SD972 | Dự phòng | | R/W | × |
+| SD973 | Dự phòng | | R/W | × |
+| SD974 | Dự phòng | | R/W | × |
+| SD975 | Dự phòng | | R/W | × |
+| SD1000 | CH3 Số xung phát ra trục định vị (từ thấp, có thể cấu hình đơn vị) | Giá trị đếm xung ngõ ra tốc độ cao hiện tại của CH3 | R/W | × |
+| SD1001 | CH3 Số xung phát ra trục định vị (từ cao, có thể cấu hình đơn vị) | Từ cao giá trị đếm xung ngõ ra tốc độ cao hiện tại của CH3 | R/W | × |
+| SD1002 | Dự phòng | | R/W | × |
+| SD1003 | Dự phòng | | R/W | × |
+| SD1004 | CH3 Tốc độ phát xung hiện tại (từ thấp) | Tần số phát xung tốc độ cao hiện tại của CH3 | R/W | × |
+| SD1005 | CH3 Tốc độ phát xung hiện tại (từ cao) | Từ cao tần số phát xung tốc độ cao hiện tại của CH3 | R/W | × |
+| SD1006 | Dự phòng | | R/W | × |
+| SD1007 | Dự phòng | | R/W | × |
+| SD1008 | Dự phòng | | R/W | × |
+| SD1009 | Dự phòng | | R/W | × |
+| SD1010 | Dự phòng | | R/W | × |
+| SD1011 | Dự phòng | | R/W | × |
+| SD1012 | Dự phòng | | R/W | × |
+| SD1013 | Dự phòng | | R/W | × |
+| SD1014 | Dự phòng | | R/W | × |
+| SD1015 | Dự phòng | | R/W | × |
+| SD1016 | Dự phòng | | R/W | × |
+| SD1017 | Dự phòng | | R/W | × |
+| SD1018 | CH3 Tốc độ tối đa (32-bit, từ thấp) | Mặc định: 100000 Hz | R/W | × |
+| SD1019 | CH3 Tốc độ tối đa (32-bit, từ cao) | Từ cao tốc độ tối đa CH3 | R/W | × |
+| SD1020 | CH3 Tốc độ nền / tốc độ lệch (32-bit, từ thấp) | Mặc định: 1 Hz | R/W | × |
+| SD1021 | CH3 Tốc độ nền / tốc độ lệch (32-bit, từ cao) | Từ cao tốc độ nền CH3 | R/W | × |
+| SD1022 | CH3 Thời gian tăng tốc (16-bit) | Mặc định: 100 ms | R/W | × |
+| SD1023 | CH3 Thời gian giảm tốc (16-bit) | Mặc định: 100 ms | R/W | × |
+| SD1024 | CH3 Chế độ dừng | 0: Giảm tốc rồi dừng<br/>1: Dừng ngay lập tức | R/W | × |
+| SD1025 | CH3 Thời gian trễ tín hiệu đảo chiều (ms) | Mặc định: 0 ms | R/W | × |
+| SD1026 | CH3 Tín hiệu khởi động ngoài (giá trị số hiệu `X`) | Sau khi bật chức năng khởi động ngoài, cài đặt số hiệu ngõ vào `X` tương ứng (ví dụ chọn `X10` thì đặt giá trị là `10`). Mặc định: 0 | R/W | × |
+| SD1027 | Dự phòng | | R/W | × |
+| SD1028 | CH3 Tốc độ khởi động (32-bit, từ thấp) | Mặc định: 0 Hz | R/W | × |
+| SD1029 | CH3 Tốc độ khởi động (32-bit, từ cao) | Từ cao tốc độ khởi động CH3 | R/W | × |
+| SD1030 | Dự phòng | | R/W | × |
+| SD1031 | Dự phòng | | R/W | × |
+| SD1032 | Dự phòng | | R/W | × |
+| SD1033 | Dự phòng | | R/W | × |
+| SD1034 | Dự phòng | | R/W | × |
+| SD1035 | Dự phòng | | R/W | × |
+| SD1060 | CH4 Số xung phát ra trục định vị (từ thấp) | Giá trị đếm xung ngõ ra tốc độ cao hiện tại của CH4 | R/W | √ |
+| SD1061 | CH4 Số xung phát ra trục định vị (từ cao) | Từ cao giá trị đếm xung ngõ ra tốc độ cao hiện tại của CH4 | R/W | √ |
+| SD1062 | Dự phòng | | R/W | × |
+| SD1063 | Dự phòng | | R/W | × |
+| SD1064 | CH4 Tốc độ phát xung hiện tại (từ thấp) | Tần số phát xung tốc độ cao hiện tại của CH4 | R/W | × |
+| SD1065 | CH4 Tốc độ phát xung hiện tại (từ cao) | Từ cao tần số phát xung tốc độ cao hiện tại của CH4 | R/W | × |
+| SD1066 | Dự phòng | | R/W | × |
+| SD1067 | Dự phòng | | R/W | × |
+| SD1068 | Dự phòng | | R/W | × |
+| SD1069 | Dự phòng | | R/W | × |
+| SD1070 | Dự phòng | | R/W | × |
+| SD1071 | Dự phòng | | R/W | × |
+| SD1072 | Dự phòng | | R/W | × |
+| SD1073 | Dự phòng | | R/W | × |
+| SD1074 | Dự phòng | | R/W | × |
+| SD1075 | Dự phòng | | R/W | × |
+| SD1076 | Dự phòng | | R/W | × |
+| SD1077 | Dự phòng | | R/W | × |
+| SD1078 | CH4 Tốc độ tối đa (32-bit, từ thấp) | Mặc định: 100000 Hz | R/W | × |
+| SD1079 | CH4 Tốc độ tối đa (32-bit, từ cao) | Từ cao tốc độ tối đa CH4 | R/W | × |
+| SD1080 | CH4 Tốc độ nền / tốc độ lệch (32-bit, từ thấp) | Mặc định: 1 Hz | R/W | × |
+| SD1081 | CH4 Tốc độ nền / tốc độ lệch (32-bit, từ cao) | Từ cao tốc độ nền CH4 | R/W | × |
+| SD1082 | CH4 Thời gian tăng tốc (16-bit) | Mặc định: 100 ms | R/W | × |
+| SD1083 | CH4 Thời gian giảm tốc (16-bit) | Mặc định: 100 ms | R/W | × |
+| SD1084 | CH4 Chế độ dừng | 0: Giảm tốc rồi dừng<br/>1: Dừng ngay lập tức | R/W | × |
+| SD1085 | CH4 Thời gian trễ tín hiệu đảo chiều (ms) | Mặc định: 0 ms | R/W | × |
+| SD1086 | CH4 Tín hiệu khởi động ngoài (giá trị số hiệu `X`) | Sau khi bật chức năng khởi động ngoài, cài đặt số hiệu ngõ vào `X` tương ứng (ví dụ chọn `X10` thì đặt giá trị là `10`). Mặc định: 0 | R/W | × |
+| SD1087 | Dự phòng | | R/W | × |
+| SD1088 | CH4 Tốc độ khởi động (32-bit, từ thấp) | Mặc định: 0 Hz | R/W | × |
+| SD1089 | CH4 Tốc độ khởi động (32-bit, từ cao) | Từ cao tốc độ khởi động CH4 | R/W | × |
+| SD1090 | Dự phòng | | R/W | × |
+| SD1091 | Dự phòng | | R/W | × |
+| SD1092 | Dự phòng | | R/W | × |
+| SD1093 | Dự phòng | | R/W | × |
+| SD1094 | Dự phòng | | R/W | × |
+| SD1095 | Dự phòng | | R/W | × |
+| SD1120 | CH5 Số xung phát ra trục định vị (từ thấp) | Giá trị đếm xung ngõ ra tốc độ cao hiện tại của CH5 | R/W | √ |
+| SD1121 | CH5 Số xung phát ra trục định vị (từ cao) | Từ cao giá trị đếm xung ngõ ra tốc độ cao hiện tại của CH5 | R/W | √ |
+| SD1122 | Dự phòng | | R/W | × |
+| SD1123 | Dự phòng | | R/W | × |
+| SD1124 | CH5 Tốc độ phát xung hiện tại (từ thấp) | Tần số phát xung tốc độ cao hiện tại của CH5 | R/W | × |
+| SD1125 | CH5 Tốc độ phát xung hiện tại (từ cao) | Từ cao tần số phát xung tốc độ cao hiện tại của CH5 | R/W | × |
+| SD1126 | Dự phòng | | R/W | × |
+| SD1127 | Dự phòng | | R/W | × |
+| SD1128 | Dự phòng | | R/W | × |
+| SD1129 | Dự phòng | | R/W | × |
+| SD1130 | Dự phòng | | R/W | × |
+| SD1131 | Dự phòng | | R/W | × |
+| SD1132 | Dự phòng | | R/W | × |
+| SD1133 | Dự phòng | | R/W | × |
+| SD1134 | Dự phòng | | R/W | × |
+| SD1135 | Dự phòng | | R/W | × |
+| SD1136 | Dự phòng | | R/W | × |
+| SD1137 | Dự phòng | | R/W | × |
+| SD1138 | CH5 Tốc độ tối đa (32-bit, từ thấp) | Mặc định: 100000 Hz | R/W | × |
+| SD1139 | CH5 Tốc độ tối đa (32-bit, từ cao) | Từ cao tốc độ tối đa CH5 | R/W | × |
+| SD1140 | CH5 Tốc độ nền / tốc độ lệch (32-bit, từ thấp) | Mặc định: 1 Hz | R/W | × |
+| SD1141 | CH5 Tốc độ nền / tốc độ lệch (32-bit, từ cao) | Từ cao tốc độ nền CH5 | R/W | × |
+| SD1142 | CH5 Thời gian tăng tốc (16-bit) | Mặc định: 100 ms | R/W | × |
+| SD1143 | CH5 Thời gian giảm tốc (16-bit) | Mặc định: 100 ms | R/W | × |
+| SD1144 | CH5 Chế độ dừng | 0: Giảm tốc rồi dừng<br/>1: Dừng ngay lập tức | R/W | × |
+| SD1145 | CH5 Thời gian trễ tín hiệu đảo chiều (ms) | Mặc định: 0 ms | R/W | × |
+| SD1146 | CH5 Tín hiệu khởi động ngoài (giá trị số hiệu `X`) | Sau khi bật chức năng khởi động ngoài, cài đặt số hiệu ngõ vào `X` tương ứng (ví dụ chọn `X10` thì đặt giá trị là `10`). Mặc định: 0 | R/W | × |
+| SD1147 | Dự phòng | | R/W | × |
+| SD1148 | CH5 Tốc độ khởi động (32-bit, từ thấp) | Mặc định: 0 Hz | R/W | × |
+| SD1149 | CH5 Tốc độ khởi động (32-bit, từ cao) | Từ cao tốc độ khởi động CH5 | R/W | × |
+| SD1150 | Dự phòng | | R/W | × |
+| SD1151 | Dự phòng | | R/W | × |
+| SD1152 | Dự phòng | | R/W | × |
+| SD1153 | Dự phòng | | R/W | × |
+| SD1154 | Dự phòng | | R/W | × |
+| SD1155 | Dự phòng | | R/W | × |

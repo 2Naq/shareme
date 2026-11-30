@@ -757,12 +757,9 @@ Nếu có từ hai lệnh trở lên: Sau khi cờ SM2591 bật ON, lệnh RS đ
 
 Nếu có hai lệnh trở lên, một dữ liệu khác sẽ không được gửi khi dữ liệu đang nhận dở, và lệnh ban đầu tiếp tục được thực thi để nhận cho đến khi hoàn tất.
 
-:::tip
-✎ Note \* 1: Completion refers to receiving data or reporting errors.
-:::
-
-:::tip
-✎ Lưu ý (\*2): Nếu không còn lệnh RS nào khác phía sau trong chương trình Ladder, hệ thống sẽ quay lại thực thi lệnh RS đầu tiên đang mở.
+:::note[Chú thích cơ chế truyền nhận lệnh RS]
+- **(\*1)** "Hoàn tất" được hiểu là khi đã nhận xong khung dữ liệu hoặc khi hệ thống phát hiện và báo lỗi truyền thông.
+- **(\*2)** Nếu không còn lệnh `RS` nào khác phía sau trong chương trình Ladder, hệ thống sẽ quay vòng về thực thi lại lệnh `RS` đầu tiên đang được kích hoạt.
 :::
 
 2. Chế độ gửi khi công tắc điều khiển gửi (SM2590) ở trạng thái ON
@@ -1150,9 +1147,7 @@ Khi M1 bật ON, PLC sẽ gửi dữ liệu (hệ thập lục phân) từ cổn
 
 A5 C8: Mã kiểm tra CRC
 
-:::tip
-✎Lưu ý
-
+:::note[Lưu ý định dạng dữ liệu ghi Coil Modbus]
 Khi ghi 1 cuộn dây (0x05), nếu ghi giá trị 1, giá trị sử dụng là 0xFF00; nếu ghi giá trị 0, giá trị sử dụng là 0x0000.
 
 Khi ghi hàng loạt cuộn dây (0x0F), cần chú ý việc hoán đổi byte cao và byte thấp. Ví dụ, khi ghi độ dài 1, giá trị tham số thứ tư là 1 (0x0001) tương ứng với việc gửi 0, và chỉ khi ghi 256 (0x0100) thì mới có thể ghi giá trị 1 vào địa chỉ đích.
@@ -1449,9 +1444,7 @@ Khối hàm này là khối hàm cài đặt để trạm chủ Modbus (dù là 
 
 Bật khối hàm MB_SERIAL để gửi dữ liệu truyền thông nối tiếp trạm chủ Modbus đã chỉ định nhằm đọc từ hoặc ghi tới trạm tớ.
 
-:::tip
-Lưu ý
-
+:::note[Lưu ý thực thi khối hàm truyền thông]
 (1) Chỉ cập nhật trạng thái gửi lệnh truyền thông nối tiếp hiện tại khi và chỉ khi chân Enable của khối hàm được bật;
 
 (2) Nếu hai hoặc nhiều lệnh cổng nối tiếp sử dụng cùng một cổng nối tiếp trong chương trình quét, các lệnh cổng nối tiếp tương ứng sẽ chờ lệnh cổng nối tiếp trước đó thực thi xong theo thứ tự lệnh, rồi mới thực thi lệnh truyền thông của mình;
@@ -1547,9 +1540,7 @@ Khối hàm này là khối hàm cài đặt cho cổng nối tiếp dùng giao 
 
 - Bật khối hàm PROTOCOLLESS_SERIAL, cho phép gửi dữ liệu truyền thông nối tiếp của trạm chủ giao thức tùy chỉnh đã chỉ định và chờ dữ liệu trả về từ trạm tớ.
 
-:::tip
-Lưu ý
-
+:::note[Lưu ý thực thi khối hàm truyền thông]
 - Chỉ cập nhật trạng thái gửi lệnh truyền thông nối tiếp hiện tại khi và chỉ khi chân Enable của khối hàm được bật;
 
 - Nếu hai hoặc nhiều lệnh truyền thông nối tiếp được sử dụng đồng thời trong chương trình quét, các lệnh truyền thông tương ứng được thực thi tuần tự theo trình tự lệnh;

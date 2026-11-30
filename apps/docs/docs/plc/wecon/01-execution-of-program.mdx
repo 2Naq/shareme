@@ -37,9 +37,7 @@ Thao tác sau được thực hiện sau khi lệnh END được thực thi.
 
 Cập nhật rơ-le ngõ ra Y của PLC ra điểm ngõ ra thực tế.
 
-:::tip
-Điểm chính
-
+:::tip[Điểm chính]
 Khi thực hiện quét chu kỳ không đổi, việc làm mới I/O được thực hiện sau thời gian chờ của chu kỳ quét không đổi.
 :::
 
@@ -81,15 +79,12 @@ Khi mô-đun CPU chuyển sang trạng thái RUN, các chương trình được 
 
 ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/01%20Program%20execution/WebHome/1775460314418-471.png?width=482&height=333)
 
-:::tip
-Điểm chính
-
+:::tip[Điểm chính]
 Khi các chương trình có cùng loại thực thi, chúng được thực thi theo thứ tự đã thiết lập trong thứ tự thực thi.
 :::
 
-:::tip
-
-Khi thực thi các lệnh có thể hoàn thành trong nhiều chu kỳ (như OUT T, RAMP, RS, v.v.), chúng phải được lập trình trong chương trình quét. Nếu sử dụng trong các chương trình thực thi theo sự kiện và chương trình thực thi giữa giai đoạn, các lệnh này có thể không được thực thi qua nhiều chu kỳ quét, dẫn đến kết quả thực tế khác với kết quả lý tưởng. Do đó, trừ khi sự kiện, ngắt và chương trình con có thể được thực thi trong mỗi chu kỳ quét, không khuyến nghị sử dụng các lệnh thực thi đa chu kỳ trong các trường hợp khác.
+:::note[Lưu ý về lệnh thực thi đa chu kỳ]
+Khi thực thi các lệnh cần nhiều chu kỳ quét để hoàn tất (như `OUT T`, `RAMP`, `RS`, v.v.), bắt buộc phải lập trình chúng trong chương trình quét chính. Nếu đặt trong chương trình sự kiện hoặc chương trình thực thi theo giai đoạn, các lệnh này có thể không được duy trì qua nhiều chu kỳ quét liên tiếp, dẫn đến kết quả thực tế sai lệch so với mong muốn.
 :::
 
 ## Các loại thực thi chương trình
@@ -159,9 +154,7 @@ Sau khi chương trình chuyển sang trạng thái RUN và khoảng thời gian
 
 Sau khi khoảng thời gian chỉ định đã trôi qua, khi đến thứ tự thực thi đầu tiên, chương trình thực thi theo sự kiện C sẽ được thực thi.
 
-:::tip
-Điểm chính
-
+:::tip[Điểm chính]
 Khi cài đặt xóa giá trị hiện tại của ngõ ra và bộ định thời, nếu chu kỳ quét (Scan Time) dài hơn giá trị cài đặt của thời gian trôi qua, giá trị hiện tại của ngõ ra và bộ định thời sẽ không bị xóa.
 :::
 
@@ -209,9 +202,7 @@ Hướng dẫn cấu hình:
 | Sự kiện TIME  | Time             | Cài đặt chu kỳ thời gian thực thi chương trình sự kiện một lần.                                                                                                                                                             | 1 to 2147483647 (100us unit)          |         |
 | Sự kiện TIME  | Whether to clear | Khi sự kiện TIME được thực thi, nếu sự kiện không được thực thi trong chu kỳ quét tiếp theo, chọn có xóa ngõ ra (Y) và giá trị hiện tại của bộ định thời (T) dùng trong chương trình thực thi sự kiện TIME hay không.       | TrueFalse                             | False   |
 
-:::tip
-Điểm chính
-
+:::tip[Điểm chính]
 Khi chỉ định "Sự kiện ON" hoặc "Sự kiện TIME", nếu mục "Xóa hay không" được đặt thành "Xóa", chương trình sự kiện sẽ không được thực thi trong một chu kỳ quét và toàn bộ ngõ ra nội bộ (Y) cùng giá trị hiện tại của bộ định thời (T) sẽ bị xóa sạch (ngoại trừ loại tích lũy và loại chương trình con T). Nếu thời gian cài đặt bởi sự kiện TIME nhỏ hơn chu kỳ quét, điều này tương đương với việc thực thi sự kiện TIME ở mỗi chu kỳ quét. Ngay cả khi cài đặt xóa ngõ ra, dữ liệu ngõ ra và bộ định thời trong chương trình sự kiện sẽ không bị xóa.
 :::
 

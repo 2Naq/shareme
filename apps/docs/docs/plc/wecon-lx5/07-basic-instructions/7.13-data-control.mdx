@@ -1,0 +1,1005 @@
+---
+id: "7.13-data-control"
+title: "7.13 Lệnh điều khiển và giới hạn dữ liệu (Data Control)"
+sidebar_position: 13
+sidebar_label: "7.13 Data Control"
+brand: "wecon"
+tags: ["wecon", "lx5v", "lx5s", "plc-editor-2", "manual"]
+description: "Hướng dẫn chi tiết các lệnh điều khiển và giới hạn dữ liệu (BAND, DBAND, BINDA, DBINDA, DABIN, DDABIN, LIMIT, DLIMIT, SCL, DSCL, SCL2, DSCL2, ZONE, DZONE) trên PLC WECON LX5V / LX5S."
+---
+
+### BAND / Điều khiển vùng chết dữ liệu BIN 16-bit
+
+**BAND(P)**
+
+Giá trị đầu vào (giá trị BIN 16-bit) được chỉ định trong `(s3)` điều khiển giá trị đầu ra lưu trong thiết bị chỉ định tại `(d)` dựa theo giới hạn trên và giới hạn dưới của vùng chết được chỉ định trong `(s1)` và `(s2)`.
+
+- `[BAND (s1) (s2) (s3) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| (s1) | Giới hạn dưới của vùng chết (vùng không có đầu ra) | -32,768 đến +32,767 | BIN 16-bit có dấu | ANY16_S |
+| (s2) | Giới hạn trên của vùng chết (vùng không có đầu ra) | -32,768 đến +32,767 | BIN 16-bit có dấu | ANY16_S |
+| (s3) | Giá trị đầu vào được điều khiển bởi chức năng vùng chết | -32,768 đến +32,767 | BIN 16-bit có dấu | ANY16_S |
+| (d) | Địa chỉ thiết bị bắt đầu lưu giá trị đầu ra sau điều khiển vùng chết | - | BIN 16-bit có dấu | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| BAND | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| BAND | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| BAND | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| BAND | Tham số 4 | | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Giá trị đầu vào (giá trị BIN 16-bit) được chỉ định trong `(s3)` điều khiển giá trị đầu ra lưu trong thiết bị chỉ định tại `(d)` dựa theo giới hạn trên và giới hạn dưới của vùng chết được chỉ định trong `(s1)` và `(s2)`. Giá trị đầu ra được điều khiển như sau:
+
+| Điều kiện | Giá trị lưu tại đầu ra |
+| :--- | :--- |
+| Khi giới hạn dưới vùng chết `(s1) > (s3)` (giá trị đầu vào) | Giá trị đầu vào `(s3)` - Giới hạn dưới vùng chết `(s1)` |
+| Khi giới hạn trên vùng chết `(s2) < (s3)` (giá trị đầu vào) | Giá trị đầu vào `(s3)` - Giới hạn trên vùng chết `(s2)` |
+| Khi `(s1) ≤ (s3) ≤ (s2)` | `0` |
+
+- Khi giá trị đầu ra lưu trong `(d)` là giá trị BIN 16-bit có dấu và kết quả phép toán vượt quá phạm vi `-32,768` đến `32,767`, kết quả sẽ bị tràn như ví dụ dưới đây.
+
+Ví dụ: Khi `(s1)` là `10` và `(s3)` là `-32,768`:
+
+Giá trị đầu ra = `-32,768 - 10 = 8000H - 000AH = 7FFFH` (hoặc `7FF6H = 32,758`).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_6850e21a76b813c0.png?height=295&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Phạm vi thiết bị chỉ định để đọc vượt quá phạm vi của thiết bị tương ứng. |
+| 4086H | Phạm vi thiết bị chỉ định để ghi vượt quá phạm vi của thiết bị tương ứng. |
+| 4084H | Giới hạn dưới chỉ định trong `(s1)` lớn hơn giới hạn trên chỉ định trong `(s2)`. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_c0e65cfeed403ecf.png?height=49&rev=1.1)
+
+Khi `X000` ở trạng thái ON:
+
+- Khi `D0 < (-1,000)`, giá trị của `(D0) - (-1,000)` được lưu vào `D1`.
+- Khi `-1,000 ≤ D0 ≤ 1,000`, giá trị `0` được lưu vào `D1`.
+- Khi `D0 > 1,000`, giá trị của `(D0) - 1,000` được lưu vào `D1`.
+
+---
+
+### DBAND / Điều khiển vùng chết dữ liệu BIN 32-bit
+
+**DBAND(P)**
+
+Giá trị đầu vào (giá trị BIN 32-bit) được chỉ định trong `(s3)` điều khiển giá trị đầu ra lưu trong thiết bị chỉ định tại `(d)` dựa theo giới hạn trên và giới hạn dưới của vùng chết được chỉ định trong `(s1)` và `(s2)`.
+
+- `[DBAND (s1) (s2) (s3) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| (s1) | Giới hạn dưới vùng chết (vùng không có đầu ra) | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit có dấu | ANY32_S |
+| (s2) | Giới hạn trên vùng chết (vùng không có đầu ra) | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit có dấu | ANY32_S |
+| (s3) | Giá trị đầu vào được điều khiển bởi chức năng vùng chết | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit có dấu | ANY32_S |
+| (d) | Địa chỉ thiết bị bắt đầu lưu giá trị đầu ra sau điều khiển vùng chết | - | BIN 32-bit có dấu | ANY32_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | `[D]` | XXP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DBAND | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DBAND | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DBAND | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| DBAND | Tham số 4 | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Giá trị đầu vào (giá trị BIN 32-bit) được chỉ định trong `(s3)` điều khiển giá trị đầu ra lưu trong thiết bị chỉ định tại `(d)` dựa theo giới hạn trên và giới hạn dưới của vùng chết được chỉ định trong `(s1)` và `(s2)`. Giá trị đầu ra được điều khiển như sau:
+
+| Điều kiện | Giá trị lưu tại đầu ra |
+| :--- | :--- |
+| Khi giới hạn dưới vùng chết `((s1), (s1)+1) > ((s3), (s3)+1)` | Giá trị đầu vào `((s3), (s3)+1)` - Giới hạn dưới vùng chết `((s1), (s1)+1)` |
+| Khi giới hạn trên vùng chết `((s2), (s2)+1) < ((s3), (s3)+1)` | Giá trị đầu vào `((s3), (s3)+1)` - Giới hạn trên vùng chết `((s2), (s2)+1)` |
+| Khi `((s1), (s1)+1) ≤ ((s3), (s3)+1) ≤ ((s2), (s2)+1)` | `0` |
+
+- Khi giá trị đầu ra lưu trong `(d)` là giá trị BIN 32-bit có dấu và kết quả phép toán vượt quá phạm vi `-2,147,483,648` đến `2,147,483,647`, kết quả sẽ bị tràn như ví dụ sau:
+
+Ví dụ: Khi `(s1)` và `(s1)+1` là `1,000`, `(s3)` và `(s3)+1` là `-2,147,483,648`, thì giá trị đầu ra = `-2,147,483,648 - 1,000 = 80000000H - 000003E8H = 7FFFFC18H = 2,147,482,648`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_e0144674dad3e8fd.png?height=243&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Phạm vi thiết bị chỉ định để đọc vượt quá phạm vi của thiết bị tương ứng. |
+| 4086H | Phạm vi thiết bị chỉ định để ghi vượt quá phạm vi của thiết bị tương ứng. |
+| 4084H | Giới hạn dưới chỉ định trong `(s1)` lớn hơn giới hạn trên chỉ định trong `(s2)`. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_88f3fe0fb4841bab.png?height=42&rev=1.1)
+
+- Khi `(D1, D0) < (-10,000)`, giá trị của `(D1, D0) - (-10,000)` được lưu vào `(D11, D10)`.
+- Khi `-10,000 ≤ (D1, D0) ≤ 10,000`, giá trị `0` được lưu vào `(D11, D10)`.
+- Khi `10,000 < (D1, D0)`, giá trị của `(D1, D0) - 10,000` được lưu vào `(D11, D10)`.
+
+---
+
+### BINDA / Chuyển đổi dữ liệu BIN 16-bit sang mã ASCII thập phân
+
+**BINDA(P)**
+
+Chuyển đổi dữ liệu BIN 16-bit được chỉ định trong `(s)` và giá trị từng chữ số ở hệ thập phân sang mã ASCII, rồi lưu bắt đầu từ thiết bị được chỉ định tại `(d)`.
+
+- `[BINDA (s) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Dữ liệu BIN cần chuyển đổi sang ASCII | -32,768 đến +32,767 | BIN 16-bit có dấu | ANY16_S |
+| (d) | Địa chỉ thiết bị bắt đầu lưu kết quả chuyển đổi | - | Chuỗi ký tự (String) | ANYSTRING_SINGLE |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| BINDA | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| BINDA | Tham số 2 | | | | | | | ● | ● | ● | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Chuyển đổi dữ liệu BIN 16-bit được chỉ định trong `(s)` và giá trị từng chữ số ở hệ thập phân sang mã ASCII, rồi lưu bắt đầu từ thiết bị được chỉ định tại `(d)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_57bda5f08026449d.png?rev=1.1)
+
+*(Chỉ lưu `0` khi `SM191` ở trạng thái OFF)*
+
+Ví dụ: Khi chỉ định `-12,345` trong `(s)` (trường hợp dữ liệu có dấu):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_f346102467b9bef9.png?height=169&rev=1.1)
+
+Kết quả tính toán lưu tại `(d)` như sau:
+
+- Tại mục "Sign" (Dấu), lưu `20H` khi dữ liệu BIN là số dương và lưu `2DH` khi là số âm.
+- Các số `0` nằm bên trái chữ số có nghĩa sẽ được lưu là `20H` (xóa số 0 vô nghĩa). Ví dụ với `"00325"`, `"00"` trở thành `20H` và `"325"` là các chữ số có nghĩa.
+- Khi lưu dữ liệu vào thiết bị chỉ định tại `(d)+3`, nếu `SM191` (cờ chuyển đổi số lượng ký tự đầu ra) ở trạng thái OFF thì giá trị `0` được lưu vào; nếu `SM191` ở trạng thái ON thì không thay đổi.
+
+:::note[Lưu ý kỹ thuật]
+Số điểm thiết bị mà `(d)` chiếm dụng là `3` word khi `SM191` ở trạng thái ON, và `4` word khi `SM191` ở trạng thái OFF.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Địa chỉ đọc của `(s)` vượt quá phạm vi thiết bị. |
+| 4086H | Địa chỉ ghi của `(d)` vượt quá phạm vi thiết bị. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_c598806a42484ed.png?height=76&rev=1.1)
+
+Khi `X000` ở trạng thái ON, chuyển đổi giá trị dữ liệu 16-bit (BIN) tại `D1000` thành mã ASCII thập phân, sau đó dùng lệnh `PR` để xuất từng ký tự mã ASCII đã chuyển đổi ra các ngõ ra `Y040` đến `Y057`.
+
+---
+
+### DBINDA / Chuyển đổi dữ liệu BIN 32-bit sang mã ASCII thập phân
+
+**DBINDA(P)**
+
+Chuyển đổi dữ liệu BIN 32-bit được chỉ định trong `(s)` và giá trị từng chữ số ở hệ thập phân sang mã ASCII, rồi lưu bắt đầu từ thiết bị được chỉ định tại `(d)`.
+
+- `[DBINDA (s) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Dữ liệu BIN cần chuyển đổi sang ASCII | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit có dấu | ANY32_S |
+| (d) | Địa chỉ thiết bị bắt đầu lưu kết quả chuyển đổi | - | Chuỗi ký tự (String) | ANYSTRING_SINGLE |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | `[D]` | XXP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DBINDA | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DBINDA | Tham số 2 | | | | | | | ● | ● | ● | | | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Chuyển đổi dữ liệu BIN 32-bit được chỉ định trong `(s)` và giá trị từng chữ số khi biểu diễn ở hệ thập phân sang mã ASCII, rồi lưu bắt đầu từ thiết bị được chỉ định tại `(d)`.
+
+Ví dụ: Khi chỉ định `-12,345,678` trong `(s)` (trường hợp dữ liệu có dấu):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_4d939462838cf09b.gif?rev=1.1)
+
+Kết quả tính toán lưu tại `(d)` như sau:
+
+- Tại mục "Sign" (Dấu), lưu `20H` khi dữ liệu BIN là số dương và lưu `2DH` khi là số âm.
+- Các số `0` nằm bên trái chữ số có nghĩa sẽ được lưu là `20H` (xóa số 0 vô nghĩa). Ví dụ với `"0012034560"`, `"00"` trở thành `20H` và `"12034560"` là các chữ số có nghĩa.
+- Đối với dữ liệu lưu ở 8 bit cao của thiết bị chỉ định tại `(d)+5`, giá trị `0` sẽ được lưu khi `SM191` (cờ chuyển đổi số lượng ký tự đầu ra) ở trạng thái OFF, và `20H` sẽ được lưu khi `SM191` ở trạng thái ON.
+
+:::note[Lưu ý kỹ thuật]
+Thiết bị `(d)` chiếm dụng `6` word.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Địa chỉ đọc của `(s)` vượt quá phạm vi thiết bị. |
+| 4086H | Địa chỉ ghi của `(d)` vượt quá phạm vi thiết bị. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_ec8ac32d748a991c.png?height=59&rev=1.1)
+
+Khi `X000` ở trạng thái ON, chuyển đổi giá trị dữ liệu 32-bit (BIN) tại `D1000` thành mã ASCII thập phân, sau đó dùng lệnh `PR (FNC 77)` để xuất từng ký tự mã ASCII đã chuyển đổi ra các ngõ ra `Y040` đến `Y051` theo phương pháp chia sẻ thời gian.
+
+---
+
+### DABIN / Chuyển đổi mã ASCII thập phân sang dữ liệu BIN 16-bit
+
+**DABIN(P)**
+
+Lệnh chuyển đổi mã ASCII dạng số (`30H` đến `39H`) thành dữ liệu BIN 16-bit thực tế.
+
+- `[DABIN (s) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Địa chỉ thiết bị bắt đầu lưu dữ liệu (mã ASCII) cần chuyển đổi sang giá trị BIN | - | Chuỗi ký tự (String) | ANYSTRING_SINGLE |
+| (d) | Địa chỉ thiết bị lưu kết quả chuyển đổi | - | BIN 16-bit | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnY | KnM | KnS | T | C | D | R | SD | `[D]` | XXP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DABIN | Tham số 1 | | | | | | ● | ● | ● | ● | ● |
+| DABIN | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu ASCII thập phân được lưu bắt đầu từ thiết bị chỉ định tại `(s)` được chuyển đổi thành dữ liệu BIN 16-bit và lưu vào thiết bị chỉ định tại `(d)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_22c5cb32a0a32214.png?height=273&rev=1.1)
+
+| ASCII S | ASCII 10⁰ | ASCII 10¹ | ASCII 10² | ASCII 10³ | ASCII 10⁴ |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Mã ASCII dấu | Mã ASCII hàng đơn vị | Mã ASCII hàng chục | Mã ASCII hàng trăm | Mã ASCII hàng nghìn | Mã ASCII hàng chục nghìn |
+
+Ví dụ: Khi chỉ định `-25,108` trong `(s)`:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_10fb2792e37dbf23.png?height=123&rev=1.1)
+
+- Dữ liệu ASCII chỉ định từ `(s)` đến `(s)+2` nằm trong phạm vi `-32,768` đến `+32,767`.
+- Tại mục "Sign" (Dấu), đặt `20H` khi dữ liệu sau chuyển đổi là số dương và `2DH` khi là số âm. (Nếu đặt giá trị khác `20H` hoặc `2DH`, dữ liệu sẽ được xử lý như số dương).
+- Phạm vi mã ASCII đặt cho mỗi chữ số là từ `30H` đến `39H`.
+- Khi mã ASCII đặt ở mỗi chữ số là `20H` hoặc `00H`, nó sẽ được xử lý tương đương `30H`.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4084H | Dữ liệu dấu (Sign) vượt quá phạm vi `30H` đến `39H`, `20H`, `00H`, `2DH`;<br/>Mã ASCII của từng chữ số chỉ định từ `(s)` đến `(s)+2` vượt quá phạm vi `30H` đến `39H`, `20H`, `00H`;<br/>Dữ liệu ASCII chỉ định từ `(s)` đến `(s)+2` nằm ngoài phạm vi `-32,768` đến `+32,767`. |
+| 4085H | Địa chỉ đọc của `(s)` vượt quá phạm vi thiết bị. |
+| 4086H | Địa chỉ ghi của `(d)` vượt quá phạm vi thiết bị. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_bec2bea131b58c03.png?height=55&rev=1.1)
+
+Khi `X000` ở trạng thái ON, dấu được thiết lập trong `D20` đến `D22` cùng dữ liệu mã ASCII của số thập phân 5 chữ số được chuyển đổi thành giá trị BIN và lưu vào `D0`.
+
+---
+
+### DDABIN / Chuyển đổi mã ASCII thập phân sang dữ liệu BIN 32-bit
+
+**DDABIN(P)**
+
+Dữ liệu ASCII thập phân được lưu bắt đầu từ thiết bị chỉ định tại `(s)` được chuyển đổi thành dữ liệu BIN 32-bit và lưu vào thiết bị chỉ định tại `(d)`.
+
+- `[DDABIN (s) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Địa chỉ thiết bị bắt đầu lưu dữ liệu (mã ASCII) cần chuyển đổi sang giá trị BIN | - | Chuỗi ký tự (String) | ANYSTRING_SINGLE |
+| (d) | Địa chỉ thiết bị lưu kết quả chuyển đổi | - | BIN 32-bit có dấu | ANY32_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | `[D]` | XXP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DDABIN | Tham số 1 | | | | | | ● | ● | ● | | | ● | ● |
+| DDABIN | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu ASCII thập phân được lưu bắt đầu từ thiết bị chỉ định tại `(s)` được chuyển đổi thành dữ liệu BIN 32-bit và lưu vào thiết bị chỉ định tại `(d)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_c444110b273f33b7.gif?height=193&rev=1.1)
+
+| ASCII S | Mã ASCII | ASCII S | Mã ASCII |
+| :--- | :--- | :--- | :--- |
+| ASCII 10⁰ | Mã ASCII hàng đơn vị | ASCII 10⁵ | Mã ASCII hàng trăm nghìn |
+| ASCII 10¹ | Mã ASCII hàng chục | ASCII 10⁶ | Mã ASCII hàng triệu |
+| ASCII 10² | Mã ASCII hàng trăm | ASCII 10⁷ | Mã ASCII hàng chục triệu |
+| ASCII 10³ | Mã ASCII hàng nghìn | ASCII 10⁸ | Mã ASCII hàng trăm triệu |
+| ASCII 10⁴ | Mã ASCII hàng chục nghìn | ASCII 10⁹ | Mã ASCII hàng tỷ |
+
+Ví dụ: Khi chỉ định `-1234543210` trong `(s)` (trường hợp có dấu):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_1b4c7e1c663a4399.png?height=230&rev=1.1)
+
+- Dữ liệu ASCII chỉ định từ `(s)` đến `(s)+5` nằm trong phạm vi `-2,147,483,648` đến `+2,147,483,647`. Ngoài ra, dữ liệu lưu ở byte cao của `(s)+5` sẽ bị bỏ qua.
+- Tại dữ liệu dấu (Sign), đặt `20H` khi dữ liệu sau chuyển đổi là số dương và đặt `2DH` khi là số âm. (Nếu đặt giá trị khác `20H` hoặc `2DH`, dữ liệu sẽ được xử lý như số dương).
+- Phạm vi mã ASCII đặt cho mỗi chữ số là từ `30H` đến `39H`.
+- Khi mã ASCII đặt ở mỗi chữ số là `20H` hoặc `00H`, nó sẽ được xử lý tương đương `30H`.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4084H | Dữ liệu dấu (Sign) vượt quá phạm vi `30H` đến `39H`, `20H`, `00H` và `2DH`;<br/>Mã ASCII của từng chữ số chỉ định từ `(s)` đến `(s)+5` vượt quá phạm vi `30H` đến `39H`, `20H` và `00H`;<br/>Dữ liệu ASCII chỉ định từ `(s)` đến `(s)+5` nằm ngoài phạm vi `-2,147,483,648` đến `+2,147,483,647`. |
+| 4085H | Địa chỉ đọc của `(s)` vượt quá phạm vi thiết bị. |
+| 4086H | Địa chỉ ghi của `(d)` vượt quá phạm vi thiết bị. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_feea438c943ea9dd.png?height=34&rev=1.1)
+
+Khi `X000` ở trạng thái ON, dấu được thiết lập trong `D20` đến `D25` cùng dữ liệu mã ASCII của số thập phân 10 chữ số được chuyển đổi thành giá trị BIN và lưu vào `D0` đến `D1`.
+
+---
+
+### LIMIT / Điều khiển giới hạn trên và dưới dữ liệu BIN 16-bit
+
+**LIMIT(P)**
+
+Giá trị đầu vào (giá trị BIN 16-bit) được chỉ định trong `(s3)` điều khiển giá trị đầu ra lưu trong thiết bị chỉ định tại `(d)` theo phạm vi giá trị giới hạn trên và giới hạn dưới được chỉ định trong `(s1)` và `(s2)`.
+
+- `[LIMIT (s1) (s2) (s3) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| s1 | Giá trị giới hạn dưới (giới hạn đầu ra tối thiểu) | -32,768 đến 32,767 | BIN 16-bit | ANY16_S |
+| s2 | Giá trị giới hạn trên (giới hạn đầu ra tối đa) | -32,768 đến 32,767 | BIN 16-bit | ANY16_S |
+| s3 | Giá trị đầu vào được điều khiển bởi giới hạn trên/dưới | -32,768 đến 32,767 | BIN 16-bit | ANY16_S |
+| d | Địa chỉ thiết bị bắt đầu lưu giá trị đầu ra sau điều khiển giới hạn | - | BIN 16-bit | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| LIMIT | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| LIMIT | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| LIMIT | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| LIMIT | Tham số 4 | | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Giá trị đầu vào (giá trị BIN 16-bit) được chỉ định trong `(s3)` điều khiển giá trị đầu ra lưu trong thiết bị chỉ định tại `(d)` theo phạm vi giá trị giới hạn trên và giới hạn dưới được chỉ định trong `(s1)` và `(s2)`. Giá trị đầu ra được điều khiển như sau:
+
+| Điều kiện | Giá trị lưu tại đầu ra |
+| :--- | :--- |
+| Giá trị giới hạn dưới `(s1) > (s3)` (giá trị đầu vào) | Giá trị giới hạn dưới `(s1)` |
+| Giá trị giới hạn trên `(s2) < (s3)` (giá trị đầu vào) | Giá trị giới hạn trên `(s2)` |
+| `(s1) ≤ (s3) ≤ (s2)` | Giá trị đầu vào `(s3)` |
+
+- Trường hợp chỉ điều khiển giới hạn trên, hãy đặt giá trị nhỏ nhất của phạm vi dữ liệu vào giới hạn dưới chỉ định tại `(s1)`.
+- Trường hợp chỉ điều khiển giới hạn dưới, hãy đặt giá trị lớn nhất của phạm vi dữ liệu vào giới hạn trên chỉ định tại `(s2)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_50eb5229b027aa14.png?height=297&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Địa chỉ đọc vượt quá phạm vi thiết bị. |
+| 4086H | Địa chỉ ghi vượt quá phạm vi thiết bị. |
+| 4084H | `Giới hạn trên < Giới hạn dưới`. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_d67a2e740d4fc738.png?rev=1.1)
+
+Khi `X000` ở trạng thái ON:
+
+- Khi `D0 < 500`, `D1` nhận giá trị `500`.
+- Khi `500 ≤ D0 ≤ 5,000`, `D1` nhận giá trị của `D0`.
+- Khi `5,000 < D0`, `D1` nhận giá trị `5,000`.
+
+---
+
+### DLIMIT / Điều khiển giới hạn trên và dưới dữ liệu BIN 32-bit
+
+**DLIMIT(P)**
+
+Giá trị đầu vào (giá trị BIN 32-bit) được chỉ định trong `(s3)` điều khiển giá trị đầu ra lưu trong thiết bị chỉ định tại `(d)` theo phạm vi giá trị giới hạn trên và giới hạn dưới được chỉ định trong `(s1)` và `(s2)`.
+
+- `[DLIMIT (s1) (s2) (s3) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| s1 | Giá trị giới hạn dưới (giới hạn đầu ra tối thiểu) | -2,147,483,648 đến 2,147,483,647 | BIN 32-bit | ANY32_S |
+| s2 | Giá trị giới hạn trên (giới hạn đầu ra tối đa) | -2,147,483,648 đến 2,147,483,647 | BIN 32-bit | ANY32_S |
+| s3 | Giá trị đầu vào được điều khiển bởi giới hạn trên/dưới | -2,147,483,648 đến 2,147,483,647 | BIN 32-bit | ANY32_S |
+| d | Địa chỉ thiết bị bắt đầu lưu giá trị đầu ra sau điều khiển giới hạn | - | BIN 32-bit | ANY32_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | `[D]` | XXP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DLIMIT | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DLIMIT | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DLIMIT | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| DLIMIT | Tham số 4 | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Giá trị đầu vào (giá trị BIN 32-bit) được chỉ định trong `(s3)` điều khiển giá trị đầu ra lưu trong thiết bị chỉ định tại `(d)` theo phạm vi giá trị giới hạn trên và giới hạn dưới được chỉ định trong `(s1)` và `(s2)`. Giá trị đầu ra được điều khiển như sau:
+
+| Điều kiện | Giá trị lưu tại đầu ra |
+| :--- | :--- |
+| Giá trị giới hạn dưới `((s1), (s1)+1) > ((s3), (s3)+1)` | Giá trị giới hạn dưới `((s1), (s1)+1)` |
+| Giá trị giới hạn trên `((s2), (s2)+1) < ((s3), (s3)+1)` | Giá trị giới hạn trên `((s2), (s2)+1)` |
+| `((s1), (s1)+1) ≤ ((s3), (s3)+1) ≤ ((s2), (s2)+1)` | Giá trị đầu vào `((s3), (s3)+1)` |
+
+- Trường hợp chỉ điều khiển giới hạn trên, hãy đặt giá trị nhỏ nhất của phạm vi dữ liệu vào giới hạn dưới chỉ định tại `(s1)`.
+- Trường hợp chỉ điều khiển giới hạn dưới, hãy đặt giá trị lớn nhất của phạm vi dữ liệu vào giới hạn trên chỉ định tại `(s2)`.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Địa chỉ đọc vượt quá phạm vi thiết bị. |
+| 4086H | Địa chỉ ghi vượt quá phạm vi thiết bị. |
+| 4084H | `Giới hạn trên < Giới hạn dưới`. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_217355b90f4b4e16.png?height=53&rev=1.1)
+
+Hoạt động:
+
+- Khi `(D1, D0) < 10,000`, `(D11, D10)` nhận giá trị `10,000`.
+- Khi `10,000 ≤ (D1, D0) ≤ 1,000,000`, `(D11, D10)` nhận giá trị của `(D1, D0)`.
+- Khi `1,000,000 < (D1, D0)`, `(D11, D10)` nhận giá trị `1,000,000`.
+
+---
+
+### SCL / Chia tỷ lệ đơn vị BIN 16-bit (dữ liệu tọa độ từng điểm)
+
+**SCL(P)**
+
+Dữ liệu chuyển đổi chia tỷ lệ (đơn vị dữ liệu 16-bit) được chỉ định trong `(s2)` được chia tỷ lệ theo giá trị đầu vào chỉ định trong `(s1)`, và kết quả phép tính được lưu vào thiết bị chỉ định tại `(d)`.
+
+- `[SCL (s1) (s2) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| (s1) | Giá trị đầu vào để chia tỷ lệ hoặc địa chỉ thiết bị bắt đầu lưu giá trị đầu vào | -32,768 đến 32,767 | BIN 16-bit có dấu | ANY16_S |
+| (s2) | Địa chỉ thiết bị bắt đầu lưu bảng dữ liệu chuyển đổi chia tỷ lệ | - | BIN 16-bit có dấu | ANY16_S |
+| (d) | Địa chỉ thiết bị bắt đầu lưu giá trị đầu ra sau khi chia tỷ lệ | - | BIN 16-bit có dấu | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| SCL | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| SCL | Tham số 2 | | | | | | | ● | ● | ● | | | ● | ● |
+| SCL | Tham số 3 | | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Với bảng dữ liệu chuyển đổi chia tỷ lệ (đơn vị dữ liệu 16-bit) được chỉ định trong `(s2)`, thực hiện chia tỷ lệ theo giá trị đầu vào chỉ định tại `(s1)` và lưu kết quả phép toán vào thiết bị chỉ định tại `(d)`. Việc chuyển đổi chia tỷ lệ được thực hiện dựa trên dữ liệu chuyển đổi lưu bắt đầu từ thiết bị chỉ định trong `(s2)`:
+
+| Mục thiết lập (`n` là số điểm tọa độ chỉ định trong `(s2)`) | Thành phần | Phân bổ thiết bị |
+| :--- | :--- | :--- |
+| Số điểm tọa độ | - | `(s2)` |
+| Điểm 1 | Tọa độ X | `(s2)+1` |
+| Điểm 1 | Tọa độ Y | `(s2)+2` |
+| Điểm 2 | Tọa độ X | `(s2)+3` |
+| Điểm 2 | Tọa độ Y | `(s2)+4` |
+| ... | ... | ... |
+| Điểm n | Tọa độ X | `(s2)+2n-1` |
+| Điểm n | Tọa độ Y | `(s2)+2n` |
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_80185ccddb878234.png?height=422&rev=1.1)
+
+- Nếu kết quả phép toán không phải số nguyên, làm tròn chữ số thập phân đầu tiên.
+- Dữ liệu tọa độ X trong bảng dữ liệu chuyển đổi phải được sắp xếp theo thứ tự tăng dần.
+- Giá trị `(s1)` phải nằm trong phạm vi dữ liệu chuyển đổi chia tỷ lệ (giá trị thiết bị `(s2)`).
+- Nếu nhiều điểm có cùng tọa độ X, giá trị tọa độ Y của điểm thứ hai sẽ được xuất ra.
+- Đặt số điểm tọa độ của dữ liệu chuyển đổi chia tỷ lệ trong phạm vi `1` đến `32,767`.
+- Ví dụ thiết lập bảng chuyển đổi chia tỷ lệ:
+
+Trong trường hợp đặc tuyến chuyển đổi chia tỷ lệ như hình dưới đây, hãy thiết lập theo bảng dữ liệu sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_74fd22d845ad450e.png?height=210&rev=1.1)
+
+| Mục thiết lập | Thành phần | Thiết bị (khi `R0` chỉ định tại `(s2)`) | Địa chỉ `R` | Giá trị thiết lập | Ghi chú |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Số điểm tọa độ | - | `(s2)` | `R0` | `K10` | |
+| Điểm 1 | Tọa độ X | `(s2)+1` | `R1` | `K5` | |
+| Điểm 1 | Tọa độ Y | `(s2)+2` | `R2` | `K20` | |
+| Điểm 2 | Tọa độ X | `(s2)+3` | `R3` | `K30` | |
+| Điểm 2 | Tọa độ Y | `(s2)+4` | `R4` | `K50` | |
+| Điểm 3 | Tọa độ X | `(s2)+5` | `R5` | `K100` | |
+| Điểm 3 | Tọa độ Y | `(s2)+6` | `R6` | `K200` | |
+| Điểm 4 | Tọa độ X | `(s2)+7` | `R7` | `K25` | Nếu tọa độ được chỉ định bởi 3 điểm có cùng X, giá trị trung gian sẽ là giá trị đầu ra.<br/>Trong ví dụ này, giá trị đầu ra (trung vị) được chỉ định bởi tọa độ Y của điểm 5.<br/>Khi tọa độ X giống nhau ở 3 điểm trở lên, giá trị của điểm thứ 2 cũng được xuất ra. |
+| Điểm 4 | Tọa độ Y | `(s2)+8` | `R8` | `K200` | |
+| Điểm 5 | Tọa độ X | `(s2)+9` | `R9` | `K70` | |
+| Điểm 5 | Tọa độ Y | `(s2)+10` | `R10` | `K200` | |
+| Điểm 6 | Tọa độ X | `(s2)+11` | `R11` | `K250` | |
+| Điểm 6 | Tọa độ Y | `(s2)+12` | `R12` | `K250` | |
+| Điểm 7 | Tọa độ X | `(s2)+13` | `R13` | `K250` | |
+| Điểm 7 | Tọa độ Y | `(s2)+14` | `R14` | `K90` | |
+| Điểm 8 | Tọa độ X | `(s2)+15` | `R15` | `K350` | Nếu tọa độ được chỉ định bởi 2 điểm có cùng X, giá trị đầu ra là giá trị tọa độ Y của điểm tiếp theo.<br/>Trong ví dụ này, giá trị đầu ra được chỉ định bởi tọa độ Y của điểm 9. |
+| Điểm 8 | Tọa độ Y | `(s2)+16` | `R16` | `K90` | |
+| Điểm 9 | Tọa độ X | `(s2)+17` | `R17` | `K350` | |
+| Điểm 9 | Tọa độ Y | `(s2)+18` | `R18` | `K30` | |
+| Điểm 10 | Tọa độ X | `(s2)+19` | `R19` | `K400` | |
+| Điểm 10 | Tọa độ Y | `(s2)+20` | `R20` | `K7` | |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Phạm vi thiết bị chỉ định để đọc vượt quá phạm vi của thiết bị tương ứng. |
+| 4086H | Phạm vi thiết bị chỉ định để ghi vượt quá phạm vi của thiết bị tương ứng. |
+| 4084H | Dữ liệu `Xn` trong bảng dữ liệu không được sắp xếp theo thứ tự tăng dần (tuy nhiên, lệnh vẫn được thực thi đến vị trí xảy ra lỗi);<br/>Giá trị đầu vào chỉ định trong `(s1)` vượt quá phạm vi dữ liệu chuyển đổi chia tỷ lệ đã thiết lập;<br/>Số điểm tọa độ bắt đầu tại thiết bị `(s2)` nhỏ hơn `0`. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_5519d7b41f15b6d6.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_ace075fb7675de8e.gif?rev=1.1) Khi `-100 ≤ D0(X) < 0`, `D100(Y) =`
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_9acd6306c6d91847.gif?rev=1.1) Khi `D0(X) = 0`, `D100(Y) = 0`;
+
+Khi `0 < D0(X) ≤ 100`, `D100(Y) =`
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_e35e13160c08a133.png?height=362&rev=1.1)
+
+---
+
+### DSCL / Chia tỷ lệ đơn vị BIN 32-bit (dữ liệu tọa độ từng điểm)
+
+**DSCL(P)**
+
+Dữ liệu chuyển đổi chia tỷ lệ (đơn vị dữ liệu 32-bit) được chỉ định trong `(s2)` được chia tỷ lệ theo giá trị đầu vào chỉ định trong `(s1)`, và kết quả phép tính được lưu vào thiết bị chỉ định tại `(d)`.
+
+- `[DSCL (s1) (s2) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| (s1) | Giá trị đầu vào để chia tỷ lệ hoặc địa chỉ thiết bị bắt đầu lưu giá trị đầu vào | -2,147,483,648 đến 2,147,483,647 | BIN 32-bit có dấu | ANY32_S |
+| (s2) | Địa chỉ thiết bị bắt đầu lưu bảng dữ liệu chuyển đổi chia tỷ lệ | - | BIN 32-bit có dấu | ANY32_S |
+| (d) | Địa chỉ thiết bị bắt đầu lưu giá trị đầu ra sau khi chia tỷ lệ | - | BIN 32-bit có dấu | ANY32_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | `[D]` | XXP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DSCL | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DSCL | Tham số 2 | | | | | | | ● | ● | ● | | | | | ● | ● |
+| DSCL | Tham số 3 | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu chuyển đổi chia tỷ lệ (đơn vị dữ liệu 32-bit) được chỉ định trong `(s2)` được chia tỷ lệ theo giá trị đầu vào chỉ định trong `(s1)`, và kết quả phép tính được lưu vào thiết bị chỉ định tại `(d)`. Việc chuyển đổi chia tỷ lệ được thực hiện dựa trên dữ liệu chuyển đổi lưu bắt đầu từ thiết bị chỉ định trong `(s2)`:
+
+| Mục thiết lập (`n` là số điểm tọa độ chỉ định trong `(s2)`) | Thành phần | Phân bổ thiết bị |
+| :--- | :--- | :--- |
+| Số điểm tọa độ | - | `(s2)+1, (s2)` |
+| Điểm 1 | Tọa độ X | `(s2)+3, (s2)+2` |
+| Điểm 1 | Tọa độ Y | `(s2)+5, (s2)+4` |
+| Điểm 2 | Tọa độ X | `(s2)+7, (s2)+6` |
+| Điểm 2 | Tọa độ Y | `(s2)+9, (s2)+8` |
+| ... | ... | ... |
+| Điểm n | Tọa độ X | `(s2)+4n-1, (s2)+4n-2` |
+| Điểm n | Tọa độ Y | `(s2)+4n+1, (s2)+4n` |
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_6633ca18cee1218c.png?height=379&rev=1.1)
+
+- Nếu kết quả phép toán không phải số nguyên, làm tròn chữ số thập phân đầu tiên.
+- Dữ liệu tọa độ X trong bảng dữ liệu chuyển đổi phải được sắp xếp theo thứ tự tăng dần.
+- Giá trị `(s1)` phải nằm trong phạm vi dữ liệu chuyển đổi chia tỷ lệ (giá trị thiết bị `(s2), (s2)+1`).
+- Nếu nhiều điểm có cùng tọa độ X, giá trị tọa độ Y của điểm thứ hai sẽ được xuất ra.
+- Đặt số điểm tọa độ của dữ liệu chuyển đổi chia tỷ lệ trong phạm vi `1` đến `2,147,483,647`.
+- Ví dụ thiết lập bảng chuyển đổi chia tỷ lệ:
+
+Trong trường hợp đặc tuyến chuyển đổi chia tỷ lệ như hình dưới đây, hãy thiết lập theo bảng dữ liệu sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_74fd22d845ad450e.png?height=210&rev=1.1)
+
+| Mục thiết lập | Thành phần | Thiết bị (khi `R0` chỉ định tại `(s2)`) | Địa chỉ `R` | Giá trị thiết lập | Ghi chú |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Số điểm tọa độ | - | `(s2)+1, (s2)` | `R1, R0` | `K10` | |
+| Điểm 1 | Tọa độ X | `(s2)+3, (s2)+2` | `R3, R2` | `K5` | |
+| Điểm 1 | Tọa độ Y | `(s2)+5, (s2)+4` | `R5, R4` | `K7` | |
+| Điểm 2 | Tọa độ X | `(s2)+7, (s2)+6` | `R7, R6` | `K20` | |
+| Điểm 2 | Tọa độ Y | `(s2)+9, (s2)+8` | `R9, R8` | `K30` | |
+| Điểm 3 | Tọa độ X | `(s2)+11, (s2)+10` | `R10, R11` | `K50` | |
+| Điểm 3 | Tọa độ Y | `(s2)+13, (s2)+12` | `R13, R12` | `K100` | |
+| Điểm 4 | Tọa độ X | `(s2)+15, (s2)+14` | `R15, R14` | `K200` | Nếu tọa độ được chỉ định bởi 3 điểm có cùng X, giá trị trung gian sẽ là giá trị đầu ra.<br/>Trong ví dụ này, giá trị đầu ra (trung vị) được chỉ định bởi tọa độ Y của điểm 5.<br/>Khi tọa độ X giống nhau ở 3 điểm trở lên, giá trị của điểm thứ 2 cũng được xuất ra. |
+| Điểm 4 | Tọa độ Y | `(s2)+17, (s2)+16` | `R17, R16` | `K25` | |
+| Điểm 5 | Tọa độ X | `(s2)+19, (s2)+18` | `R19, R18` | `K200` | |
+| Điểm 5 | Tọa độ Y | `(s2)+21, (s2)+20` | `R21, R20` | `K70` | |
+| Điểm 6 | Tọa độ X | `(s2)+23, (s2)+22` | `R23, R22` | `K200` | |
+| Điểm 6 | Tọa độ Y | `(s2)+25, (s2)+24` | `R25, R24` | `K250` | |
+| Điểm 7 | Tọa độ X | `(s2)+27, (s2)+26` | `R27, R26` | `K250` | |
+| Điểm 7 | Tọa độ Y | `(s2)+29, (s2)+28` | `R29, R28` | `K90` | |
+| Điểm 8 | Tọa độ X | `(s2)+31, (s2)+30` | `R31, R30` | `K350` | Nếu tọa độ được chỉ định bởi 2 điểm có cùng X, giá trị đầu ra là giá trị tọa độ Y của điểm tiếp theo.<br/>Trong ví dụ này, giá trị đầu ra được chỉ định bởi tọa độ Y của điểm 9. |
+| Điểm 8 | Tọa độ Y | `(s2)+33, (s2)+32` | `R33, R32` | `K90` | |
+| Điểm 9 | Tọa độ X | `(s2)+35, (s2)+34` | `R35, R34` | `K350` | |
+| Điểm 9 | Tọa độ Y | `(s2)+37, (s2)+36` | `R37, R36` | `K30` | |
+| Điểm 10 | Tọa độ X | `(s2)+39, (s2)+38` | `R39, R38` | `K400` | |
+| Điểm 10 | Tọa độ Y | `(s2)+41, (s2)+40` | `R41, R40` | `K7` | |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Phạm vi thiết bị chỉ định để đọc vượt quá phạm vi của thiết bị tương ứng. |
+| 4086H | Phạm vi thiết bị chỉ định để ghi vượt quá phạm vi của thiết bị tương ứng. |
+| 4084H | Dữ liệu `Xn` trong bảng dữ liệu không được sắp xếp theo thứ tự tăng dần (tuy nhiên, lệnh vẫn được thực thi đến vị trí xảy ra lỗi);<br/>Giá trị đầu vào chỉ định trong `(s1)` vượt quá phạm vi dữ liệu chuyển đổi chia tỷ lệ đã thiết lập;<br/>Số điểm tọa độ bắt đầu tại thiết bị `(s2)` nhỏ hơn `0`. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_ba95b2d50d8d1d3e.png?height=272&rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_1de79c7d87d51f78.gif?rev=1.1) Khi `-100 ≤ D0(X) < 0`, `D100(Y) =`
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_9acd6306c6d91847.gif?rev=1.1) Khi `D0(X) = 0`, `D100(Y) = 0`;
+
+Khi `0 < D0(X) ≤ 100`, `D100(Y) =`
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_a5b19d1af74a9620.png?height=351&rev=1.1)
+
+---
+
+### SCL2 / Chia tỷ lệ đơn vị BIN 16-bit (dữ liệu tọa độ X/Y tách biệt)
+
+**SCL2(P)**
+
+Dữ liệu chuyển đổi chia tỷ lệ (đơn vị dữ liệu 16-bit) được chỉ định trong `(s2)` được chia tỷ lệ theo giá trị đầu vào chỉ định trong `(s1)`, và kết quả phép tính được lưu vào thiết bị chỉ định tại `(d)`.
+
+- `[SCL2 (s1) (s2) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| (s1) | Giá trị đầu vào để chia tỷ lệ hoặc địa chỉ thiết bị bắt đầu lưu giá trị đầu vào | -32,768 đến 32,767 | BIN 16-bit có dấu | ANY16_S |
+| (s2) | Địa chỉ thiết bị bắt đầu lưu bảng dữ liệu chuyển đổi chia tỷ lệ | - | BIN 16-bit có dấu | ANY16_S |
+| (d) | Địa chỉ thiết bị bắt đầu lưu giá trị đầu ra sau khi chia tỷ lệ | - | BIN 16-bit có dấu | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| SCL2 | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| SCL2 | Tham số 2 | | | | | | | ● | ● | ● | | | ● | ● |
+| SCL2 | Tham số 3 | | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu chuyển đổi chia tỷ lệ (đơn vị dữ liệu 16-bit) được chỉ định trong `(s2)` được chia tỷ lệ theo giá trị đầu vào chỉ định trong `(s1)`, và kết quả phép tính được lưu vào thiết bị chỉ định tại `(d)`. Việc chuyển đổi chia tỷ lệ được thực hiện dựa trên dữ liệu chuyển đổi lưu bắt đầu từ thiết bị chỉ định trong `(s2)`:
+
+| Mục thiết lập (`n` là số điểm tọa độ chỉ định trong `(s2)`) | Thành phần | Phân bổ thiết bị |
+| :--- | :--- | :--- |
+| Số điểm tọa độ | - | `(s2)` |
+| Tọa độ X | Điểm 1 | `(s2)+1` |
+| Tọa độ X | Điểm 2 | `(s2)+2` |
+| Tọa độ X | ... | ... |
+| Tọa độ X | Điểm N | `(s2)+N` |
+| Tọa độ Y | Điểm 1 | `(s2)+N+1` |
+| Tọa độ Y | Điểm 2 | `(s2)+N+2` |
+| Tọa độ Y | ... | ... |
+| Tọa độ Y | Điểm N | `(s2)+2N` |
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_80185ccddb878234.png?height=422&rev=1.1)
+
+- Nếu kết quả phép toán không phải số nguyên, làm tròn chữ số thập phân đầu tiên.
+- Dữ liệu tọa độ X trong bảng dữ liệu chuyển đổi phải được sắp xếp theo thứ tự tăng dần.
+- Giá trị `(s1)` phải nằm trong phạm vi dữ liệu chuyển đổi chia tỷ lệ (giá trị thiết bị `(s2), (s2)+1`).
+- Nếu nhiều điểm có cùng tọa độ X, giá trị tọa độ Y của điểm thứ hai sẽ được xuất ra.
+- Đặt số điểm tọa độ của dữ liệu chuyển đổi chia tỷ lệ trong phạm vi `1` đến `32,767`.
+- Ví dụ thiết lập bảng chuyển đổi chia tỷ lệ:
+
+Trong trường hợp đặc tuyến chuyển đổi chia tỷ lệ như hình dưới đây, hãy thiết lập theo bảng dữ liệu sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_74fd22d845ad450e.png?height=210&rev=1.1)
+
+| Mục thiết lập | Thành phần | Thiết bị (khi `R0` chỉ định tại `(s2)`) | Địa chỉ `R` | Giá trị thiết lập | Ghi chú |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Số điểm tọa độ | - | `(s2)` | `R0` | `K10` | |
+| Tọa độ X | Điểm 1 | `(s2)+1` | `R1` | `K5` | |
+| Tọa độ X | Điểm 2 | `(s2)+2` | `R2` | `K20` | |
+| Tọa độ X | Điểm 3 | `(s2)+3` | `R3` | `K50` | |
+| Tọa độ X | Điểm 4 | `(s2)+4` | `R4` | `K200` | Xem chú thích `(*1)` |
+| Tọa độ X | Điểm 5 | `(s2)+5` | `R5` | `K200` | |
+| Tọa độ X | Điểm 6 | `(s2)+6` | `R6` | `K200` | |
+| Tọa độ X | Điểm 7 | `(s2)+7` | `R7` | `K250` | |
+| Tọa độ X | Điểm 8 | `(s2)+8` | `R8` | `K350` | Xem chú thích `(*2)` |
+| Tọa độ X | Điểm 9 | `(s2)+9` | `R9` | `K350` | |
+| Tọa độ X | Điểm 10 | `(s2)+10` | `R10` | `K400` | |
+| Tọa độ Y | Điểm 1 | `(s2)+11` | `R11` | `K7` | |
+| Tọa độ Y | Điểm 2 | `(s2)+12` | `R12` | `K30` | |
+| Tọa độ Y | Điểm 3 | `(s2)+13` | `R13` | `K100` | |
+| Tọa độ Y | Điểm 4 | `(s2)+14` | `R14` | `K25` | Xem chú thích `(*1)` |
+| Tọa độ Y | Điểm 5 | `(s2)+15` | `R15` | `K70` | |
+| Tọa độ Y | Điểm 6 | `(s2)+16` | `R16` | `K250` | |
+| Tọa độ Y | Điểm 7 | `(s2)+17` | `R17` | `K90` | |
+| Tọa độ Y | Điểm 8 | `(s2)+18` | `R18` | `K90` | Xem chú thích `(*2)` |
+| Tọa độ Y | Điểm 9 | `(s2)+19` | `R19` | `K30` | |
+| Tọa độ Y | Điểm 10 | `(s2)+20` | `R20` | `K7` | |
+
+`(*1)` Tương tự các điểm 4, 5 và 6, nếu tọa độ được chỉ định bởi 3 điểm có cùng hoành độ X, giá trị trung gian sẽ là giá trị đầu ra. Trong ví dụ này, giá trị đầu ra (giá trị trung vị) được chỉ định bởi tọa độ Y của điểm 5. Khi tọa độ X giống nhau ở 3 điểm trở lên, giá trị của điểm thứ 2 cũng được xuất ra.
+
+`(*2)` Tương tự các điểm 8 và 9, nếu tọa độ được chỉ định bởi 2 điểm có cùng hoành độ X, giá trị đầu ra là giá trị tọa độ Y của điểm tiếp theo. Trong ví dụ này, giá trị đầu ra được chỉ định bởi tọa độ Y của điểm 9.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Phạm vi thiết bị chỉ định để đọc vượt quá phạm vi của thiết bị tương ứng. |
+| 4086H | Phạm vi thiết bị chỉ định để ghi vượt quá phạm vi của thiết bị tương ứng. |
+| 4084H | Dữ liệu `Xn` trong bảng dữ liệu không được sắp xếp theo thứ tự tăng dần (tuy nhiên, lệnh vẫn được thực thi đến vị trí xảy ra lỗi);<br/>Giá trị đầu vào chỉ định trong `(s1)` vượt quá phạm vi dữ liệu chuyển đổi chia tỷ lệ đã thiết lập;<br/>Số điểm tọa độ bắt đầu tại thiết bị `(s2)` nhỏ hơn `0`. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_de529c9a16a62ef0.png?height=316&rev=1.1)
+
+Khi `-100 ≤ D0(X) < 0`, `D100(Y) =` ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_ace075fb7675de8e.gif?rev=1.1)
+
+Khi `D0(X) = 0`, `D100(Y) = 0`;
+
+Khi `0 < D0(X) ≤ 100`, `D100(Y) =` ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/%2Fxwiki%2Fbin%2Fdownload%2FPLC%2520Editor2%2F1%2520User%2520manual%2F2.1%2520LX5V%2520user%2520manual%2F07-5%2520Basic%2520instruction%2FWebHome%2F07-5%2520Basic%2520instructions_html_47ebf5cc7733fccc.gif%3Frev%3D1.1)![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/%2Fbin%2Fdownload%2FPLC%2520Editor2%2F1%2520User%2520manual%2F2.1%2520LX5V%2520user%2520manual%2F07%2F13%2FWebHome%2F07-5%2520Basic%2520instructions_html_47ebf5cc7733fccc.gif%3Frev%3D1.1)![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/%2Fbin%2Fdownload%2FPLC%2520Editor2%2F1%2520User%2520manual%2F2.1%2520LX5V%2520user%2520manual%2F07%2F13%2FWebHome%2F07-5%2520Basic%2520instructions_html_47ebf5cc7733fccc.gif%3Frev%3D1.1)![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_47ebf5cc7733fccc.gif?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_a5b19d1af74a9620.png?height=351&rev=1.1)
+
+---
+
+### DSCL2 / Chia tỷ lệ đơn vị BIN 32-bit (dữ liệu tọa độ X/Y tách biệt)
+
+**DSCL2(P)**
+
+Dữ liệu chuyển đổi chia tỷ lệ (đơn vị dữ liệu 32-bit) được chỉ định trong `(s2)` được chia tỷ lệ theo giá trị đầu vào chỉ định trong `(s1)`, và kết quả phép tính được lưu vào thiết bị chỉ định tại `(d)`.
+
+- `[DSCL2 (s1) (s2) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| (s1) | Giá trị đầu vào để chia tỷ lệ hoặc địa chỉ thiết bị bắt đầu lưu giá trị đầu vào | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit có dấu | ANY32_S |
+| (s2) | Địa chỉ thiết bị bắt đầu lưu bảng dữ liệu chuyển đổi chia tỷ lệ | - | BIN 32-bit có dấu | ANY32_S |
+| (d) | Địa chỉ thiết bị bắt đầu lưu giá trị đầu ra sau khi chia tỷ lệ | - | BIN 32-bit có dấu | ANY32_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | `[D]` | XXP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DSCL2 | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DSCL2 | Tham số 2 | | | | | | | ● | ● | ● | | | | | ● | ● |
+| DSCL2 | Tham số 3 | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu chuyển đổi chia tỷ lệ (đơn vị dữ liệu 32-bit) được chỉ định trong `(s2)` được chia tỷ lệ theo giá trị đầu vào chỉ định trong `(s1)`, và kết quả phép tính được lưu vào thiết bị chỉ định tại `(d)`. Việc chuyển đổi chia tỷ lệ được thực hiện dựa trên dữ liệu chuyển đổi lưu bắt đầu từ thiết bị chỉ định trong `(s2)`:
+
+| Mục thiết lập (`n` là số điểm tọa độ chỉ định trong `(s2)`) | Thành phần | Phân bổ thiết bị |
+| :--- | :--- | :--- |
+| Số điểm tọa độ | - | `(s2)+1, (s2)` |
+| Tọa độ X | Điểm 1 | `(s2)+3, (s2)+2` |
+| Tọa độ X | Điểm 2 | `(s2)+5, (s2)+4` |
+| Tọa độ X | ... | ... |
+| Tọa độ X | Điểm N | `(s2)+2N+1, (s2)+2N` |
+| Tọa độ Y | Điểm 1 | `(s2)+2N+3, (s2)+2N+2` |
+| Tọa độ Y | Điểm 2 | `(s2)+2N+5, (s2)+2N+4` |
+| Tọa độ Y | ... | ... |
+| Tọa độ Y | Điểm N | `(s2)+4N+1, (s2)+4N` |
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_6633ca18cee1218c.png?height=379&rev=1.1)
+
+- Nếu kết quả phép toán không phải số nguyên, làm tròn chữ số thập phân đầu tiên.
+- Dữ liệu tọa độ X trong bảng dữ liệu chuyển đổi phải được sắp xếp theo thứ tự tăng dần.
+- Giá trị `(s1)` phải nằm trong phạm vi dữ liệu chuyển đổi chia tỷ lệ (giá trị thiết bị `(s2), (s2)+1`).
+- Nếu nhiều điểm có cùng tọa độ X, giá trị tọa độ Y của điểm thứ hai sẽ được xuất ra.
+- Đặt số điểm tọa độ của dữ liệu chuyển đổi chia tỷ lệ trong phạm vi `1` đến `2,147,483,647`.
+- Ví dụ thiết lập bảng chuyển đổi chia tỷ lệ:
+
+Trong trường hợp đặc tuyến chuyển đổi chia tỷ lệ như hình dưới đây, hãy thiết lập theo bảng dữ liệu sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_74fd22d845ad450e.png?height=210&rev=1.1)
+
+| Mục thiết lập | Thành phần | Thiết bị (khi `R0` chỉ định tại `(s2)`) | Địa chỉ `R` | Giá trị thiết lập | Ghi chú |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Số điểm tọa độ | - | `(s2)+1, (s2)` | `R1, R0` | `K10` | |
+| X | Điểm 1 | `(s2)+3, (s2)+2` | `R3, R2` | `K5` | |
+| X | Điểm 2 | `(s2)+5, (s2)+4` | `R5, R4` | `K20` | |
+| X | Điểm 3 | `(s2)+7, (s2)+6` | `R7, R6` | `K50` | |
+| X | Điểm 4 | `(s2)+9, (s2)+8` | `R9, R8` | `K200` | Xem chú thích `(*1)` |
+| X | Điểm 5 | `(s2)+11, (s2)+10` | `R10, R11` | `K200` | |
+| X | Điểm 6 | `(s2)+13, (s2)+12` | `R13, R12` | `K200` | |
+| X | Điểm 7 | `(s2)+15, (s2)+14` | `R15, R14` | `K250` | |
+| X | Điểm 8 | `(s2)+17, (s2)+16` | `R17, R16` | `K350` | Xem chú thích `(*2)` |
+| X | Điểm 9 | `(s2)+19, (s2)+18` | `R19, R18` | `K350` | |
+| X | Điểm 10 | `(s2)+21, (s2)+20` | `R21, R20` | `K400` | |
+| Tọa độ Y | Điểm 1 | `(s2)+23, (s2)+22` | `R23, R22` | `K7` | |
+| Tọa độ Y | Điểm 2 | `(s2)+25, (s2)+24` | `R25, R24` | `K30` | |
+| Tọa độ Y | Điểm 3 | `(s2)+27, (s2)+26` | `R27, R26` | `K100` | |
+| Tọa độ Y | Điểm 4 | `(s2)+29, (s2)+28` | `R29, R28` | `K25` | Xem chú thích `(*1)` |
+| Tọa độ Y | Điểm 5 | `(s2)+31, (s2)+30` | `R31, R30` | `K70` | |
+| Tọa độ Y | Điểm 6 | `(s2)+33, (s2)+32` | `R33, R32` | `K250` | |
+| Tọa độ Y | Điểm 7 | `(s2)+35, (s2)+34` | `R35, R34` | `K90` | |
+| Tọa độ Y | Điểm 8 | `(s2)+37, (s2)+36` | `R37, R36` | `K90` | Xem chú thích `(*2)` |
+| Tọa độ Y | Điểm 9 | `(s2)+39, (s2)+38` | `R39, R38` | `K30` | |
+| Tọa độ Y | Điểm 10 | `(s2)+41, (s2)+40` | `R41, R40` | `K7` | |
+
+`(*1)` Tương tự các điểm 4, 5 và 6, nếu tọa độ được chỉ định bởi 3 điểm có cùng hoành độ X, giá trị trung gian sẽ là giá trị đầu ra. Trong ví dụ này, giá trị đầu ra (giá trị trung vị) được chỉ định bởi tọa độ Y của điểm 5. Khi tọa độ X giống nhau ở 3 điểm trở lên, giá trị của điểm thứ 2 cũng được xuất ra.
+
+`(*2)` Tương tự các điểm 8 và 9, nếu tọa độ được chỉ định bởi 2 điểm có cùng hoành độ X, giá trị đầu ra là giá trị tọa độ Y của điểm tiếp theo. Trong ví dụ này, giá trị đầu ra được chỉ định bởi tọa độ Y của điểm 9.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Phạm vi thiết bị chỉ định để đọc vượt quá phạm vi của thiết bị tương ứng. |
+| 4086H | Phạm vi thiết bị chỉ định để ghi vượt quá phạm vi của thiết bị tương ứng. |
+| 4084H | Dữ liệu `Xn` trong bảng dữ liệu không được sắp xếp theo thứ tự tăng dần (tuy nhiên, lệnh vẫn được thực thi đến vị trí xảy ra lỗi);<br/>Giá trị đầu vào chỉ định trong `(s1)` vượt quá phạm vi dữ liệu chuyển đổi chia tỷ lệ đã thiết lập;<br/>Số điểm tọa độ bắt đầu tại thiết bị `(s2)` nhỏ hơn `0`. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_91dbc16faa9d2ec3.png?rev=1.1)
+
+Khi `-100 ≤ D0(X) < 0`, `D100(Y) =` ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/%2Fxwiki%2Fbin%2Fdownload%2FPLC%2520Editor2%2F1%2520User%2520manual%2F2.1%2520LX5V%2520user%2520manual%2F07-5%2520Basic%2520instruction%2FWebHome%2F07-5%2520Basic%2520instructions_html_2c96d630f666e72c.gif%3Frev%3D1.1)![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/%2Fbin%2Fdownload%2FPLC%2520Editor2%2F1%2520User%2520manual%2F2.1%2520LX5V%2520user%2520manual%2F07%2F13%2FWebHome%2F07-5%2520Basic%2520instructions_html_2c96d630f666e72c.gif%3Frev%3D1.1)![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/%2Fbin%2Fdownload%2FPLC%2520Editor2%2F1%2520User%2520manual%2F2.1%2520LX5V%2520user%2520manual%2F07%2F13%2FWebHome%2F07-5%2520Basic%2520instructions_html_2c96d630f666e72c.gif%3Frev%3D1.1)![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_2c96d630f666e72c.gif?rev=1.1);
+
+Khi `D0(X) = 0`, `D100(Y) = 0`;
+
+Khi `0 < D0(X) ≤ 100`, `D100(Y) =` ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/%2Fxwiki%2Fbin%2Fdownload%2FPLC%2520Editor2%2F1%2520User%2520manual%2F2.1%2520LX5V%2520user%2520manual%2F07-5%2520Basic%2520instruction%2FWebHome%2F07-5%2520Basic%2520instructions_html_47ebf5cc7733fccc.gif%3Frev%3D1.1)![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/%2Fbin%2Fdownload%2FPLC%2520Editor2%2F1%2520User%2520manual%2F2.1%2520LX5V%2520user%2520manual%2F07%2F13%2FWebHome%2F07-5%2520Basic%2520instructions_html_47ebf5cc7733fccc.gif%3Frev%3D1.1)![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/%2Fbin%2Fdownload%2FPLC%2520Editor2%2F1%2520User%2520manual%2F2.1%2520LX5V%2520user%2520manual%2F07%2F13%2FWebHome%2F07-5%2520Basic%2520instructions_html_47ebf5cc7733fccc.gif%3Frev%3D1.1)![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_47ebf5cc7733fccc.gif?rev=1.1).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_a5b19d1af74a9620.png?height=351&rev=1.1)
+
+---
+
+### ZONE / Điều khiển vùng dữ liệu BIN 16-bit
+
+**ZONE(P)**
+
+Sau khi cộng giá trị bù (offset) chỉ định trong `(s1)` hoặc `(s2)` vào giá trị đầu vào chỉ định trong `(s3)`, kết quả được lưu vào thiết bị chỉ định tại `(d)`.
+
+- `[ZONE (s1) (s2) (s3) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| s1 | Giá trị bù âm để cộng vào giá trị đầu vào | -32,768 đến 32,767 | BIN 16-bit | ANY16_S |
+| s2 | Giá trị bù dương để cộng vào giá trị đầu vào | -32,768 đến 32,767 | BIN 16-bit | ANY16_S |
+| s3 | Giá trị đầu vào cho điều khiển vùng | -32,768 đến 32,767 | BIN 16-bit | ANY16_S |
+| d | Địa chỉ thiết bị bắt đầu lưu giá trị đầu ra sau điều khiển vùng | - | BIN 16-bit | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ZONE | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| ZONE | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| ZONE | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| ZONE | Tham số 4 | | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Sau khi cộng giá trị bù chỉ định trong `(s1)` hoặc `(s2)` vào giá trị đầu vào (giá trị BIN 16-bit) chỉ định trong `(s3)`, kết quả được lưu vào thiết bị chỉ định tại `(d)`. Giá trị bù được điều khiển như sau:
+
+| Điều kiện | Giá trị lưu tại đầu ra |
+| :--- | :--- |
+| Khi giá trị đầu vào `(s3) < 0` | Giá trị đầu vào `(s3)` + giá trị bù âm `(s1)` |
+| Khi giá trị đầu vào `(s3) = 0` | `0` |
+| Khi giá trị đầu vào `(s3) > 0` | Giá trị đầu vào `(s3)` + giá trị bù dương `(s2)` |
+
+- Khi giá trị đầu ra lưu trong `(d)` là giá trị BIN 16-bit có dấu và kết quả phép toán vượt quá phạm vi `-32,768` đến `32,767`, kết quả sẽ bị tràn như ví dụ dưới đây:
+
+Ví dụ: Khi `(s1)` là `-100` và `(s3)` là `-32,768`, giá trị đầu ra = `-32,768 + (-100) = 8000H + FF9CH = 7F9CH = 32,668`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_a2adbf9ccf8f839.png?height=399&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Phạm vi thiết bị chỉ định để đọc vượt quá phạm vi của thiết bị tương ứng. |
+| 4086H | Phạm vi thiết bị chỉ định để ghi vượt quá phạm vi của thiết bị tương ứng. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_5da523c7765bf5be.png?rev=1.1)
+
+Khi `X000` ở trạng thái ON:
+
+- Khi `D0 < 0`, giá trị của `(D0) + (-1,000)` được lưu vào `D1`.
+- Khi `D0 = 0`, giá trị `0` được lưu vào `D1`.
+- Khi `0 < D0`, giá trị của `(D0) + (1,000)` được lưu vào `D1`.
+
+---
+
+### DZONE / Điều khiển vùng dữ liệu BIN 32-bit
+
+**DZONE(P)**
+
+Sau khi cộng giá trị bù (offset) chỉ định trong `(s1)` hoặc `(s2)` vào giá trị đầu vào chỉ định trong `(s3)`, kết quả được lưu vào thiết bị chỉ định tại `(d)`.
+
+- `[DZONE (s1) (s2) (s3) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| (s1) | Giá trị bù âm để cộng vào giá trị đầu vào | -2,147,483,648 đến 2,147,483,647 | BIN 32-bit | ANY32_S |
+| (s2) | Giá trị bù dương để cộng vào giá trị đầu vào | -2,147,483,648 đến 2,147,483,647 | BIN 32-bit | ANY32_S |
+| (s3) | Giá trị đầu vào cho điều khiển vùng | -2,147,483,648 đến 2,147,483,647 | BIN 32-bit | ANY32_S |
+| (d) | Địa chỉ thiết bị bắt đầu lưu giá trị đầu ra sau điều khiển vùng | - | BIN 32-bit | ANY32_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | `[D]` | XXP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DZONE | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DZONE | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DZONE | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| DZONE | Tham số 4 | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Sau khi cộng giá trị bù chỉ định trong `(s1)` hoặc `(s2)` vào giá trị đầu vào (giá trị BIN 32-bit) chỉ định trong `(s3)`, kết quả được lưu vào thiết bị chỉ định tại `(d)`. Giá trị bù được điều khiển như sau:
+
+| Điều kiện | Giá trị lưu tại đầu ra |
+| :--- | :--- |
+| Khi giá trị đầu vào `((s3), (s3)+1) < 0` | Giá trị đầu vào `((s3), (s3)+1)` + giá trị bù âm `(s1), (s1)+1` |
+| Khi giá trị đầu vào `((s3), (s3)+1) = 0` | `0` |
+| Khi giá trị đầu vào `((s3), (s3)+1) > 0` | Giá trị đầu vào `((s3), (s3)+1)` + giá trị bù dương `(s2), (s2)+1` |
+
+- Khi giá trị đầu ra lưu trong `(d)` và `(d)+1` là giá trị BIN 32-bit có dấu và kết quả phép toán vượt quá phạm vi `-2,147,483,648` đến `2,147,483,647`, kết quả sẽ bị tràn như ví dụ sau:
+
+Ví dụ: Khi `(s1), (s1)+1` là `-1,000` và `(s3), (s3)+1` là `-2,147,483,648`, thì giá trị đầu ra = `-2,147,483,648 + (-1,000) = 80000000H + FFFFFC18H = 2,147,482,648`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_2f3a96a2565c75c7.png?rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Phạm vi thiết bị chỉ định để đọc vượt quá phạm vi của thiết bị tương ứng. |
+| 4086H | Phạm vi thiết bị chỉ định để ghi vượt quá phạm vi của thiết bị tương ứng. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/13/WebHome/07-5%20Basic%20instructions_html_b831b14748df07ab.png?height=51&rev=1.1)
+
+- Khi `(D1, D0) < 0`, giá trị của `(D1, D0) + (-10,000)` được lưu vào `(D11, D10)`.
+- Khi `(D1, D0) = 0`, giá trị `0` được lưu vào `(D11, D10)`.
+- Khi `0 < (D1, D0)`, giá trị của `(D1, D0) + 10,000` được lưu vào `(D11, D10)`.

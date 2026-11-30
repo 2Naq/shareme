@@ -1,0 +1,1005 @@
+---
+id: "7.07-convenient-instructions"
+title: "7.07 Nhóm lệnh tiện ích chuyên dụng (Convenient Instructions)"
+sidebar_position: 7
+sidebar_label: "7.07 Convenient Instructions"
+brand: "wecon"
+tags: ["wecon", "lx5v", "lx5s", "plc-editor-2", "manual"]
+description: "Tài liệu kỹ thuật chuẩn hãng WECON (LX5V / LX5S): Nhóm lệnh tiện ích chuyên dụng gồm điều khiển cam trống điện tử (ABSD, DABSD, INCD), tìm kiếm dữ liệu (SER, DSER), đảo ngõ ra (ALT), tạo dốc tuyến tính (RAMP), chọn vị trí bàn xoay (ROTC), bộ định thời đặc biệt (STMR, TTMR), quy đổi nhiệt ẩm bầu khô/ướt (TRH), lọc số (MOVAVG, FOLAG) và ghi nhật ký dữ liệu (RCD)."
+---
+
+## ABSD / Điều khiển cam trống theo phương pháp tuyệt đối dữ liệu BIN 16-bit
+
+**ABSD**
+
+Tạo nhiều mẫu ngõ ra điều khiển tương ứng với giá trị hiện hành của bộ đếm (dữ liệu BIN 16-bit).
+
+`-[ABSD (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Số hiệu thiết bị bắt đầu lưu trữ bảng dữ liệu<br/>(điểm sườn lên ON và điểm sườn xuống OFF) | - | Signed BIN 16-bit | `ANY16` |
+| `(S2)` | Số hiệu bộ đếm dùng để giám sát giá trị hiện hành so sánh với bảng dữ liệu | - | Signed BIN 16-bit | `ANY16` |
+| `(D)` | Số hiệu thiết bị bit bắt đầu xuất tín hiệu ngõ ra | - | Bit | `ANY16_BOOL` |
+| `(N)` | Số hàng của bảng dữ liệu và số lượng điểm thiết bị bit ngõ ra | `1` đến `64` | Signed BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `ABSD` | Tham số 1 | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | |
+| `ABSD` | Tham số 2 | | | | | | | | | | | ● | | | | | | ● | |
+| `ABSD` | Tham số 3 | ● | ● | ● | ● | ● | | | | | | | | | | | | ● | |
+| `ABSD` | Tham số 4 | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lấy ví dụ bàn xoay quay 1 vòng (`0` đến `360` độ) để điều khiển đóng/ngắt (ON/OFF) các ngõ ra (tín hiệu góc: `1` độ tương ứng `1` xung).
+
+Lệnh thực hiện so sánh bảng dữ liệu gồm `(N)` hàng bắt đầu từ `(S1)` (chiếm `(N) × 2` điểm thanh ghi) với giá trị đếm hiện hành của bộ đếm `(S2)`, từ đó điều khiển ON/OFF cho `(N)` điểm thiết bị ngõ ra liên tiếp bắt đầu từ `(D)` trong suốt quá trình quay một vòng.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_f3445e45f259d300.gif?rev=1.1)
+
+Sử dụng lệnh truyền dữ liệu để ghi trước các giá trị cài đặt vào vùng nhớ từ `(S1)` đến `(S1)+2(N)-1`. Chẳng hạn, dữ liệu điểm sườn lên (bật ON) gồm 16-bit được lưu trước vào các thiết bị có địa chỉ chẵn, và dữ liệu điểm sườn xuống (tắt OFF) gồm 16-bit được lưu trước vào các thiết bị có địa chỉ lẻ.
+
+| Thiết bị điểm sườn lên (ON) | Giá trị dữ liệu (Ví dụ) | Thiết bị điểm sườn xuống (OFF) | Giá trị dữ liệu (Ví dụ) | Ngõ ra đối tượng |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | `40` | `(S1)+1` | `140` | `(D)` |
+| `(S1)+2` | `100` | `(S1)+3` | `200` | `(D)+1` |
+| `(S1)+4` | `160` | `(S1)+5` | `60` | `(D)+2` |
+| `(S1)+6` | `240` | `(S1)+7` | `280` | `(D)+3` |
+| `...` | `-` | `...` | `-` | `...` |
+| `(S1)+2(N)-2` | `-` | `(S1)+2(N)-1` | `-` | `(D)+N-1` |
+
+Khi ngõ vào điều khiển lệnh chuyển sang ON, `(N)` điểm tính từ `(D)` sẽ hoạt động theo giản đồ mẫu ngõ ra như hình dưới đây. Mỗi điểm sườn lên và điểm sườn xuống đều có thể thay đổi độc lập bằng cách ghi lại dữ liệu trong vùng từ `(S1)` đến `(S1)+2(N)-1`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_40a97945575e913d.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Khi chỉ định tổ hợp thiết bị bit trong `(S1)`, số hiệu thiết bị bắt đầu phải là bội số của `16` (`0`, `16`, `32`, `64`...) và chỉ được phép khai báo hệ số nhóm bit là `K4`.
+- Số lượng điểm ngõ ra đối tượng được quyết định bởi giá trị `(N)` (`1 <= (N) <= 64`).
+- Ngay cả khi ngõ vào điều khiển lệnh ngắt về OFF, trạng thái hiện tại của các ngõ ra vẫn giữ nguyên không đổi.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị chỉ định trong `(N)` vượt quá phạm vi cho phép từ `1` đến `64`. |
+| `4085H` | Thiết bị chỉ định cần đọc trong `(S1)`, `(S2)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+| `4086H` | Thiết bị chỉ định cần ghi trong `(D)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+
+#### Ví dụ minh họa
+
+Tham khảo ví dụ trong phần mô tả chức năng ở trên.
+
+---
+
+## DABSD / Điều khiển cam trống theo phương pháp tuyệt đối dữ liệu BIN 32-bit
+
+**DABSD**
+
+Tạo nhiều mẫu ngõ ra điều khiển tương ứng với giá trị hiện hành của bộ đếm (dữ liệu BIN 32-bit).
+
+`-[DABSD (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Số hiệu thiết bị bắt đầu lưu trữ bảng dữ liệu<br/>(điểm sườn lên ON và điểm sườn xuống OFF) | - | Signed BIN 32-bit | `ANY32` |
+| `(S2)` | Số hiệu bộ đếm dùng để giám sát giá trị hiện hành so sánh với bảng dữ liệu | - | Signed BIN 32-bit | `ANY32` |
+| `(D)` | Số hiệu thiết bị bit bắt đầu xuất tín hiệu ngõ ra | - | Bit | `ANY16_BOOL` |
+| `(N)` | Số hàng của bảng dữ liệu và số lượng điểm thiết bị bit ngõ ra | `1` đến `64` | Signed BIN 32-bit | `ANY32` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `DABSD` | Tham số 1 | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | |
+| `DABSD` | Tham số 2 | | | | | | | | | | | ● | | | | ● | ● | | | ● | |
+| `DABSD` | Tham số 3 | ● | ● | ● | ● | ● | | | | | | | | | | | | | | ● | |
+| `DABSD` | Tham số 4 | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lấy ví dụ bàn xoay quay 1 vòng (`0` đến `360` độ) để điều khiển đóng/ngắt (ON/OFF) các ngõ ra (tín hiệu góc: `1` độ tương ứng `1` xung).
+
+Lệnh thực hiện so sánh bảng dữ liệu gồm `(N)` hàng bắt đầu từ `(S1)` (chiếm `(N) × 4` điểm thanh ghi 16-bit) với giá trị đếm hiện hành 32-bit của bộ đếm `(S2)`, từ đó điều khiển ON/OFF cho `(N)` điểm thiết bị ngõ ra liên tiếp bắt đầu từ `(D)` trong suốt quá trình quay một vòng.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_a1942137c71d3fd0.gif?rev=1.1)
+
+Sử dụng lệnh truyền dữ liệu 32-bit để ghi trước các giá trị cài đặt vào vùng nhớ từ `[(S1)+1, (S1)]` đến `[(S1)+4(N)-1, (S1)+4(N)-2]`. Trong đó, dữ liệu 32-bit của điểm sườn lên (ON) và điểm sườn xuống (OFF) được sắp xếp lần lượt theo từng cặp thanh ghi như bảng sau:
+
+| Thiết bị điểm sườn lên (ON) | Giá trị dữ liệu (Ví dụ) | Thiết bị điểm sườn xuống (OFF) | Giá trị dữ liệu (Ví dụ) | Ngõ ra đối tượng |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)+1, (S1)` | `40` | `(S1)+3, (S1)+2` | `140` | `(D)` |
+| `(S1)+5, (S1)+4` | `100` | `(S1)+7, (S1)+6` | `200` | `(D)+1` |
+| `(S1)+9, (S1)+8` | `160` | `(S1)+11, (S1)+10` | `60` | `(D)+2` |
+| `(S1)+13, (S1)+12` | `240` | `(S1)+15, (S1)+14` | `280` | `(D)+3` |
+| `...` | `-` | `...` | `-` | `...` |
+| `(S1)+4(N)-3,<br/>(S1)+4(N)-4` | `-` | `(S1)+4(N)-1,<br/>(S1)+4(N)-2` | `-` | `(D)+N-1` |
+
+Khi ngõ vào điều khiển lệnh chuyển sang ON, `(N)` điểm tính từ `(D)` sẽ hoạt động theo giản đồ mẫu ngõ ra như hình dưới đây. Mỗi điểm sườn lên và điểm sườn xuống đều có thể thay đổi độc lập bằng cách ghi lại dữ liệu trong bảng từ `(S1)` đến `(S1)+4(N)-1`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_14c5b0b965b99aa8.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Lệnh `DABSD` cho phép chỉ định bộ đếm tốc độ cao (`HSC`). Tuy nhiên, khi sử dụng bộ đếm tốc độ cao, việc xuất mẫu ngõ ra so với giá trị hiện hành của bộ đếm sẽ có độ trễ đáp ứng phụ thuộc vào chu kỳ quét chương trình (scan cycle).
+- Khi chỉ định tổ hợp thiết bị bit trong `(S1)`, số hiệu thiết bị bắt đầu phải là bội số của `16` (`0`, `16`, `32`, `64`...) và chỉ được phép khai báo hệ số nhóm bit là `K8`.
+- Số lượng điểm ngõ ra đối tượng được quyết định bởi giá trị `(N)` (`1 <= (N) <= 64`).
+- Ngay cả khi ngõ vào điều khiển lệnh ngắt về OFF, trạng thái hiện tại của các ngõ ra vẫn giữ nguyên không đổi.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị chỉ định trong `(N)` vượt quá phạm vi cho phép từ `1` đến `64`. |
+| `4085H` | Thiết bị chỉ định cần đọc trong `(S1)`, `(S2)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+| `4086H` | Thiết bị chỉ định cần ghi trong `(D)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+
+#### Ví dụ minh họa
+
+Tham khảo ví dụ trong phần mô tả chức năng ở trên.
+
+---
+
+## SER / Tìm kiếm dữ liệu 16-bit
+
+**SER(P)**
+
+Tìm kiếm phần tử có cùng giá trị dữ liệu cũng như vị trí giá trị lớn nhất và giá trị nhỏ nhất trong bảng dữ liệu 16-bit.
+
+`-[SER (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Số hiệu thiết bị bắt đầu của vùng bảng dữ liệu cần tìm giá trị trùng khớp, giá trị lớn nhất và nhỏ nhất | - | Signed BIN 16-bit | `ANY16` |
+| `(S2)` | Giá trị dữ liệu cần tìm kiếm hoặc số hiệu thiết bị lưu giá trị cần so sánh | - | Signed BIN 16-bit | `ANY16` |
+| `(D)` | Số hiệu thiết bị bắt đầu lưu kết quả tìm kiếm (số lượng trùng khớp, vị trí đầu/cuối, vị trí cực tiểu/cực đại) | - | Signed BIN 16-bit | `ANY16` |
+| `(N)` | Số lượng phần tử dữ liệu trong bảng cần tìm kiếm | `1` đến `256` | Signed BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `SER` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| `SER` | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `SER` | Tham số 3 | | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| `SER` | Tham số 4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Trong `(N)` phần tử dữ liệu liên tiếp bắt đầu từ `(S1)`, lệnh tìm kiếm các phần tử có giá trị bằng với dữ liệu BIN 16-bit của `(S2)`, đồng thời lưu kết quả thống kê vào vùng nhớ từ `(D)` đến `(D)+4`.
+
+- **Trường hợp có dữ liệu trùng khớp:** Tổng số phần tử trùng khớp, vị trí xuất hiện đầu tiên / cuối cùng, và vị trí của phần tử có giá trị nhỏ nhất / lớn nhất trong bảng sẽ được lưu vào `5` thiết bị liên tiếp bắt đầu từ `(D)`.
+- **Trường hợp không có dữ liệu trùng khớp:** Vị trí của phần tử nhỏ nhất và lớn nhất vẫn được lưu bình thường vào `5` thiết bị từ `(D)` đến `(D)+4`; tuy nhiên `3` thiết bị đầu tiên từ `(D)` đến `(D)+2` (gồm số lượng trùng khớp, vị trí đầu tiên và vị trí cuối cùng) sẽ nhận giá trị `0`.
+
+- Cấu trúc bảng dữ liệu và ví dụ kết quả tìm kiếm khi `(N) = 10`:
+
+| Thiết bị được dò tìm `(S1)` | Giá trị dữ liệu tại `(S1)` | Giá trị so sánh `(S2)` | Vị trí dữ liệu | Giá trị lớn nhất `(D)+4` | Trùng khớp `(D)` | Giá trị nhỏ nhất `(D)+3` |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| `(S1)` | `K100` | `K100` | `0` | | ○ (Lần đầu) | |
+| `(S1)+1` | `K111` | | `1` | | | |
+| `(S1)+2` | `K100` | | `2` | | ○ | |
+| `(S1)+3` | `K98` | | `3` | | | |
+| `(S1)+4` | `K123` | | `4` | | | |
+| `(S1)+5` | `K66` | | `5` | | | ○ |
+| `(S1)+6` | `K100` | | `6` | | ○ (Cuối cùng) | |
+| `(S1)+7` | `K95` | | `7` | | | |
+| `(S1)+8` | `210` | | `8` | ○ | | |
+| `(S1)+9` | `K88` | | `9` | | | |
+
+- Bảng kết quả tìm kiếm lưu tại `(D)` dựa trên ví dụ trên như sau:
+
+| Số hiệu thiết bị | Giá trị lưu trữ | Hạng mục kết quả tìm kiếm |
+| :--- | :---: | :--- |
+| `(D)` | `3` | Tổng số phần tử có dữ liệu trùng khớp |
+| `(D)+1` | `0` | Vị trí phần tử trùng khớp xuất hiện đầu tiên |
+| `(D)+2` | `6` | Vị trí phần tử trùng khớp xuất hiện cuối cùng |
+| `(D)+3` | `5` | Vị trí cuối cùng của giá trị nhỏ nhất (Minimum) |
+| `(D)+4` | `8` | Vị trí cuối cùng của giá trị lớn nhất (Maximum) |
+
+:::note[Lưu ý kỹ thuật]
+- Phép so sánh độ lớn được thực hiện theo giá trị đại số có dấu (ví dụ: `-10 < 2`).
+- Khi trong bảng dữ liệu tồn tại nhiều phần tử cùng mang giá trị nhỏ nhất hoặc cùng mang giá trị lớn nhất, vị trí nằm ở phía sau cùng (chỉ số lớn hơn) sẽ được lưu lại.
+- Khi thực thi lệnh này, vùng kết quả `(D)` luôn chiếm `5` thiết bị liên tiếp gồm `(D)`, `(D)+1`, `(D)+2`, `(D)+3`, `(D)+4`. Cần chú ý phân bổ vùng nhớ để không bị trùng lặp với các thanh ghi đang dùng điều khiển máy.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị chỉ định trong `(N)` vượt quá phạm vi cho phép (`1` đến `256`, hoặc ngoài dải `0` đến `256`). |
+| `4085H` | Thiết bị chỉ định cần đọc trong `(S1)`, `(S2)`, `(D)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+| `4086H` | Thiết bị chỉ định cần ghi trong `(D)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+
+#### Ví dụ minh họa
+
+Tham khảo ví dụ trong phần mô tả chức năng ở trên.
+
+---
+
+## DSER / Tìm kiếm dữ liệu 32-bit
+
+**DSER(P)**
+
+Tìm kiếm phần tử có cùng giá trị dữ liệu cũng như vị trí giá trị lớn nhất và giá trị nhỏ nhất trong bảng dữ liệu 32-bit.
+
+`-[DSER (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Số hiệu thiết bị bắt đầu của vùng bảng dữ liệu cần tìm giá trị trùng khớp, giá trị lớn nhất và nhỏ nhất | - | Signed BIN 32-bit | `ANY32` |
+| `(S2)` | Giá trị dữ liệu cần tìm kiếm hoặc số hiệu thiết bị lưu giá trị cần so sánh | - | Signed BIN 32-bit | `ANY32` |
+| `(D)` | Số hiệu thiết bị bắt đầu lưu kết quả tìm kiếm (số lượng trùng khớp, vị trí đầu/cuối, vị trí cực tiểu/cực đại) | - | Signed BIN 32-bit | `ANY32` |
+| `(N)` | Số lượng phần tử dữ liệu 32-bit trong bảng cần tìm kiếm | `1` đến `128` | Signed BIN 32-bit | `ANY32` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `DSER` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| `DSER` | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DSER` | Tham số 3 | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| `DSER` | Tham số 4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Trong `(N)` phần tử dữ liệu 32-bit bắt đầu từ cặp `[(S1)+1, (S1)]`, lệnh tìm kiếm các phần tử có giá trị bằng với dữ liệu BIN 32-bit của `[(S2)+1, (S2)]`, và lưu kết quả vào vùng nhớ từ `[(D)+1, (D)]` đến `[(D)+9, (D)+8]`.
+
+- **Trường hợp có dữ liệu trùng khớp:** Tổng số phần tử trùng khớp, vị trí xuất hiện đầu tiên / cuối cùng, và vị trí giá trị nhỏ nhất / lớn nhất sẽ được lưu vào `5` phần tử dữ liệu BIN 32-bit bắt đầu từ `[(D)+1, (D)]`.
+- **Trường hợp không có dữ liệu trùng khớp:** Vị trí giá trị nhỏ nhất và lớn nhất vẫn được lưu vào vùng `5` phần tử 32-bit bắt đầu từ `[(D)+1, (D)]`; tuy nhiên `3` phần tử 32-bit đầu tiên (gồm số lượng trùng khớp, vị trí đầu tiên và vị trí cuối cùng) bắt đầu từ `[(D)+1, (D)]` sẽ nhận giá trị `0`.
+
+- Cấu trúc bảng dữ liệu và ví dụ kết quả tìm kiếm khi `(N) = 10`:
+
+| Thiết bị được dò tìm `(S1)` | Giá trị dữ liệu tại `(S1)` | Giá trị so sánh `(S2)` | Vị trí dữ liệu | Giá trị lớn nhất `(D)+8` | Trùng khớp `(D)` | Giá trị nhỏ nhất `(D)+6` |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| `(S1)+1, (S1)` | `K100` | `K100` | `0` | | ○ (Lần đầu) | |
+| `(S1)+3, (S1)+2` | `K111` | | `1` | | | |
+| `(S1)+5, (S1)+4` | `K100` | | `2` | | ○ | |
+| `(S1)+7, (S1)+6` | `K98` | | `3` | | | |
+| `(S1)+9, (S1)+8` | `K123` | | `4` | | | |
+| `(S1)+11, (S1)+10` | `K66` | | `5` | | | ○ |
+| `(S1)+13, (S1)+12` | `K100` | | `6` | | ○ (Cuối cùng) | |
+| `(S1)+15, (S1)+14` | `K95` | | `7` | | | |
+| `(S1)+17, (S1)+16` | `210` | | `8` | ○ | | |
+| `(S1)+19, (S1)+18` | `K88` | | `9` | | | |
+
+- Bảng kết quả tìm kiếm lưu tại `(D)` dựa trên ví dụ trên như sau:
+
+| Số hiệu thiết bị | Giá trị lưu trữ | Hạng mục kết quả tìm kiếm |
+| :--- | :---: | :--- |
+| `(D)+1, (D)` | `3` | Tổng số phần tử có dữ liệu trùng khớp |
+| `(D)+3, (D)+2` | `0` | Vị trí phần tử trùng khớp xuất hiện đầu tiên |
+| `(D)+5, (D)+4` | `6` | Vị trí phần tử trùng khớp xuất hiện cuối cùng |
+| `(D)+7, (D)+6` | `5` | Vị trí cuối cùng của giá trị nhỏ nhất (Minimum) |
+| `(D)+9, (D)+8` | `8` | Vị trí cuối cùng của giá trị lớn nhất (Maximum) |
+
+:::note[Lưu ý kỹ thuật]
+- Phép so sánh độ lớn được thực hiện theo giá trị đại số có dấu (ví dụ: `-10 < 2`).
+- Khi trong bảng dữ liệu tồn tại nhiều phần tử cùng mang giá trị nhỏ nhất hoặc cùng mang giá trị lớn nhất, vị trí nằm ở phía sau cùng sẽ được lưu lại.
+- Khi thực thi lệnh này, kết quả tìm kiếm tại `(D)` chiếm `5` phần tử 32-bit (tổng cộng 10 thanh ghi 16-bit) gồm `[(D)+1, (D)]`, `[(D)+3, (D)+2]`, `[(D)+5, (D)+4]`, `[(D)+7, (D)+6]`, `[(D)+9, (D)+8]`. Cần chú ý không để trùng lặp với vùng nhớ điều khiển máy.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị chỉ định trong `(N)` vượt quá phạm vi cho phép (`1` đến `128`, hoặc ngoài dải `0` đến `128`). |
+| `4085H` | Thiết bị chỉ định cần đọc trong `(S1)`, `(S2)`, `(D)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+| `4086H` | Thiết bị chỉ định cần ghi trong `(D)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+
+#### Ví dụ minh họa
+
+Tham khảo ví dụ trong phần mô tả chức năng ở trên.
+
+---
+
+## ALT / Đảo trạng thái ngõ ra thiết bị bit
+
+**ALT(P)**
+
+Mỗi khi ngõ vào điều khiển chuyển sang ON, trạng thái của thiết bị bit đích sẽ bị đảo ngược (`ON → OFF` hoặc `OFF → ON`).
+
+`-[ALT (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(d)` | Số hiệu thiết bị bit cần đảo trạng thái luân phiên | - | Bit | `ANY16_BOOL` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `ALT` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+**1. Ngõ ra đảo luân phiên (1 cấp):**
+
+Mỗi khi ngõ vào điều khiển lệnh chuyển trạng thái từ `OFF → ON`, thiết bị bit chỉ định trong `(d)` sẽ tự động lật trạng thái luân phiên giữa `OFF` và `ON`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_64d6b43aae907fc6.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_47cb55e016f3f842.png?rev=1.1)
+
+**2. Ngõ ra chia tần số (thông qua đảo luân phiên nhiều cấp):**
+
+Kết hợp nối tiếp nhiều lệnh `ALTP` để tạo mạch chia tần số xung ngõ ra.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_2bd7efa01abfeb7f.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_6ad85407517ccc5d.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Nếu lập trình bằng lệnh `ALT` dạng thực thi liên tục, trạng thái thiết bị `(d)` sẽ bị đảo liên tục sau mỗi chu kỳ quét khi ngõ vào giữ ON. Để chỉ đảo trạng thái một lần tại thời điểm tác động cạnh lên, hãy sử dụng lệnh `ALTP` (kiểu thực thi xung) hoặc dùng tiếp điểm đầu vào xung cạnh lên `LDP`.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Thiết bị chỉ định cần đọc trong `(d)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+| `4086H` | Thiết bị chỉ định cần ghi trong `(d)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+
+#### Ví dụ minh họa
+
+**(1) Mạch Khởi động / Dừng (Start/Stop) chỉ với một nút nhấn duy nhất:**
+
+1. Khi nhấn nút `X4` lần thứ nhất: bắt đầu bật ngõ ra `Y1` và dừng ngõ ra `Y0`.
+2. Khi nhấn lại nút `X4` lần thứ hai: dừng ngõ ra `Y1` và bật lại ngõ ra `Y0`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_5d556de47da4d7b8.png?rev=1.1)
+
+**(2) Mạch tạo xung nhấp nháy (Flashing):**
+
+1. Khi ngõ vào `X6` ở trạng thái ON, tiếp điểm bộ định thời `T2` sẽ tác động tức thời định kỳ mỗi `5` giây một lần.
+2. Mỗi lần tiếp điểm `T2` đóng ON, ngõ ra `Y7` sẽ luân phiên chuyển đổi giữa ON và OFF.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_8f95b199c8d317c0.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_1508064e50616736.png?rev=1.1)
+
+---
+
+## INCD / Điều khiển cam trống theo phương pháp tương đối dữ liệu BIN 16-bit
+
+**INCD**
+
+Sử dụng một cặp bộ đếm liên tiếp để tạo nhiều mẫu điều khiển ngõ ra tuần tự theo phương pháp tương đối.
+
+`-[INCD (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Số hiệu thiết bị bắt đầu lưu trữ bảng giá trị cài đặt | - | Signed BIN 16-bit | `ANY16` |
+| `(S2)` | Số hiệu bắt đầu của cặp bộ đếm dùng để giám sát giá trị hiện hành | - | Signed BIN 16-bit | `ANY16` |
+| `(D)` | Số hiệu thiết bị bit bắt đầu xuất tín hiệu ngõ ra | - | Bit | `ANY16_BOOL` |
+| `(N)` | Số lượng điểm thiết bị bit ngõ ra | `1` đến `64` | Signed BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `INCD` | Tham số 1 | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | |
+| `INCD` | Tham số 2 | | | | | | | | | | | ● | | | | | | ● | |
+| `INCD` | Tham số 3 | ● | ● | ● | ● | ● | | | | | | | | | | | | ● | |
+| `INCD` | Tham số 4 | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh thực hiện so sánh bảng dữ liệu gồm `(N)` hàng bắt đầu từ `(S1)` với giá trị hiện hành của bộ đếm `(S2)`; mỗi khi giá trị đếm khớp với giá trị đặt của bước hiện tại, bộ đếm sẽ tự động reset về `0` và chuyển quyền bật ON sang ngõ ra kế tiếp theo trình tự.
+
+Nguyên lý vận hành được minh họa thông qua mạch ví dụ dưới đây. Toán hạng `(S2)` chiếm `2` bộ đếm liên tiếp (tương ứng `C0` và `C1` trong giản đồ thời gian bên dưới).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_b25fa01ec61c4289.png?height=114&rev=1.1)
+
+- Giả sử bảng dữ liệu cài đặt sau đã được ghi trước vào vùng nhớ thông qua lệnh truyền dữ liệu:
+
+| Thiết bị lưu trữ | Giá trị dữ liệu (Ví dụ) | Thiết bị ngõ ra | Ví dụ |
+| :--- | :--- | :--- | :--- |
+| `(S1)` | `D300 = 20` | `(D)` | `M0` |
+| `(S1)+1` | `D301 = 30` | `(D)+1` | `M1` |
+| `(S1)+2` | `D302 = 10` | `(D)+2` | `M2` |
+| `(S1)+3` | `D303 = 40` | `(D)+3` | `M3` |
+| `...` | `...` | `...` | `...` |
+| `(S1)+(N)-1` | `-` | `(D)+N-1` | `-` |
+
+- **Giản đồ thời gian:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/image-20220609110509-3.png?rev=1.1)
+
+1. Ngay khi tiếp điểm điều khiển lệnh đóng ON, ngõ ra đầu tiên `M0` bật ON.
+2. Khi giá trị hiện hành của `C0` đếm đạt tới giá trị so sánh trong `D300`, ngõ ra `M0` được reset về OFF, bộ đếm bước quy trình `C1` tăng thêm `+1`, đồng thời giá trị hiện hành của `C0` cũng tự động reset về `0`.
+3. Ngõ ra tiếp theo `M1` chuyển sang ON.
+4. Giá trị hiện hành của `C0` tiếp tục được so sánh với `D301`. Khi đạt đến giá trị so sánh, `M1` bị reset về OFF, bộ đếm quy trình `C1` tăng thêm `+1`, và giá trị hiện hành của `C0` lại reset về `0`.
+5. Quá trình so sánh lặp lại tương tự cho đến hết số điểm (`K4`) được chỉ định trong `(N)` (`1 <= (N) <= 64`).
+6. Sau khi hoàn tất bước cuối cùng được chỉ định bởi `(N)`, cờ báo hoàn thành thực thi lệnh `SM229` sẽ bật ON trong `1` chu kỳ quét. Vì `SM229` là cờ hoàn thành dùng chung cho nhiều lệnh khác nhau, nên bố trí tiếp điểm đọc `SM229` ngay phía sau lệnh `INCD` để làm cờ báo kết thúc riêng cho lệnh này.
+7. Sau đó chu trình tự động quay trở lại bước đầu tiên và lặp lại điều khiển ngõ ra.
+
+:::note[Lưu ý kỹ thuật]
+- Trong `(S1)`, khi chỉ định phần tử bằng tổ hợp thiết bị bit (`KnX`, `KnY`, `KnM`, `KnS`), số hiệu thiết bị bắt đầu phải là bội số của `16` (`0`, `16`, `32`, `64`...).
+- Trong một chương trình chỉ được phép kích hoạt đồng thời tối đa `4` lệnh `INCD`.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị chỉ định trong `(N)` vượt quá phạm vi cho phép từ `1` đến `64`. |
+| `4085H` | Thiết bị chỉ định cần đọc trong `(S1)`, `(S2)`, `(D)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+| `4086H` | Thiết bị chỉ định cần ghi trong `(S2)` và `(D)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+| `4089H` | Số lượng lệnh `INCD` kích hoạt đồng thời vượt quá giới hạn cho phép. |
+
+#### Ví dụ minh họa
+
+Tham khảo ví dụ trong phần mô tả chức năng ở trên.
+
+---
+
+## RAMP / Điều khiển tín hiệu dốc tuyến tính (Control Ramp Signal)
+
+**RAMP**
+
+Tạo dữ liệu biến thiên tuyến tính từ giá trị đầu (giá trị khởi tạo) đến giá trị cuối (giá trị đích) theo số lần quét `(N)` được chỉ định.
+
+`-[RAMP (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Số hiệu thiết bị lưu giá trị khởi tạo ban đầu của đường dốc | - | Signed BIN 16-bit | `ANY16` |
+| `(S2)` | Số hiệu thiết bị lưu giá trị đích cuối cùng của đường dốc | - | Signed BIN 16-bit | `ANY16` |
+| `(D)` | Số hiệu thiết bị lưu giá trị hiện hành của đường dốc (chiếm 2 điểm) | - | Signed BIN 16-bit | `ANY16` |
+| `(N)` | Thời gian chuyển tiếp đường dốc (tính bằng số chu kỳ quét) | `1` đến `32767` | Signed BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `RAMP` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | |
+| `RAMP` | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | |
+| `RAMP` | Tham số 3 | | | | | ● | ● | ● | ● | ● | | | ● | |
+| `RAMP` | Tham số 4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Cài đặt trước giá trị bắt đầu trong `(S1)` và giá trị kết thúc trong `(S2)`. Khi ngõ vào điều khiển lệnh bật ON, ở mỗi chu kỳ quét chương trình, hiệu số biên độ chia đều cho số lần chỉ định trong `(N)` sẽ được cộng dồn tuần tự vào `(S1)` và lưu kết quả hiện hành vào `(D)`. Kết hợp lệnh này với mô-đun ngõ ra tương tự (Analog Output) cho phép tạo tín hiệu điều khiển khởi động mềm / dừng mềm (Soft Start / Soft Stop).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_1b8169d8b0bd8e2a.gif?rev=1.1)
+
+- Thanh ghi `(D)+1` lưu số chu kỳ quét đã thực hiện (`0 → (N)` lần).
+- Tổng thời gian biến thiên từ giá trị đầu đến giá trị cuối bằng `Chu kỳ quét × (N)` lần quét.
+- Nếu ngõ vào điều khiển lệnh tắt về OFF giữa chừng khi đang chạy, quá trình biến thiên sẽ tạm ngưng (`(D)` giữ nguyên dữ liệu giá trị hiện hành, còn bộ đếm số lần quét `(D)+1` bị xóa về `0`); khi bật ON trở lại, `(D)` sẽ được đặt lại về giá trị khởi tạo `(S1)` và khởi động lại đường dốc từ đầu.
+- Sau khi hoàn tất quá trình chuyển tiếp, cờ báo hoàn thành thực thi lệnh `SM229` sẽ tác động lên ON, và giá trị của `(D)` sẽ quay về giá trị của `(S1)` (khi cờ chế độ `SM226` bằng OFF).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_fbf2fef521f03150.gif?rev=1.1)
+
+- Trường hợp cần thu được kết quả tính toán theo khoảng thời gian cố định chính xác (chế độ quét chu kỳ không đổi - Constant Scan Mode), hãy ghi thời gian quét mong muốn vào `SD120` (chọn giá trị lớn hơn một chút so với thời gian quét thực tế của chương trình) và bật cờ `SM120` lên ON. Ví dụ: khi cài đặt chu kỳ quét là `20 ms` và `(N) = 100` lần, giá trị `(D)` sẽ thay đổi tuyến tính từ `(S1)` đến `(S2)` trong đúng `2` giây.
+- Giá trị chu kỳ quét cố định cũng có thể cài đặt thông qua phần thiết lập tham số hệ thống trên công cụ phần mềm (mục cài đặt khoảng thời gian thực thi quét cố định trong CPU Parameter).
+- Tùy thuộc vào trạng thái ON/OFF của cờ chọn chế độ `SM226`, nội dung giá trị lưu trong `(D)` sau khi đạt đích sẽ thay đổi như sơ đồ dưới đây:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/image-20220609111455-4.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Khi chỉ định thiết bị có lưu giữ khi mất điện (vùng nhớ chốt Latch / Retention) cho `(D)` và giữ tiếp điểm đầu vào lệnh luôn ON, hãy xóa trước thanh ghi `(D)` về `0` khi chuyển mô-đun CPU sang trạng thái `RUN` (khởi động).
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị chỉ định trong `(N)` vượt quá phạm vi quy định từ `1` đến `32767`. |
+| `4085H` | Thiết bị chỉ định cần đọc trong `(S1)`, `(S2)`, `(D)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+| `4086H` | Thiết bị chỉ định cần ghi trong `(D)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_e073826c2adb9e18.png?height=202&rev=1.1)
+
+Như trong chương trình trên, bật `SM120` lên ON để chương trình vận hành với chu kỳ quét cố định (giá trị trong `SD120` là `10 ms`). Khi `M0 = ON`, giá trị biến thiên tuyến tính từ `10` đến `100` trong khoảng thời gian `100 × 10 ms` (`1` giây).
+
+---
+
+## ROTC / Điều khiển chọn vị trí gần nhất trên bàn xoay (Rotary Table Proximity Control)
+
+**ROTC**
+
+Để lấy vật phẩm trên bàn xoay chia độ tại vị trí cửa sổ yêu cầu, lệnh tính toán chiều quay tối ưu sao cho bàn xoay di chuyển theo hướng gần nhất đến vị trí cần gọi.
+
+`-[ROTC (S) (N1) (N2) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nhóm chức năng | Chi tiết phần tử | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thanh ghi điều kiện gọi (cài đặt trước bằng lệnh truyền dữ liệu) | `(S)+0`: Thanh ghi bộ đếm vị trí | - | Signed BIN 16-bit | `ANY16` |
+| `(S)` | Thanh ghi điều kiện gọi (cài đặt trước bằng lệnh truyền dữ liệu) | `(S)+1`: Cài đặt số hiệu cửa sổ cần gọi | - | Signed BIN 16-bit | `ANY16` |
+| `(S)` | Thanh ghi điều kiện gọi (cài đặt trước bằng lệnh truyền dữ liệu) | `(S)+2`: Cài đặt số hiệu vật phẩm cần lấy | - | Signed BIN 16-bit | `ANY16` |
+| `(N1)` | Tổng số khoảng chia độ trên bàn xoay | - | `2` đến `32767` | Signed BIN 16-bit | `ANY16` |
+| `(N2)` | Số khoảng giảm tốc chạy ở vùng tốc độ thấp | - | `0` đến `32767` | Signed BIN 16-bit | `ANY16` |
+| `(D)` | Thiết bị bit điều kiện gọi và xuất lệnh (mạch tiếp điểm nội được điều khiển trước từ ngõ vào `X`) | `(D)`: Tín hiệu pha A | - | Bit (Signed BIN 16-bit) | `ANY16` |
+| `(D)` | Thiết bị bit điều kiện gọi và xuất lệnh | `(D)+1`: Tín hiệu pha B | - | - | - |
+| `(D)` | Thiết bị bit điều kiện gọi và xuất lệnh | `(D)+2`: Tín hiệu phát hiện điểm gốc `0` | - | - | - |
+| `(D)` | Thiết bị bit điều kiện gọi và xuất lệnh | `(D)+3`: Quay thuận tốc độ cao | - | - | - |
+| `(D)` | Thiết bị bit điều kiện gọi và xuất lệnh | `(D)+4`: Quay thuận tốc độ thấp | - | - | - |
+| `(D)` | Thiết bị bit điều kiện gọi và xuất lệnh | `(D)+5`: Dừng (Stop) | - | - | - |
+| `(D)` | Thiết bị bit điều kiện gọi và xuất lệnh | `(D)+6`: Quay nghịch tốc độ thấp | - | - | - |
+| `(D)` | Thiết bị bit điều kiện gọi và xuất lệnh | `(D)+7`: Quay nghịch tốc độ cao | - | - | - |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `ROTC` | Tham số 1 | | | | | | | | | | | | ● | ● | ● | | | ● | |
+| `ROTC` | Tham số 2 | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ROTC` | Tham số 3 | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ROTC` | Tham số 4 | ● | ● | ● | ● | ● | | | | | | | | | | | | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Để lấy vật phẩm trên bàn xoay được chia thành `N1` ô (`N1 = 10`) như hình dưới đây tại cửa sổ thao tác mong muốn, lệnh sẽ điều khiển bàn xoay quay theo chiều gần nhất dựa trên thông số vùng tốc độ thấp `N2` cùng các điều kiện trong `(S)` và `(D)`. Khi thiết lập đầy đủ các điều kiện vận hành bên dưới, các bit từ `(D)+3` đến `(D)+7` có thể dùng trực tiếp để xuất tín hiệu quay thuận/nghịch, tốc độ cao/tốc độ thấp và dừng.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_925a71dc503c1b56.gif?rev=1.1)
+
+Lắp đặt các cảm biến/công tắc phát hiện xung hai pha (`X0`, `X1`) phục vụ nhận diện chiều quay thuận/nghịch của bàn xoay, cùng cảm biến phát hiện điểm gốc cửa sổ `0` (`X2`). Ánh xạ trạng thái từ `X0 ~ X2` sang các tiếp điểm nội từ `(D)` đến `(D)+2`. Địa chỉ bắt đầu của `X` hoặc `(D)` có thể chọn tùy ý.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_ead11fbdee314230.png?height=237&rev=1.1)
+
+- `(S)` đóng vai trò bộ đếm theo dõi hiện tại vật phẩm số mấy đang nằm tại cửa sổ `0`.
+- `(S)+1` cài đặt số hiệu cửa sổ cần gọi vật phẩm tới.
+- `(S)+2` cài đặt số hiệu vật phẩm cần lấy ra.
+- Chỉ định tổng số ô chia độ `(N1)` và khoảng giảm tốc chạy tốc độ thấp `(N2)` của bàn xoay.
+
+:::note[Lưu ý kỹ thuật]
+- Khi ngõ vào điều khiển lệnh bật ON để kích hoạt lệnh, trạng thái điều khiển tại `(D)+3` đến `(D)+7` sẽ tự động được xuất ra. Nếu ngõ vào điều khiển lệnh tắt về OFF, tất cả các bit từ `(D)+3` đến `(D)+7` đều chuyển về OFF.
+- Ví dụ: khi tín hiệu phát hiện góc quay (`(D)` đến `(D)+2`) tác động `10` lần trong phạm vi `1` ô chia độ, thì giá trị cài đặt số chia độ `(N1)`, số hiệu cửa sổ gọi `(S)+1` và số hiệu vật phẩm `(S)+2` đều phải nhân gấp `10` lần tương ứng. Nhờ đó có thể tinh chỉnh giá trị vùng chạy tốc độ thấp `(N2)` vào khoảng giữa của hai ô chia độ.
+- Khi ngõ vào lệnh đang ON và tín hiệu phát hiện điểm gốc `0` (`M2` / `(D)+2`) bật ON, nội dung thanh ghi đếm `(S)` sẽ tự động được xóa về `0`. Cần thực hiện thao tác dò gốc xóa về `0` này trước khi bắt đầu vận hành tự động.
+- Trong chương trình có thể kích hoạt đồng thời tối đa `4` lệnh `ROTC`.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị chỉ định trong `(N1)` vượt quá phạm vi từ `2` đến `32767`. |
+| `4084H` | Giá trị chỉ định trong `(N2)` vượt quá phạm vi từ `0` đến `32767`. |
+| `4084H` | Giá trị chỉ định trong `(N1)` và `(N2)` vi phạm điều kiện `(N1) < (N2)`. |
+| `4084H` | Một trong các thanh ghi `(S)`, `(S)+1` hoặc `(S)+2` mang giá trị âm. |
+| `4084H` | Một trong các thanh ghi `(S)`, `(S)+1` hoặc `(S)+2` lớn hơn hoặc bằng `(N1)`. |
+| `4085H` | Thiết bị chỉ định cần đọc trong `(S)`, `(N1)`, `(N2)` và `(D)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+| `4086H` | Thiết bị chỉ định cần ghi trong `(S)` và `(D)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+| `4089H` | Số lượng lệnh `ROTC` kích hoạt đồng thời vượt quá giới hạn cho phép. |
+
+#### Ví dụ minh họa
+
+| Thiết bị biến | Chức năng | Hướng dẫn lập trình |
+| :--- | :--- | :--- |
+| `D200` | Dùng làm thanh ghi đếm vị trí | Cả 3 thanh ghi `D200 ~ D202` được cài đặt trước bởi chương trình người dùng. |
+| `D201` | Cài đặt số hiệu cửa sổ cần gọi | *(Cài đặt trước bởi chương trình người dùng)* |
+| `D202` | Cài đặt số hiệu phôi/vật phẩm cần gọi | *(Cài đặt trước bởi chương trình người dùng)* |
+| `M0` | Tín hiệu pha A | Chương trình người dùng thực thi ánh xạ ngõ vào trước khi quét lệnh `ROTC`:<br/>![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_b05232b20c72516e.png?rev=1.1) |
+| `M1` | Tín hiệu pha B | *(Ánh xạ từ ngõ vào trước khi quét lệnh như sơ đồ trên)* |
+| `M2` | Tín hiệu phát hiện điểm gốc `0` | *(Ánh xạ từ ngõ vào trước khi quét lệnh như sơ đồ trên)* |
+| `M3` | Quay thuận tốc độ cao | Khi `X0` bật ON, kết quả điều khiển từ `M3` đến `M7` sẽ tự động được tính toán xuất ra.<br/>Khi `X0` tắt OFF, tất cả các bit từ `M3` đến `M7` đều tắt OFF. |
+| `M4` | Quay thuận tốc độ thấp | *(Tự động điều khiển theo trạng thái `X0`)* |
+| `M5` | Dừng (Stop) | *(Tự động điều khiển theo trạng thái `X0`)* |
+| `M6` | Quay nghịch tốc độ thấp | *(Tự động điều khiển theo trạng thái `X0`)* |
+| `M7` | Quay nghịch tốc độ cao | *(Tự động điều khiển theo trạng thái `X0`)* |
+
+---
+
+## STMR / Bộ định thời chức năng đặc biệt (Special Function Timer)
+
+**STMR**
+
+Sử dụng `4` điểm thiết bị bit liên tiếp bắt đầu từ `(D)` để đồng thời tạo ra `4` kiểu ngõ ra định thời chuyên dụng khác nhau.
+
+`-[STMR (S1) (S2) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Số hiệu bộ định thời sử dụng: `T0` đến `T511` (loại Timer độ phân giải `100 ms`) | - | Tên thiết bị (Device Name) | `ANY16` |
+| `(S2)` | Giá trị cài đặt thời gian định thời | `1` đến `32767` | Signed BIN 16-bit | `ANY16` |
+| `(D)` | Số hiệu thiết bị bit bắt đầu xuất ngõ ra (chiếm liên tiếp `4` điểm) | - | Bit | `ANYBIT_ARRAY` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | E | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `STMR` | Tham số 1 | | | | | | | | | | ● | | | | | | | | ● | |
+| `STMR` | Tham số 2 | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | ● | |
+| `STMR` | Tham số 3 | ● | ● | ● | ● | ● | | | | | | | | | | | | | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Sử dụng `4` điểm liên tiếp bắt đầu từ thiết bị chỉ định trong `(D)` để xuất `4` dạng tín hiệu định thời (trễ ngắt Off-delay, xung đơn khi ngắt One-shot Off, xung đơn khi đóng One-shot On, và trễ đóng + trễ ngắt On-delay & Off-delay).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_1b67e302600b7119.png?rev=1.1)
+
+- Ngõ vào điều khiển lệnh `STMR`
+- Khoảng thời gian cài đặt chỉ định trong `(S2)`
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_d12632244cab61fa.png?rev=1.1)
+
+Có thể dễ dàng tạo mạch dao động nhấp nháy (blinker) xuất ra `(D)+1` và `(D)+2` bằng cách nối tiếp tiếp điểm thường đóng của `(D)+3` để tự động đóng/ngắt lệnh `STMR` như đoạn chương trình bên dưới (với `T10` gán cho `(S1)`, `K100` gán cho `(S2)` và `M0` gán cho `(D)`):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_8d0e8c4155b28ac6.png?height=69&rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_4073e5b7f594eb20.gif?height=177&rev=1.1)
+
+Giá trị đặt của `(S2)` có thể chỉ định trong dải từ `1` đến `32767` (tương ứng `0.1` đến `3276.7` giây).
+
+:::note[Lưu ý kỹ thuật]
+- Số hiệu bộ định thời chỉ định trong lệnh `STMR` tuyệt đối không được dùng trùng lặp ở các nhánh mạch thông thường khác (như lệnh `OUT T...`). Nếu dùng trùng lặp, bộ định thời sẽ không hoạt động đúng.
+- Bộ định thời chỉ định trong `(S1)` luôn được xử lý như Timer có độ phân giải `100 ms`, bắt đầu tính thời gian từ sườn lên của tiếp điểm điều khiển lệnh.
+- Lệnh chiếm liên tiếp `4` thiết bị bit bắt đầu từ `(D)`. Cần chú ý tránh chồng lấn với các bit đang dùng điều khiển máy.
+- Khi tiếp điểm điều khiển lệnh ngắt về OFF: các bit `(D)`, `(D)+1`, `(D)+3` sẽ tắt về OFF sau khoảng thời gian trễ đã đặt; riêng `(D)+2` và bộ định thời `(S1)` sẽ được reset ngay lập tức.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị chỉ định trong `(S2)` nhỏ hơn hoặc bằng `0`. |
+| `4085H` | Thiết bị chỉ định cần đọc/ghi trong `(S2)` và `(D)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_ed1c3a4c8c2a95a4.png?rev=1.1)
+
+- `Y0`: Khi `X10` chuyển từ `OFF → ON` thì `Y0 = ON` ngay lập tức; khi `X10` chuyển từ `ON → OFF` thì sau thời gian trễ `10` giây `Y0` mới tắt về `OFF`.
+- `Y1`: Khi `X10` chuyển từ `ON → OFF`, xuất một xung đơn `Y1 = ON` kéo dài trong `10` giây.
+- `Y3`: Khi `X10` chuyển từ `OFF → ON`, sau thời gian trễ `10` giây `Y3` bật `ON`; khi `X10` chuyển từ `ON → OFF`, sau thời gian trễ `10` giây `Y3` tắt về `OFF`.
+- `Y2`: Khi `X10` chuyển từ `OFF → ON`, xuất một xung đơn `Y2 = ON` kéo dài trong `10` giây.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_92921cb32ad3702e.png?rev=1.1)
+
+Nếu đưa tiếp điểm thường đóng của phần tử `(D)+3` vào nối tiếp trong dòng điều khiển đầu vào của lệnh `STMR`, ta dễ dàng thu được mạch phát xung dao động tuần hoàn (chức năng này cũng có thể thực hiện bằng lệnh `ALT`), như minh họa dưới đây:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_5fc432cd39b880d1.png?height=96&rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_9eb78bb9348313e9.png?rev=1.1)
+
+---
+
+## TTMR / Bộ định thời dạy thời gian bằng nút nhấn (Demonstration / Teaching Timer)
+
+**TTMR**
+
+Đo khoảng thời gian duy trì trạng thái ON của tiếp điểm đầu vào lệnh `TTMR`. Lệnh thường được sử dụng khi muốn cài đặt/hiệu chỉnh giá trị đặt thời gian của Timer trực tiếp bằng thời gian nhấn giữ nút nhấn.
+
+`-[TTMR (D) (S)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(D)` | Thiết bị lưu dữ liệu thời gian dạy (chiếm 2 điểm liên tiếp) | - | Signed BIN 16-bit | `ANY16` |
+| `(S)` | Hệ số nhân tỷ lệ của dữ liệu thời gian dạy | `0` đến `2` | Signed BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | E | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `TTMR` | Tham số 1 | | | | | ● | ● | ● | ● | ● | | | | ● | |
+| `TTMR` | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Đo thời gian nhấn giữ tiếp điểm thực thi lệnh (nút nhấn) tính bằng giây, nhân với hệ số phóng đại `10^(S)` chỉ định trong `(S)` và lưu kết quả vào thiết bị chỉ định trong `(D)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_daaee135f53637e2.png?rev=1.1)
+
+Đối với giá trị thời gian lưu vào `(D)`, khi thời gian nhấn giữ thực tế là ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_8e930bf19df17d95.gif?rev=1.1) (đơn vị: giây), giá trị thực tế lưu trong `(D)` và `(D)+1` theo hệ số nhân `(S)` được xác định như hai bảng dưới đây:
+
+| Giá trị `(S)` | Hệ số nhân | Giá trị lưu tại `(D)` |
+| :--- | :---: | :--- |
+| `K0` | ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_8e930bf19df17d95.gif?rev=1.1) | `(D) × 1` |
+| `K1` | ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_5333cfa3fe2c0673.gif?rev=1.1) | `(D) × 10` |
+| `K2` | ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_4d4f3e62d3034598.gif?rev=1.1) | `(D) × 100` |
+
+| Giá trị `(S)` | Giá trị tại `(D)` | Giá trị tại `(D)+1` (đơn vị: `100 ms`) |
+| :--- | :---: | :--- |
+| `K0` (đơn vị: giây) | ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_7138658e8b0315fd.gif?rev=1.1) | `(D)+1 = (D) × 10` |
+| `K1` (đơn vị: `100 ms`) | ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_a180fcbcde4a1136.gif?rev=1.1) | `(D)+1 = (D)` |
+| `K2` (đơn vị: `10 ms`) | ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_bbc3d64c804018a8.gif?rev=1.1) | `(D)+1 = (D) / 10` |
+
+:::note[Lưu ý kỹ thuật]
+- Khi tiếp điểm điều khiển lệnh chuyển từ `ON → OFF`, giá trị đếm thời gian nhấn giữ hiện hành trong `(D)+1` sẽ bị xóa về `0`, trong khi kết quả thời gian dạy lưu trong `(D)` vẫn được giữ nguyên không thay đổi.
+- Lệnh chiếm `2` thiết bị liên tiếp bắt đầu từ `(D)`. Cần chú ý tránh chồng lấn với các thanh ghi đang dùng điều khiển máy.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị hệ số nhân chỉ định trong `(S)` vượt quá phạm vi từ `0` đến `2`. |
+| `4085H` | Thiết bị chỉ định cần đọc trong `(D)` và `(S)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+| `4086H` | Thiết bị chỉ định cần ghi trong `(D)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+
+#### Ví dụ minh họa
+
+**Ví dụ 1:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_866f6d40473a09f9.png?height=81&rev=1.1)
+
+Khi `X0` đóng ON, `D10 = D11` (tăng theo thời gian nhấn giữ với độ phân giải `100 ms`); khi nhả `X0` về OFF, giá trị của `D10` được giữ nguyên, còn `D11` tự động xóa về `0`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/07-3%20Basic%20instructions_html_25bff2a7e21b8696.png?rev=1.1)
+
+**Ví dụ 2:**
+
+Sử dụng lệnh `TTMR` để dạy và ghi `10` bộ giá trị thời gian cài đặt vào vùng nhớ từ `D10` đến `D19`. Vì dùng cho Timer loại `100 ms` (hệ số `K1`), nên `1/10` dữ liệu dạy chính là thời gian tác động thực tế tính bằng giây:
+
+- Đấu công tắc mã BCD 1 chữ số (DIP switch) vào `X10 ~ X13`, dùng lệnh `BIN` để chuyển đổi giá trị đặt của công tắc sang số nhị phân BIN và lưu vào thanh ghi chỉ mục `Z0`.
+- Khi nhấn giữ `X0 = ON`, thời gian nhấn giữ được đo và lưu vào `D100`.
+- `M100` tạo một xung sườn xuống kéo dài `1` chu kỳ quét ngay tại thời điểm nhả nút nhấn dạy thời gian `X0`.
+- Sử dụng số thứ tự trên công tắc DIP lưu trong `Z0` làm con trỏ gián tiếp, xung `M100` sẽ truyền nội dung vừa dạy trong `D100` vào `D10Z0` (tức từ `D10` đến `D19`).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_16691916524162.png?rev=1.1)
+
+---
+
+## TRH / Chuyển đổi nhiệt độ bầu khô, bầu ướt và độ ẩm tương đối
+
+**TRH**
+
+Lệnh thực hiện tính toán chuyển đổi qua lại giữa nhiệt độ bầu khô (Dry bulb temperature), nhiệt độ bầu ướt (Wet bulb temperature) và độ ẩm tương đối (Humidity) tương ứng.
+
+`-[TRH (d1) (s) (d2) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(d1)` | Độ ẩm tương đối (%) | `0` đến `100` | Số thực dấu phẩy động độ chính xác đơn | `ANYREAL_32` |
+| `(s)` | Nhiệt độ bầu khô (°C) | - | Số thực dấu phẩy động độ chính xác đơn | `ANYREAL_32` |
+| `(d2)` | Nhiệt độ bầu ướt (°C) | - | Số thực dấu phẩy động độ chính xác đơn | `ANYREAL_32` |
+| `(N)` | Chế độ tính toán chuyển đổi | `0` đến `1` | Signed BIN 32-bit | `ANY32` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `TRH` | Tham số 1 | | | | | ● | ● | ● | ● | ● | | | ● | |
+| `TRH` | Tham số 2 | | | | | ● | ● | ● | ● | ● | | | ● | |
+| `TRH` | Tham số 3 | | | | | ● | ● | ● | ● | ● | | | ● | |
+| `TRH` | Tham số 4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Toán hạng `(N)` cho phép lựa chọn một trong hai chế độ tính toán:
+
+- **Chế độ `0` (`N = 0`):** Tính độ ẩm tương đối `(d1)` dựa trên nhiệt độ bầu ướt `(d2)` và nhiệt độ bầu khô `(s)`.
+- **Chế độ `1` (`N = 1`):** Tính nhiệt độ bầu ướt `(d2)` dựa trên nhiệt độ bầu khô `(s)` và độ ẩm tương đối `(d1)`.
+
+Công thức quy đổi nhiệt ẩm học bên trong lệnh như sau (giả sử nhiệt độ bầu ướt là `A`, nhiệt độ bầu khô là `B`, và độ ẩm hiện tại tương ứng là `C`):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_16691908453440.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_16691908518218.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_16691908544507.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_16691908572763.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Nhiệt độ bầu ướt không bao giờ lớn hơn nhiệt độ bầu khô. Khi hai nhiệt độ này bằng nhau, độ ẩm đạt mức bão hòa cực đại `100%`.
+- Đơn vị đo của cả nhiệt độ bầu khô và nhiệt độ bầu ướt là độ C (`°C`).
+- Phạm vi giá trị thông dụng của nhiệt độ bầu khô nằm trong khoảng `0 °C` đến `100 °C`; lệnh không tự giới hạn cận trên của dải nhiệt độ này, vì vậy cần đặc biệt lưu ý kiểm soát giá trị đầu vào khi sử dụng.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị chỉ định trong `(N)` nằm ngoài phạm vi `0` đến `1`. |
+| `4084H` | Giá trị chỉ định trong `(d1)` nằm ngoài phạm vi `0` đến `100`. |
+| `4084H` | Giá trị chỉ định trong `(s)` là số âm. |
+| `4084H` | Giá trị chỉ định trong `(d2)` là số âm. |
+| `4085H` | Địa chỉ thiết bị đọc trong `(d1)`, `(s)`, `(d2)`, `(N)` vượt quá phạm vi vùng nhớ thiết bị. |
+| `4086H` | Địa chỉ thiết bị ghi kết quả trong `(d1)`, `(d2)` vượt quá phạm vi vùng nhớ thiết bị. |
+
+**Bảng tra cứu đối chiếu độ ẩm theo nhiệt độ bầu khô và bầu ướt:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/image-20221123154328-1.png?rev=1.1)
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/image-20221123154337-2.png?rev=1.1)
+
+---
+
+## MOVAVG / Lệnh lọc trung bình trượt 32-bit (Moving Average Filter)
+
+**MOVAVG**
+
+Trong đó `(s1)` là dữ liệu đầu vào cần lọc, `(s2)` là kích thước cửa sổ trung bình trượt được thiết lập, `(d1)` là thiết bị bắt đầu lưu hàng đợi dữ liệu quá trình tính toán (chiếm liên tiếp `(s2)+1` thanh ghi từ kép 32-bit), `(d2)` là cờ báo hoàn tất tính toán, và `(d3)` lưu kết quả đầu ra sau khi lọc.
+
+- Phiên bản PLC Editor 2 hỗ trợ lệnh này: **v2.3.1 trở lên**.
+
+`-[MOVAVG (s1) (s2) (d1) (d2) (d3)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Số hiệu thiết bị bắt đầu lưu dữ liệu đầu vào cần lọc | `0` hoặc `2^-126 <= \|(s1)\| < 2^128` | Số thực dấu phẩy động độ chính xác đơn | `ANYREAL_32` |
+| `(s2)` | Kích thước cửa sổ trung bình trượt hoặc số hiệu thiết bị bắt đầu lưu kích thước cửa sổ | `1 ~ 4294967295` | Unsigned BIN 32-bit | `ANY32` |
+| `(d1)` | Số hiệu thiết bị bắt đầu của hàng đợi lưu dữ liệu quá trình tính toán (chiếm liên tiếp `(s2)+1` thiết bị từ kép 32-bit) | - | Signed BIN 32-bit | `ANY32_ARRAY` |
+| `(d2)` | Bit cờ báo hoàn thành tính toán lọc | - | Bit | `ANYBIT` |
+| `(d3)` | Số hiệu thiết bị bắt đầu lưu kết quả sau khi lọc | - | Số thực dấu phẩy động độ chính xác đơn | `ANYREAL_32` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | X | Y | M | S | SM | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | E | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `MOVAVG` | Tham số 1 | | | | | | | | | | | | | | | | | ● | ● | | ● | | | | | ● | |
+| `MOVAVG` | Tham số 2 | | | | | | | | | | | | | | | | | ● | ● | | | | ● | ● | | ● | |
+| `MOVAVG` | Tham số 3 | | | | | | | | | | | | | | | | | ● | ● | | ● | | | | | ● | |
+| `MOVAVG` | Tham số 4 | | ● | ● | ● | | | | | | ● | | | | | | | | | | | | | | | | |
+| `MOVAVG` | Tham số 5 | | | | | | | | | | | | | | | | | ● | ● | | ● | | | | | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Mỗi lần lệnh được thực thi, giá trị đầu vào `(s1)` sẽ được ghi vào hàng đợi lưu trữ dữ liệu quá trình tính toán bắt đầu từ `(d1)+2`, trong đó cặp từ kép tại `(d1)` dùng để lưu chỉ mục vị trí ghi hiện tại của hàng đợi dữ liệu. Số lượng mẫu cửa sổ trung bình trượt dùng để tính giá trị trung bình được quy định bởi `(s2)`. Khi số lượng mẫu dữ liệu thu thập vào hàng đợi đạt đủ kích thước cửa sổ `(s2)`, phép tính trung bình cộng bắt đầu được thực hiện, cờ báo hoàn thành tính toán `(d2)` bật lên ON, và giá trị trung bình của hàng đợi dữ liệu được ghi vào phần tử bắt đầu chỉ định bởi `(d3)` làm kết quả đầu ra.
+
+:::note[Lưu ý kỹ thuật]
+- Giá trị kích thước cửa sổ cài đặt trong `(s2)` càng lớn thì độ trễ đáp ứng (hysteresis/lag) của kết quả đầu ra tại `(d3)` càng lớn, nhưng tín hiệu càng mượt.
+- Khi tiếp điểm điều khiển phía trước lệnh `MOVAVG` ngắt/đóng lại từ đầu, cờ báo hoàn thành tính toán sẽ tự động được reset và chỉ mục vị trí ghi hàng đợi được khởi tạo lại.
+:::
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/%E5%9B%BE%E7%89%8722.png?rev=1.1)
+
+Bộ lọc trung bình trượt rất thích hợp để làm phẳng các tín hiệu dao động nhiễu tần số cao. Hình trên minh họa hiệu quả của lệnh lọc trung bình trượt: tín hiệu gốc dao động tần số cao (đường màu xanh dương) sau khi đi qua bộ lọc trung bình trượt sẽ thu được đường đặc tính mượt mà (đường màu vàng).
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị đầu vào của `(s1)`, `(s2)` khi đọc vượt quá phạm vi dữ liệu cho phép. |
+| `4085H` | Địa chỉ thiết bị của `(s1)`, `(s2)` khi đọc vượt quá phạm vi vùng nhớ thiết bị. |
+| `4086H` | Địa chỉ thiết bị của `(d1)`, `(d2)`, `(d3)` khi ghi vượt quá phạm vi vùng nhớ thiết bị. |
+
+#### Ví dụ minh họa
+
+Lệnh này thường kết hợp cùng mô-đun mở rộng analog BD. Khi giá trị kênh đo của mô-đun mở rộng BD hiển thị trong `R0` bị dao động không ổn định, có thể lọc làm mượt giá trị kênh đo bằng chương trình Ladder dưới đây:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/%E5%9B%BE%E7%89%8723.png?rev=1.1)
+
+1. Khi `M18` bật ON, giá trị số nguyên đọc về trong `R0` được chuyển đổi sang số thực dấu phẩy động làm tín hiệu đầu vào bộ lọc;
+2. Chỉ định kích thước cửa sổ trung bình trượt trong `R200`;
+3. Cặp `D200 ~ D201` ghi nhận chỉ mục vị trí ghi hiện tại trong bộ đệm hàng đợi; dựa theo kích thước cửa sổ đặt tại `R200`, các mẫu giá trị đầu vào được điền tuần tự vào hàng đợi dữ liệu quá trình bắt đầu từ `D202`;
+4. Khi số lượng mẫu ghi vào đạt đủ con số quy định trong `R200`, cờ hoàn thành tính toán `S50` bật lên ON và giá trị trung bình sau lọc được ghi vào thanh ghi bắt đầu từ `D402`.
+
+---
+
+## FOLAG / Lệnh lọc trễ quán tính bậc nhất 32-bit (First-Order Lag Filter)
+
+**FOLAG**
+
+Thực hiện lọc thông thấp trễ bậc nhất (First-order lag filtering) đối với tín hiệu số đầu vào tại `(s1)`, lưu kết quả sau lọc vào `(d)`, với hệ số lọc được điều chỉnh qua `(s2)` trong phạm vi `0 ~ 1`.
+
+- Phiên bản PLC Editor 2 hỗ trợ lệnh này: **v2.3.1 trở lên**.
+
+`-[FOLAG (s1) (s2) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Số hiệu thiết bị bắt đầu lưu dữ liệu đầu vào cần lọc | `0` hoặc `2^-126 <= \|(s1)\| < 2^128` | Số thực dấu phẩy động độ chính xác đơn | `ANYREAL_32` |
+| `(s2)` | Hệ số lọc trễ hoặc số hiệu thiết bị bắt đầu lưu hệ số lọc trễ | `0 ~ 1` | Số thực dấu phẩy động độ chính xác đơn | `ANYREAL_32` |
+| `(d)` | Số hiệu thiết bị bắt đầu lưu kết quả sau khi lọc | - | Số thực dấu phẩy động độ chính xác đơn | `ANYREAL_32` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | X | Y | M | S | SM | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | E | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `FOLAG` | Tham số 1 | | | | | | | | | | | | | | | | | ● | ● | | ● | | | | | ● | |
+| `FOLAG` | Tham số 2 | | | | | | | | | | | | | | | | | ● | ● | | | | | | ● | ● | |
+| `FOLAG` | Tham số 3 | | | | | | | | | | | | | | | | | ● | ● | | ● | | | | | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+**Công thức bộ lọc trễ quán tính bậc nhất:**
+
+- `Kết quả lọc hiện tại (d) = Hệ số lọc (s2) × Giá trị đầu vào hiện tại (s1) + (1 - Hệ số lọc (s2)) × Kết quả lọc lần trước (d)`
+
+Giả sử kết quả lọc ở chu kỳ trước là `10` và giá trị đầu vào ở chu kỳ này nhảy vọt lên `20` (biến thiên đột ngột `10` đơn vị). Nếu sử dụng bộ lọc trễ bậc nhất với hệ số lọc `a = 0.05`, thì giá trị sau lọc ở chu kỳ này bằng `0.05 × 20 + 0.95 × 10 = 10.5`, giúp triệt tiêu hiệu quả các xung nhiễu đột biến. Bộ lọc trễ bậc nhất làm cho dạng sóng dữ liệu thu được trơn mượt hơn hẳn so với tín hiệu thô ban đầu; đồng thời hệ số lọc càng nhỏ thì tác dụng làm mượt càng mạnh nhưng độ trễ pha càng lớn.
+
+:::note[Lưu ý kỹ thuật]
+- Sau khi lệnh lọc bậc nhất được kích hoạt, kết quả lọc lưu tại `(d)` sẽ tiếp tục được dùng làm giá trị quá khứ để tính kết quả lọc cho chu kỳ kế tiếp, do đó khuyến nghị không tự ý ghi đè thủ công vào `(d)` khi bộ lọc đang chạy.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả |
+| :--- | :--- |
+| `4081H` | Dữ liệu tính toán lưu vào `(d)` bị tràn số (Overflow). |
+| `4084H` | Giá trị đầu vào của `(s1)`, `(s2)`, `(d)` khi đọc vượt quá phạm vi dữ liệu cho phép. |
+| `4085H` | Địa chỉ thiết bị của `(s1)`, `(s2)`, `(d)` khi đọc/ghi vượt quá phạm vi vùng nhớ thiết bị. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/%E5%9B%BE%E7%89%8724.png?rev=1.1)
+
+1. Bật `M0` lên ON, chuyển đổi giá trị số nguyên trong `R0` sang số thực dấu phẩy động và lưu vào `R10` làm giá trị đầu vào bộ lọc;
+2. Cài đặt hệ số lọc trễ bằng `0.05` và lưu vào `D100`;
+3. Sau khi lệnh `FOLAG` thực thi, giá trị đầu ra đã lọc được lưu vào `R20`.
+
+:::note[Lưu ý kỹ thuật]
+- Phạm vi hệ số lọc: `0 ~ 1`; nếu vượt ngoài phạm vi này PLC sẽ báo lỗi thực thi lệnh.
+- Trong quá trình lọc, giá trị đầu ra trong `R20` được dùng để tính giá trị chu kỳ tiếp theo nên không khuyến nghị sửa đổi thủ công thanh ghi này.
+:::
+
+---
+
+## RCD / Lệnh ghi nhật ký dữ liệu BIN 16-bit (Data Logging)
+
+**RCD(P)**
+
+Ghi nhận khối gồm `(s2)` từ đơn dữ liệu bắt đầu từ thiết bị `(s1)` và tự động lưu nối tiếp vào vùng bộ đệm lưu trữ bắt đầu từ `(s3)` dựa theo số thứ tự lần ghi hiện tại trong `(d)`. Mỗi lần lệnh được kích hoạt thực thi, giá trị `(d)` sẽ tự động tăng thêm `+1`; `(s4)` quy định tổng số lượng thanh ghi tối đa được phép chiếm dụng để lưu trữ bản ghi.
+
+- Phiên bản PLC Editor 2 hỗ trợ lệnh này: **v2.3.1 trở lên**.
+
+`-[RCD (s1) (s2) (s3) (s4) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Số hiệu thiết bị bắt đầu của vùng dữ liệu nguồn cần ghi nhật ký (chiếm `(s2)` thiết bị từ đơn 16-bit) | - | BIN 16-bit | `ANY16` |
+| `(s2)` | Số lượng thiết bị cần ghi trong mỗi lần hoặc địa chỉ thanh ghi lưu số lượng này | `1` đến `65535` | Unsigned BIN 16-bit | `ANY16` |
+| `(s3)` | Số hiệu thiết bị bắt đầu của vùng lưu trữ bản ghi dữ liệu (chiếm `(s4)` thiết bị từ đơn 16-bit) | - | BIN 16-bit | `ANY16` |
+| `(s4)` | Tổng số lượng thiết bị tối đa cho phép vùng lưu trữ bản ghi chiếm dụng hoặc địa chỉ thanh ghi lưu số lượng này | `1` đến `65535` | Unsigned BIN 16-bit | `ANY16` |
+| `(d)` | Số hiệu thiết bị lưu số lần đã thực hiện ghi dữ liệu hiện tại | `1` đến `65535` | Unsigned BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | X | Y | M | S | SM | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | E | Sửa đổi chỉ mục (`[D]`) | Mở rộng từ kép | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `RCD` | Tham số 1 | | | | | | | | | | | | | | | | | ● | ● | | | | | | | ● | | ● |
+| `RCD` | Tham số 2 | | | | | | | | | | | | | | | | | ● | ● | | | | ● | ● | | ● | | ● |
+| `RCD` | Tham số 3 | | | | | | | | | | | | | | | | | ● | ● | | | | | | | ● | | ● |
+| `RCD` | Tham số 4 | | | | | | | | | | | | | | | | | ● | ● | | | | ● | ● | | ● | | ● |
+| `RCD` | Tham số 5 | | | | | | | | | | | | | | | | | ● | ● | | | | | | | ● | | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+1. **Khi cờ đặc biệt `SM233` ở trạng thái ON:** Chức năng ghi vòng lặp (Circular / Loop recording) được bật. Khi lượng dữ liệu ghi vượt quá tổng số thiết bị cho phép cài đặt trong `(s4)`, lệnh sẽ tự động quay vòng ghi đè lại từ địa chỉ bắt đầu chỉ định trong `(s3)`.
+2. **Khi cờ đặc biệt `SM233` ở trạng thái OFF:** Lượng dữ liệu ghi vào không được phép vượt quá tổng số thiết bị tối đa cài đặt trong `(s4)` (dừng ghi khi đầy bộ đệm).
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Dữ liệu trong `(s2)`, `(s4)` vượt ngoài phạm vi hợp lệ (`s2 = 0`, `s4 = 0`, hoặc `s2 > s4`). |
+| `4085H` | Thiết bị chỉ định cần đọc trong `(s1)`, `(s2)`, `(s4)` và `(d)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+| `4086H` | Vùng thiết bị bị chiếm dụng khi ghi trong `(s3)` và `(d)` vượt quá phạm vi vùng nhớ thiết bị tương ứng. |
+| `4096H` | Vùng nhớ nguồn `(s1)` và vùng nhớ đích lưu trữ `(s3)` bị chồng lấn nhau. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/07%20999/WebHome/%E5%9B%BE%E7%89%8725.png?rev=1.1)
+
+1. Bật `M0` lên ON, cài đặt số lượng thanh ghi cần ghi mỗi lần trong `D50` là `10` (tức vùng dữ liệu nguồn cần ghi là `D0 ~ D9`);
+2. Trong `D51`, cài đặt tổng số lượng thiết bị cho phép vùng lưu trữ chiếm dụng là `100` (tức vùng bộ đệm lưu trữ bản ghi là `R100 ~ R199`);
+3. Mỗi khi phát hiện sườn lên kích hoạt lệnh `RCDP`, khối dữ liệu `D0 ~ D9` sẽ được sao lưu vào vùng bắt đầu từ `R100` với độ dời địa chỉ tự động tính theo số lần ghi hiện tại;
+4. Nếu `SM233` bằng OFF, dữ liệu chỉ được ghi cho đến khi đầy vùng nhớ cho phép; nếu `SM233` bằng ON, dữ liệu sẽ được ghi xoay vòng liên tục và bộ đếm số lần ghi trong `D300` tự động tăng thêm `+1` sau mỗi lần ghi.

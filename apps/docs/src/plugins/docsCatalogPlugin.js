@@ -18,6 +18,17 @@ function isOverviewIndexFile(doc) {
   return baseName === "index" || baseName === "readme";
 }
 
+function normalizeFolderBrandKey(rawFolder) {
+  const lower = String(rawFolder || "")
+    .trim()
+    .toLowerCase();
+  if (!lower) return "general";
+  if (BRAND_REGISTRY[lower]) return lower;
+  const prefix = lower.split(/[-_\s]/)[0];
+  if (prefix && BRAND_REGISTRY[prefix]) return prefix;
+  return lower;
+}
+
 function inferBrandFromDoc(doc) {
   if (doc.frontMatter?.brand) {
     return String(doc.frontMatter.brand).trim().toLowerCase();
@@ -293,15 +304,18 @@ export default function docsCatalogPlugin() {
           let deviceCatKey = cat.id.toLowerCase();
           let deviceCatFallbackLabel = cat.label;
           let brandKey = "general";
+          let folderScopeKey = "root";
           let subDir = "";
 
           if (cat.id !== "other") {
             if (relDir !== "") {
               const parts = relDir.split("/");
-              brandKey = parts[0].toLowerCase();
+              folderScopeKey = parts[0].toLowerCase();
+              brandKey = normalizeFolderBrandKey(parts[0]);
               subDir = parts.slice(1).join("/");
             } else {
               brandKey = inferBrandFromDoc(doc);
+              folderScopeKey = "root";
               subDir = "";
             }
           } else {
@@ -312,14 +326,17 @@ export default function docsCatalogPlugin() {
               deviceCatFallbackLabel = parts[0];
 
               if (parts.length >= 2) {
-                brandKey = parts[1].toLowerCase();
+                folderScopeKey = `${parts[0].toLowerCase()}/${parts[1].toLowerCase()}`;
+                brandKey = normalizeFolderBrandKey(parts[1]);
                 subDir = parts.slice(2).join("/");
               } else {
+                folderScopeKey = parts[0].toLowerCase();
                 brandKey = inferBrandFromDoc(doc);
                 subDir = "";
               }
             } else {
               deviceCatKey = "other";
+              folderScopeKey = "root";
               brandKey = inferBrandFromDoc(doc);
               subDir = "";
             }
@@ -330,13 +347,14 @@ export default function docsCatalogPlugin() {
             brandKey = String(doc.frontMatter.brand).trim().toLowerCase();
           }
 
-          const bucketKey = `${cat.id}::${deviceCatKey}::${brandKey}`;
+          const bucketKey = `${cat.id}::${deviceCatKey}::${brandKey}::${folderScopeKey}`;
           if (!buckets.has(bucketKey)) {
             buckets.set(bucketKey, {
               pluginId: cat.id,
               deviceCatKey,
               deviceCatFallbackLabel,
               brandKey,
+              folderScopeKey,
               docsById,
               sidebarItems,
               entries: [],
@@ -363,6 +381,7 @@ export default function docsCatalogPlugin() {
           deviceCatKey,
           deviceCatFallbackLabel,
           brandKey,
+          folderScopeKey,
           docsById,
           sidebarItems,
           entries,
@@ -423,7 +442,7 @@ export default function docsCatalogPlugin() {
 
           extractedManuals.push(
             buildManualItem({
-              id: `${pluginId}:${deviceCatKey}:${brandKey}:root`,
+              id: `${pluginId}:${deviceCatKey}:${brandKey}:${folderScopeKey}:root`,
               rootDoc: rootOverviewEntry.doc,
               childDocs,
               brandMeta,

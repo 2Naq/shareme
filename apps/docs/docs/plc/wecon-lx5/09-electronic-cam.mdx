@@ -1,0 +1,1122 @@
+---
+id: "09-electronic-cam"
+title: "09 Cam điện tử (Electronic Cam)"
+sidebar_position: 9
+sidebar_label: "09 Electronic Cam"
+brand: "wecon"
+tags: ["wecon", "lx5v", "lx5s", "plc-editor-2", "manual"]
+description: "Tài liệu hướng dẫn chi tiết bộ lệnh bánh răng điện tử (DEGEAR), cam điện tử 32-bit (DECAM, ECAMCUT, ECAMTBX) và ứng dụng cưa quay, cưa bay trên PLC WECON LX5V/LX5S."
+---
+
+## Nhóm lệnh Cam điện tử (ECAM)
+
+### DEGEAR — Lệnh bánh răng điện tử / Tay quay xung 32-bit (Electronic Gear / 32-bit Hand Wheel)
+
+**DEGEAR**
+
+Chức năng bánh răng điện tử (Electronic Gear) là chức năng nhân tốc độ của trục chủ động (trục chính) với tỷ số truyền bánh răng đã cài đặt và xuất xung ra trục bị động (trục phụ) theo tốc độ đó để điều khiển chuyển động cơ khí.
+
+`-[DEGEAR (s1) (s2) (s3) (d1) (d2)]`
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/PixPin_2024-12-31_14-57-19.png?rev=1.1)
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định bộ đếm tốc độ cao hoặc bộ đếm từ kép thông thường nhận xung trục chính | -2147483648 đến 2147483647 | BIN 32-bit có dấu | ANY32 |
+| `(s2)` | Chỉ định vùng đệm dữ liệu (data buffer) của lệnh bánh răng điện tử | — | Kiểu bảng | LIST |
+| `(s3)` | Thời gian đáp ứng, tức chu kỳ thực hiện tính toán tỷ số bánh răng (ms) | 0 đến 500 | BIN 32-bit có dấu | ANY32 |
+| `(d1)` | Chỉ định trục ngõ ra phát xung | Y0 đến Y7 | Bit | ANY_BOOL |
+| `(d2)` | Chỉ định ngõ ra chiều quay | Y/M/S/D.b | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | D.b | D | R | LC | HSC | K | H | Biến đổi địa chỉ<br/>`[D]` | Mở rộng xung<br/>XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| DEGEAR | Tham số 1 |  |  |  |  |  |  | ● | ● |  |  |  |  |
+| DEGEAR | Tham số 2 |  |  |  |  | ● | ● |  |  |  |  |  |  |
+| DEGEAR | Tham số 3 |  |  |  |  | ● | ● |  |  | ● | ● |  |  |
+| DEGEAR | Tham số 4 | ● |  |  |  |  |  |  |  |  |  |  |  |
+| DEGEAR | Tham số 5 | ● | ● | ● | ● |  |  |  |  |  |  |  |  |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khi lệnh được kích hoạt ON, PLC thu nhận số xung của trục chính `(s1)` theo thời gian đáp ứng đã cài đặt `(s3)`, tính toán tần số trung bình trong khoảng thời gian đáp ứng đó, từ đó tính toán tần số ngõ ra và số lượng xung xuất ra của trục bị động theo tỷ số truyền bánh răng đã thiết lập, đồng thời phát xung qua `(d1)` và tín hiệu chiều qua `(d2)`. Khi tần số tính toán của trục bị động vượt quá tần số tối đa cài đặt, PLC sẽ giới hạn phát xung ở mức tần số tối đa đã cài đặt.
+- Khi trục chính `(s1)` sử dụng bộ đếm tốc độ cao (`HSC`), PLC tự động thu nhận số xung ngõ vào ngoại vi từ phần cứng bên trong. Việc thay đổi giá trị thanh ghi đếm của `HSC` bằng chương trình không làm ảnh hưởng đến việc xác định số xung đầu vào của bánh răng điện tử.
+- Khi trục chính `(s1)` sử dụng bộ đếm từ kép thông thường (`LC`), PLC lấy trực tiếp số xung từ thanh ghi `LC`; việc thay đổi giá trị thanh ghi này sẽ tác động trực tiếp đến phép tính xung đầu vào.
+- Bảng vùng đệm dữ liệu bánh răng điện tử `(s2)`:
+
+**Bảng mô tả tham số lệnh bánh răng điện tử**
+
+| Địa chỉ độ lệch (Offset) | Nội dung | Giải thích chức năng | Phạm vi | Quyền đọc/ghi |
+| :--- | :--- | :--- | :--- | :--- |
+| 0 | Tỷ số bánh răng điện tử (tử số) | Số xung ngõ ra = Số xung ngõ vào trong thời gian đáp ứng × tử số ÷ mẫu số | 0 đến 32767 | Đọc/Ghi |
+| 1 | Tỷ số bánh răng điện tử (mẫu số) | Tỷ số mẫu số 16-bit | 1 đến 32767 | Đọc/Ghi |
+| 2 | Tần số phát xung tối đa (từ thấp) | Tần số tối đa | 1 đến 200000 | Đọc/Ghi |
+| 3 | Tần số phát xung tối đa (từ cao) | Tần số tối đa |  | Đọc/Ghi |
+| 4 | Tần số trung bình trục chính (từ thấp) | Tần số xung đầu vào tay quay (handwheel) / trục chính | — | Chỉ đọc |
+| 5 | Tần số trung bình trục chính (từ cao) | Tần số xung đầu vào tay quay (handwheel) / trục chính |  | Chỉ đọc |
+| 6 | Tổng số xung đầu vào bánh răng điện tử tích lũy (từ thấp) | Số xung đầu vào tích lũy của bánh răng điện tử | — | Chỉ đọc |
+| 7 | Tổng số xung đầu vào bánh răng điện tử tích lũy (từ cao) |  |  | Chỉ đọc |
+| 8 | Cờ trạng thái khởi tạo | Sau khi bánh răng điện tử được khởi tạo xong, cờ này bằng 1 | Dự phòng | Dự phòng |
+| 9 | Khoảng thời gian (Interval) | Giá trị xác nhận | — | Chỉ đọc |
+| 10 | Tỷ số bánh răng điện tử (tử số) | Giá trị xác nhận hiện hành | — | Chỉ đọc |
+| 11 | Tỷ số bánh răng điện tử (mẫu số) | Giá trị xác nhận hiện hành | — | Chỉ đọc |
+| 12 | Tần số phát xung tối đa (từ thấp) | Giá trị xác nhận hiện hành | 1 đến 200000 | Chỉ đọc |
+| 13 | Tần số phát xung tối đa (từ cao) |  |  | Chỉ đọc |
+| 14 | Chuyển đổi động tỷ số bánh răng | - `1`: Chuyển sang tỷ số bánh răng vừa cài đặt mới ngay lập tức, sau đó tự động đặt địa chỉ này về `0`.<br/>- `2`: Đợi hoàn tất chu kỳ hiện tại rồi mới chuyển đổi tỷ số bánh răng, sau khi chuyển xong sẽ tự động đặt giá trị về `0` (khi giá trị đếm trục chính đạt đến mẫu số thì được tính là hết một chu kỳ). | 0 đến 2 | Đọc/Ghi |
+| 15 | Chuyển đổi giữa tỷ số bánh răng 16-bit và 32-bit | - `0`: Sử dụng tỷ số bánh răng 16-bit.<br/>- `1`: Sử dụng tỷ số bánh răng 32-bit.<br/>Lưu ý: Sau khi thay đổi thanh ghi này, cài đặt chỉ có hiệu lực sau khi kích hoạt lại lệnh `DEGEAR` hoặc sử dụng chức năng chuyển đổi động tỷ số bánh răng. | 0 đến 1 | Đọc/Ghi |
+| 16 | Tử số tỷ số bánh răng điện tử 32-bit (từ thấp) | Số xung ngõ ra = Số xung trục chính trong thời gian đáp ứng × tử số ÷ mẫu số | 0 đến 214748647 | Đọc/Ghi |
+| 17 | Tử số tỷ số bánh răng điện tử 32-bit (từ cao) |  |  | Đọc/Ghi |
+| 18 | Mẫu số tỷ số bánh răng điện tử 32-bit (từ thấp) |  | 1 đến 214748647 | Đọc/Ghi |
+| 19 | Mẫu số tỷ số bánh răng điện tử 32-bit (từ cao) |  |  | Đọc/Ghi |
+| 20 | Tử số tỷ số bánh răng điện tử 32-bit (từ thấp) | Giá trị xác nhận hiện hành | — | Chỉ đọc |
+| 21 | Tử số tỷ số bánh răng điện tử 32-bit (từ cao) |  |  | Chỉ đọc |
+| 22 | Mẫu số tỷ số bánh răng điện tử 32-bit (từ thấp) | Giá trị xác nhận hiện hành | — | Chỉ đọc |
+| 23 | Mẫu số tỷ số bánh răng điện tử 32-bit (từ cao) |  |  | Chỉ đọc |
+
+:::note[Lưu ý kỹ thuật]
+- Khi trục ngõ ra phát xung `(d1)` đang được lệnh này sử dụng, các lệnh phát xung tốc độ cao khác không được phép dùng chung trục ngõ ra đó. Nếu trùng lặp, lỗi vận hành sẽ xảy ra và việc phát xung không được thực hiện.
+- Chu kỳ tính toán bánh răng điện tử bên trong PLC là `100 μs` một lần. Nếu sử dụng đồng thời nhiều lệnh bánh răng điện tử / cam điện tử, khoảng thời gian tính toán vẫn không đổi — nghĩa là khi thực thi đồng thời cả 8 trục bánh răng điện tử, chu kỳ tính toán vẫn là `100 μs`.
+- Tối đa chỉ có thể kích hoạt đồng thời 8 lệnh bánh răng điện tử (`Y0` đến `Y7`).
+- Khi sử dụng lệnh bánh răng điện tử, vùng đệm dữ liệu `(s2)` sẽ chiếm 24 thanh ghi liên tiếp. Cần chú ý không để địa chỉ vượt quá giới hạn dải vùng nhớ thiết bị và không dùng chồng lấn với lệnh khác.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung lỗi |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc của `(s1)`, `(s2)` và `(s3)` vượt quá phạm vi vùng nhớ thiết bị |
+| `4084H` | Dữ liệu vượt quá phạm vi cho phép cài đặt |
+| `4EC0H` | Lỗi cài đặt tỷ số truyền bánh răng điện tử |
+| `4088H` | Nhiều lệnh phát xung tốc độ cao sử dụng cùng một trục ngõ ra `(d1)` |
+
+#### Ví dụ minh họa
+
+**(1) Thực hiện chức năng bám theo tỷ lệ 1:1 từ xung ngõ ra Y0 theo xung ngõ ra Y3**
+
+Cấu hình bộ đếm tốc độ cao, kích hoạt `HSC0` và thiết lập ở chế độ đếm tiến một pha (one-way count-up mode).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_c27f358df2fb693.png?rev=1.1)
+
+Chương trình Ladder:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_242f6504931e93b5.png?rev=1.1)
+
+Đấu nối ngõ ra `Y3` của PLC vào chân ngõ vào `X0`.
+
+Bật `M1` lên ON, kích hoạt `M2` để `Y3` phát xung. Khi đó, `Y0` sẽ bám theo `Y3` với tỷ lệ 1:1 (`SD880 = SD1060`).
+
+**(2) Sử dụng tỷ số truyền bánh răng 32-bit**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_5ccccc63668ba219.png?rev=1.1)
+
+Cài đặt tỷ số bánh răng 32-bit là `18518517 : 12345678`, đặt thanh ghi ở độ lệch địa chỉ 15 của vùng đệm dữ liệu bằng `1` để kích hoạt chức năng tỷ số bánh răng 32-bit.
+
+Khi `M1` chuyển sang ON để bật lệnh bánh răng điện tử và `M2` chuyển sang ON, `LC0` sẽ tăng thêm 1 mỗi `100 ms`; lúc này tỷ lệ `SD880 : LC0` luôn duy trì bằng `18518517 : 12345678`.
+
+**(3) Sử dụng chức năng chuyển đổi động tỷ số bánh răng**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_bb25bf2898683582.png?rev=1.1)
+
+Thiết lập tỷ số bánh răng ban đầu là `1:1`.
+
+Bật `M1` sang ON để kích hoạt lệnh bánh răng điện tử, bật `M2` sang ON để `LC0` tăng thêm 1 mỗi `100 ms`, lúc này `SD880 : LC0` luôn bằng `1:1`. Khi bật `M3` sang ON, chương trình đổi tỷ số bánh răng thành `2:1` và kích hoạt chức năng chuyển đổi tỷ số truyền động. Kể từ thời điểm đó, lượng tăng của `SD880` so với lượng tăng của `LC0` luôn giữ tỷ lệ `2:1`.
+
+---
+
+### DECAM — Lệnh cam điện tử 32-bit (32-bit Electronic Cam)
+
+**DECAM**
+
+Chức năng cam điện tử (Electronic Cam) sử dụng đường cong cam cài đặt trước để xác định lượng dịch chuyển của trục phụ (slave axis) dựa theo chuyển động (thông tin pha) của trục chính (spindle/master axis) và xuất xung điều khiển tương ứng. Đường cong cam biểu thị mối quan hệ tại từng pha (góc quay theo độ) lấy 1 chu kỳ quay của trục chính làm chuẩn chuyển động. Độ dịch chuyển của trục phụ có thể được khởi tạo thông qua lệnh `ECAMTBX`.
+
+`-[DECAM (s1) (s2) (s3) (d1) (d2)]`
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_a82d001d381b23bb.png?height=476&rev=1.1)
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định nguồn nhận xung đầu vào của trục chính | -2147483648 đến 2147483647 | BIN 32-bit có dấu | ANY32 |
+| `(s2)` | Chỉ định vùng đệm dữ liệu (data buffer) của lệnh cam điện tử | — | Kiểu bảng | LIST |
+| `(s3)` | Tín hiệu khởi động ngoài của cam điện tử (cần được cho phép trong vùng đệm dữ liệu thì mới có hiệu lực) | X/M/S/D.b | BIN 32-bit có dấu | ANY32 |
+| `(d1)` | Chỉ định trục ngõ ra phát xung | Y0 đến Y7 | Bit | ANY_BOOL |
+| `(d2)` | Chỉ định ngõ ra chiều quay | Y/M/S/D.b | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | X | Y | M | S | D.b | D | R | LC | HSC | K | H | Biến đổi địa chỉ<br/>`[D]` | Mở rộng xung<br/>XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| DECAM | Tham số 1 |  |  |  |  |  |  |  | ● | ● | ● | ● |  |  |
+| DECAM | Tham số 2 |  |  |  |  |  | ● | ● |  |  |  |  |  |  |
+| DECAM | Tham số 3 | ● |  | ● | ● | ● |  |  |  |  |  |  |  |  |
+| DECAM | Tham số 4 |  | ● |  |  |  |  |  |  |  |  |  |  |  |
+| DECAM | Tham số 5 |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+#### Chức năng và nguyên lý hoạt động
+
+Khi lệnh được bật ON, PLC thu thập số xung của trục chính `(s1)`, tính toán số xung mà trục phụ cần phát ra trong chu kỳ tính toán hiện tại dựa theo đường cong cam đã thiết lập, đồng thời xuất xung qua `(d1)` và tín hiệu chiều qua `(d2)`. Khi tần số của trục bị động vượt quá tần số tối đa đã cài đặt, hệ thống sẽ phát xung theo mức tần số tối đa cài đặt.
+
+- Khi trục chính `(s1)` sử dụng bộ đếm tốc độ cao (`HSC`), PLC tự động lấy số lượng xung đầu vào ngoại vi từ phần cứng bên trong. Việc thay đổi giá trị bộ đếm `HSC` không làm ảnh hưởng đến việc phán đoán xung đầu vào.
+- Khi trục chính `(s1)` sử dụng bộ đếm từ kép thông thường (`LC`), PLC lấy trực tiếp số xung từ thanh ghi `LC`, và việc sửa đổi giá trị thanh ghi sẽ ảnh hưởng trực tiếp đến kết quả phán đoán xung đầu vào.
+- Khi trục chính `(s1)` sử dụng hằng số `K`/`H`, số xung đầu vào đóng vai trò là trục thời gian ảo (time axis). Nếu đặt là `K1`, số xung đầu vào sẽ tự động tăng thêm 1 sau mỗi `100 μs`.
+- Bảng vùng đệm dữ liệu cam điện tử `(s2)`:
+
+| Địa chỉ độ lệch (Offset) | Tên thanh ghi | Giải thích chức năng | Giá trị mặc định | Phạm vi |
+| :--- | :--- | :--- | :--- | :--- |
+| 0 | Số phiên bản bảng (Form version) | Mã phiên bản định dạng bảng cam | 5200 | — |
+| 1 | Thanh ghi cờ trạng thái | `Bit0` — Cờ hoàn tất khởi tạo:<br/>Sau khi tín hiệu cho phép cam điện tử được kích hoạt, hệ thống tính toán dữ liệu liên quan và tự động bật lên ON khi khởi tạo xong; người dùng cần tự xóa trạng thái cờ này bằng chương trình. | 0 | — |
+| 1 | Thanh ghi cờ trạng thái | `Bit1` — Cờ hoàn tất chu kỳ:<br/>Cờ báo hoàn thành chu kỳ cam điện tử. Khi cam điện tử tuần hoàn thực thi xong một chu kỳ, cờ này tự động bật lên ON; nếu muốn khởi động lại hoặc tiếp tục giám sát chu kỳ cam điện tử tuần hoàn, người dùng cần xóa trạng thái cờ này trước. | 0 | — |
+| 1 | Thanh ghi cờ trạng thái | `Bit2` — Cờ báo trễ truyền phát xung<br/>`Bit3` — Cờ dừng chạy cam điện tử do lỗi vận hành<br/>`Bit4` — Cờ dừng chạy cam điện tử do lỗi tham số<br/>`Bit5` — Cờ dừng chạy cam điện tử do lỗi bảng cam<br/>`Bit6` — Cờ chế độ cam điện tử tuần hoàn (Periodic)<br/>`Bit7` — Cờ chế độ cam điện tử không tuần hoàn (Aperiodic)<br/>`Bit9` — Cờ dừng khi hoàn tất chu kỳ hiện tại<br/>`Bit10` — Cờ báo đang trong vùng đồng bộ (Synchronization zone)<br/>`Bit11` — Cờ sử dụng trục thời gian<br/>`Bit12` — Cờ hoàn tất nạp bảng cam mới<br/>`Bit13` — Cờ cam điện tử trễ tuần hoàn<br/>`Bit14` — Cờ đang chờ trễ của chức năng khởi động trễ | 0 | — |
+| 2 | Thanh ghi mã lỗi | - Khi có lỗi vận hành (kiểm tra `Bit3` của địa chỉ 1): Hiển thị mã lỗi vận hành.<br/>- Khi có lỗi tham số (kiểm tra `Bit4` của địa chỉ 1): Hiển thị địa chỉ độ lệch của thanh ghi tham số bị lỗi.<br/>- Khi có lỗi bảng cam (kiểm tra `Bit5` của địa chỉ 1): Hiển thị số thứ tự phân đoạn bảng cam bị sai. | 0 | — |
+| 3 | Thanh ghi chức năng<br/>(Xác nhận trước khi chạy cam điện tử) | `Bit0` — Cho phép khởi động trễ<br/>`Bit1` — Khởi động tại vị trí chỉ định<br/>`Bit2` — Co giãn tỷ lệ (Zoom) trục chính<br/>`Bit3` — Co giãn tỷ lệ (Zoom) trục phụ<br/>`Bit5` — Sử dụng tín hiệu khởi động ngoài<br/>`Bit6` — Khởi động từ vị trí hiện tại<br/>Lưu ý: `Bit1` và `Bit6` không được đồng thời bằng `1`. | 0 | — |
+| 4 | Thanh ghi chức năng<br/>(Có thể thay đổi trong khi cam điện tử đang chạy) | `Bit0` — Cho phép xuất tín hiệu đồng bộ<br/>`Bit1` — Dừng cam điện tử sau khi hoàn tất chu kỳ hiện tại<br/>`Bit2` — Chuyển đổi bảng cam sau khi hoàn tất chu kỳ; bit này sẽ tự động quay về `0` sau khi việc chuyển bảng hoàn tất | 0 | — |
+
+:::note[Lưu ý kỹ thuật]
+- Khi trục ngõ ra phát xung `(d1)` đang được lệnh này sử dụng, các lệnh phát xung tốc độ cao khác không được phép sử dụng lại trục ngõ ra này. Nếu vi phạm sẽ phát sinh lỗi vận hành và không xuất được xung.
+- Chu kỳ tính toán bên trong PLC là `100 μs` một lần. Nếu sử dụng đồng thời nhiều lệnh bánh răng điện tử / cam điện tử, thời gian tính toán sẽ tăng tương ứng; nếu thực thi đồng thời cả 8 trục, chu kỳ tính toán sẽ là `800 μs`.
+- Tối đa có thể kích hoạt đồng thời 8 trục (`Y0` đến `Y7`).
+- Đảm bảo vùng đệm dữ liệu `(s2)` của lệnh cam điện tử không vượt quá giới hạn vùng nhớ thiết bị và không bị trùng lặp vùng nhớ với các chức năng khác.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung lỗi |
+| :--- | :--- |
+| `4E80H` | Lỗi nạp bảng cam điện tử (E-cam table loading error) |
+| `4E81H` | Bảng mang số hiệu hiện tại đang có cam sử dụng |
+| `4E82H` | Lỗi địa chỉ bảng cam điện tử |
+| `4E83H` | Bảng cam điện tử vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+Để xem chi tiết ví dụ ứng dụng, vui lòng tham khảo mục **Hướng dẫn sử dụng Cam điện tử (ECAM)** bên dưới.
+
+---
+
+### ECAMCUT — Lệnh chuyển đổi bảng cam điện tử (Electronic Cam Table Switching)
+
+**ECAMCUT**
+
+Lệnh này cần được sử dụng kết hợp với lệnh cam điện tử (`DECAM`) nhằm chỉ định địa chỉ bảng cam mới được định nghĩa, giúp thực hiện chức năng chuyển đổi bảng cam điện tử theo chu kỳ ngay trong quá trình cam điện tử đang vận hành.
+
+`-[ECAMCUT (s1) (s2)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định số hiệu bảng cam cần gán | 1 đến 2 (Dòng LX5VT: 1 đến 16) | BIN 16-bit có dấu | ANY16 |
+| `(s2)` | Chỉ định địa chỉ bắt đầu của vùng đệm dữ liệu bảng cam điện tử | — | Kiểu bảng | LIST |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | D | R | K | H | Biến đổi địa chỉ<br/>`[D]` | Mở rộng xung<br/>XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| ECAMCUT | Tham số 1 | ● | ● | ● | ● |  |  |
+| ECAMCUT | Tham số 2 | ● | ● |  |  |  |  |
+
+#### Chức năng và nguyên lý hoạt động
+
+Định nghĩa cấu trúc định dạng bảng cam:
+
+| Địa chỉ độ lệch (Offset) | Nội dung dữ liệu |
+| :--- | :--- |
+| 0 | Số lượng phân đoạn của bảng (Number of table segments) |
+| 1 | Phiên bản bảng (Table version) |
+| 2 đến 3 | Trục chính phân đoạn 0 (từ kép - double word) |
+| 4 đến 5 | Trục phụ phân đoạn 0 (từ kép - double word) |
+| 6 đến 7 | Trục chính phân đoạn 1 |
+| 8 đến 9 | Trục phụ phân đoạn 1 |
+| ... | Tiếp tục cho các phân đoạn tiếp theo |
+
+**Mô tả chi tiết chức năng lệnh:**
+
+**(1)** Trong tham số `(s1)`, sử dụng `K1` hoặc `K2` (hoặc `1` đến `16` trên LX5VT) để chỉ định vị trí bảng cam phụ. Định dạng dữ liệu của bảng bắt buộc phải tuân theo cấu trúc bảng nêu trên:
+- `K1`: Biểu thị Bảng 1 (Form 1)
+- `K2`: Biểu thị Bảng 2 (Form 2)
+- Bảng 0 (Form 0): Là bảng gốc mặc định đi kèm vùng đệm cam (tùy chọn sử dụng)
+
+**(2)** Khi lệnh thực thi, PLC kiểm tra dữ liệu bảng tại địa chỉ bắt đầu được chỉ định bởi `(s2)` và xác minh tính hợp lệ của dữ liệu. Sau khi kiểm tra thành công, bảng mang số hiệu đã chỉ định sẽ trỏ tới địa chỉ bắt đầu `(s2)`. Trong quá trình thực thi lệnh trỏ địa chỉ, nếu bảng có số hiệu tương ứng đang được cam điện tử vận hành trực tiếp thì hệ thống sẽ báo lỗi vận hành.
+
+Trước khi sử dụng bảng phụ, người dùng cần chạy lệnh này để cấu hình địa chỉ lưu trữ bảng. Địa chỉ bảng đã chỉ định sẽ không được lưu giữ sau khi mất nguồn (power off).
+
+**(3)** Các thanh ghi và cờ trạng thái liên quan trong vùng đệm cam điện tử:
+- **Độ lệch 1 của vùng đệm cam điện tử (thanh ghi cờ trạng thái):**
+  - `Bit12` — Cờ hoàn tất chuyển đổi bảng cam
+- **Độ lệch 4 của vùng đệm cam điện tử (thanh ghi chức năng):**
+  - `Bit2` — Sau khi hoàn tất chu kỳ hiện tại, chuyển sang vận hành theo bảng cam đã chỉ định
+- **Độ lệch 31 của vùng đệm cam điện tử:**
+  - Số hiệu bảng cam sẽ chạy trong chu kỳ tiếp theo (`0` đến `2`)
+- **Độ lệch 32 của vùng đệm cam điện tử:**
+  - Số hiệu bảng cam đang chạy trong chu kỳ hiện tại (`0` đến `2`)
+
+:::note[Lưu ý kỹ thuật]
+- Bảng 0 là bảng tích hợp sẵn của lệnh cam điện tử, tức vùng địa chỉ liên tiếp bắt đầu từ độ lệch `38` của vùng đệm dữ liệu `DECAM`. Nhờ đó, cam điện tử có thể chỉ định tối đa 3 bảng cùng lúc (`0`, `1`, `2`) và chuyển đổi linh hoạt trong khi đang chạy.
+- Nếu sử dụng đường cong sinh ra bởi lệnh tạo bảng cam điện tử `ECAMTBX`, địa chỉ truyền vào `ECAMCUT` phải được dịch thêm độ lệch `38` thanh ghi tính từ địa chỉ đầu vùng đệm của lệnh `ECAMTBX` (tức `[D0 + 38]`).
+:::
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_214525e2311bb039.png?rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung lỗi |
+| :--- | :--- |
+| `4E80H` | Lỗi nạp bảng cam điện tử |
+| `4E81H` | Bảng mang số hiệu hiện tại đang được cam sử dụng |
+| `4084H` | Giá trị chỉ định trong `(s1)` vượt ngoài phạm vi cho phép (`1` đến `2`) |
+| `4085H` | Vùng bảng `(s2)` vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+Thực hiện chuyển đổi qua lại giữa Bảng cam điện tử 1 (Form 1) và Bảng cam điện tử 2 (Form 2):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_e4c32bd6a926ac39.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_808130957dbf9656.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Theo chương trình mạch Ladder phía trên: trước tiên kích hoạt `M2` để cấu hình dữ liệu Bảng 1 và dùng lệnh `ECAMCUT` gán Bảng 1 làm bảng vận hành số 1 của cam điện tử.
+- Kích hoạt `M200` để cấu hình lệnh chạy cam `DECAM`.
+- Kích hoạt `M201` để cho phép cam điện tử vận hành, đồng thời chương trình tự động chuẩn bị dữ liệu Bảng 2 và gán làm bảng vận hành số 2 của cam điện tử.
+- Đặt `Bit2` của `D2004` lên `1` để bật chức năng chuyển đổi bảng cam điện tử. Lúc này, chu kỳ hiện tại đang chạy Bảng 1 và chu kỳ kế tiếp sẽ chạy Bảng 2.
+- Sử dụng xung cộng thủ công (`M110`) để thay đổi giá trị trục chính (`LC0`), số xung trục phụ `SD880` cũng thay đổi tương ứng theo tỷ lệ của Bảng 1 (`1:2`).
+- Khi `LC0 = 100`, chương trình tự động chuyển sang chạy Bảng 2, tỷ lệ lượng tăng `LC0` : lượng tăng `SD880` là `2000 : 120500`. Khi đó chu kỳ hiện tại chạy Bảng 2 và chu kỳ tiếp theo được đặt về Bảng 1. Khi `LC0 = 2100`, hệ thống tự động chuyển ngược lại về Bảng 1 để vận hành.
+:::
+
+---
+
+### ECAMTBX — Lệnh khởi tạo bảng cam điện tử (Electronic Cam Table Generation)
+
+**ECAMTBX**
+
+Lệnh này được sử dụng để tính toán và sinh dữ liệu bảng đường cong cho cam điện tử.
+
+`-[ECAMTBX (S0) (S1) (D0) (D1)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S0)` | Chỉ định địa chỉ đầu tiên chứa tham số thiết lập bảng cam điện tử | — | Kiểu bảng | LIST |
+| `(S1)` | Chỉ định loại đường cong của cam điện tử | — | BIN 16-bit có dấu | ANY16 |
+| `(D0)` | Chỉ định địa chỉ đầu tiên của vùng đệm dữ liệu bảng cam điện tử | — | Kiểu bảng | LIST |
+| `(D1)` | Kết quả khởi tạo bảng cam | — | BIN 16-bit có dấu | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | D | R | K | H | Biến đổi địa chỉ<br/>`[D]` | Mở rộng xung<br/>XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| ECAMTBX | Tham số 1 | ● | ● |  |  |  |  |
+| ECAMTBX | Tham số 2 | ● | ● | ● | ● |  |  |
+| ECAMTBX | Tham số 3 | ● | ● |  |  |  |  |
+| ECAMTBX | Tham số 4 | ● | ● |  |  |  |  |
+
+#### Chức năng và nguyên lý hoạt động
+
+- **`S0` — Địa chỉ tham số** (Vùng nhớ cho phép: `D`, `R`):
+  Chỉ định vùng thanh ghi chứa các tham số đầu vào cần thiết lập để sinh đường cong.
+- **`S1` — Loại đường cong** (Vùng nhớ cho phép: `D`, `R`, `H`, `K`):
+  Chỉ định kiểu đường cong cam cần khởi tạo:
+  - `K1`: Sinh đường cong tăng/giảm tốc chữ S (S-curve) với trục chính thời gian `1 ms`
+  - `K2`: Tùy chỉnh các điểm khóa chỉ định (key points) để sinh bảng cam
+  - `K100`: Sinh đường cong cưa quay (Rotary saw curve)
+  - `K101`: Sinh đường cong cưa bay (Flying saw curve)
+- **`D0` — Địa chỉ đầu của vùng đệm tham số cam** (Vùng nhớ cho phép: `D`, `R`):
+  Dữ liệu các điểm của bảng cam sau khi khởi tạo được lưu bắt đầu từ địa chỉ `[D0 + 40]`, và tổng số phân đoạn của bảng được lưu tại `[D0 + 38]`.
+- **`D1` — Kết quả sinh bảng** (Vùng nhớ cho phép: `D`, `R`):
+  - Khi `D1 < 0`: Báo lỗi khởi tạo bảng cam;
+  - Khi `D1 > 0`: Khởi tạo bảng thành công, giá trị `D1` biểu thị tổng số phân đoạn trong bảng hiện tại.
+
+#### Mã lỗi (Error Code)
+
+Bảng mã lỗi chung khi lệnh `ECAMTBX` sinh đường cong:
+
+| Mã lỗi | Nội dung lỗi |
+| :--- | :--- |
+| `-1` | Lỗi tham số điều kiện |
+| `-2` | Số lượng xung trục chính quá ít, không đủ cho vùng đồng bộ |
+| `-3` | Loại đường cong cam không xác định |
+| `-4` | Lỗi phạm vi độ phân giải (resolution) |
+| `-5` | Số lượng xung trục phụ tính toán được quá lớn |
+| `-6` | Số lượng xung trục phụ tính toán được quá nhỏ |
+| `-7` | Số lượng xung trục chính tính toán được vượt quá chiều dài cài đặt |
+| `-8` | Số lượng xung của trục phụ đang đặt bằng 0 |
+| `-10` | Lỗi tính toán đường cong tăng/giảm tốc kiểu chữ S |
+| `-11` | Kiểu đường cong không xác định |
+| `-12` | Lỗi dữ liệu phía trái đường cong |
+| `-13` | Giá trị trục phụ vượt quá phạm vi cho phép |
+
+Bảng mã lỗi khi sinh đường cong theo điểm khóa tùy chỉnh (`K2`):
+
+| Mã lỗi | Nội dung lỗi |
+| :--- | :--- |
+| `-21` | Số lượng điểm khóa (key points) nằm ngoài phạm vi |
+| `-22` | Tổng độ phân giải vượt quá phạm vi cho phép |
+| `-23` | Quan hệ giá trị kích thước trục chính không hợp lệ (không tăng dần) |
+| `-24` | Cài đặt độ phân giải của từng phân đoạn không chính xác |
+| `-25` | Số lượng điểm điều khiển không đủ khi thực hiện tính toán |
+| `-26` | Loại đường cong gia tốc không xác định |
+| `-27` | Số xung trục chính mang giá trị âm |
+
+Bảng mã lỗi khi sinh đường cong tăng/giảm tốc kiểu chữ S (`K1`):
+
+| Mã lỗi | Nội dung lỗi |
+| :--- | :--- |
+| `-31` | Số lượng xung vượt quá phạm vi cho phép |
+| `-32` | Tần số tối đa nằm ngoài phạm vi cho phép |
+| `-33` | Thời gian tăng tốc và giảm tốc nằm ngoài phạm vi cho phép |
+| `-34` | Thiết lập số lượng xung hoặc tần số không thỏa mãn điều kiện tạo đường cong |
+
+:::note[Lưu ý kỹ thuật]
+Sau khi đường cong được khởi tạo thành công bằng lệnh `ECAMTBX`, người dùng có thể tải (upload) bảng cam từ PLC lên máy tính thông qua phần mềm PLC Editor2 để quan sát trực quan đồ thị đường cong.
+:::
+
+#### Ví dụ minh họa
+
+Để xem chi tiết ví dụ ứng dụng, vui lòng tham khảo mục **Hướng dẫn sử dụng Cam điện tử (ECAM)** bên dưới.
+
+---
+
+## Hướng dẫn sử dụng Cam điện tử (ECAM)
+
+### Nguyên lý hoạt động của ECAM
+
+Cam cơ khí truyền thống bao gồm đĩa cam, cơ cấu chấp hành theo sau (follower/con đội) và khung đỡ. Đĩa cam cơ khí là một chi tiết có biên dạng bất quy tắc, thường đóng vai trò là khâu dẫn động quay đều để truyền chuyển động sang cơ cấu theo sau thông qua tiếp xúc cơ học trực tiếp, giúp cơ cấu chấp hành di chuyển theo một quy luật định sẵn. Cơ cấu theo sau là phần bị động được dẫn bởi cam cơ khí, thường tạo ra chuyển động đầu ra có vận tốc không đều, gián đoạn hoặc theo quy luật phức tạp.
+
+Cam điện tử (ECAM) là hệ thống điều khiển bằng phần mềm sử dụng đường cong biên dạng cam được xây dựng bằng toán học để mô phỏng cam cơ khí, qua đó đạt được chuyển động tương đối giống hệt giữa trục cam (trục phụ) và trục chính của hệ thống cơ khí.
+
+So với cam cơ khí truyền thống, ECAM giúp việc thiết kế kết cấu cơ khí và hệ thống điện trở nên đơn giản hơn rất nhiều. ECAM cho phép máy móc thích ứng linh hoạt với nhiều khuôn mẫu và quy cách sản phẩm khác nhau, đồng thời dễ dàng thay đổi quy trình cũng như chu kỳ vận hành ngay cả trong giai đoạn thiết kế lẫn sau khi máy đã hoàn thiện lắp đặt. Giải pháp này giảm thiểu độ phức tạp cơ khí, giúp thiết bị vận hành êm ái hơn và nâng cao đáng kể năng suất sản xuất.
+
+### Mô tả chức năng ECAM
+
+#### A. Thiết lập dữ liệu bảng ECAM
+
+Dòng PLC LX5V cung cấp 3 phương pháp để khởi tạo dữ liệu bảng ECAM:
+
+1. Ghi trực tiếp dữ liệu từng điểm vào vùng nhớ bảng cam bằng lệnh `DMOV`.
+2. Tự động tính toán và sinh dữ liệu ECAM bằng lệnh `ECAMTBX`.
+3. Thiết kế đồ họa đường cong dữ liệu ECAM trực tiếp trên phần mềm PLC Editor2.
+
+#### B. Lựa chọn nguồn xung trục chính (Spindle Pulse Selection)
+
+Các nguồn xung trục chính có thể lựa chọn trên dòng PLC LX5V bao gồm: bộ đếm tốc độ cao `HSC`, bộ đếm dài `LC` và trục thời gian ảo `K`.
+
+- Ngõ vào xung tốc độ cao bên ngoài sử dụng bộ đếm tốc độ cao (`HSC`), hỗ trợ các chế độ: đếm đơn 1 pha (single-phase single-count), đếm kép 1 pha (single-phase double-count) và đếm kép 2 pha A/B (biphase double-count). Về chi tiết gán chân ngõ vào cho từng bộ đếm, vui lòng tham khảo phần hướng dẫn Bộ đếm tốc độ cao trong tài liệu PLC.
+- Khi sử dụng thanh ghi `HSC` (bộ đếm tốc độ cao), xung trục chính được thu nhận nội bộ trực tiếp từ phần cứng. Việc thay đổi giá trị thanh ghi đếm `HSC` không làm ảnh hưởng đến việc cam điện tử xác định lượng xung thực tế đưa vào.
+- Khi sử dụng bộ đếm thông thường `LC`, xung trục chính được đọc trực tiếp từ vùng nhớ thiết bị. Việc thay đổi giá trị thanh ghi `LC` sẽ tác động trực tiếp đến lượng xung trục chính mà cam nhận diện.
+- Khi sử dụng hằng số loại `K`, hệ thống sử dụng trục thời gian ảo nội bộ với đơn vị tối thiểu là `100 μs` (`K1 = 100 μs`, `K10 = 1 ms`).
+
+#### C. Kích hoạt cấu hình ECAM
+
+Sử dụng lệnh `DECAM` để cấu hình chức năng cam điện tử (ECAM) cho PLC.
+
+| Tên lệnh | Chức năng | Số bit | Kiểu xung | Định dạng lệnh | Số bước lệnh |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `DECAM` | Cấu hình ECAM | 32 | Không | `DECAM s1 s2 s3 d1 d2` | 10 |
+
+Chương trình Ladder:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_763f6b25c0dc7c9b.png?rev=1.1)
+
+**(1) Tham số lệnh**
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định nguồn nhận xung đầu vào của trục chính | -2147483648 đến +2147483647 | BIN 32-bit có dấu | ANY32 |
+| `(s2)` | Chỉ định vùng đệm dữ liệu của lệnh ECAM | — | Kiểu bảng | LIST |
+| `(s3)` | Tín hiệu khởi động ngoài của ECAM (cần được kích hoạt cho phép trong vùng đệm dữ liệu mới có hiệu lực) | X/M/S/D.b | BIN 32-bit có dấu | ANY32 |
+| `(d1)` | Chỉ định trục ngõ ra phát xung | Y0 đến Y7 | Bit | ANY_BOOL |
+| `(d2)` | Chỉ định trục ngõ ra chiều quay | Y/M/S/D.b | Bit | ANY_BOOL |
+
+**Vùng nhớ thiết bị hỗ trợ (Device Used):**
+
+| Lệnh | Tham số | X | Y | M | S | D.b | D | R | LC | HSC | K | H | Biến đổi địa chỉ<br/>`[D]` | Mở rộng xung<br/>XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| DECAM | Tham số 1 |  |  |  |  |  |  |  | ● | ● | ● | ● |  |  |
+| DECAM | Tham số 2 |  |  |  |  |  | ● | ● |  |  |  |  |  |  |
+| DECAM | Tham số 3 | ● |  | ● | ● | ● | ● | ● |  |  |  |  |  |  |
+| DECAM | Tham số 4 |  | ● |  |  |  |  |  |  |  |  |  |  |  |
+| DECAM | Tham số 5 |  | ● | ● |  | ● |  |  |  |  |  |  |  |  |
+
+**(2) Mô tả chức năng**
+
+Khi tiếp điểm `M0` đóng (ON), PLC kích hoạt chức năng ECAM, tuy nhiên lúc này cam điện tử chưa thực sự chạy mà mới chỉ khởi tạo các tham số của cam. Quá trình khởi tạo bao gồm việc xóa các thanh ghi `D1000` đến `D1005`, `D1031`, `D1032` về `0` và kiểm tra tính hợp lệ của bảng cam. Sau bước khởi tạo này, người dùng cần cài đặt giá trị vào các thanh ghi chức năng tương ứng để điều khiển vận hành.
+
+Lệnh `DECAM` thực hiện cấu hình các thanh ghi liên quan và dữ liệu cần thiết cho hoạt động cam cũng như cấp quyền cho phép ECAM, nhưng bản thân cam chưa chạy ngay. Để thực sự điều khiển khởi động và dừng cam điện tử, cần tác động lên thanh ghi tương ứng bên trong vùng địa chỉ bộ đệm của lệnh (chẳng hạn vùng bắt đầu từ `D1000` trong ví dụ trên).
+
+Nếu tiếp điểm điều kiện của lệnh bị ngắt (OFF), cam điện tử sẽ dừng hoạt động ngay lập tức.
+
+Tham khảo chi tiết tại mục **Thanh ghi chức năng cam điện tử** bên dưới để nắm rõ định nghĩa từng thanh ghi tham số cam.
+
+**(3) Mô tả lỗi thực thi lệnh**
+
+Khi lệnh đang chạy, PLC sẽ kiểm tra các tham số cam liên quan trong địa chỉ vùng đệm và báo mã lỗi tương ứng nếu phát hiện bất thường. Người dùng có thể tra cứu nguyên nhân theo bảng thông tin mã lỗi PLC dưới đây:
+
+| Mã lỗi | Nội dung lỗi |
+| :--- | :--- |
+| `4084H` | Tham số cài đặt trong lệnh vượt quá giới hạn cho phép |
+| `4085H` | Thiết bị vùng nhớ sử dụng trong lệnh vượt quá số hiệu thiết bị tối đa |
+| `4088H` | Nhiều lệnh ứng dụng cùng sử dụng chung một trục ngõ ra phát xung |
+| `4E80H` | Lỗi nạp bảng ECAM |
+| `4E81H` | Bảng mang số hiệu hiện tại đang có cam sử dụng |
+| `4E82H` | Lỗi địa chỉ bảng ECAM |
+| `4E83H` | Bảng cam điện tử vượt quá phạm vi vùng nhớ thiết bị |
+
+Khi xảy ra lỗi, chức năng ECAM sẽ không được kích hoạt.
+
+**(4) Các vùng nhớ đặc biệt liên quan trong quá trình thực thi lệnh**
+
+| Thiết bị vùng nhớ | Nội dung |
+| :--- | :--- |
+| `SD881` (từ cao), `SD880` (từ thấp) | Số xung đã phát tại ngõ ra `Y000`. Giảm khi quay ngược chiều (Sử dụng 32-bit). |
+| `SD941` (từ cao), `SD940` (từ thấp) | Số xung đã phát tại ngõ ra `Y001`. Giảm khi quay ngược chiều (Sử dụng 32-bit). |
+| `SD1001` (từ cao), `SD1000` (từ thấp) | Số xung đã phát tại ngõ ra `Y002`. Giảm khi quay ngược chiều (Sử dụng 32-bit). |
+| `SD1061` (từ cao), `SD1060` (từ thấp) | Số xung đã phát tại ngõ ra `Y003`. Giảm khi quay ngược chiều (Sử dụng 32-bit). |
+| `SD1121` (từ cao), `SD1120` (từ thấp) | Số xung đã phát tại ngõ ra `Y004`. Giảm khi quay ngược chiều (Sử dụng 32-bit). |
+| `SD1181` (từ cao), `SD1180` (từ thấp) | Số xung đã phát tại ngõ ra `Y005`. Giảm khi quay ngược chiều (Sử dụng 32-bit). |
+| `SD1241` (từ cao), `SD1240` (từ thấp) | Số xung đã phát tại ngõ ra `Y006`. Giảm khi quay ngược chiều (Sử dụng 32-bit). |
+| `SD1301` (từ cao), `SD1300` (từ thấp) | Số xung đã phát tại ngõ ra `Y007`. Giảm khi quay ngược chiều (Sử dụng 32-bit). |
+
+| Thiết bị | Nội dung | Thiết bị | Nội dung |
+| :--- | :--- | :--- | :--- |
+| `SM882` | Dừng phát xung ngõ ra `Y000` (dừng ngay lập tức) | `SM880` | Giám sát trạng thái đang phát xung `Y000` (`BUSY`/`READY`) |
+| `SM942` | Dừng phát xung ngõ ra `Y001` (dừng ngay lập tức) | `SM940` | Giám sát trạng thái đang phát xung `Y001` (`BUSY`/`READY`) |
+| `SM1002` | Dừng phát xung ngõ ra `Y002` (dừng ngay lập tức) | `SM1000` | Giám sát trạng thái đang phát xung `Y002` (`BUSY`/`READY`) |
+| `SM1062` | Dừng phát xung ngõ ra `Y003` (dừng ngay lập tức) | `SM1060` | Giám sát trạng thái đang phát xung `Y003` (`BUSY`/`READY`) |
+| `SM1122` | Dừng phát xung ngõ ra `Y004` (dừng ngay lập tức) | `SM1120` | Giám sát trạng thái đang phát xung `Y004` (`BUSY`/`READY`) |
+| `SM1182` | Dừng phát xung ngõ ra `Y005` (dừng ngay lập tức) | `SM1180` | Giám sát trạng thái đang phát xung `Y005` (`BUSY`/`READY`) |
+| `SM1242` | Dừng phát xung ngõ ra `Y006` (dừng ngay lập tức) | `SM1240` | Giám sát trạng thái đang phát xung `Y006` (`BUSY`/`READY`) |
+| `SM1302` | Dừng phát xung ngõ ra `Y007` (dừng ngay lập tức) | `SM1300` | Giám sát trạng thái đang phát xung `Y007` (`BUSY`/`READY`) |
+
+#### D. Khởi động / Dừng ECAM (ECAM Start/Stop)
+
+**(1) Khởi động / Dừng ECAM tuần hoàn (Periodic ECAM)**
+
+ECAM tuần hoàn có nghĩa là trong khi trục chính liên tục tiến về phía trước, trục cam (trục phụ) sẽ thực hiện vị trí tương ứng theo "Bảng đường cong ECAM". Mặc dù bảng cam chỉ định nghĩa dữ liệu của một chu kỳ duy nhất, quan hệ vị trí giữa trục chính và trục phụ ở chế độ này sẽ được lặp lại nối tiếp liên tục theo chu kỳ bảng đó.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_b2aea2b9660ae563.gif?rev=1.1)
+
+**1) Trình tự khởi động ECAM tuần hoàn**
+
+Trình tự thời gian khi khởi động ECAM tuần hoàn diễn ra như sau:
+- Tại thời điểm `T1`: Đặt thanh ghi địa chỉ độ lệch `5 = 1` để bắt đầu chạy cam điện tử tuần hoàn.
+- Sau khoảng thời gian tính toán `T2`: PLC chủ động bật cờ địa chỉ độ lệch `1 - Bit0` lên ON (cờ báo hoàn tất khởi tạo ECAM).
+- Trong khoảng thời gian `T3`: Quá trình khởi tạo ECAM đã hoàn tất và bắt đầu thực thi chu kỳ cam. Trục phụ bám theo chuyển động của trục chính dựa trên quan hệ vị trí trong bảng cam, đồng thời chân tín hiệu đồng bộ sẽ xuất ngõ ra khi vị trí nằm trong phạm vi điểm đồng bộ.
+- Khi kết thúc một chu kỳ: Cờ hoàn tất chu kỳ ECAM tại địa chỉ độ lệch `1 - Bit1` chuyển sang ON; người dùng tự xóa cờ hoàn tất này bằng chương trình để tiếp tục theo dõi chu kỳ tiếp theo.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/image-20220926115030-2.jpeg?rev=1.1)
+
+**2) Trình tự dừng ECAM tuần hoàn**
+
+Trình tự dừng ECAM tuần hoàn diễn ra theo một trong hai cách sau:
+- **Dừng tức thì:** Khi thanh ghi khởi động ECAM (địa chỉ độ lệch `5`) được ghi bằng `0`, cam điện tử sẽ dừng hoạt động ngay lập tức.
+- **Dừng cuối chu kỳ:** Khi ECAM tuần hoàn đang vận hành, nếu hệ thống nhận được cờ yêu cầu dừng khi hết chu kỳ (địa chỉ độ lệch `4 - Bit1`), ECAM tuần hoàn sẽ tiếp tục chạy cho đến khi thực thi hết bảng cam của chu kỳ hiện tại rồi trục phụ mới dừng hẳn, như minh họa ở hình dưới. Nếu muốn khởi động lại cam tuần hoàn sau đó, cần ghi `0` vào địa chỉ độ lệch `5` và duy trì tối thiểu hơn `100 μs`, rồi mới đặt lại địa chỉ độ lệch `5` để khởi động cam tuần hoàn.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/image-20220926115519-3.jpeg?rev=1.1)
+
+**3) Mô tả ví dụ minh họa**
+
+Hình dưới đây biểu diễn dữ liệu bảng ECAM, trong đó chiều dài chu kỳ trục chính là `50000`, đơn vị ngõ ra là số lượng xung và vùng đồng bộ được đặt từ `20000` đến `30000`. Khi trục chính chạy vào vùng đồng bộ, ngõ ra chân đồng bộ có thể được sử dụng làm tín hiệu điều khiển cơ cấu chấp hành. Về phần cứng, ngõ ra phát xung `Y1` được đấu nối vào chân `X0`, nghĩa là ngõ vào trục chính nhận xung phát ra từ `Y1`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_b46d1fff9093d80c.gif?rev=1.1)
+
+Ví dụ này sử dụng phần mềm PLC Editor2 để thiết lập bảng cam.
+
+**Các bước vận hành chương trình:**
+
+1. Khi thực thi chương trình, trước tiên khởi tạo các thanh ghi đặc biệt theo thông số sau:
+   - Từ kép tạo bởi `SD881` và `SD880` (vị trí hiện tại của `Y0`) được xóa về `0`.
+   - Khởi động bộ đếm tốc độ cao `HSC0` và cấu hình ở chế độ đếm 1 pha để nhận xung tốc độ cao từ ngõ vào `X0` (trong trường hợp này, xung tại `X0` được cấp từ ngõ ra phát xung `Y1`).
+2. Thực hiện `SET M0` để khởi động ECAM: Trục `Y1` bắt đầu chuyển động thay đổi tốc độ. Trục chính nhận xung đầu vào biến thiên tốc độ này, trục phụ `Y0` xuất xung theo đúng đường cong ECAM; đồng thời trong mỗi chu kỳ, khi vị trí trục chính nằm trong khoảng `20000`–`30000`, ngõ ra `Y7` sẽ ở trạng thái ON.
+
+:::note[Lưu ý kỹ thuật]
+Các thanh ghi tham số phải được thiết lập trước khi khởi động ECAM: cài đặt giới hạn dưới và giới hạn trên của vị trí đồng bộ ECAM tại `D2009 = 20000`, `D2011 = 30000`; cài đặt số hiệu chân ngõ ra đồng bộ `Y` tại `D2008`, và bật cho phép xuất đồng bộ tại `D2004 - Bit0`. Một chu kỳ ECAM dài `50000` xung, và khi vị trí trục chính nằm trong đoạn `20000`–`30000` xung (giám sát qua `D2025` và `D2026`), ngõ ra đồng bộ sẽ chuyển sang ON.
+:::
+
+3. Thực hiện `RST M0`: Cam điện tử dừng hoạt động.
+
+Chương trình PLC:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_90fe8b1de142b4f3.png?height=942&rev=1.1)
+
+---
+
+**(2) Khởi động / Dừng ECAM không tuần hoàn (Aperiodic ECAM)**
+
+ECAM không tuần hoàn là chế độ mà trong khi trục chính vẫn tiến liên tục, chỉ sau khi có tín hiệu kích hoạt khởi động cam (start signal) thì trục cam mới bắt đầu bám theo vị trí tương ứng quy định trong bảng. Khác với ECAM tuần hoàn, quan hệ vị trí trục chính / trục phụ trong chế độ này mặc định chỉ thực thi đúng một chu kỳ (hoặc số chu kỳ hữu hạn cài đặt trước), tức bảng cam chỉ chạy một lần cho mỗi lần kích hoạt.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_86b1dc09cd872158.gif?rev=1.1)
+
+**1) Trình tự khởi động ECAM không tuần hoàn**
+
+Trình tự hoạt động của ECAM không tuần hoàn diễn ra như sau:
+- Tại thời điểm `T1`: Đặt địa chỉ độ lệch `5 = 2`, chế độ ECAM không tuần hoàn được kích hoạt vào trạng thái sẵn sàng.
+- Sau khoảng thời gian tính toán `T2`: PLC chủ động đặt cờ địa chỉ độ lệch `1 - Bit0 = ON` (hoàn tất khởi tạo ECAM không tuần hoàn). Tại thời điểm này, trục phụ vẫn đứng yên, chưa bám theo chuyển động của trục chính.
+- Tại thời điểm `T3`: Tín hiệu khởi động ECAM chuyển sang ON (khi sử dụng tín hiệu khởi động ngoài), trục phụ bắt đầu bám theo chuyển động trục chính trong 1 chu kỳ dựa theo quan hệ vị trí trong bảng cam.
+- Sau khi hoàn tất chu kỳ tại thời điểm `T4`: PLC chủ động xóa trạng thái `1 - Bit0 = ON`, đồng thời người dùng có thể kiểm tra việc hoàn thành chu kỳ dựa vào trạng thái cờ địa chỉ độ lệch `1 - Bit1`.
+- Trong khoảng thời gian `T5`: Người dùng có thể xóa cờ hoàn tất bằng chương trình để phục vụ việc kiểm tra cho lần kích hoạt tiếp theo.
+- Tại vị trí thời gian `T6`/`T7`: Lặp lại quá trình hoạt động như từ `T3` đến `T4` khi có xung kích mới.
+- Chân tín hiệu đồng bộ xuất ngõ ra tương ứng khi trục chính đi qua vùng đồng bộ.
+
+:::note[Lưu ý kỹ thuật]
+Khoảng cách thời gian giữa hai sườn lên liên tiếp của tín hiệu khởi động cam bắt buộc phải lớn hơn `0.5 ms`.
+:::
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/image-20220926120124-4.jpeg?rev=1.1)
+
+**2) Trình tự dừng ECAM không tuần hoàn**
+
+- **Trường hợp 1:** Khi ghi thanh ghi khởi động ECAM tại địa chỉ độ lệch `5 = 0`, trục phụ của ECAM sẽ dừng hoạt động ngay lập tức như hình minh họa dưới đây:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_7d9a964fd1036d74.gif?rev=1.1)
+
+- **Trường hợp 2:** Khi ECAM không tuần hoàn đang chạy, nếu đặt địa chỉ độ lệch `4 - Bit1 = 1` (dừng sau khi hoàn tất chu kỳ hiện tại), ECAM không tuần hoàn sẽ tiếp tục chạy hết bảng hiện hành rồi trục phụ mới dừng hoạt động, như hình minh họa dưới đây:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/image-20220926120303-5.jpeg?rev=1.1)
+
+**3) Giải thích ví dụ minh họa**
+
+Hình dưới đây trình bày bảng chạy ECAM (chiều dài trục chính từ `0` đến `100000` cho một chu kỳ), đơn vị ngõ ra là số xung. Khi tín hiệu ngoài `X2` có sườn lên kích hoạt, cam thực thi liên tiếp 2 lần bảng cam (`D1014 = 2`), sau đó dừng lại chờ sườn lên tiếp theo của `X2` để tiếp tục thực thi 2 bảng liên tiếp, cứ thế lặp lại.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_690e150bae16339c.gif?rev=1.1)
+
+Ví dụ này sử dụng phần mềm PLC Editor2 để tạo bảng `ECam0` (tham khảo mục tạo bảng dữ liệu bên dưới để xem chi tiết các bước tạo đường cong ECAM). Phần cứng đấu nối xung ngõ ra trục `Y1` vào chân ngõ vào trục `X0`, nghĩa là ngõ vào trục chính nhận lượng xung xuất ra từ trục `Y1`.
+
+**Các bước vận hành:**
+
+1. Khi chạy chương trình, trước tiên khởi tạo các thanh ghi đặc biệt và tham số sau:
+   - Xóa giá trị các thanh ghi `SD880`, `SD881` và `SD940`, `SD941` về `0`.
+   - Cài đặt `D1014 = 2` (lặp lại bảng cam 2 lần cho mỗi lần kích hoạt).
+2. Bật `M0`: Cấu hình và đưa cam vào trạng thái sẵn sàng. Khi có sườn lên của `M0`, bật `D1003 - Bit5` để sử dụng tín hiệu khởi động ngoài; khi `D1005 = 2`, trục `Y1` phát xung nhưng trục `Y0` lúc này vẫn chưa phát xung.
+3. Khi tín hiệu ngoài `X2` được kích hoạt, trục `Y0` bắt đầu phát xung bám theo đường cong ECAM và tự động dừng phát xung sau khi hoàn thành đủ 2 chu kỳ.
+4. Thực hiện `RST M0`: Đóng chế độ ECAM; nếu thực hiện `RST M0` ngay trong lúc ECAM đang chạy, trục `Y0` sẽ lập tức ngừng phát xung.
+
+Chương trình PLC:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/image-20220926114246-1.jpeg?rev=1.1)
+
+---
+
+### Thanh ghi chức năng cam điện tử (Electronic Cam Function Register)
+
+| Địa chỉ độ lệch (Offset) | Tên thanh ghi | Giải thích chi tiết | Giá trị mặc định | Phạm vi |
+| :--- | :--- | :--- | :--- | :--- |
+| 0 | Số phiên bản bảng | Phiên bản định dạng bảng cam | 0 | — |
+| 1 | Thanh ghi cờ trạng thái | `Bit0`: Cờ hoàn tất khởi tạo.<br/>Sau khi tín hiệu cho phép ECAM được kích hoạt, hệ thống tính toán dữ liệu liên quan và tự động đặt lên ON sau khi khởi tạo xong. Người dùng cần tự xóa trạng thái cờ này bằng chương trình. | 0 | — |
+| 1 | Thanh ghi cờ trạng thái | `Bit1`: Cờ hoàn tất chu kỳ.<br/>Cờ báo hoàn thành chu kỳ ECAM. Khi ECAM tuần hoàn thực thi xong một chu kỳ, cờ này tự động chuyển sang ON; nếu muốn khởi động lại hoặc theo dõi tiếp ECAM tuần hoàn, hãy xóa trạng thái cờ này trước. | 0 | — |
+| 1 | Thanh ghi cờ trạng thái | `Bit2`: Cờ báo trễ gửi xung<br/>`Bit3`: Cờ dừng chạy ECAM do lỗi vận hành<br/>`Bit4`: Cờ dừng chạy ECAM do lỗi tham số<br/>`Bit5`: Cờ dừng chạy cam điện tử do lỗi bảng cam<br/>`Bit6`: Cờ chế độ ECAM tuần hoàn<br/>`Bit7`: Cờ chế độ ECAM không tuần hoàn<br/>`Bit9`: Cờ dừng khi hoàn tất chu kỳ hiện tại<br/>`Bit10`: Cờ vùng đồng bộ<br/>`Bit11`: Cờ trục thời gian<br/>`Bit12`: Cờ hoàn tất nạp bảng cam mới<br/>`Bit13`: Cờ ECAM trễ tuần hoàn<br/>`Bit14`: Cờ đang chờ trễ của chức năng khởi động trễ | 0 | — |
+| 2 | Thanh ghi lỗi | - Khi có lỗi vận hành (kiểm tra `Bit3` của địa chỉ 1): Hiển thị mã lỗi.<br/>- Khi có lỗi tham số (kiểm tra `Bit4` của địa chỉ 1): Hiển thị địa chỉ độ lệch của thanh ghi tham số bị lỗi.<br/>- Khi có lỗi bảng cam (kiểm tra `Bit5` của địa chỉ 1): Hiển thị số thứ tự phân đoạn bảng cam không hợp lệ.<br/>Lưu ý: `Bit3` của địa chỉ 1 sẽ được bật đồng thời khi có `Bit4` hoặc `Bit5`. | 0 | — |
+| 3 | Thanh ghi chức năng<br/>(Xác nhận trước khi dùng cam điện tử) | `Bit0`: Cho phép khởi động trễ<br/>`Bit1`: Khởi động tại vị trí chỉ định<br/>`Bit2`: Phóng đại/thu nhỏ (Zoom) trục chính<br/>`Bit3`: Phóng đại/thu nhỏ (Zoom) trục phụ<br/>`Bit5`: Sử dụng tín hiệu khởi động ngoài<br/>`Bit6`: Khởi động từ vị trí hiện tại | 0 | — |
+| 4 | Thanh ghi chức năng<br/>(Có thể thay đổi khi ECAM đang chạy) | `Bit0`: Cho phép xuất tín hiệu đồng bộ<br/>`Bit1`: Dừng cam điện tử sau khi hoàn tất chu kỳ hiện tại<br/>`Bit2`: Chuyển đổi bảng cam sau khi hoàn tất chu kỳ; bit này tự động quay về `0` sau khi chuyển bảng xong | 0 | — |
+| 5 | Thanh ghi khởi động ECAM | `0`: Dừng cam điện tử ngay lập tức<br/>`1`: Cam điện tử tuần hoàn (khởi động)<br/>`2`: Cam điện tử không tuần hoàn (khởi động)<br/>`3`: Sau khi dừng cuối chu kỳ, thanh ghi này tự động chuyển thành `3`<br/>`4`: Cam điện tử trễ tuần hoàn (khởi động)<br/>Giá trị khác: Dự phòng, không sử dụng | 0 | — |
+| 6 | Cài đặt tần số phát xung tối đa của ECAM (từ thấp) | Thiết lập tần số ngõ ra tối đa của cam điện tử;<br/>Khi tần số đặt `< 0` hoặc `> 200000` (200 kHz), hệ thống tự giới hạn ở `200000`. | 200000 | 0 đến 200000 |
+| 7 | Cài đặt tần số phát xung tối đa của ECAM (từ cao) |  |  |  |
+| 8 | Số hiệu chân ngõ ra `Y` xuất tín hiệu đồng bộ | Số hiệu chân ngõ ra:<br/>Thiết lập số hiệu `Y` của chân xuất tín hiệu đồng bộ, phạm vi từ `0` đến `1777` (hệ bát phân - octal). Khi chức năng xuất đồng bộ được cho phép và trục chính đi vào vùng đồng bộ, chân `Y` tương ứng sẽ xuất tín hiệu ON. Chức năng này yêu cầu phải cài đặt trước giới hạn trên và dưới của vị trí đồng bộ. | 0 | 0 đến 1777 |
+| 9 | Giới hạn dưới vị trí đồng bộ CAM (từ thấp) | Thiết lập giới hạn dưới / giới hạn trên cho vị trí đồng bộ của cam điện tử.<br/>Khi `giới hạn dưới ≤ vị trí trục chính ≤ giới hạn trên` và tín hiệu đồng bộ được cho phép (địa chỉ 4, `Bit0`), chân ngõ ra `Y` sẽ bật ON.<br/>Khi `giới hạn dưới > giới hạn trên`, hệ thống sẽ tự động hoán đổi hai giá trị giới hạn này cho nhau. | 0 | 0 đến 2147483647 |
+| 10 | Giới hạn dưới vị trí đồng bộ CAM (từ cao) |  |  |  |
+| 11 | Giới hạn trên vị trí đồng bộ CAM (từ thấp) |  | 0 | 0 đến 2147483647 |
+| 12 | Giới hạn trên vị trí đồng bộ CAM (từ cao) |  |  |  |
+| 13 | Cài đặt phân bổ phần dư xung cam điện tử (dự phòng) | Dự phòng | — | — |
+| 14 | Số lần thực thi ECAM không tuần hoàn | - Cam điện tử tuần hoàn: Dự phòng.<br/>- Cam điện tử không tuần hoàn: Điều khiển số lần lặp lại bảng cam; khi giá trị là `H0001`, cam điện tử dừng lại sau khi thực thi 1 lần; khi giá trị là `HFFFF`, cam sẽ chạy liên tục như cam điện tử tuần hoàn. | 1 | 1 đến 65535 |
+| 15 | Cài đặt số xung trễ khởi động ECAM (từ thấp) | - Cam điện tử tuần hoàn: Dự phòng.<br/>- Cam điện tử không tuần hoàn và cam điện tử trễ tuần hoàn: Có thể bật chức năng khởi động trễ qua (`Địa chỉ 3, Bit0` — cho phép khởi động trễ). Khi thực thi cam không tuần hoàn và nhận được tín hiệu khởi động cam, bảng cam chưa chạy ngay lập tức mà đợi trục chính quay đủ số xung trễ cài đặt tại thanh ghi này rồi mới bắt đầu chạy bảng cam. | 0 | Số nguyên không dấu 32-bit |
+| 16 | Cài đặt số xung trễ khởi động ECAM (từ cao) |  |  |  |
+| 17 | Khởi động tại vị trí chỉ định của trục chính (từ thấp) | - Cam điện tử tuần hoàn: Dự phòng.<br/>- Cam điện tử không tuần hoàn: Bật chức năng qua (`Địa chỉ 3, Bit1` — cho phép khởi động tại vị trí chỉ định). Vị trí bắt đầu được thiết lập tại địa chỉ này và bắt buộc phải nằm trong phạm vi một chu kỳ của bảng cam. | 0 | Số nguyên không dấu 32-bit |
+| 18 | Khởi động tại vị trí chỉ định của trục chính (từ cao) |  |  |  |
+| 19 | Vị trí hiện tại của trục phụ (từ thấp) | Trục ngõ ra: Vị trí hiện tại của trục phụ (sau khi quy đổi tỷ lệ).<br/>Vị trí của trục phụ trong quá trình thực thi cam hiện tại, sau khi nhân hệ số co giãn (scaling). | 0 | Số nguyên không dấu 32-bit |
+| 20 | Vị trí hiện tại của trục phụ (từ cao) |  |  |  |
+| 21 | Vị trí hiện tại của trục phụ (từ thấp) | Trục ngõ ra: Vị trí hiện tại của trục phụ (trước khi quy đổi tỷ lệ).<br/>Vị trí của trục phụ trong quá trình thực thi cam hiện tại, trước khi nhân hệ số co giãn. | 0 | Số nguyên 32-bit |
+| 22 | Vị trí hiện tại của trục phụ (từ cao) |  |  |  |
+| 23 | Mẫu số hệ số phóng đại trục phụ | Co giãn tỷ lệ (Zoom) trục phụ | 1 | 1 đến 65535 |
+| 24 | Tử số hệ số phóng đại trục phụ |  | 1 | 1 đến 65535 |
+| 25 | Vị trí hiện tại của trục chính (từ thấp) | Trục ngõ vào: Vị trí hiện tại của trục chính (sau khi quy đổi tỷ lệ).<br/>Vị trí trục chính trong quá trình thực thi cam hiện tại, sau khi nhân hệ số co giãn. | 0 | Số nguyên không dấu 32-bit |
+| 26 | Vị trí hiện tại của trục chính (từ cao) |  |  |  |
+| 27 | Vị trí hiện tại của trục chính (từ thấp) | Trục ngõ vào: Vị trí hiện tại của trục chính (trước khi quy đổi tỷ lệ).<br/>Vị trí trục chính trong quá trình thực thi cam hiện tại, trước khi nhân hệ số co giãn. | 0 | Số nguyên không dấu 32-bit |
+| 28 | Vị trí hiện tại của trục chính (từ cao) |  |  |  |
+| 29 | Mẫu số hệ số phóng đại trục chính | Co giãn tỷ lệ (Zoom) trục chính | 1 | 1 đến 65535 |
+| 30 | Tử số hệ số phóng đại trục chính |  | 1 | 1 đến 65535 |
+| 31 | Chỉ định bảng cam sẽ chạy ở chu kỳ tiếp theo | Dùng trong chức năng chuyển đổi bảng sau khi hoàn tất chu kỳ:<br/>`0`: Sử dụng bảng mặc định (Bảng 0)<br/>`1`: Sử dụng dữ liệu trong Bảng 1 (địa chỉ do `ECAMCUT` chỉ định)<br/>`2`: Sử dụng dữ liệu trong Bảng 2 (địa chỉ do `ECAMCUT` chỉ định) | 0 | 0 đến 2 |
+| 32 | Bảng cam đang chạy ở chu kỳ hiện tại | Dùng trong chức năng chuyển đổi bảng sau khi hoàn tất chu kỳ. Biểu thị số hiệu bảng đang thực thi trong chu kỳ hiện tại. | 0 | 0 đến 2 |
+| 33 | Dự phòng | Dự phòng | — | — |
+| 34 | Dự phòng | Dự phòng | — | — |
+| 35 | Dự phòng | Dự phòng | — | — |
+| 36 | Dự phòng | Dự phòng | — | — |
+| 37 | Dự phòng | Dự phòng | — | — |
+| 38 | Số lượng phân đoạn trong bảng | Tổng số phân đoạn dữ liệu của bảng cam | 0 | 0 đến 512 |
+| 39 | Độ lệch bắt đầu của bảng | Chỉ định địa chỉ độ lệch bắt đầu lưu điểm bảng cam, cố định bằng `40` | 40 | 40 |
+| 40 | Trục chính phân đoạn 0 (từ thấp) | Vị trí trục chính của phân đoạn 0 | 0 | Số nguyên 32-bit |
+| 41 | Trục chính phân đoạn 0 (từ cao) |  |  |  |
+| 42 | Trục phụ phân đoạn 0 (từ thấp) | Vị trí trục phụ của phân đoạn 0 | 0 | Số nguyên 32-bit |
+| 43 | Trục phụ phân đoạn 0 (từ cao) |  |  |  |
+| 44 | Trục chính phân đoạn 1 (từ thấp) | Vị trí trục chính của phân đoạn 1 | 0 | Số nguyên 32-bit |
+| 45 | Trục chính phân đoạn 1 (từ cao) |  |  |  |
+| 46 | Trục phụ phân đoạn 1 (từ thấp) | Vị trí trục phụ của phân đoạn 1 | 0 | Số nguyên 32-bit |
+| 47 | Trục phụ phân đoạn 1 (từ cao) |  |  |  |
+| `40 + N*4` | Trục chính phân đoạn thứ N (từ thấp) | Vị trí trục chính của phân đoạn thứ N | 0 | Số nguyên 32-bit |
+| `40 + N*4 + 1` | Trục chính phân đoạn thứ N (từ cao) |  |  |  |
+| `40 + N*4 + 2` | Trục phụ phân đoạn thứ N (từ thấp) | Vị trí trục phụ của phân đoạn thứ N | 0 | Số nguyên 32-bit |
+| `40 + N*4 + 3` | Trục phụ phân đoạn thứ N (từ cao) |  |  |  |
+
+#### Giải thích chi tiết các thanh ghi cam
+
+**(1) Địa chỉ 2 — Thanh ghi lỗi (Error Register)**
+
+Mô tả mã lỗi vận hành (khi kiểm tra thấy `Bit3` của địa chỉ 1 bật ON):
+
+| Mã lỗi / Điều kiện | Nội dung chi tiết |
+| :--- | :--- |
+| `-1` | Số hiệu bảng cam nằm ngoài phạm vi cho phép |
+| `-2` | Bảng cam chưa được khởi tạo đúng cách |
+| `-3` | Số lượng phân đoạn của bảng cam quá ngắn |
+| `1` | Lỗi ngõ vào trục chính: lượng biến thiên xung quá lớn, vượt quá 200 xung trong `100 μs` |
+| `3` | Số lượng xung trục phụ tính toán ra quá lớn |
+| `5` | Trục chính còn tồn đọng quá nhiều xung chưa xử lý trong chu kỳ hiện tại |
+| `8` | Số lượng xung mà trục phụ hiện cần phát ra theo tính toán quá lớn |
+| `9` | Trục chính của cam đã chạy vượt trước trục phụ 2 chu kỳ |
+| Lỗi tham số (kiểm tra `Bit4` của địa chỉ 1) | Hiển thị địa chỉ độ lệch của thanh ghi tham số bị lỗi |
+| Lỗi bảng cam (kiểm tra `Bit5` của địa chỉ 1) | Hiển thị số thứ tự phân đoạn bảng bị sai |
+
+**(2) Địa chỉ 3 — Thanh ghi chức năng trước khi bật ECAM**
+
+Dùng để kích hoạt các chức năng cấu hình đầu vào của cam. Khi bit tương ứng được đặt bằng `1`, chức năng đó được bật:
+- **`Bit6`: Khởi động từ vị trí hiện tại**
+  Người dùng có thể thiết lập điểm xuất phát ban đầu của trục chính và trục phụ ngay thời điểm cam bắt đầu chạy:
+  - Khi bật chức năng này, vị trí ban đầu của trục chính được lấy từ `[Địa chỉ 27, 28 — Vị trí hiện tại của trục chính (trước quy đổi)]`;
+  - Vị trí ban đầu của trục phụ được lấy từ `[Địa chỉ 19, 20 — Vị trí hiện tại của trục phụ (sau quy đổi)]`.
+
+**(3) Địa chỉ 4 — Thanh ghi chức năng trong khi ECAM đang chạy**
+
+- **`Bit0` — Cho phép xuất tín hiệu đồng bộ:**
+  Khi `Địa chỉ 4 - Bit0 = 1` và vị trí trục chính thỏa mãn `giới hạn dưới vị trí đồng bộ ≤ vị trí trục chính ≤ giới hạn trên vị trí đồng bộ`, chân ngõ ra đồng bộ sẽ bật ON.
+- **`Bit1` — Dừng khi hoàn tất chu kỳ hiện tại:**
+  Khi `Địa chỉ 4 - Bit1 = 1`, cam sẽ dừng lại ngay sau khi chạy hết bảng cam của chu kỳ hiện tại. Sau khi dừng, thanh ghi địa chỉ 5 sẽ tự động chuyển sang giá trị `3`; khi đặt lại về `1` (sau khi về `0`), cam điện tử tuần hoàn có thể khởi động chạy lại. Cơ chế này cũng áp dụng tương tự cho cam điện tử không tuần hoàn.
+
+**(4) Địa chỉ 5 — Thanh ghi khởi động cam điện tử**
+
+- **Khởi động cam điện tử tuần hoàn:** Khi `Địa chỉ 5 = 1`, khởi động cam điện tử tuần hoàn; khi `Địa chỉ 5 = 0`, dừng cam điện tử.
+- **Khởi động cam điện tử không tuần hoàn / trễ chu kỳ đầu:** Khi `Địa chỉ 5 = 2` (hoặc `4` cho trễ tuần hoàn), hệ thống thực hiện đếm xung trễ chu kỳ đầu theo cài đặt tại địa chỉ `15, 16` rồi thực thi bảng cam; khi `Địa chỉ 5 = 0`, dừng cam điện tử.
+- Khi chuyển đổi qua lại giữa chế độ cam điện tử tuần hoàn và cam điện tử không tuần hoàn (`Địa chỉ 5 = 1` → `Địa chỉ 5 = 0` → `Địa chỉ 5 = 2`), bước trung gian giữ ở giá trị `0` bắt buộc phải có khoảng cách thời gian lớn hơn `100 μs`.
+
+**(5) Địa chỉ 8 — Số hiệu chân ngõ ra Y xuất tín hiệu đồng bộ**
+
+Thanh ghi này dùng để cài đặt số hiệu chân ngõ ra vật lý `Y` phát tín hiệu đồng bộ. Khi `Địa chỉ 4 - Bit0 = 1` và vị trí trục chính thỏa mãn `giới hạn dưới ≤ vị trí trục chính ≤ giới hạn trên`, chân đồng bộ sẽ xuất tín hiệu ON.
+
+**(6) Địa chỉ 9–12 — Giới hạn dưới và giới hạn trên của vị trí đồng bộ**
+
+| Địa chỉ | Chức năng | Phạm vi |
+| :--- | :--- | :--- |
+| Địa chỉ 9 | Giới hạn dưới vị trí đồng bộ CAM (TỪ THẤP - LOW WORD) | 0 đến 2147483647 |
+| Địa chỉ 10 | Giới hạn dưới vị trí đồng bộ CAM (TỪ CAO - HIGH WORD) |  |
+| Địa chỉ 11 | Giới hạn trên vị trí đồng bộ CAM (TỪ THẤP - LOW WORD) | 0 đến 2147483647 |
+| Địa chỉ 12 | Giới hạn trên vị trí đồng bộ CAM (TỪ CAO - HIGH WORD) |  |
+
+Thiết lập ngưỡng trên và ngưỡng dưới cho vùng đồng bộ của cam điện tử. Khi `giới hạn dưới vị trí đồng bộ ≤ vị trí trục chính ≤ giới hạn trên vị trí đồng bộ` đồng thời tín hiệu đồng bộ được cho phép (`Địa chỉ 4, Bit0`), chân ngõ ra `Y` sẽ xuất tín hiệu đồng bộ.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_696eef9be2fe781b.gif?rev=1.1)
+
+**(7) Địa chỉ 14 — Cài đặt số lần thực thi cam điện tử không tuần hoàn**
+
+| Địa chỉ | Chức năng | Phạm vi |
+| :--- | :--- | :--- |
+| Địa chỉ 14 | - Cam điện tử tuần hoàn: Dự phòng<br/>- Cam điện tử không tuần hoàn: Điều khiển số lần thực thi bảng cam điện tử | 1 đến 65535 |
+
+Khi chọn chế độ cam điện tử không tuần hoàn, địa chỉ 14 quyết định tổng số lần cam thực thi bảng dữ liệu cho mỗi lần kích hoạt. Khi giá trị đặt bằng `HFFFF`, cam sẽ chạy lặp lại liên tục như cam tuần hoàn. Nếu người dùng đặt bằng `0` (nằm ngoài phạm vi), giá trị thanh ghi sẽ tự động chuyển về `1`.
+
+**Số lần lặp thêm = 0 (Chạy 1 chu kỳ):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_cd76208bae686662.gif?rev=1.1)
+
+**Số lần lặp thêm = 1 (Chạy 2 chu kỳ):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_32911c7488cda346.gif?rev=1.1)
+
+**(8) Địa chỉ 15–16 — Cài đặt số xung trễ khởi động cam điện tử**
+
+| Địa chỉ | Chức năng | Phạm vi |
+| :--- | :--- | :--- |
+| Địa chỉ 15 | Dùng cho cam điện tử không tuần hoàn hoặc cam điện tử trễ tuần hoàn (từ thấp). Bảng cam điện tử sẽ bắt đầu thực thi ngay sau khi trục chính quay đủ số xung trễ đã cài đặt. | Số nguyên không dấu 32-bit |
+| Địa chỉ 16 | Dùng cho cam điện tử không tuần hoàn hoặc cam điện tử trễ tuần hoàn (từ cao). |  |
+
+Khi thực thi cam điện tử không tuần hoàn hoặc cam điện tử trễ tuần hoàn, nếu bật `Địa chỉ 3 (Bit0 — cho phép khởi động trễ)` thì chức năng khởi động trễ sẽ có hiệu lực. Sau khi nhận được tín hiệu khởi động cam, trục phụ chưa chạy bảng cam ngay mà đợi trục chính quay thêm đúng số xung trễ đã cài đặt tại cặp thanh ghi địa chỉ `15–16` rồi mới bắt đầu thực thi bảng cam.
+
+Minh họa dưới đây cho thấy khi hệ thống nhận tín hiệu khởi động cam, bảng cam điện tử sẽ thực thi ngay sau khi trục chính quay hết số xung trễ cài đặt:
+
+**Số xung khởi động trễ = 10:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_6e842f28225b1875.gif?rev=1.1)
+
+**Số xung khởi động trễ = 50:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_d581ddc508fba3fa.gif?rev=1.1)
+
+**(9) Địa chỉ 17–18 — Khởi động tại vị trí chỉ định của trục chính**
+
+| Địa chỉ | Chức năng | Phạm vi |
+| :--- | :--- | :--- |
+| Địa chỉ 17 | Cam điện tử không tuần hoàn có thể bắt đầu chạy từ một vị trí pha xác định thông qua `Địa chỉ 3 (Bit1 — cho phép khởi động tại vị trí chỉ định)`. Vị trí bắt đầu (từ thấp) được đặt tại địa chỉ này. | Số nguyên không dấu 32-bit |
+| Địa chỉ 18 | Vị trí bắt đầu trên trục chính (từ cao). |  |
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_ac82ab14a3800b51.gif?rev=1.1)
+
+---
+
+### Tạo dữ liệu bảng cam điện tử (E-Cam Spreadsheet Data Creation)
+
+#### (1) Thiết lập trực tiếp dữ liệu bảng đơn bằng lệnh chương trình
+
+Mỗi bảng cam điện tử có thể tạo tối đa `512` điểm dữ liệu, được lưu lần lượt từ địa chỉ độ lệch `40` đến `[40 + n*4 + 3]`. Cứ mỗi 4 thanh ghi (4 WORD) hợp thành 1 nhóm điểm dữ liệu ECAM, bao gồm vị trí trục chính (32-bit) và vị trí trục phụ (32-bit).
+
+Sử dụng lệnh `DMOV` để ghi dữ liệu bảng cam:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_66dcb0a2e81acec5.jpg?rev=1.1)
+
+Giải thích ý nghĩa từng dòng lệnh trong hình trên:
+- Đặt tổng số phân đoạn dữ liệu của bảng cam bằng `3`
+- Vị trí trục chính của phân đoạn 0 là `0`
+- Vị trí trục phụ của phân đoạn 0 là `0`
+- Vị trí trục chính của phân đoạn 1 là `100`
+- Vị trí trục phụ của phân đoạn 1 là `100`
+- Vị trí trục chính của phân đoạn 2 là `200`
+- Vị trí trục phụ của phân đoạn 2 là `0`
+- Thực thi lệnh cấu hình cam điện tử `DECAM`
+
+#### (2) Sử dụng phần mềm PLC Editor2 để tạo dữ liệu bảng cam
+
+Việc định nghĩa mối quan hệ vị trí giữa trục chính và trục phụ được gọi là dữ liệu bảng cam điện tử. Khi nhập liệu trên phần mềm, bảng cam điện tử có hai phương thức biểu diễn:
+- **Phương thức 1:** Biểu diễn bằng hàm quan hệ toán học giữa các phân đoạn chuyển động.
+- **Phương thức 2:** Sử dụng quan hệ tọa độ điểm - tới - điểm (`X`, `Y`) để thu được bảng cam điện tử theo hai hướng tiếp cận:
+  - *Hướng tiếp cận 1:* Tính toán dựa trên hàm quan hệ tiêu chuẩn giữa trục chính và trục phụ.
+  - *Hướng tiếp cận 2:* Nhập theo bộ tọa độ điểm đo đạc thực nghiệm trong quá trình vận hành máy thực tế.
+
+Một bảng cam có thể định nghĩa kết hợp nhiều đoạn đường cong CAM khác nhau. Sau khi xác lập quan hệ này, vị trí của trục phụ sẽ được suy ra tương ứng theo từng vị trí của trục chính.
+
+Ví dụ bảng cam cho tín hiệu hình sin:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_642ffea375343f61.png?rev=1.1)
+
+Trong phần mềm PLC Editor2, công cụ này nằm tại mục `[Electronic Cam Table]`. Trong cây dự án, nhấp chuột phải vào mục bảng cam điện tử để thêm mới hoặc xóa bảng.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_8d0f9043566eacf4.png?rev=1.1)
+
+Giao diện đồ thị được chia làm 4 phần chính: vị trí tương đối giữa trục chính/trục phụ, vận tốc tương đối giữa trục chính/trục phụ, gia tốc tương đối giữa trục chính/trục phụ và vùng cài đặt dữ liệu phía dưới. Ba đồ thị đầu tiên dùng để hiển thị trực quan dữ liệu CAM do người dùng thiết lập, trong đó trục hoành là vị trí trục chính, còn trục tung lần lượt là vị trí trục phụ, tỷ số vận tốc trục phụ so với trục chính và tỷ số gia tốc trục phụ so với trục chính. Các chức năng trong vùng cài đặt dữ liệu bao gồm:
+
+- **Độ phân giải dịch chuyển (Displacement resolution):** Cho phép người dùng cài đặt tổng số điểm dữ liệu mà bảng cam sử dụng, phạm vi từ `10` đến `512` điểm; mỗi điểm chiếm `4 WORD` vùng nhớ thiết bị.
+- **Cài đặt dữ liệu (Data setting):** Mô tả quy luật biến thiên độ dịch chuyển của trục chính/trục phụ bằng các hàm tiêu chuẩn theo phân đoạn.
+- **Nhập dữ liệu (Import):** Nhập bảng biến thiên độ dịch chuyển trục chính/trục phụ theo phương thức điểm - tới - điểm từ tệp ngoài.
+- **Xuất dữ liệu (Export):** Xuất và lưu trữ bảng quan hệ biến thiên trục chính/trục phụ theo định dạng điểm - tới - điểm ra tệp.
+
+**1) Mô tả biến thiên vị trí trục chính và trục phụ bằng hàm phân đoạn**
+
+Chọn nút `[Data Setting]` trong vùng cài đặt dữ liệu để mở cửa sổ **"Data Setting Window"**, cho phép người dùng xây dựng toàn bộ đường cong cam bằng các hàm toán học thay vì phải nhập từng điểm rời rạc. Hiện tại, PLC WECON cung cấp 3 quy luật đường cong cam để lựa chọn:
+- `Const Speed`: Vận tốc không đổi (chuyển động đều)
+- `Const Acc`: Gia tốc không đổi (chuyển động biến đổi đều)
+- `BSpline`: Đường cong Cycloid / B-Spline mượt
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_1c2bc8b46503f556.png?rev=1.1)
+
+Cửa sổ `[Data Setting]` bao gồm nhiều phân đoạn (sections); mỗi phân đoạn định nghĩa một đoạn đường cong cam và ghép nối liên tiếp thành chu kỳ cam hoàn chỉnh. Mỗi phân đoạn gồm 4 thông số: Trục chính (Main shaft), Trục phụ (Slave axis), Đường cong CAM (CAM curve) và Độ phân giải (Resolution):
+- **Trục chính (Main shaft):** Vị trí dịch chuyển của trục chính; giá trị phải lớn hơn `0` và tăng dần theo từng phân đoạn.
+- **Trục phụ (Slave axis):** Vị trí dịch chuyển của trục phụ; có thể mang giá trị dương hoặc âm.
+- **Đường cong CAM (CAM curve):** Hàm quy luật chuyển động áp dụng cho phân đoạn hiện tại.
+- **Độ phân giải (Resolution):** Số lượng điểm chia sử dụng trong phân đoạn hiện tại. Tổng số điểm toàn bảng nằm trong khoảng `10`–`512` (mỗi điểm chiếm `4 WORD`). Nếu không nhập thủ công, phần mềm sẽ chia đều số điểm còn lại. Độ phân giải càng cao thì chuyển động cơ khí càng mịn và êm, nhưng dung lượng vùng nhớ thiết bị tiêu tốn sẽ lớn hơn.
+
+**2) Mô tả biến thiên vị trí trục chính và trục phụ theo phương thức điểm - tới - điểm**
+
+Người dùng cũng có thể nhập trực tiếp tọa độ từng điểm vào bảng cam điện tử theo chế độ điểm - tới - điểm, tối đa `512` điểm dữ liệu cho mỗi bảng cam:
+- **`[Export]`:** Xuất dữ liệu bảng hiện tại theo dạng điểm - tới - điểm và lưu vào tệp chỉ định.
+- **`[Import]`:** Đọc và nạp dữ liệu bảng theo dạng điểm - tới - điểm từ tệp vào dự án.
+
+#### (3) Sử dụng lệnh ECAMTBX để tự động sinh bảng cam
+
+| Tên lệnh | Chức năng | Số bit | Kiểu xung | Định dạng lệnh | Số bước lệnh |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `ECAMTBX` | Tự động sinh dữ liệu bảng cam | 16 | Không | `ECAMTBX S0 S1 D0 D1` | 9 |
+
+- **`S0` — Địa chỉ tham số** (Thiết bị cho phép: `D`, `R`):
+  Về chi tiết danh sách các tham số cài đặt khi sinh từng loại đường cong, vui lòng tham khảo các bảng tham số ứng dụng và phần Phụ lục bên dưới.
+- **`S1` — Loại đường cong** (Thiết bị cho phép: `D`, `R`, `H`, `K`):
+  Chỉ định loại đường cong cần khởi tạo:
+  - `K1`: Sinh đường cong tăng/giảm tốc chữ S (S-type) với trục chính thời gian `1 ms`
+  - `K2`: Tùy chỉnh các điểm khóa chỉ định (key points) để sinh bảng cam
+  - `K100`: Sinh đường cong cưa quay (Rotary saw curve)
+  - `K101`: Sinh đường cong cưa bay / cắt đuổi (Flying saw / Chase curve)
+- **`D0` — Địa chỉ đầu của vùng tham số cam** (Thiết bị cho phép: `D`, `R`):
+  Dữ liệu bảng sau khi sinh ra được lưu bắt đầu từ `[D0 + 40]`, và tổng số phân đoạn bảng được lưu tại `[D0 + 38]`.
+- **`D1` — Kết quả khởi tạo bảng** (Thiết bị cho phép: `D`, `R`):
+  - `D1 < 0`: Khởi tạo bảng bị lỗi (xem mã lỗi âm tương ứng);
+  - `D1 > 0`: Khởi tạo bảng thành công, giá trị `D1` cho biết tổng số phân đoạn của bảng hiện tại.
+
+Bảng mã lỗi chung khi lệnh `ECAMTBX` sinh đường cong:
+
+| Mã lỗi | Nội dung lỗi |
+| :--- | :--- |
+| `-1` | Lỗi tham số điều kiện |
+| `-2` | Số xung trục chính quá ít, không đủ cho vùng đồng bộ |
+| `-3` | Loại đường cong cam không xác định |
+| `-4` | Lỗi phạm vi độ phân giải |
+| `-5` | Số xung trục phụ tính toán ra quá nhiều |
+| `-6` | Số xung trục phụ tính toán ra quá ít |
+| `-7` | Số xung trục chính tính toán vượt quá chiều dài cài đặt |
+| `-8` | Số xung của trục phụ đang đặt bằng 0 |
+| `-10` | Lỗi tính toán đường cong tăng/giảm tốc chữ S |
+| `-11` | Loại đường cong không xác định |
+| `-12` | Lỗi dữ liệu nhánh trái đường cong |
+| `-13` | Giá trị trục phụ vượt quá phạm vi cho phép |
+
+Bảng mã lỗi khi sinh đường cong theo điểm khóa (`K2`):
+
+| Mã lỗi | Nội dung lỗi |
+| :--- | :--- |
+| `-21` | Số lượng điểm khóa nằm ngoài phạm vi |
+| `-22` | Tổng độ phân giải vượt quá phạm vi |
+| `-23` | Quan hệ kích thước vị trí trục chính không hợp lệ |
+| `-24` | Cài đặt độ phân giải của từng phân đoạn không chính xác |
+| `-25` | Số điểm điều khiển không đủ khi tính toán |
+| `-26` | Loại đường cong gia tốc không xác định |
+| `-27` | Số xung trục chính mang giá trị âm |
+
+Bảng mã lỗi khi sinh đường cong tăng/giảm tốc chữ S (`K1`):
+
+| Mã lỗi | Nội dung lỗi |
+| :--- | :--- |
+| `-31` | Số lượng xung vượt quá phạm vi |
+| `-32` | Tần số tối đa nằm ngoài phạm vi |
+| `-33` | Thời gian tăng tốc và giảm tốc nằm ngoài phạm vi |
+| `-34` | Cài đặt số lượng xung hoặc tần số không thỏa mãn điều kiện tạo đường cong |
+
+:::note[Lưu ý kỹ thuật]
+Sau khi đường cong được khởi tạo thành công bằng lệnh `ECAMTBX`, bảng cam có thể được tải (upload) từ PLC lên phần mềm PLC Editor2 trên máy tính để kiểm tra trực quan dạng đồ thị.
+:::
+
+
+### Ứng dụng thực tế của Cam điện tử (ECAM)
+
+#### A. Ứng dụng cưa quay (Rotary Saw)
+
+Trong các ứng dụng cấp phôi và cắt theo chiều dài, phương pháp truyền thống là chạy–dừng (stop-and-go): trục cấp phôi chạy đủ chiều dài rồi dừng lại, sau đó trục dao cắt mới thực hiện cắt, rồi lặp lại chu trình "cấp phôi dừng – cắt dừng". Nhược điểm của phương pháp này là tốn thời gian tăng/giảm tốc mỗi lần dừng cấp phôi, không thể nâng cao năng suất. Do đó, phương pháp hiện đại sử dụng cơ chế cấp phôi liên tục không dừng, gồm hai dạng phổ biến là **cưa quay (rotary saw)** và **cưa bay (flying saw)**. Điểm khác biệt là trục cắt của cưa quay chuyển động quay liên tục theo một chiều, còn cưa bay chuyển động tịnh tiến qua lại, nên đường cong bảng CAM cũng khác nhau.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_8c06476629016e1b.png?rev=1.1)
+
+**(1) Mô tả chu trình hoạt động của cưa quay**
+
+1. Cưa quay điều khiển trục dao cắt quay cùng một chiều và thực hiện cắt khi lưỡi dao chạm vào vật liệu. Trong suốt quá trình này, trục cấp phôi vẫn tiếp tục cấp liệu ở tốc độ không đổi mà không dừng lại. Quỹ đạo và hành trình điều khiển cưa quay như hình dưới:
+   - ① Tăng tốc và di chuyển vào vùng đồng bộ từ vị trí xuất phát của trục.
+   - ② Trong vùng đồng bộ, trục phụ chạy cùng tốc độ với trục chính và xuất tín hiệu cắt (`CLR0`).
+   - ③ Sau khi rời khỏi vùng đồng bộ, trục phụ giảm tốc và quay về gốc để hoàn thành một chu kỳ cắt. Khi biết hành trình, có thể vẽ được đồ thị quan hệ tốc độ.
+2. Trong quá trình cắt, yếu tố quan trọng nhất là **đồng bộ tốc độ**. Khi lưỡi dao tiếp xúc với vật liệu, tốc độ dài của dao phải bằng tốc độ cấp phôi. Nếu tốc độ dao lớn hơn tốc độ đồng bộ khi tiếp xúc, lực kéo vật liệu về phía trước sẽ làm bề mặt cắt bị lệch/nhăn; nếu chậm hơn sẽ gây dồn/kẹt vật liệu.
+3. Việc quy hoạch vùng đồng bộ ảnh hưởng trực tiếp đến vận hành thực tế của máy. Nếu vùng đồng bộ chiếm tỷ lệ quá lớn trong một chu kỳ cắt, thời gian tăng và giảm tốc ở vùng điều chỉnh sẽ rất ngắn, khiến động cơ servo và cơ khí dao cắt chịu xung lực lớn, dễ phát sinh lỗi quá dòng servo (over-current) và máy không thể chạy ổn định.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_88dc65c9b19c9920.gif?height=498&rev=1.1)
+
+4. Quan hệ giữa chiều dài cắt và chu vi vòng dao:
+
+| Quan hệ chiều dài cắt và chu vi dao | Minh họa |
+| :--- | :--- |
+| `Chiều dài cắt < chu vi dao`: Trong vùng đồng bộ, tốc độ dài lưỡi dao đồng bộ với tốc độ cấp phôi. Sau vùng đồng bộ, để kịp nhịp cắt tiếp theo, trục dao cắt phải tăng tốc như hình minh họa. | ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_80a90f759be3a8d9.gif?rev=1.1) |
+| `Chiều dài cắt = chu vi dao`: Tốc độ trung bình của trục dao cắt bằng tốc độ cấp phôi. | ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_75f2a002afdb5c2.gif?rev=1.1) |
+| `1 × chu vi dao < chiều dài cắt < 2 × chu vi dao`: Sau khi hoàn thành cắt trong vùng đồng bộ, trục dao giảm tốc rồi tăng tốc trở lại để đồng bộ cho lần cắt tiếp theo như hình minh họa. | ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_d8e09cd43d7a2aba.gif?rev=1.1) |
+| `Chiều dài cắt > 2 × chu vi dao`: Khi chiều dài cắt lớn hơn 2 lần chu vi dao (đây là trường hợp phổ biến nhất), trong một chu kỳ, sau khi cắt xong ở vùng đồng bộ, trục dao giảm tốc về `0`, chờ một khoảng chiều dài phôi chạy qua rồi mới tăng tốc cho chu kỳ cắt kế tiếp. | ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_8c9af77a8c8fff2.gif?rev=1.1) |
+
+**(2) Tạo đường cong cưa quay**
+
+PLC tích hợp sẵn lệnh tự động sinh đường cong cưa quay. Các tham số cần thiết để tạo đường cong xem trong "Bảng tham số cưa quay". Đường cong CAM có 5 dạng; kết hợp các dạng này sẽ tạo ra đường cong cưa quay theo yêu cầu.
+
+**Bảng cài đặt tham số đường cong cưa quay**
+
+| Tham số | Địa chỉ lệch | Tên gọi | Định dạng | Mô tả |
+| :--- | :--- | :--- | :--- | :--- |
+| Tham số 1 | Địa chỉ `0`–`1` | Chiều dài trục chính | Số nguyên 32-bit | Chiều dài phôi cần cắt của trục cấp phôi, đơn vị: Xung (`Pulse`). |
+| Tham số 2 | Địa chỉ `2`–`3` | Chiều dài trục phụ | Số nguyên 32-bit | Chu vi vòng quay trục dao cắt (gồm chiều dài dao), đơn vị: Xung (`Pulse`). Phạm vi `[-2000000000, 2000000000]`. |
+| Tham số 3 | Địa chỉ `4`–`5` | Chiều dài đồng bộ trục phụ | Số nguyên 32-bit | Chiều dài vùng đồng bộ của trục phụ (nhỏ hơn chiều dài trục phụ), thường đặt bằng `1/3` chiều dài trục phụ. (Khi chọn cưa quay chữ S mới, giá trị thỏa mãn: 40 × tỷ lệ đồng bộ &le; chiều dài đồng bộ &lt; chiều dài trục phụ - 2). Phạm vi vùng đồng bộ: 0 &lt; chiều dài vùng đồng bộ &lt; &#124;chiều dài trục phụ&#124;. |
+| Tham số 4 | Địa chỉ `6`–`7` | Hệ số phóng đại đồng bộ trục phụ | Số thực (`Floating`) | **Cách tính 1:** Trong vùng đồng bộ, tốc độ trục chính và trục phụ bằng nhau, công thức tính hệ số đồng bộ:<br/>![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_d11c191bffc9429b.jpg?rev=1.1)<br/>Trong đó:<br/>- `V1(V2)` = Vận tốc trục chính (trục phụ)<br/>- `F1(F2)` = Tần số xung trục chính (trục phụ) (`Hz`)<br/>- `D1(D2)` = Đường kính trục chính (trục phụ)<br/>- `R1(R2)` = Số xung/vòng của trục chính (trục phụ)<br/>**Cách tính 2:**<br/>Hệ số đồng bộ trục phụ = Số xung trục phụ cần cho `1 mm` / Số xung trục chính cần cho `1 mm` |
+| Tham số 5 | Địa chỉ `8`–`9` | Giới hạn hệ số tối đa trục phụ | Số thực (`Floating`) | Hệ số tối đa = Tốc độ tối đa trục phụ / Tốc độ tối đa trục chính |
+| Tham số 6 | Địa chỉ `10` | Đường cong gia tốc | Số nguyên | `0`: Gia tốc không đổi, đường cong tốc độ dạng hình thang `T`<br/>`1`: Độ giật (jerk) không đổi, đường cong tốc độ dạng chữ `S`<br/>`2`: Dự phòng<br/>`3`: Dự phòng<br/>`4`: Đường cong cưa quay chữ `S` mới (vùng đồng bộ nằm ở giữa), xem phụ lục để biết chi tiết. Đường cong này hiện chỉ hỗ trợ dạng CAM `0`. |
+| Tham số 7 | Địa chỉ `11` | Dạng đường cong CAM | Số nguyên | Chọn chế độ khởi đầu, dừng và vị trí vùng đồng bộ:<br/>`0`: `LeftCAM` — vùng đồng bộ nằm ở đoạn đầu đường cong<br/>`1`: `MidCAMall`<br/>`2`: `MidCAMBegin` — đường cong khởi đầu<br/>`3`: `MidCAMEnd` — đường cong kết thúc<br/>`4`: `RightCAM` — vùng đồng bộ nằm ở đoạn cuối đường cong<br/>`BIT[15] = 1`: Nối tiếp dữ liệu trước đó, dùng để ghép nhiều đường cong (ví dụ chia nhỏ phân đoạn); tổng độ phân giải của các đoạn ghép từ `31` đến `1024`, cho phép ghép 2 đường cong cưa quay thành một đường cong cắt. |
+| Tham số 8 | Địa chỉ `12` | Độ phân giải | Số nguyên | Phạm vi `[31, 511]`, trong đó có `20` điểm cho vùng đồng bộ; khi chọn `MidCAMall` thì phạm vi độ phân giải là `[54, 511]`. |
+| Tham số 8 | Địa chỉ `13` | Dự phòng | Dự phòng | Dự phòng |
+| Tham số 9 | Địa chỉ `14`–`15` | Vị trí bắt đầu vùng đồng bộ | Số nguyên 32-bit | Sau khi sinh đường cong thành công, giá trị vị trí bắt đầu vùng đồng bộ trục chính được tính ra có thể dùng làm giới hạn dưới của vùng đồng bộ. |
+| Tham số 10 | Địa chỉ `16`–`17` | Vị trí kết thúc vùng đồng bộ | Số nguyên 32-bit | Sau khi sinh đường cong thành công, giá trị vị trí kết thúc vùng đồng bộ trục chính được tính ra có thể dùng làm giới hạn trên/dưới của vùng đồng bộ. |
+| Tham số 11 | Địa chỉ `18`–`19` | Hệ số vận hành giới hạn dưới trục phụ | Số thực (`Floating`) | Chỉ có hiệu lực khi Tham số 6 (đường cong gia tốc) đặt bằng `4`. Đảm bảo tốc độ cực đại thực tế của trục phụ không nhỏ hơn tốc độ tương ứng với hệ số này, qua đó điều chỉnh độ dốc của đoạn giảm tốc. |
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_85b39cb6a2a254f4.png?rev=1.1)
+
+**(3) Cấu hình đường cong cưa quay**
+
+1. **Tổng quan:**
+   - **Vùng đồng bộ (Synchronization zone):** Trục cấp phôi và trục dao cắt quay theo tỷ lệ tốc độ cố định (vận tốc dài đầu dao bằng vận tốc dài bề mặt phôi), quá trình cắt diễn ra trong vùng này.
+   - **Vùng điều chỉnh (Adjustment area):** Tùy theo chiều dài cắt khác nhau mà cần điều chỉnh dịch chuyển tương ứng, chia thành 3 trường hợp:
+     - *Cắt phôi ngắn (Short material cutting):* Trục dao chạy đều tốc trước trong vùng điều chỉnh, sau đó giảm tốc về tốc độ đồng bộ.
+     - *Cắt phôi thường (Normal material cutting):* Trục dao tăng tốc trước trong vùng điều chỉnh, sau đó giảm tốc về tốc độ đồng bộ.
+     - *Cắt phôi dài (Long material cutting):* Trục dao tăng tốc đến tốc độ giới hạn dưới trong vùng điều chỉnh rồi giảm tốc về tốc độ đồng bộ. Sau khi quay đủ 1 vòng, trục dao giảm tốc về `0` và dừng chờ một khoảng thời gian, sau đó tăng tốc lại cho chu kỳ mới. Phôi càng dài thì thời gian dừng chờ càng lâu.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_ac77ff756d4dd1b2.gif?height=335&rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_7947002c875493ad.gif?height=337&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Khi cài đặt hệ số giới hạn trên, hệ số đồng bộ và hệ số vận hành giới hạn dưới, ranh giới chiều dài phôi cũng được xác định theo các giá trị tới hạn sau:
+- ① Chiều dài phôi ngắn nhất (`Lm1`): thỏa mãn `hệ số vận hành cực đại thực tế = hệ số giới hạn trên`, vùng điều chỉnh gồm quá trình chạy đều + giảm tốc:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_e6ef7719c15b9c56.gif?rev=1.1)
+
+- ② Chiều dài phôi thường ngắn nhất (`Lm2`): `hệ số vận hành cực đại thực tế = hệ số giới hạn trên`, vùng điều chỉnh gồm quá trình tăng tốc + giảm tốc:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_b59eeb079fa045f8.gif?rev=1.1)
+
+- ③ Chiều dài phôi dài ngắn nhất (`Lm3`): `hệ số vận hành cực đại thực tế = hệ số vận hành giới hạn dưới`, vùng điều chỉnh gồm tăng tốc + giảm tốc + dừng chờ:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_2546314cd37aed9d.gif?rev=1.1)
+
+Do đó, chiều dài phôi quyết định chế độ chạy của trục phụ:
+- ① Khi `` `Lm1 <= L < Lm2` ``: phôi ngắn, `` `0 <= hệ số vận hành cực đại thực tế <= hệ số giới hạn trên` ``.
+- ② Khi `` `Lm2 <= L < Lm3` ``: phôi thường, `` `hệ số vận hành giới hạn dưới <= hệ số vận hành cực đại thực tế <= hệ số giới hạn trên` ``.
+- ③ Khi `` `L >= Lm3` ``: phôi dài, `hệ số vận hành cực đại thực tế = hệ số vận hành giới hạn dưới`. Có vùng dừng chờ, phôi càng dài thì thời gian dừng chờ càng lâu.
+:::
+
+2. **Ví dụ phân loại theo quan hệ các hệ số:**
+   - **① Hệ số đồng bộ < Hệ số vận hành giới hạn dưới < Hệ số giới hạn trên:**
+     Thông số cài đặt như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_9c3f0a8bc2f79674.gif?height=310&rev=1.1)
+
+**Phôi ngắn:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_a335f05c7945dd4b.gif?height=320&rev=1.1)
+
+**Phôi thường:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_ecd43824be58368a.gif?height=326&rev=1.1)
+
+**Phôi dài:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_5cf341fa104d76d3.gif?height=318&rev=1.1)
+
+   - **② Hệ số đồng bộ = Hệ số vận hành giới hạn dưới < Hệ số giới hạn trên:**
+     Trong trường hợp này, khi chạy phôi dài sẽ không có đoạn giảm tốc trước khi vào vùng đồng bộ. Thông số cài đặt như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_95b3fe4d6308ff9a.gif?height=329&rev=1.1)
+
+Trường hợp phôi ngắn và phôi thường giống như mục ① ở trên.
+
+**Phôi dài (không có đoạn giảm tốc trong vùng điều chỉnh):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_74f9770e2a994f81.gif?rev=1.1)
+
+   - **③ Hệ số đồng bộ = Hệ số vận hành giới hạn dưới = Hệ số giới hạn trên:**
+     Trong trường hợp này không có phôi thường, chỉ có phôi ngắn và phôi dài. Thông số cài đặt như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_ae0be67bb13d9c18.gif?rev=1.1)
+
+**Phôi ngắn và Phôi dài:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_7033bb8aa22df588.gif?rev=1.1)
+
+**(4) Ví dụ ứng dụng cưa quay**
+
+1. **Yêu cầu điều khiển:**
+   - ① Sử dụng đường cong cưa quay để tự động tạo bảng cam.
+   - ② Servo của trục dao cắt và trục cấp phôi đều đặt `1,000` xung/vòng.
+   - ③ Thông số cơ khí: chiều dài cắt phôi `1000 mm`, chu vi trục dao cắt `60π mm`, chu vi trục cấp phôi `100π mm`, tốc độ trục cấp phôi `1,000 Hz`.
+2. **Tính toán tham số lập đường cong cưa quay:**
+   - **Tham số 1:** Chiều dài cắt trục chính `1000 mm`, quy đổi sang xung: `1000 × 1000 / (100π) = 3183` xung.
+   - **Tham số 2:** Chu vi trục phụ (số xung cho 1 vòng trục phụ): `1000` xung.
+   - **Tham số 3:** Chiều dài đồng bộ trục phụ đặt khoảng `1/3` chu vi trục phụ: `1000 / 3 = 333` xung.
+   - **Tham số 4:** Tỷ số tốc độ trục chính và trục phụ khi đồng bộ:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_5d7398a6b51d0822.png?rev=1.1)
+
+   - **Tham số 5:** Giới hạn hệ số tối đa đặt bằng 10 lần hệ số đồng bộ: `50 / 3` (số thực dấu phẩy động).
+   - **Tham số 6:** Word thấp đặt `0` (gia tốc đều), Word cao đặt `0` (`LEFTCAM`).
+   - **Tham số 7:** Đặt kết quả tạo đường cong về `0`.
+
+Dùng lệnh `ECAMTBX` để sinh đường cong. Chương trình bậc thang (Ladder) tương ứng (gồm: chiều dài trục chính, chiều dài trục phụ, chiều dài đồng bộ trục phụ, hệ số đồng bộ trục phụ, giới hạn hệ số tối đa, đường cong gia tốc, độ phân giải CAM, chọn chế độ cưa quay và lệnh sinh đường cong):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_d35bbecf23e4f86c.png?height=592&rev=1.1)
+
+Đường cong thu được từ chương trình: tải (upload) từ PLC qua phần mềm PLC Editor, kiểm tra bảng cam điện tử, đặt địa chỉ bảng và upload đường cong cam vừa sinh để xem trực quan.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_c2f99535690a2e69.gif?height=483&rev=1.1)
+
+#### B. Ứng dụng cưa bay (Flying Saw)
+
+Hệ thống cưa bay cho phép trục cấp phôi không dừng trong suốt quá trình cắt; do đó trục cam (bàn dao) phải duy trì cùng tốc độ với trục cấp phôi khi cắt, và thời gian đồng bộ tốc độ phải đủ để dao hoàn thành thao tác cắt rồi rút về vị trí an toàn. Trục cam cưa bay dẫn động toàn bộ cụm cơ cấu dao di chuyển theo phôi để giữ đồng bộ tốc độ trong lúc cắt.
+
+**(1) Mô tả chu trình hoạt động của cưa bay**
+
+Giả sử sơ đồ hành trình như hình dưới với các điểm `1`, `2`, `3`, `4` lần lượt là điểm chờ (điểm xuất phát), điểm bắt đầu đồng bộ, điểm kết thúc đồng bộ và điểm chờ (điểm xuất phát). Ban đầu, trục cam dừng tại vị trí `1`, sau đó tăng tốc tiến về vị trí `2` để đạt đồng bộ tốc độ với trục chính, tiếp tục chạy đồng bộ đến vị trí `3`, rồi giảm tốc và chạy ngược chiều quay về vị trí `4` (vị trí `1` và `4` trùng nhau) để lặp lại chu trình.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_883677875ea25ecd.gif?rev=1.1)
+
+Điều khiển cưa bay được ứng dụng trong máy cắt ống, máy chiết rót đồ uống và các thiết bị cần di chuyển đồng bộ theo sản phẩm đang chạy. Chu trình gồm: trục phụ tăng tốc bám theo sản phẩm, vào vùng đồng bộ chạy đều tốc để gia công, rời vùng đồng bộ thì giảm tốc về `0` rồi quay về vị trí xuất phát, trong khi trục cấp phôi (trục chính) luôn chạy ở tốc độ không đổi.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_f748f42472a5e8bc.gif?rev=1.1)
+
+Hành trình cưa bay chia làm hai phần: đoạn chạy bám theo (chiều dương) và đoạn quay về (chiều âm). Quãng đường di chuyển của hai đoạn phải bằng nhau; xét trên đồ thị tốc độ–hành trình thì diện tích phần dương bằng diện tích phần âm.
+
+Khi thiết kế cưa bay, cần lưu ý cấp phôi không dừng khi gia công nên thời gian đồng bộ phải đủ để thiết bị hoàn tất cắt/gia công và rời khỏi phôi an toàn. Nếu vùng đồng bộ chiếm tỷ lệ quá lớn trong chu kỳ, thời gian tăng/giảm tốc sẽ quá ngắn, gây va đập cơ khí và dễ báo lỗi quá dòng servo.
+
+**(2) Bảng tham số cưa bay**
+
+| Tham số | Địa chỉ lệch | Tên gọi | Định dạng | Mô tả |
+| :--- | :--- | :--- | :--- | :--- |
+| Tham số 1 | Địa chỉ `0`–`1` | Chiều dài trục chính | Số nguyên 32-bit | Chiều dài cắt của trục cấp phôi, đơn vị: Xung (`Pulse`). |
+| Tham số 2 | Địa chỉ `2`–`3` | Chiều dài trục phụ | Số nguyên 32-bit | Hành trình trục dao cắt (gồm chiều dài dao), đơn vị: Xung (`Pulse`). Phạm vi `[-2000000000, 2000000000]`. |
+| Tham số 3 | Địa chỉ `4`–`5` | Chiều dài đồng bộ trục phụ | Số nguyên 32-bit | Chiều dài vùng đồng bộ của trục phụ. Phạm vi vùng đồng bộ: 0 &lt; chiều dài vùng đồng bộ &lt; &#124;chiều dài trục phụ / 2&#124;. |
+| Tham số 4 | Địa chỉ `6`–`7` | Hệ số phóng đại đồng bộ trục phụ | Số thực (`Floating`) | **Cách tính 1:** Trong vùng đồng bộ, tốc độ trục chính và trục phụ bằng nhau:<br/>![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_d11c191bffc9429b.jpg?rev=1.1)<br/>- `V1(V2)` = Vận tốc trục chính (trục phụ)<br/>- `F1(F2)` = Tần số xung trục chính (trục phụ) (`Hz`)<br/>- `D1(D2)` = Đường kính trục chính (trục phụ)<br/>- `R1(R2)` = Số xung/vòng của trục chính (trục phụ)<br/>**Cách tính 2:**<br/>Hệ số đồng bộ trục phụ = Số xung trục phụ cần cho `1 mm` / Số xung trục chính cần cho `1 mm` |
+| Tham số 5 | Địa chỉ `8`–`9` | Giới hạn hệ số tối đa trục phụ | Số thực (`Floating`) | Hệ số tối đa = Tốc độ tối đa trục phụ / Tốc độ tối đa trục chính |
+| Tham số 6 | Địa chỉ `10` | Đường cong gia tốc | Số nguyên | `0`: Gia tốc không đổi (tốc độ dạng hình thang `T`)<br/>`1`: Độ giật không đổi (tốc độ dạng chữ `S`) |
+| Tham số 6 | Địa chỉ `11` | Dạng đường cong CAM | Số nguyên | Lựa chọn dạng đường cong (hiện chỉ hỗ trợ 1 dạng mặc định: chạy bám theo là `RightCam`, quay về là `LeftCam`, có thể không cần cài đặt). |
+| Tham số 7 | Địa chỉ `12` | Độ phân giải | Số nguyên | Phạm vi `[62, 511]` |
+| Tham số 7 | Địa chỉ `13` | Dự phòng | Dự phòng | Dự phòng |
+| Tham số 8 | Địa chỉ `14`–`15` | Vị trí bắt đầu vùng đồng bộ | Số nguyên 32-bit | Sau khi sinh đường cong thành công, giá trị vị trí bắt đầu vùng đồng bộ trục chính được tính ra có thể dùng làm giới hạn dưới của vùng đồng bộ. |
+| Tham số 9 | Địa chỉ `16`–`17` | Vị trí kết thúc vùng đồng bộ | Số nguyên 32-bit | Sau khi sinh đường cong thành công, giá trị vị trí kết thúc vùng đồng bộ trục chính được tính ra có thể dùng làm giới hạn trên/dưới của vùng đồng bộ. |
+| Tham số 10 | Địa chỉ `18`–`19` | Dự phòng | Dự phòng | Dự phòng |
+| Tham số 11 | Địa chỉ `20`–`21` | Hệ số cực đại vận hành thực tế trục phụ | Số thực (`Floating`) | Bằng hệ số đồng bộ khi chạy phôi dài, và nằm giữa hệ số đồng bộ với hệ số giới hạn trên khi chạy phôi ngắn. |
+
+**(3) Ví dụ ứng dụng cưa bay**
+
+1. **Thông số điều khiển:**
+   - ① Thông số servo: `1000` xung/vòng.
+   - ② Thông số cơ khí: chiều dài gia công trục cấp phôi `660 mm`, chu vi trục cấp phôi `60π mm`, hành trình gia công trục phụ `40 mm`, bước vitme trục gia công `20 mm/vòng`, tốc độ trục cấp phôi `1000 Hz`.
+2. **Thiết lập đường cong cưa bay bằng đường cong cưa quay:**
+   - **Chiều dài trục chính (chiều dài gia công):** Với `1000` xung/vòng và `60π mm/vòng`, `1` xung ≈ `0.188 mm`. Chiều dài thực tế `660 mm` quy đổi thành `660 / 0.188 = 3501` xung.
+   - **Chiều dài trục phụ (trục gia công):** Với `1000` xung/vòng và `20 mm/vòng` (ví dụ `1` xung = `0.02 mm` hoặc theo cơ cấu thực tế quy đổi `40 mm` → `2000` xung).
+   - **Vị trí vùng đồng bộ:** Giới hạn dưới là vị trí `200` (khi tín hiệu `START0` kích hoạt, trục phụ đi từ `0` đến `200` để bắt kịp tốc độ trục chính); giới hạn trên là vị trí `500` (khi kết thúc gia công và cơ cấu rút dao).
+   - **Tỷ số tốc độ khi quay về:** Lấy tổng hành trình trừ hành trình bám theo để ra quãng đường quay về, từ đó tính hệ số tốc độ quay về = `3`.
+3. **Tự động tạo đường cong cưa bay bằng 2 đoạn cưa quay:**
+   - **① Tạo đường cong vùng dương:**
+     - Tham số 1: Chiều dài cấp phôi `660 mm` = `660 × 1000 / (60π) = 3501` xung; do cưa bay phải quay về gốc sau khi cắt nên xung trục chính mỗi nửa chu kỳ = `3501 / 2 = 1750` xung.
+     - Tham số 2: Hành trình trục phụ `40 mm` = `40 × 1000 / 20 = 2000` xung.
+     - Tham số 3: Chiều dài đồng bộ trục phụ đặt `1/3` hành trình = `2000 / 3 = 667` xung.
+     - Tham số 4:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_68100086fd1c297a.gif?rev=1.1)
+
+     - Tham số 5: Hệ số đồng bộ tối đa = `10` (số thực).
+     - Tham số 6: Word thấp đặt `0` (gia tốc đều); Word cao đặt `0` (`LeftCam`).
+   - **② Tạo đường cong vùng âm:**
+     - Tham số 1: Xung trục chính = `3501 / 2 = 1750` xung.
+     - Tham số 2: Hành trình chạy ngược = `-2000`.
+     - Tham số 3, 4, 5: Giữ nguyên như vùng dương.
+     - Tham số 6: Word thấp đặt `0` (gia tốc đều); Word cao đặt `H8000` (`LeftCam` nối tiếp dữ liệu bảng hiện có).
+4. **Tạo bảng trực tiếp bằng chức năng cưa bay:**
+   - Tham số 1: `660 × 1000 / (60π) = 3501` xung.
+   - Tham số 2: `40 × 1000 / 20 = 2000` xung.
+   - Tham số 3: `2000 / 3 = 667` xung.
+   - Tham số 4:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_bd90dcc010d13207.gif?rev=1.1)
+
+   - Tham số 5: Hệ số đồng bộ tối đa = `10` (số thực).
+   - Tham số 6: Word thấp đặt `1`; Word cao đặt `0` (không hiệu lực).
+
+Dùng lệnh `ECAMTBX` để sinh đường cong:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_67c3ab90b2ffbbd3.png?height=449&rev=1.1)
+
+Đường cong thu được từ chương trình bậc thang:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Electronic%20cam/WebHome/09_html_88ff5c1c9ceb8325.gif?height=455&rev=1.1)

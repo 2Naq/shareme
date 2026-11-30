@@ -1,0 +1,69 @@
+---
+id: "7.06-matrix-input"
+title: "7.06 Lệnh đọc ma trận ngõ vào (Matrix Input)"
+sidebar_position: 6
+sidebar_label: "7.06 Matrix Input"
+brand: "wecon"
+tags: ["wecon", "lx5v", "lx5s", "plc-editor-2", "manual"]
+description: "Tài liệu kỹ thuật chuẩn hãng WECON (LX5V / LX5S): Lệnh đọc tín hiệu ma trận ngõ vào MTR theo phương pháp phân chia thời gian trên PLC Editor 2."
+---
+
+## MTR / Đọc ma trận ngõ vào (Matrix Input)
+
+**MTR**
+
+Lệnh đọc tín hiệu ngõ vào (công tắc/nút nhấn) của ma trận gồm `8 điểm × (N) cột` theo phương pháp quét phân chia thời gian thông qua 8 ngõ vào và `(N)` ngõ ra kiểu transistor.
+
+`-[MTR (S) (D1) (D2) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu (`X`) nhận tín hiệu hàng của ma trận (`X000`, `X010`, `X020`... cho đến số hiệu `X` cuối cùng). Chiếm 8 điểm liên tiếp. | Chữ số bit thấp nhất của `X` chỉ được phép là `0` | Bit | `ANY_BOOL` |
+| `(D1)` | Thiết bị bắt đầu (`Y`) xuất tín hiệu quét cột của ma trận (`Y000`, `Y010`, `Y020`... cho đến số hiệu `Y` cuối cùng). Chiếm 8 điểm liên tiếp. | Chữ số bit thấp nhất của `Y` chỉ được phép là `0` | Bit | `ANY_BOOL` |
+| `(D2)` | Thiết bị bắt đầu (`Y`, `M`, `S`) của địa chỉ đích lưu trạng thái ngõ ra ON (`Y000`, `Y010`, `Y020`..., `M000`, `M010`, `M020`..., `S000`, `S010`, `S020`... cho đến số hiệu `Y`, `M`, `S` cuối cùng). Thiết bị `Y` chiếm liên tiếp `8 × (N)` điểm, các thiết bị khác chiếm liên tiếp `10 × (N)` điểm. | - | Bit | `ANY_BOOL` |
+| `(N)` | Cài đặt số lượng cột của ma trận ngõ vào. | `2` đến `8` | Unsigned BIN 16-bit | `ANY16_U` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | X | Y | M | S | SM | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `MTR` | Tham số 1 | ● | | | | | | | | |
+| `MTR` | Tham số 2 | | ● | | | | | | | |
+| `MTR` | Tham số 3 | | ● | ● | ● | ● | | | | |
+| `MTR` | Tham số 4 | | | | | | ● | ● | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/06%20Matrix%20input/WebHome/image-20220609092657-2.png?rev=1.1)
+
+Lệnh này thông thường được kích hoạt bằng tiếp điểm đặc biệt luôn ON `SM100`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/06%20Matrix%20input/WebHome/07-3%20Basic%20instructions_html_5aa7f63950930c06.png?rev=1.1)
+
+Theo ví dụ minh họa trên sơ đồ:
+
+- `M10` sẽ chuyển sang ON khi `Y30` và `X30` nối thông; `M14` chuyển sang ON khi `Y30` và `X34` nối thông; `M26` chuyển sang ON khi `Y31` và `X36` nối thông.
+- Đối với toán hạng `(D2)`, khuyến nghị chọn phần tử có chữ số hàng đơn vị bằng `0` (ví dụ `M0`, `M10`...). Nếu dùng địa chỉ lẻ như `M4`, hàng đầu tiên sẽ bắt đầu từ `M4` và chiếm liên tiếp đến `M11`, gây bất tiện khi tính toán và theo dõi địa chỉ trên phần mềm.
+
+#### Thiết bị đặc biệt sử dụng (Special Device Used)
+
+| Thiết bị | Nội dung mô tả |
+| :--- | :--- |
+| `SM229` | Cờ `SM229` sẽ chuyển sang ON sau khi hoàn tất một chu kỳ quét ma trận. |
+
+:::note[Lưu ý kỹ thuật]
+- Tại cùng một thời điểm, chương trình chỉ được phép kích hoạt thực thi duy nhất một lệnh `MTR`.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc của `(S)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị. |
+| `4085H` | `(S)` sử dụng thiết bị có chữ số bit thấp nhất khác `0`. |
+| `4086HA` | Địa chỉ ghi của `(D1)` và `(D2)` vượt quá phạm vi vùng nhớ thiết bị. |
+| `4086HA` | `(D2)` sử dụng thiết bị có chữ số bit thấp nhất khác `0`. |
+| `4084H` | Giá trị số cột `(N)` nằm ngoài phạm vi từ `2` đến `8`. |
+| `4089H` | Có nhiều lệnh `MTR` được thực thi đồng thời cùng một lúc. |

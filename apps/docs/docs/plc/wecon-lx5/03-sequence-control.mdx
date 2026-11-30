@@ -1,0 +1,714 @@
+---
+id: "03-sequence-control"
+title: "03 Tập lệnh điều khiển tuần tự (Sequence Control)"
+sidebar_position: 3
+sidebar_label: "03 Sequence Control"
+brand: "wecon"
+tags: ["wecon", "lx5v", "lx5s", "plc-editor-2", "manual"]
+description: "Tài liệu kỹ thuật chi tiết các lệnh điều khiển tuần tự trên PLC WECON LX5V/LX5S: lệnh tiếp điểm (LD, AND, OR, LDP, LDF...), lệnh kết hợp khối mạch (ANB, ORB, MPS, MRD, MPP, INV, MEP, MEF), lệnh ngõ ra (OUT, SET, RST, PLS, PLF) và lệnh END."
+---
+
+## Nhóm lệnh tiếp điểm (Contact Instructions)
+
+### Bắt đầu phép toán logic, nối nối tiếp và nối song song (`LD`, `LDI`, `AND`, `ANI`, `OR`, `ORI`)
+
+**`LD`, `LDI`, `AND`, `ANI`, `OR`, `ORI`**
+
+- **`LD`:** Lệnh tiếp điểm thường mở (NO). **`LDI`:** Lệnh tiếp điểm thường đóng (NC).
+  Trích xuất trạng thái ON/OFF của thiết bị được chỉ định trong `(s)` làm kết quả phép toán logic ban đầu.
+- **`AND`:** Lệnh nối nối tiếp tiếp điểm thường mở (NO). **`ANI`:** Lệnh nối nối tiếp tiếp điểm thường đóng (NC).
+  Trích xuất trạng thái ON/OFF của thiết bị được chỉ định trong `(s)` và thực hiện phép toán logic `AND` với kết quả tính toán tính đến thời điểm hiện tại để làm kết quả phép toán mới.
+- **`OR`:** Lệnh nối song song 1 tiếp điểm thường mở (NO). **`ORI`:** Lệnh nối song song 1 tiếp điểm thường đóng (NC).
+  Trích xuất trạng thái ON/OFF của thiết bị được chỉ định trong `(s)` và thực hiện phép toán logic `OR` với kết quả tính toán tính đến thời điểm hiện tại để làm kết quả phép toán mới.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_4debca1045bae382.png?rev=1.1)
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Thiết bị sử dụng làm tiếp điểm | - | Bit | `ANY_BOOL` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `X` | `Y` | `M` | `S` | `SM` | `T`<br/>(bit) | `C`<br/>(bit) | `LC`<br/>(bit) | `HSC`<br/>(bit) | `D.b` | Hiệu chỉnh độ lệch (`[D]`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `LD` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `LDI` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `AND` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `ANI` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `OR` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `ORI` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- **`LD`, `LDI`**
+  - Lệnh `LD` là lệnh tiếp điểm thường mở (NO) và lệnh `LDI` là lệnh tiếp điểm thường đóng (NC). Trạng thái ON/OFF `(*1)` của thiết bị được chỉ định sẽ được trích xuất làm kết quả phép toán.
+  - `(*1)`: Khi chỉ định bit của thiết bị từ (Word), tiếp điểm sẽ đóng/ngắt (ON/OFF) tương ứng theo giá trị `1`/`0` của bit được chỉ định.
+
+- **`AND`, `ANI`**
+  - Lệnh `AND` là lệnh nối nối tiếp tiếp điểm thường mở (NO) và lệnh `ANI` là lệnh nối nối tiếp tiếp điểm thường đóng (NC). Lệnh trích xuất trạng thái ON/OFF `(*1)` của thiết bị bit được chỉ định và thực hiện phép toán `AND` với kết quả phép toán tính đến thời điểm hiện tại. Giá trị thu được sẽ trở thành kết quả phép toán mới.
+  - `(*1)`: Khi chỉ định bit của thiết bị từ (Word), tiếp điểm sẽ đóng/ngắt (ON/OFF) tương ứng theo giá trị `1`/`0` của bit được chỉ định.
+  - Không giới hạn số lượng tiếp điểm mắc nối tiếp; lệnh này có thể được sử dụng liên tiếp nhiều lần tùy ý.
+  - Phía sau lệnh `OUT`, có thể tiếp tục nối tiếp điểm để xuất ra các cuộn dây `OUT` khác (gọi là xuất nối tầng — cascade output). Miễn là trình tự mạch hợp lệ, cấu trúc này có thể lặp lại bao nhiêu lần tùy ý.
+
+- **`OR`, `ORI`**
+  - Lệnh `OR` là lệnh nối song song cho một tiếp điểm thường mở (NO) và lệnh `ORI` là lệnh nối song song cho một tiếp điểm thường đóng (NC). Lệnh trích xuất trạng thái ON/OFF `(*1)` của thiết bị được chỉ định, thực hiện phép toán `OR` với kết quả tính toán tính đến thời điểm hiện tại và dùng giá trị thu được làm kết quả phép toán mới.
+  - `(*1)`: Khi chỉ định bit của thiết bị từ (Word), tiếp điểm sẽ đóng/ngắt (ON/OFF) tương ứng theo giá trị `1`/`0` của bit được chỉ định.
+  - Các lệnh `OR` và `ORI` bắt đầu rẽ nhánh từ bước chứa lệnh hiện tại và nối song song về bước chứa lệnh `LD` hoặc `LDI` liền trước đó.
+  - Không giới hạn số lượng nhánh nối song song.
+
+:::tip[Điểm chính]
+Khi chỉ định bit trong thiết bị từ (Word), vị trí bit được biểu diễn bằng chữ số thập lục phân (ví dụ: bit `b11` của thanh ghi `D0` sẽ được viết là `"D0.B"`).
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc của `(s)` vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+**(1) Lệnh `LD` (bắt đầu phép toán logic của tiếp điểm thường mở a)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_948abbe4cfba788f.png?rev=1.1)
+
+**(2) Lệnh `LDI` (bắt đầu phép toán logic của tiếp điểm thường đóng b)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_f0c869bb728ed108.png?rev=1.1)
+
+**(3) Lệnh `AND` (mắc nối tiếp tiếp điểm thường mở a)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_7b398a86610c200b.png?rev=1.1)
+
+**(4) Lệnh `ANI` (mắc nối tiếp tiếp điểm thường đóng b)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_da691d599e7b4879.png?rev=1.1)
+
+**(5) Lệnh `OR` (mắc song song tiếp điểm thường mở a)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_3a6ee5ecf3044f3f.png?rev=1.1)
+
+**(6) Lệnh `ORI` (mắc song song tiếp điểm thường đóng b)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_463b9ee471040d5.png?rev=1.1)
+
+**(7) Hiệu chỉnh độ lệch chỉ số (Offset modification)**
+
+Các thiết bị sử dụng trong nhóm lệnh `LD`, `LDI`, `AND`, `ANI`, `OR`, `ORI` đều có thể được hiệu chỉnh chỉ số bằng thanh ghi dữ liệu `D` (ngoại trừ rơ-le trạng thái `S` không hỗ trợ hiệu chỉnh chỉ số).
+
+Các thanh ghi từ `D0` đến `D7999` đều có thể dùng để hiệu chỉnh chỉ số.
+
+Khi thiết bị áp dụng là ngõ vào (`X`) và ngõ ra (`Y`), giá trị thập phân lưu trong thanh ghi chỉ số sẽ được quy đổi sang hệ bát phân rồi cộng vào địa chỉ gốc.
+
+**Ví dụ:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_2223c9497674fa0b.png?rev=1.1)
+
+Khi giá trị của `D0` là `10` (tương ứng `12` trong hệ bát phân), tiếp điểm `X012` sẽ quyết định trạng thái ON (dẫn) / OFF (ngắt) của lệnh `LD`.
+
+**(8) Chỉ định bit trong thanh ghi dữ liệu**
+
+Trong số các vùng nhớ thiết bị sử dụng với nhóm lệnh `LD`, `LDI`, `AND`, `ANI`, `OR` và `ORI`, người dùng có thể chỉ định trực tiếp từng bit riêng lẻ của thanh ghi dữ liệu (`D`).
+
+Để chỉ định bit của thanh ghi dữ liệu, hãy nhập dấu chấm `"."` ngay sau địa chỉ thanh ghi dữ liệu (`D`), tiếp theo là số thứ tự bit (`0` đến `F`). Chức năng chỉ định bit này chỉ hợp lệ đối với thanh ghi dữ liệu 16-bit.
+
+Hãy chỉ định số thứ tự bit theo trình tự `0, 1, 2, ..., 9, A, B, ..., F` bắt đầu từ bit có trọng số thấp nhất (LSB).
+
+**Ví dụ:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_8df6b0ab1c78035b.png?rev=1.1)
+
+Bit thứ 3 (`D0.3`) của thanh ghi `D0` sẽ quyết định trạng thái ON (dẫn) / OFF (ngắt) của tiếp điểm `LD`.
+
+### Bắt đầu phép toán xung, nối nối tiếp xung và nối song song xung (`LDP`, `LDF`, `ANDP`, `ANDF`, `ORP`, `ORF`)
+
+**`LDP`, `LDF`, `ANDP`, `ANDF`, `ORP`, `ORF`**
+
+- **`LDP`:** Lệnh bắt đầu phép toán xung cạnh lên.
+  Chỉ dẫn (ON) duy nhất tại sườn lên (`OFF → ON`) của thiết bị bit được chỉ định trong `(s)`.
+- **`LDF`:** Lệnh bắt đầu phép toán xung cạnh xuống.
+  Chỉ dẫn (ON) duy nhất tại sườn xuống (`ON → OFF`) của thiết bị bit được chỉ định trong `(s)`.
+- **`ANDP`:** Lệnh nối nối tiếp xung cạnh lên; **`ANDF`:** Lệnh nối nối tiếp xung cạnh xuống. Kết quả phép toán trước đó tính đến thời điểm hiện tại được thực hiện phép `AND` với trạng thái xung của thiết bị bit chỉ định trong `(s)` để làm kết quả phép toán.
+- **`ORP`:** Lệnh nối song song xung cạnh lên; **`ORF`:** Lệnh nối song song xung cạnh xuống. Kết quả phép toán tính đến thời điểm hiện tại được thực hiện phép `OR` với trạng thái xung của thiết bị bit chỉ định trong `(s)` để làm kết quả phép toán.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_73c09fbfd2ecd992.png?rev=1.1)
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Thiết bị sử dụng làm tiếp điểm | - | Bit | `ANY_BOOL` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `X` | `Y` | `M` | `S` | `SM` | `T` (bit) | `C` (bit) | `LC` (bit) | `HSC` (bit) | `D.b` | Hiệu chỉnh độ lệch (`[D]`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `LDP` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `LDF` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `ANDP` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `ANDF` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `ORP` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `ORF` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- **`LDP`, `LDF`**
+  - Lệnh `LDP` là lệnh bắt đầu phép toán xung cạnh lên, chỉ bật ON tại thời điểm sườn lên (`OFF → ON`) của thiết bị bit được chỉ định. Khi chỉ định bit của thiết bị từ (Word), tiếp điểm chỉ bật ON khi bit được chỉ định chuyển từ `0 → 1`. Trong trường hợp mạch chỉ có duy nhất tiếp điểm `LDP` kích hoạt lệnh ứng dụng, tác dụng tương đương với việc dùng biến thể lệnh thực thi theo xung cạnh lên `(P)`.
+  - Khi thay thế mạch sử dụng lệnh `LDP` bằng mạch tương đương không dùng lệnh `LDP`, sơ đồ chuyển đổi như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_950644bad27c889.png?rev=1.1)
+
+  - Lệnh `LDF` là lệnh xung cạnh xuống, chỉ bật ON tại thời điểm sườn xuống (`ON → OFF`) của thiết bị bit được chỉ định. Khi chỉ định bit của thiết bị từ (Word), tiếp điểm chỉ bật ON khi bit được chỉ định chuyển từ `1 → 0`.
+
+- **`ANDP`, `ANDF`**
+  - Lệnh `ANDP` là lệnh mắc nối tiếp xung cạnh lên, và lệnh `ANDF` là lệnh mắc nối tiếp xung cạnh xuống. Phép toán `AND` được thực hiện với kết quả phép toán tính đến thời điểm đó để cho ra kết quả mới. Trạng thái ON/OFF của `ANDP` và `ANDF` được quy định trong bảng dưới đây:
+
+| Thiết bị bit được chỉ định | Chỉ định bit của thiết bị từ (Word) | Trạng thái `ANDP` | Trạng thái `ANDF` |
+| :--- | :--- | :---: | :---: |
+| `OFF → ON` | `0 → 1` | ON | OFF |
+| `OFF` | `0` | OFF | OFF |
+| `ON` | `1` | OFF | OFF |
+| `ON → OFF` | `1 → 0` | OFF | ON |
+
+- **`ORP`, `ORF`**
+  - Lệnh `ORP` là lệnh mắc song song xung cạnh lên, và lệnh `ORF` là lệnh mắc song song xung cạnh xuống. Phép toán `OR` được thực hiện với kết quả phép toán tính đến thời điểm đó để cho ra kết quả mới. Trạng thái ON/OFF của `ORP` và `ORF` được quy định trong bảng dưới đây:
+
+| Thiết bị bit được chỉ định | Chỉ định bit của thiết bị từ (Word) | Trạng thái `ORP` | Trạng thái `ORF` |
+| :--- | :--- | :---: | :---: |
+| `OFF → ON` | `0 → 1` | ON | OFF |
+| `OFF` | `0` | OFF | OFF |
+| `ON` | `1` | OFF | OFF |
+| `ON → OFF` | `1 → 0` | OFF | ON |
+
+#### Mã lỗi (Error Code)
+
+Không có mã lỗi vận hành.
+
+#### Ví dụ minh họa
+
+**(1) Các lệnh `LDP`, `ANDP`, `ORP` (bắt đầu phép toán, nối nối tiếp, nối song song khi phát hiện cạnh lên)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_27383c10594a9db2.gif?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_3827d78368188647.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_aaf20335abd9ab2c.png?rev=1.1)
+
+Trong sơ đồ trên, khi `X000` đến `X002` chuyển trạng thái từ OFF sang ON, `M0` hoặc `M1` chỉ duy trì trạng thái ON trong đúng `1` chu kỳ quét (operation cycle).
+
+**(2) Các lệnh `LDF`, `ANDF`, `ORF` (bắt đầu phép toán, nối nối tiếp, nối song song khi phát hiện cạnh xuống)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_25f75cd2184b446c.gif?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_85b81e1e1a420c57.png?rev=1.1)
+
+Trong sơ đồ trên, khi `X000` đến `X002` chuyển trạng thái từ ON sang OFF, `M0` hoặc `M1` chỉ duy trì trạng thái ON trong đúng `1` chu kỳ quét.
+
+**(3) Chỉ định bit của thanh ghi dữ liệu (`D`)**
+
+Trong các thiết bị dùng cho nhóm lệnh `LDP`, `LDF`, `ANDP`, `ANDF`, `ORP`, `ORF`, người dùng có thể chỉ định từng bit riêng lẻ của thanh ghi dữ liệu (`D`).
+
+Để chỉ định bit của thanh ghi dữ liệu, hãy nhập dấu chấm `"."` sau địa chỉ thanh ghi dữ liệu (`D`), tiếp theo là số hiệu bit (`0` đến `F`). Tính năng này chỉ áp dụng hợp lệ cho thanh ghi dữ liệu 16-bit.
+
+Hãy chỉ định số thứ tự bit theo trình tự `0, 1, 2, ..., 9, A, B, ..., F` tính từ bit trọng số thấp (LSB).
+
+**Ví dụ:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_c7028515b1f19432.png?rev=1.1)
+
+Bit thứ 3 (`D0.3`) của thanh ghi `D0` sẽ quyết định trạng thái ON (dẫn) / OFF (ngắt) của tiếp điểm `LDP` khi bit này chuyển từ `0` sang `1` (`OFF → ON`).
+
+## Nhóm lệnh kết hợp khối mạch (Combining Instructions)
+
+### Nối nối tiếp và nối song song các khối mạch chương trình (`ANB`, `ORB`)
+
+**`ANB`, `ORB`**
+
+Thực hiện phép toán `AND` hoặc phép toán `OR` giữa khối mạch A và khối mạch B, sau đó lấy giá trị thu được làm kết quả phép toán chung.
+
+**Sơ đồ mạch chương trình**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_ce628cf66494663d.png?rev=1.1)
+
+#### Chức năng và nguyên lý hoạt động
+
+- **`ANB`**
+  - Thực hiện phép toán `AND` (nối nối tiếp) giữa khối mạch A và khối mạch B và lấy giá trị đó làm kết quả phép toán.
+  - Ký hiệu của lệnh `ANB` không phải là ký hiệu tiếp điểm riêng lẻ mà là ký hiệu đường nối liên kết khối mạch.
+
+- **`ORB`**
+  - Thực hiện phép toán `OR` (nối song song) giữa khối mạch A và khối mạch B và lấy giá trị đó làm kết quả phép toán.
+  - Lệnh `ORB` dùng để nối song song các khối mạch có từ 2 tiếp điểm nối tiếp trở lên. Trường hợp nhánh song song chỉ có duy nhất 1 tiếp điểm thì sử dụng trực tiếp lệnh `OR` hoặc `ORI` mà không cần lệnh `ORB`.
+  - Ký hiệu của lệnh `ORB` không phải là ký hiệu tiếp điểm mà là ký hiệu đường nối liên kết khối mạch.
+
+#### Mã lỗi (Error Code)
+
+Không có mã lỗi vận hành.
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_f67e0512993c8de9.png?rev=1.1)
+
+### Đẩy vào ngăn xếp, đọc và lấy ra kết quả phép toán (`MPS`, `MRD`, `MPP`)
+
+**`MPS`, `MRD`, `MPP`**
+
+- **`MPS`:** Lưu giữ kết quả phép toán logic (ON/OFF) ngay trước lệnh `MPS` vào ngăn xếp bộ nhớ.
+- **`MRD`, `MPP`:** Đọc lại kết quả phép toán đã lưu bởi lệnh `MPS`, và bắt đầu thực hiện nhánh phép toán ở bước tiếp theo dựa trên kết quả đó.
+
+**Sơ đồ mạch chương trình**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_b1f19e624d81311a.png?rev=1.1)
+
+#### Chức năng và nguyên lý hoạt động
+
+- **`MPS`**
+  - Lưu trữ kết quả phép toán (ON/OFF) ngay phía trước lệnh `MPS`.
+  - Có thể sử dụng lồng nhau liên tiếp lệnh `MPS` tối đa `11` lần. Nếu ở giữa có sử dụng lệnh `MPP`, số cấp đang lưu của lệnh `MPS` sẽ giảm đi `1` (`-1`).
+
+- **`MRD`**
+  - Đọc kết quả phép toán đang lưu bởi lệnh `MPS` gần nhất và tiếp tục thực hiện phép toán cho nhánh mạch kế tiếp từ kết quả đó (không xóa giá trị đã lưu).
+
+- **`MPP`**
+  - Đọc kết quả phép toán đã lưu bởi lệnh `MPS` và thực hiện phép toán cho nhánh mạch cuối cùng từ kết quả đó.
+  - Xóa kết quả phép toán tương ứng đã lưu bởi lệnh `MPS` khỏi ngăn xếp.
+  - Số cấp đang sử dụng của lệnh `MPS` giảm đi `1` (`-1`).
+
+#### Mã lỗi (Error Code)
+
+Không có mã lỗi vận hành.
+
+#### Ví dụ minh họa
+
+Các lệnh `MPS`, `MRD`, `MPP` (đẩy vào ngăn xếp, đọc ngăn xếp, lấy khỏi ngăn xếp):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_d284a65ea6c513bb.png?rev=1.1)
+
+- Sau khi sử dụng lệnh `MPS` để lưu kết quả phép toán trung gian tại điểm rẽ nhánh, nhánh đầu tiên điều khiển xuất ngõ ra `Y002`.
+- Sau khi đọc lại nội dung đang lưu bằng lệnh `MRD`, nhánh tiếp theo điều khiển xuất ngõ ra `Y003`. Lệnh `MRD` có thể được lập trình lặp lại nhiều lần cho các nhánh giữa.
+- Ở nhánh ngõ ra cuối cùng, sử dụng lệnh `MPP` thay cho `MRD` để vừa đọc nội dung đã lưu ở trên vừa giải phóng (xóa) dữ liệu khỏi ngăn xếp.
+
+### Đảo ngược kết quả phép toán (`INV`)
+
+**`INV`**
+
+Đảo ngược trạng thái logic của kết quả phép toán tính đến ngay trước lệnh `INV`.
+
+**Sơ đồ mạch chương trình**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_382e3f914f1c04dd.png?rev=1.1)
+
+#### Chức năng và nguyên lý hoạt động
+
+Đảo ngược kết quả phép toán tính đến vị trí đặt lệnh `INV`:
+
+| Kết quả phép toán trước lệnh `INV` | Kết quả phép toán sau khi thực thi lệnh `INV` |
+| :---: | :---: |
+| OFF | ON |
+| ON | OFF |
+
+#### Mã lỗi (Error Code)
+
+Không có mã lỗi vận hành.
+
+:::tip[Điểm chính]
+- Lệnh `INV` xử lý dựa trên kết quả phép toán phía trước nó, vì vậy lệnh phải được đặt ở vị trí nối tiếp tương tự như lệnh `AND`. Không thể đặt lệnh `INV` ở vị trí bắt đầu đường nguồn chung như `LD` hoặc mắc song song như `OR`.
+- Khi sử dụng kết hợp lệnh `INV` và lệnh `ANB` trong mạch bậc thang, hãy chú ý phạm vi khối mạch bị đảo trạng thái như minh họa dưới đây:
+:::
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_4b05e4cf8f442b5d.png?rev=1.1)
+
+#### Ví dụ minh họa
+
+Lệnh `INV` (đảo ngược kết quả phép toán):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_715361cb76e4a13c.png?rev=1.1)
+
+### Tạo xung từ kết quả phép toán (`MEP`, `MEF`)
+
+**`MEP`, `MEF`**
+
+- **`MEP`:** Bật ON (dẫn) khi kết quả phép toán tổng hợp ngay trước lệnh `MEP` chuyển sang cạnh lên (`OFF → ON`), và tắt OFF trong mọi trạng thái còn lại.
+- **`MEF`:** Bật ON (dẫn) khi kết quả phép toán tổng hợp ngay trước lệnh `MEF` chuyển sang cạnh xuống (`ON → OFF`), và tắt OFF trong mọi trạng thái còn lại.
+
+**Sơ đồ mạch chương trình**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_28f44b3762e4a354.png?rev=1.1)
+
+#### Chức năng và nguyên lý hoạt động
+
+- **`MEP`**
+  - Khi kết quả phép toán trước lệnh `MEP` xuất hiện sườn lên (`OFF → ON`), ngõ ra sau `MEP` chuyển sang ON (trạng thái dẫn) trong 1 chu kỳ quét. Khi kết quả trước `MEP` không phải là sườn lên, ngõ ra tắt OFF (trạng thái ngắt).
+  - Việc sử dụng lệnh `MEP` giúp xử lý phát hiện xung dễ dàng hơn rất nhiều khi có nhiều tiếp điểm mắc nối tiếp nhau.
+
+- **`MEF`**
+  - Khi kết quả phép toán trước lệnh `MEF` xuất hiện sườn xuống (`ON → OFF`), ngõ ra sau `MEF` chuyển sang ON (trạng thái dẫn) trong 1 chu kỳ quét. Khi kết quả trước `MEF` không phải là sườn xuống, ngõ ra tắt OFF (trạng thái ngắt).
+  - Việc sử dụng lệnh `MEF` giúp xử lý phát hiện xung dễ dàng hơn khi có nhiều tiếp điểm mắc nối tiếp nhau.
+
+#### Mã lỗi (Error Code)
+
+Không có mã lỗi vận hành.
+
+:::tip[Điểm chính]
+- Đối với hai lệnh `MEP` và `MEF`, nếu các tiếp điểm có hiệu chỉnh chỉ số được tạo xung bên trong chương trình con hoặc vòng lặp `FOR` đến `NEXT`, v.v., lệnh có thể không hoạt động đúng như mong muốn.
+- Lệnh `MEP` và `MEF` thực thi dựa trên kết quả phép toán phía trước, do đó phải được đặt ở vị trí nối tiếp giống như lệnh `AND`. Không thể sử dụng `MEP` và `MEF` tại vị trí của lệnh `LD` hoặc lệnh `OR`.
+:::
+
+#### Ví dụ minh họa
+
+**(1) Lệnh `MEP` (bật ON tại cạnh lên của kết quả phép toán)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_1dbdc74ad3b7875.png?rev=1.1)
+
+**(2) Lệnh `MEF` (bật ON tại cạnh xuống của kết quả phép toán)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_59ffaf2ed3543b09.png?rev=1.1)
+
+## Nhóm lệnh ngõ ra (Output Instructions)
+
+### Lệnh `OUT` (ngoại trừ bộ định thời và bộ đếm)
+
+Xuất kết quả phép toán logic phía trước lệnh `OUT` ra vùng nhớ thiết bị được chỉ định.
+
+**Sơ đồ mạch chương trình**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_635bed7829c89cb.png?rev=1.1)
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(d)` | Địa chỉ thiết bị xuất ON/OFF | - | Bit | `ANY_BOOL` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `X` | `Y` | `M` | `S` | `SM` | `D.b` | `T` | `C` | `LC` | `HSC` | Hiệu chỉnh độ lệch (`[D]`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `OUT` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+- Tham khảo lệnh `OUT T` khi sử dụng với bộ định thời `T`;
+- Tham khảo lệnh `OUT C` / `OUT LC` khi sử dụng với bộ đếm `C`, `LC`, `HSC`;
+- Không thể sử dụng hiệu chỉnh độ lệch (`[D]`) khi toán hạng là thiết bị bước `S`.
+
+#### Chức năng và nguyên lý hoạt động
+
+Xuất kết quả phép toán logic trước lệnh `OUT` tới thiết bị được chỉ định trong `(d)`:
+
+| Điều kiện áp dụng | Kết quả phép toán | Trạng thái cuộn dây / bit được chỉ định |
+| :--- | :---: | :---: |
+| Khi sử dụng thiết bị bit | OFF | OFF |
+| Khi sử dụng thiết bị bit | ON | ON |
+| Khi chỉ định bit của thiết bị từ (Word) | OFF | `0` |
+| Khi chỉ định bit của thiết bị từ (Word) | ON | `1` |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4086H` | Địa chỉ ghi của `(d)` vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+**(1) Khi sử dụng thiết bị bit**
+
+Thiết bị được lập trình bằng lệnh `OUT` sẽ bật/tắt (ON/OFF) đồng bộ theo trạng thái của tiếp điểm điều khiển phía trước, và có thể mắc song song nhiều lệnh `OUT` liên tiếp nhau.
+
+Trong ví dụ chương trình dưới đây, cấu trúc xuất song song được thể hiện qua `OUT M101` nối song song với `OUT M100`.
+
+Tuy nhiên, nếu sử dụng nhiều lệnh `OUT` cho cùng một địa chỉ thiết bị trong chương trình thì sẽ gây ra hiện tượng trùng cuộn dây (double coil), cần đặc biệt lưu ý tránh lỗi này.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_52169275b8a6b44c.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_24c27f07fc29051c.png?rev=1.1)
+
+**(2) Hiệu chỉnh độ lệch chỉ số (Offset modification)**
+
+Tất cả các vùng nhớ thiết bị dùng trong lệnh `OUT` đều có thể được hiệu chỉnh chỉ số bằng thanh ghi dữ liệu `D` (ngoại trừ rơ-le trạng thái `S` không thể hiệu chỉnh chỉ số).
+
+Các thanh ghi từ `D0` đến `D7999` đều có thể dùng để hiệu chỉnh chỉ số.
+
+Khi thiết bị sử dụng là ngõ vào (`X`) và ngõ ra (`Y`), giá trị của thanh ghi chỉ số sẽ được chuyển sang hệ bát phân trước khi cộng vào địa chỉ gốc.
+
+**Ví dụ:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_3c362c2623291a7f.png?rev=1.1)
+
+Khi giá trị của `D0` bằng `10` (tức `12` ở hệ bát phân), nếu `X0` bật ON (dẫn) thì ngõ ra `Y12` sẽ bật ON (dẫn).
+
+**(3) Chỉ định bit trong thanh ghi dữ liệu**
+
+Trong số các thiết bị dùng với lệnh `OUT`, người dùng có thể chỉ định từng bit của thanh ghi dữ liệu (`D`). Để chỉ định bit của thanh ghi dữ liệu, hãy nhập dấu chấm `"."` sau địa chỉ thanh ghi dữ liệu (`D`), tiếp theo là số thứ tự bit (`0` đến `F`). Tính năng này chỉ áp dụng hợp lệ cho thanh ghi dữ liệu 16-bit.
+
+Hãy chỉ định số thứ tự bit theo trình tự `0, 1, 2, ..., 9, A, B, ..., F` tính từ bit trọng số thấp (LSB).
+
+**Ví dụ:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_700bcac03b22d7ee.png?rev=1.1)
+
+Trong ví dụ trên, trạng thái của `X1` quyết định trực tiếp trạng thái ON (`1`) / OFF (`0`) của bit thứ 3 (`D0.3`) trong thanh ghi `D0`.
+
+### Lệnh `SET` (Chốt bật thiết bị)
+
+Khi điều kiện thực thi lệnh chuyển sang ON, vùng nhớ thiết bị được chỉ định trong `(d)` sẽ chuyển sang trạng thái sau:
+
+- **Thiết bị bit:** Bật ON cuộn dây và tiếp điểm.
+- **Chỉ định bit của thiết bị từ (Word):** Đặt vị trí bit được chỉ định lên `1`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_15b6f5f733a8361d.png?rev=1.1)
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(d)` | Địa chỉ thiết bị bit cần chốt bật (ON) / vị trí bit trong thiết bị từ | - | Bit | `ANY_BOOL` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `X` | `Y` | `M` | `S` | `SM` | `D.b` | Hiệu chỉnh độ lệch (`[D]`) `(*1)` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `SET` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● |
+
+- `(*1)`: Không thể sử dụng hiệu chỉnh độ lệch khi toán hạng là thiết bị `S`.
+
+#### Chức năng và nguyên lý hoạt động
+
+Khi điều kiện thực thi lệnh bật ON, thiết bị chỉ định trong `(d)` sẽ chuyển sang trạng thái sau:
+
+| Loại thiết bị | Trạng thái thiết bị |
+| :--- | :--- |
+| Thiết bị bit | Bật ON cuộn dây và tiếp điểm |
+| Chỉ định bit của thiết bị từ (Word) | Đặt vị trí bit được chỉ định lên `1` |
+
+Thiết bị đã được bật ON bởi lệnh `SET` sẽ tiếp tục duy trì trạng thái ON ngay cả khi điều kiện thực thi phía trước ngắt về OFF. Thiết bị được bật ON bằng lệnh `SET` có thể được tắt về OFF thông qua lệnh `RST`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_594cb1456a9831b1.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Đối với rơ-le ngõ ra vật lý (`Y`), nếu cả lệnh `SET` và lệnh `RST` tác động lên cùng một địa chỉ được thực thi đồng thời trong cùng một chu kỳ quét, kết quả của lệnh nào nằm gần lệnh `END` (cuối chương trình) hơn sẽ được ưu tiên xuất ra cổng ngõ ra.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4086H` | Trong trường hợp `(d)` sử dụng hiệu chỉnh độ lệch, địa chỉ sau khi dịch vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+**(1) Khi sử dụng thiết bị bit**
+
+Có thể sử dụng nhiều lệnh `SET` nối song song liên tiếp hoặc phối hợp với lệnh `RST` cho cùng một địa chỉ ở các nhánh điều kiện khác nhau. Trong ví dụ chương trình dưới đây, mạch thực hiện `SET Y000` theo điều kiện bật và `RST Y000` theo điều kiện xóa:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_4d89f9ebac17bedb.png?rev=1.1)
+
+**(2) Hiệu chỉnh độ lệch chỉ số (Offset modification)**
+
+Tất cả các thiết bị sử dụng trong lệnh `SET` đều có thể được hiệu chỉnh chỉ số bằng thanh ghi dữ liệu `D` (ngoại trừ thanh ghi trạng thái `S` không thể hiệu chỉnh chỉ số).
+
+Các thanh ghi từ `D0` đến `D7999` đều có thể dùng trong hiệu chỉnh chỉ số.
+
+Khi thiết bị sử dụng là ngõ vào (`X`) và ngõ ra (`Y`), giá trị của thanh ghi chỉ số được chuyển đổi sang hệ bát phân rồi cộng vào địa chỉ gốc.
+
+**Ví dụ:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_a75aaa4df9f02b33.png?rev=1.1)
+
+Khi giá trị của `D0` là `10` (`12` bát phân): khi `X0` bật ON (dẫn), ngõ ra `Y12` được chốt lên ON; khi `X0` tắt về OFF (ngắt), trạng thái của `Y12` vẫn giữ nguyên ON không đổi.
+
+**(3) Chỉ định bit trong thanh ghi dữ liệu**
+
+Trong số các thiết bị dùng với lệnh `SET`, có thể chỉ định từng bit riêng lẻ của thanh ghi dữ liệu (`D`).
+
+Để chỉ định bit của thanh ghi dữ liệu, hãy nhập dấu chấm `"."` sau địa chỉ thanh ghi dữ liệu (`D`), tiếp theo là số thứ tự bit (`0` đến `F`). Tính năng này chỉ áp dụng hợp lệ cho thanh ghi dữ liệu 16-bit.
+
+Hãy chỉ định số thứ tự bit theo trình tự `0, 1, 2, ..., 9, A, B, ..., F` tính từ bit trọng số thấp (LSB).
+
+**Ví dụ:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_4fa02000dd7cc7c8.png?rev=1.1)
+
+Trong ví dụ trên, khi trạng thái của `X1` bật ON (dẫn), bit thứ 3 (`D0.3`) trong `D0` được chốt lên `1` (ON); khi `X1` tắt về OFF (ngắt), trạng thái bit thứ 3 trong `D0` vẫn được giữ nguyên.
+
+### Lệnh `RST` (Đặt lại / Xóa thiết bị)
+
+Khi ngõ vào điều khiển lệnh `RST` chuyển sang ON, vùng nhớ thiết bị được chỉ định trong `(d)` sẽ chuyển về trạng thái sau:
+
+- **Thiết bị bit:** Tắt (OFF) cuộn dây và tiếp điểm.
+- **Bộ định thời và bộ đếm:** Đặt giá trị đếm hiện tại về `0`, đồng thời đặt cuộn dây và tiếp điểm về trạng thái OFF.
+- **Chỉ định bit của thiết bị từ (Word):** Đặt vị trí bit được chỉ định về `0`.
+- **Thiết bị từ (Word), thiết bị truy cập mô-đun, thanh ghi chỉ số:** Xóa nội dung lưu trữ về `0`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_15b6f5f733a8361d.png?rev=1.1)
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(d)` | Địa chỉ thiết bị bit / vị trí bit của thiết bị từ hoặc địa chỉ thiết bị từ cần đặt lại | - | Bit / Word / Double Word | `ANY_ELEMENTARY` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `X` | `Y` | `M` | `S` | `SM` | `T` (bit) | `C` (bit) | `LC` (bit) | `HSC` (bit) | `D.b` | `T` | `C` | `D` | `R` | `SD` | `LC` | `HSC` | Hiệu chỉnh độ lệch (`[D]`) `(*1)` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `RST` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+- `(*1)`: Không thể sử dụng hiệu chỉnh độ lệch khi toán hạng là thiết bị `S`.
+
+#### Chức năng và nguyên lý hoạt động
+
+Khi điều kiện thực thi lệnh bật ON, thiết bị được chỉ định sẽ chuyển về trạng thái sau:
+
+| Loại thiết bị | Trạng thái thiết bị |
+| :--- | :--- |
+| Thiết bị bit | Tắt (OFF) cuộn dây và tiếp điểm |
+| Bộ định thời, bộ đếm | Đặt giá trị hiện tại về `0`, tắt (OFF) cuộn dây và tiếp điểm |
+| Chỉ định bit của thiết bị từ (Word) | Đặt vị trí bit được chỉ định về `0` |
+| Thiết bị từ (Word) | Xóa nội dung thanh ghi về `0` |
+
+Khi điều kiện thực thi lệnh ở trạng thái OFF, trạng thái của thiết bị không thay đổi.
+
+Chức năng khi chỉ định thiết bị từ (Word) bằng lệnh `RST` tương đương với mạch chương trình truyền hằng số `0` dưới đây:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_bc583793d90dd044.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Đối với bộ định thời và bộ đếm, nếu lệnh `RST` đã được thực thi trong chương trình chính, chương trình con hoặc chương trình ngắt mà sau đó đoạn chứa lệnh `RST` bị nhảy qua (bởi lệnh `CJ`, v.v.), trạng thái đang đặt lại của bộ định thời và bộ đếm có thể vẫn giữ nguyên và khiến bộ định thời/bộ đếm không đếm tiếp.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4086H` | Địa chỉ ghi của `(d)` vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+**(1) Sử dụng với thiết bị bit, từ, bộ định thời và bộ đếm**
+
+Khi `X0` bật ON (dẫn): `Y0` bị tắt về OFF, thanh ghi `R10` được xóa về `0`, thanh ghi giá trị hiện tại của `T10` về `0` và tiếp điểm bit của `T10` tắt về OFF, đồng thời thanh ghi giá trị đếm của `C100` về `0` và tiếp điểm của `C100` tắt về OFF.
+
+Khi `X0` tắt về OFF (ngắt), tất cả các trạng thái giữ nguyên không thay đổi.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_ca5aed9247ba3857.png?rev=1.1)
+
+**(2) Hiệu chỉnh độ lệch chỉ số (Offset modification)**
+
+Tất cả các thiết bị dùng trong lệnh `RST` đều có thể hiệu chỉnh chỉ số bằng thanh ghi dữ liệu `D` (ngoại trừ thanh ghi trạng thái `S` không thể hiệu chỉnh chỉ số).
+
+Các thanh ghi từ `D0` đến `D7999` đều có thể dùng trong hiệu chỉnh chỉ số.
+
+Khi thiết bị sử dụng là ngõ vào (`X`) và ngõ ra (`Y`), giá trị của thanh ghi chỉ số được chuyển đổi sang hệ bát phân rồi cộng vào địa chỉ gốc.
+
+**Ví dụ:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_b666b84943b87279.png?rev=1.1)
+
+Khi giá trị của `D0` là `10` (`12` bát phân): khi `X0` bật ON (dẫn), ngõ ra `Y12` bị đặt lại về OFF; khi `X0` tắt về OFF (ngắt), trạng thái của `Y12` giữ nguyên không đổi.
+
+**(3) Chỉ định bit trong thanh ghi dữ liệu**
+
+Trong số các thiết bị dùng với lệnh `RST`, có thể chỉ định từng bit riêng lẻ của thanh ghi dữ liệu (`D`).
+
+Để chỉ định bit của thanh ghi dữ liệu, hãy nhập dấu chấm `"."` sau địa chỉ thanh ghi dữ liệu (`D`), tiếp theo là số thứ tự bit (`0` đến `F`). Tính năng này chỉ áp dụng hợp lệ cho thanh ghi dữ liệu 16-bit.
+
+Hãy chỉ định số thứ tự bit theo trình tự `0, 1, 2, ..., 9, A, B, ..., F` tính từ bit trọng số thấp (LSB).
+
+**Ví dụ:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_b666b84943b87279.png?rev=1.1)
+
+Trong ví dụ bên trái, khi trạng thái của `X1` bật ON (dẫn), bit thứ 3 (`D0.3`) trong `D0` được xóa về `0` (OFF); khi `X1` tắt về OFF (ngắt), trạng thái của bit thứ 3 trong `D0` giữ nguyên không đổi.
+
+### Lệnh `PLF` / Xuất xung vi phân cạnh xuống (Falling Edge Output)
+
+Khi điều kiện đầu vào của lệnh `PLF` chuyển từ `ON → OFF` (cạnh xuống), thiết bị chỉ định trong `(d)` sẽ bật ON trong đúng `1` chu kỳ quét; ở tất cả các trạng thái khác ngoài `ON → OFF`, thiết bị ở trạng thái OFF.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_15b6f5f733a8361d.png?rev=1.1)
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(d)` | Thiết bị nhận xung ngõ ra | - | Bit | `ANY_BOOL` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `X` | `Y` | `M` | `S` | `SM` | `D.b` | Hiệu chỉnh độ lệch (`[D]`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `PLF` | Tham số 1 | ● | ● | ● | ● | ● | ● |  |
+
+#### Chức năng và nguyên lý hoạt động
+
+Khi điều kiện thực thi lệnh chuyển từ `ON → OFF`, thiết bị được chỉ định sẽ bật ON; trong mọi trạng thái khác ngoài thời điểm `ON → OFF`, thiết bị được tắt về OFF. Khi có một lệnh `PLF` tác động lên thiết bị `(d)` trong chu kỳ quét, thiết bị đó sẽ duy trì trạng thái ON trong đúng `1` chu kỳ quét.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_87ff2fa9f7df8f73.gif?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Nếu lệnh `PLF` bị nhảy qua bởi lệnh `CJ`, hoặc nằm trong chương trình con đang không được gọi thực thi bởi lệnh `CALL(P)`, thiết bị chỉ định trong `(d)` có thể giữ trạng thái ON kéo dài hơn 1 chu kỳ quét. Hãy đặc biệt lưu ý khi lập trình.
+:::
+
+#### Mã lỗi (Error Code)
+
+Không có mã lỗi vận hành.
+
+#### Ví dụ minh họa
+
+Lệnh `PLF` (xuất xung vi phân theo cạnh xuống):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_fe65278b9e011373.png?rev=1.1)
+
+Trong sơ đồ trên, khi `X000` chuyển trạng thái từ ON sang OFF, `M1` chỉ bật ON trong duy nhất `1` chu kỳ quét.
+
+### Lệnh `PLS` / Xuất xung vi phân cạnh lên (Rising Edge Output)
+
+Khi điều kiện đầu vào của lệnh `PLS` chuyển từ `OFF → ON` (cạnh lên), thiết bị chỉ định trong `(d)` sẽ bật ON trong đúng `1` chu kỳ quét; ở tất cả các trạng thái khác ngoài `OFF → ON`, thiết bị ở trạng thái OFF.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_15b6f5f733a8361d.png?rev=1.1)
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(d)` | Thiết bị nhận xung ngõ ra | - | Bit | `ANY_BOOL` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `X` | `Y` | `M` | `S` | `SM` | `D.b` | Hiệu chỉnh độ lệch (`[D]`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `PLS` | Tham số 1 | ● | ● | ● | ● | ● | ● |  |
+
+#### Chức năng và nguyên lý hoạt động
+
+Khi điều kiện thực thi lệnh `PLS` chuyển từ `OFF → ON`, thiết bị được chỉ định sẽ bật ON trong `1` chu kỳ quét; trong mọi trạng thái khác ngoài thời điểm `OFF → ON`, thiết bị tắt về OFF. Khi có một lệnh `PLS` tác động lên thiết bị `(d)` trong chu kỳ quét, thiết bị đó sẽ bật ON trong đúng `1` chu kỳ quét.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_698ff9483510a9b2.gif?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Nếu lệnh `PLS` bị nhảy qua bởi lệnh `CJ`, hoặc nằm trong chương trình con đang không được gọi thực thi bởi lệnh `CALL(P)`, thiết bị chỉ định trong `(d)` có thể giữ trạng thái ON kéo dài hơn 1 chu kỳ quét. Hãy đặc biệt lưu ý khi lập trình.
+:::
+
+#### Mã lỗi (Error Code)
+
+Không có mã lỗi vận hành.
+
+#### Ví dụ minh họa
+
+Lệnh `PLS` (xuất xung vi phân theo cạnh lên):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_318a6f6b9e832934.png?rev=1.1)
+
+Trong sơ đồ trên, khi `X000` chuyển trạng thái từ OFF sang ON, `M0` chỉ bật ON trong duy nhất `1` chu kỳ quét.
+
+## Lệnh `END` / Kết thúc chương trình điều khiển tuần tự
+
+Biểu thị điểm kết thúc cuối cùng của chương trình điều khiển tuần tự.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_41b16690adeea9a.png?rev=1.1)
+
+#### Chức năng và nguyên lý hoạt động
+
+Đánh dấu kết thúc một khối chương trình bao gồm chương trình chính (main program), chương trình con (subprogram), chương trình ngắt (interrupt program) và sự kiện (event). Khi lệnh `END` được thực thi, mô-đun CPU sẽ kết thúc khối chương trình đang chạy hiện tại và chuyển sang giai đoạn làm mới I/O để bắt đầu chu kỳ quét kế tiếp (hoặc quay về nơi gọi đối với chương trình con/ngắt).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/03%20Sequence%20control/WebHome/%E6%96%B0%E5%BB%BA%20DOCX%20%E6%96%87%E6%A1%A3_html_e8d2199557a88263.gif?rev=1.1)

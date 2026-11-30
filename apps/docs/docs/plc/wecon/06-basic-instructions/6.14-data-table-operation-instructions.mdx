@@ -136,12 +136,10 @@ Dữ liệu điều khiển vào trước ra sau (LIFO)
 
 ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/07%20Basic%20instructions/6.14/WebHome/1761018592821-392.png?width=932&height=454&rev=1.1)
 
-:::tip
-Nếu lệnh POP(P) được lập trình ở chế độ thực thi liên tục, lệnh sẽ rút dữ liệu ở mọi chu kỳ quét và có thể gây sai lệch. Thông thường, lệnh POP(P) nên được sử dụng ở chế độ thực thi xung (POPP) hoặc kích hoạt bằng tiếp điểm sườn xung.
-
-✎ When the current value of pointer (s) is 0, the zero flag SM153 turns on, and the POP(P) instruction becomes no processing.
-
-✎ When the current value of pointer (s) is 1, write 0 to (s), and the zero flag SM153 turns on.
+:::note[Lưu ý khi sử dụng lệnh POP(P)]
+- Nếu lệnh `POP(P)` được lập trình ở chế độ thực thi liên tục, lệnh sẽ rút dữ liệu ở mọi chu kỳ quét và dễ gây sai lệch dữ liệu bảng. Khuyến nghị sử dụng chế độ thực thi xung (`POPP`) hoặc kích hoạt bằng tiếp điểm sườn xung.
+- Khi giá trị hiện tại của con trỏ `(s)` bằng `0`, cờ báo không `SM153` sẽ bật ON và lệnh `POP(P)` không thực hiện xử lý nào.
+- Khi giá trị hiện tại của con trỏ `(s)` bằng `1`, sau khi đọc phần tử cuối cùng, hệ thống ghi `0` vào `(s)` và bật cờ báo không `SM153` lên ON.
 :::
 
 #### Mã lỗi (Error Code)
@@ -287,10 +285,9 @@ Chèn dữ liệu BIN 16-bit được chỉ định tại (s) vào vị trí th�
 
 - Khi (n)=2, dữ liệu sẽ được chèn vào (d)+2.
 
-:::tip
-✎ Phạm vi thiết bị sử dụng trong bảng dữ liệu do người dùng tự quản lý.
-
-✎ Phạm vi của bảng dữ liệu là phần từ thiết bị (d)+1 trở đi sau số lượng dữ liệu lưu tại (d).
+:::note[Lưu ý quản lý vùng nhớ bảng dữ liệu]
+- Phạm vi vùng nhớ thiết bị cấp phát cho bảng dữ liệu do người lập trình chủ động quản lý để tránh chồng lấn.
+- Vùng lưu trữ phần tử thực tế của bảng dữ liệu bắt đầu từ `(d)+1` trở đi (ngay sau thanh ghi `(d)` dùng để lưu tổng số lượng phần tử hiện có).
 :::
 
 #### Mã lỗi (Error Code)

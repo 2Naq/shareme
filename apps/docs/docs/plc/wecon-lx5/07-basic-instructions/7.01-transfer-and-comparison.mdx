@@ -1,0 +1,782 @@
+---
+id: "7.01-transfer-and-comparison"
+title: "7.01 Lệnh truyền và so sánh dữ liệu (Transfer and Comparison)"
+sidebar_position: 1
+sidebar_label: "7.01 Transfer & Comparison"
+brand: "wecon"
+tags: ["wecon", "lx5v", "lx5s", "plc-editor-2", "manual"]
+description: "Tài liệu kỹ thuật chuẩn hãng WECON (LX5V / LX5S): Nhóm lệnh truyền dữ liệu (MOV, DMOV, BMOV, FMOV, DFMOV, SMOV), truyền đảo bit (CML, DCML), hoán đổi dữ liệu (XCH, DXCH) và xuất kết quả so sánh (CMP, DCMP, ZCP, DZCP)."
+---
+
+Chương này trình bày chi tiết nhóm lệnh **truyền dữ liệu, đảo bit, hoán đổi thanh ghi và xuất kết quả so sánh** trên dòng PLC **WECON LX5V / LX5S**. Tất cả các lệnh đều hỗ trợ dạng thực thi liên tục theo chu kỳ quét và dạng thực thi theo sườn xung lên (hậu tố `P`).
+
+---
+
+## MOV — Truyền dữ liệu 16-bit
+
+**Ký hiệu lệnh:** `MOV` / `MOVP`
+
+Truyền dữ liệu nhị phân (BIN) 16-bit từ vùng nhớ thiết bị nguồn chỉ định tại `(S)` sang vùng nhớ thiết bị đích chỉ định tại `(D)`.
+
+```text
+-[MOV (S) (D)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Dữ liệu nguồn cần truyền hoặc địa chỉ thiết bị lưu trữ dữ liệu nguồn | `-32768` đến `32767` | Signed BIN16 | `ANY16_S` |
+| `(D)` | Địa chỉ thiết bị đích nhận dữ liệu truyền | - | Signed BIN16 | `ANY16_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `KnX` | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | `K` | `H` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `MOV` | Tham số 1 `(S)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `MOV` | Tham số 2 `(D)` | | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Truyền nguyên vẹn dữ liệu nhị phân (BIN) 16-bit được chỉ định tại `(S)` sang vùng nhớ thiết bị đích chỉ định tại `(D)`.
+
+![Sơ đồ nguyên lý lệnh MOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_608d557cd7a9b085.png?height=178&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ kết quả truy xuất của `(S)` trong lệnh đọc vượt quá phạm vi vùng nhớ thiết bị cho phép |
+| `4086H` | Địa chỉ kết quả truy xuất của `(D)` trong lệnh ghi vượt quá phạm vi vùng nhớ thiết bị cho phép |
+
+#### Ví dụ minh họa
+
+![Ví dụ minh họa lệnh MOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_49a2ba67b393cca0.png?rev=1.1)
+
+- Khi `M0` được bật ON (SET), giá trị của thanh ghi `D0` được truyền sang thanh ghi `D2`: `(D0) → (D2)`.
+
+---
+
+## DMOV — Truyền dữ liệu 32-bit
+
+**Ký hiệu lệnh:** `DMOV` / `DMOVP`
+
+Truyền dữ liệu nhị phân (BIN) 32-bit từ vùng nhớ thiết bị nguồn chỉ định tại `(S)` sang vùng nhớ thiết bị đích chỉ định tại `(D)`.
+
+```text
+-[DMOV (S) (D)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Dữ liệu nguồn cần truyền hoặc địa chỉ thiết bị bắt đầu lưu trữ dữ liệu nguồn | `-2147483648` đến `2147483647` | Signed BIN32 | `ANY32_S` |
+| `(D)` | Địa chỉ thiết bị bắt đầu của đích nhận dữ liệu truyền | - | Signed BIN32 | `ANY32_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `KnX` | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | `LC` | `HSC` | `K` | `H` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `DMOV` | Tham số 1 `(S)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● | ● | ● |
+| `DMOV` | Tham số 2 `(D)` | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Truyền dữ liệu nhị phân (BIN) 32-bit gồm cặp thanh ghi `((S)+1, (S))` sang cặp thanh ghi đích `((D)+1, (D))`.
+
+![Sơ đồ nguyên lý lệnh DMOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_a7a87e4ee0331a3.png?height=248&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ kết quả truy xuất của `(S)` trong lệnh đọc vượt quá phạm vi vùng nhớ thiết bị cho phép |
+| `4086H` | Địa chỉ kết quả truy xuất của `(D)` trong lệnh ghi vượt quá phạm vi vùng nhớ thiết bị cho phép |
+
+#### Ví dụ minh họa
+
+![Ví dụ minh họa lệnh DMOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_cbab7254f3dd95a9.png?rev=1.1)
+
+- Khi `M0` được bật ON (SET), giá trị 32-bit của cặp `(D1, D0)` được truyền sang cặp `(D3, D2)`: `(D1, D0) → (D3, D2)`.
+
+---
+
+## BMOV — Truyền dữ liệu hàng loạt theo khối (Batch Transmission)
+
+**Ký hiệu lệnh:** `BMOV` / `BMOVP`
+
+Khối dữ liệu nhị phân (BIN) 16-bit gồm `(N)` phần tử liên tiếp bắt đầu từ vùng nhớ thiết bị chỉ định tại `(S)` được truyền tuần tự sang vùng nhớ thiết bị bắt đầu tại `(D)`.
+
+```text
+-[BMOV (S) (D) (N)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu lưu trữ khối dữ liệu nguồn cần truyền | - | Signed BIN16 | `ANY16_S` |
+| `(D)` | Thiết bị bắt đầu của vùng đích nhận khối dữ liệu | - | Signed BIN16 | `ANY16_S` |
+| `(N)` | Số lượng phần tử (thanh ghi 16-bit) cần truyền | `1 ≤ N ≤ 512` | Signed BIN16 | `ANY16_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `KnX` | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | `K` | `H` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `BMOV` | Tham số 1 `(S)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| `BMOV` | Tham số 2 `(D)` | | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| `BMOV` | Tham số 3 `(N)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Truyền hàng loạt khối dữ liệu nhị phân (BIN) 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định tại `(S)` sang khối thiết bị bắt đầu tại `(D)`.
+
+![Sơ đồ nguyên lý lệnh BMOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_be0796979ffd3c06.png?height=268&rev=1.1)
+
+- Khi số hiệu thiết bị tính theo `(N)` vượt quá giới hạn vùng nhớ, PLC chỉ thực hiện truyền các phần tử nằm trong phạm vi hợp lệ cho phép.
+- Bằng cách điều khiển cờ đảo chiều truyền dữ liệu `SM224` của lệnh `BMOV`, khối dữ liệu nhị phân (BIN) 16-bit gồm `(N)` điểm bắt đầu từ thiết bị `(D)` có thể được truyền ngược hàng loạt sang vùng nhớ bắt đầu tại `(S)`.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị tham số `(N)` nhập vào trong lệnh ứng dụng vượt quá phạm vi quy định |
+| `4085H` | Địa chỉ kết quả truy xuất của `(S)` và `(N)` trong lệnh đọc vượt quá phạm vi vùng nhớ thiết bị |
+| `4086H` | Địa chỉ kết quả truy xuất của `(D)` trong lệnh ghi vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ minh họa lệnh BMOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_508e98856ee24b54.png?rev=1.1)
+
+- Khi `M0` được bật ON (SET) và kích hoạt `M1`: dữ liệu truyền thuận `(D5) → (D10)`, `(D6) → (D11)`, `(D7) → (D12)`.
+- Khi `M0` tắt OFF (RESET, cờ đảo chiều tác động theo chương trình) và kích hoạt `M1`: dữ liệu truyền ngược `(D10) → (D5)`, `(D11) → (D6)`, `(D12) → (D7)`.
+
+---
+
+## FMOV — Truyền điền đầy nhiều điểm 16-bit (16-bit Multicast)
+
+**Ký hiệu lệnh:** `FMOV` / `FMOVP`
+
+Truyền cùng một giá trị dữ liệu nhị phân (BIN) 16-bit từ thiết bị chỉ định tại `(S)` tới `(N)` phần tử liên tiếp bắt đầu từ thiết bị đích `(D)` (sao chép điền đầy cùng một giá trị vào nhiều địa chỉ liên tiếp).
+
+```text
+-[FMOV (S) (D) (N)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Hằng số dữ liệu truyền hoặc thiết bị lưu trữ dữ liệu nguồn cần truyền | `-32768` đến `32767` | Signed BIN16 | `ANY16_S` |
+| `(D)` | Thiết bị bắt đầu của vùng đích nhận dữ liệu | - | Signed BIN16 | `ANY16_S` |
+| `(N)` | Số lượng phần tử đích được ghi lặp lại | `1 ≤ N ≤ 512` (`K1` đến `K512`) | Signed BIN16 | `ANY16_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `KnX` | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | `K` | `H` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `FMOV` | Tham số 1 `(S)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `FMOV` | Tham số 2 `(D)` | | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| `FMOV` | Tham số 3 `(N)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Cùng một giá trị dữ liệu nhị phân (BIN) 16-bit của `(S)` được ghi đồng loạt vào `(N)` thanh ghi liên tiếp tính từ thiết bị bắt đầu `(D)`.
+
+![Sơ đồ nguyên lý lệnh FMOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_9ef78d87c9eeaa63.png?height=305&rev=1.1)
+
+- Khi số lượng điểm chỉ định trong `(N)` vượt quá giới hạn địa chỉ vùng nhớ thiết bị, việc truyền dữ liệu sẽ chỉ được thực hiện trong phạm vi địa chỉ hợp lệ.
+- Khi chỉ định hằng số thập phân (`K`) cho nguồn truyền `(S)`, PLC sẽ tự động chuyển đổi sang dạng nhị phân (BIN) trước khi ghi.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Dữ liệu đầu vào của `(S)` và `(N)` trong lệnh ứng dụng vượt quá phạm vi quy định |
+| `4085H` | Địa chỉ kết quả truy xuất của `(S)` và `(N)` trong lệnh đọc vượt quá phạm vi vùng nhớ thiết bị |
+| `4086H` | Địa chỉ kết quả truy xuất của `(D)` trong lệnh ghi vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+![Chương trình ví dụ lệnh FMOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_ff5ab9afced99509.png?rev=1.1)
+
+- Khi `M0` được bật ON (SET), toàn bộ giá trị từ thanh ghi `D0` đến `D4` được xóa đồng loạt về `0`.
+
+![Minh họa điền đầy vùng nhớ lệnh FMOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_95f9fe70e9adcf29.png?height=312&rev=1.1)
+
+---
+
+## DFMOV — Truyền điền đầy nhiều điểm 32-bit (32-bit Multicast)
+
+**Ký hiệu lệnh:** `DFMOV` / `DFMOVP`
+
+Truyền cùng một giá trị dữ liệu nhị phân (BIN) 32-bit từ thiết bị chỉ định tại `(S)` tới `(N)` phần tử 32-bit liên tiếp bắt đầu từ thiết bị đích `(D)` (sao chép cùng một giá trị 32-bit vào nhiều cặp địa chỉ liên tiếp).
+
+```text
+-[DFMOV (S) (D) (N)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Hằng số dữ liệu cần truyền hoặc thiết bị bắt đầu lưu trữ dữ liệu nguồn 32-bit | `-2147483648` đến `2147483647` | Signed BIN32 | `ANY32_S` |
+| `(D)` | Thiết bị bắt đầu của vùng đích nhận dữ liệu | - | Signed BIN32 | `ANY32_S` |
+| `(N)` | Số lượng phần tử 32-bit cần ghi lặp lại | `1 ≤ N ≤ 512` | Signed BIN32 | `ANY32_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `KnX` | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | `LC` | `HSC` | `K` | `H` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `DFMOV` | Tham số 1 `(S)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DFMOV` | Tham số 2 `(D)` | | ● | ● | ● | ● | ● | ● | ● | ● | | | | | ● | ● |
+| `DFMOV` | Tham số 3 `(N)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Cùng một giá trị dữ liệu nhị phân (BIN) 32-bit của `(S)` được truyền đồng loạt tới `(N)` cặp thanh ghi 32-bit liên tiếp bắt đầu từ thiết bị đích `(D)`.
+
+![Sơ đồ nguyên lý lệnh DFMOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_f3f9cd2e9dfe1cfe.png?height=213&rev=1.1)
+
+- Khi số lượng điểm chỉ định trong `(N)` vượt quá giới hạn vùng nhớ thiết bị, thao tác ghi chỉ được thực hiện trong phạm vi địa chỉ hợp lệ.
+- Khi chỉ định hằng số thập phân (`K`) cho nguồn truyền `(S)`, PLC sẽ tự động chuyển đổi sang dạng nhị phân (BIN) 32-bit.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Dữ liệu đầu vào của `(S)` và `(N)` trong lệnh ứng dụng vượt quá phạm vi quy định |
+| `4085H` | Địa chỉ kết quả truy xuất của `(S)` và `(N)` trong lệnh đọc vượt quá phạm vi vùng nhớ thiết bị |
+| `4086H` | Địa chỉ kết quả truy xuất của `(D)` trong lệnh ghi vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ minh họa lệnh DFMOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_a390e21753dc736e.png?rev=1.1)
+
+- Khi `M0` được bật ON (SET), giá trị của 5 cặp thanh ghi 32-bit gồm `(D1, D0)`, `(D3, D2)`, `(D5, D4)`, `(D7, D6)` và `(D9, D8)` được đặt đồng loạt về `0`.
+
+---
+
+## SMOV — Dịch và ghép chữ số 4-bit (Digit Shift / Combine)
+
+**Ký hiệu lệnh:** `SMOV` / `SMOVP`
+
+Lệnh phân phối và tổng hợp (ghép) dữ liệu theo từng đơn vị chữ số (digit = 4 bit).
+
+```text
+-[SMOV (S) (N1) (N2) (D) (N3)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Địa chỉ thanh ghi (word) lưu trữ dữ liệu nguồn cần trích xuất chữ số | - | Signed BIN16 | `ANY16_S` |
+| `(N1)` | Vị trí chữ số bắt đầu lấy từ nguồn `(S)` (tính từ chữ số thấp lên cao: `1` đến `4`) | `1` đến `4` | Signed BIN16 | `ANY16_S` |
+| `(N2)` | Số lượng chữ số (digits) cần di chuyển | `1` đến `4` | Signed BIN16 | `ANY16_S` |
+| `(D)` | Địa chỉ thanh ghi (word) đích lưu trữ dữ liệu ghép chữ số | - | Signed BIN16 | `ANY16_S` |
+| `(N3)` | Vị trí chữ số bắt đầu ghi tại thanh ghi đích `(D)` (`1` đến `4`) | `1` đến `4` | Signed BIN16 | `ANY16_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `KnX` | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | `K` | `H` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `SMOV` | Tham số 1 `(S)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| `SMOV` | Tham số 2 `(N1)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `SMOV` | Tham số 3 `(N2)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `SMOV` | Tham số 4 `(D)` | | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| `SMOV` | Tham số 5 `(N3)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Dữ liệu được phân phối và ghép nối theo đơn vị chữ số (mỗi chữ số gồm 4 bit). Mặc định, nội dung của nguồn truyền `(S)` và đích truyền `(D)` được chuyển đổi nội bộ sang mã BCD 4 chữ số (`0000` đến `9999`), sau đó lấy `(N2)` chữ số tính từ vị trí chữ số thứ `(N1)` trở xuống ở nguồn `(S)` ghép vào `(N2)` chữ số tính từ vị trí chữ số thứ `(N3)` trở xuống của đích `(D)`. Cuối cùng, kết quả BCD sau khi ghép sẽ được chuyển ngược lại thành dạng nhị phân (BIN) và lưu vào `(D)`.
+- Khi ngõ vào điều khiển lệnh ở trạng thái OFF, dữ liệu trong thiết bị đích `(D)` không thay đổi.
+- Khi ngõ vào điều khiển lệnh ở trạng thái ON, dữ liệu của nguồn `(S)` và các chữ số nằm ngoài vùng chỉ định ghép tại đích `(D)` hoàn toàn giữ nguyên không bị ảnh hưởng.
+- Quy trình xử lý tuần tự bên trong lệnh:
+  1. Chuyển đổi `BIN → BCD` đối với giá trị trong `(S)` (và `(D)`).
+  2. Chuyển (ghép) `(N2)` chữ số tính từ chữ số thứ `(N1)` về phía thấp của `(S)` sang vị trí bắt đầu tại chữ số thứ `(N3)` về phía thấp của `(D)` (các chữ số còn lại của `(D)` như chữ số thứ 1 và thứ 4 trong sơ đồ minh họa không bị ảnh hưởng).
+  3. Chuyển đổi dữ liệu BCD đã tổng hợp sang nhị phân (BIN) và lưu vào `(D)`.
+
+![Sơ đồ nguyên lý ghép chữ số lệnh SMOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_34ee545d4d67eedb.gif?height=442&rev=1.1)
+
+:::tip[Điểm chính — Chức năng mở rộng với cờ `SM168`]
+Nếu bật cờ đặc biệt `SM168 = ON` trước khi thực thi lệnh `SMOV`, PLC sẽ **bỏ qua bước chuyển đổi `BIN → BCD`** và thực hiện dịch / ghép trực tiếp các cụm 4-bit (nibble Hex) nguyên bản.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào `(N1)`, `(N2)`, `(N3)` vượt quá phạm vi quy định (`1`–`4`) hoặc không thỏa mãn điều kiện ràng buộc `N2 ≤ N1` và `N2 ≤ N3` |
+| `4085H` | Địa chỉ kết quả truy xuất của `(S)`, `(N1)`, `(N2)`, `(D)` và `(N3)` trong lệnh đọc vượt quá phạm vi vùng nhớ thiết bị |
+| `4086H` | Địa chỉ kết quả truy xuất của `(D)` trong lệnh ghi vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+Tổng hợp dữ liệu từ bộ công tắc chọn số (Digital Thumbwheel Switch) 3 chữ số đấu vào các chân ngõ vào không liên tiếp nhau và lưu kết quả dưới dạng nhị phân vào `D2`:
+
+![Sơ đồ đấu nối công tắc số BCD 3 chữ số](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_813e30f89d5a26b3.png?rev=1.1)
+
+Kết hợp dữ liệu của 3 công tắc số được kết nối tới hai cụm ngõ vào cách quãng:
+
+![Chương trình Ladder ghép dữ liệu công tắc số bằng lệnh SMOV](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_313402f5a5ed68ac.png?rev=1.1)
+
+Khi `M0` được bật ON (SET):
+- Cụm `(X020` đến `X027)` gồm 2 chữ số BCD được chuyển sang `D2` (dạng nhị phân).
+- Cụm `(X000` đến `X003)` gồm 1 chữ số BCD được chuyển sang `D1` (dạng nhị phân).
+- Lệnh `SMOV` lấy chữ số thứ `1` của `D1` ghép vào chữ số thứ `3` của `D2`, tạo thành giá trị số hoàn chỉnh 3 chữ số lưu trong `D2`.
+
+---
+
+## CML — Truyền dữ liệu đảo bit 16-bit (16-bit Invert Transmission)
+
+**Ký hiệu lệnh:** `CML` / `CMLP`
+
+Sau khi dữ liệu nhị phân (BIN) 16-bit chỉ định tại `(S)` được đảo trạng thái từng bit (`0 → 1`, `1 → 0`), kết quả được truyền sang vùng nhớ thiết bị đích chỉ định tại `(D)`.
+
+```text
+-[CML (S) (D)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Hằng số dữ liệu cần đảo bit hoặc địa chỉ thiết bị lưu trữ dữ liệu nguồn | `-32768` đến `32767` | Signed BIN16 | `ANY16_S` |
+| `(D)` | Địa chỉ thiết bị đích lưu trữ kết quả sau khi đảo bit | - | Signed BIN16 | `ANY16_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `KnX` | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | `K` | `H` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `CML` | Tham số 1 `(S)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `CML` | Tham số 2 `(D)` | | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Đảo ngược từng bit (`0 ↔ 1`) của dữ liệu nhị phân (BIN) 16-bit chỉ định tại `(S)`, sau đó ghi kết quả sang thiết bị đích `(D)`.
+
+![Sơ đồ nguyên lý đảo từng bit của lệnh CML](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_ac6a8a5d1cd98a7.png?rev=1.1)
+
+- Khi sử dụng cụm thiết bị bit ghép chữ số (`KnY`, `KnM`, `KnS`) chỉ định ít hơn 4 chữ số (ví dụ `K1Y0` = 4 điểm bit), các bit nằm ngoài phạm vi chỉ định sẽ không bị ảnh hưởng.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ kết quả truy xuất của `(S)` trong lệnh đọc vượt quá phạm vi vùng nhớ thiết bị cho phép |
+| `4086H` | Địa chỉ kết quả truy xuất của `(D)` trong lệnh ghi vượt quá phạm vi vùng nhớ thiết bị cho phép |
+
+#### Ví dụ minh họa
+
+**Ví dụ 1:** Đảo bit giữa hai thanh ghi dữ liệu
+
+![Ví dụ 1 lệnh CML](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_1747c114427d7d5a.png?rev=1.1)
+
+- Khi `M0` được bật ON (SET), toàn bộ 16 bit của `D0` được đảo trạng thái và truyền sang `D2`.
+
+**Ví dụ 2:** Thu thập tín hiệu ngõ vào đảo mức logic (Invert Input Acquisition)
+
+![Ví dụ 2 thu thập tín hiệu ngõ vào đảo mức bằng lệnh CML](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_11af96bca5fab94f.png?height=211&rev=1.1)
+
+---
+
+## DCML — Truyền dữ liệu đảo bit 32-bit (32-bit Invert Transmission)
+
+**Ký hiệu lệnh:** `DCML` / `DCMLP`
+
+Sau khi dữ liệu nhị phân (BIN) 32-bit chỉ định tại `(s)` được đảo trạng thái từng bit (`0 → 1`, `1 → 0`), kết quả 32-bit được truyền sang vùng nhớ thiết bị đích chỉ định tại `(d)`.
+
+```text
+-[DCML (s) (d)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Hằng số dữ liệu cần đảo bit hoặc địa chỉ thiết bị bắt đầu lưu trữ dữ liệu nguồn 32-bit | `-2147483648` đến `2147483647` | Signed BIN32 | `ANY32_S` |
+| `(d)` | Địa chỉ thiết bị bắt đầu lưu trữ kết quả đảo bit 32-bit | - | Signed BIN32 | `ANY32_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `KnX` | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | `LC` | `HSC` | `K` | `H` | `E` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `DCML` | Tham số 1 `(s)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | ● | ● |
+| `DCML` | Tham số 2 `(d)` | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Đảo ngược từng bit (`0 ↔ 1`) của dữ liệu nhị phân (BIN) 32-bit chỉ định tại `(s)`, sau đó truyền kết quả sang thiết bị đích `(d)`.
+
+![Sơ đồ nguyên lý đảo từng bit 32-bit của lệnh DCML](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_7f6b1b324c7b408b.png?rev=1.1)
+
+- Khi sử dụng cụm thiết bị bit có chỉ định số chữ số (ví dụ đơn vị 4 điểm bit), các nhóm bit khác nằm ngoài vùng chỉ định sẽ không bị ảnh hưởng.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ kết quả truy xuất của `(s)` trong lệnh đọc vượt quá phạm vi vùng nhớ thiết bị cho phép |
+| `4086H` | Địa chỉ kết quả truy xuất của `(d)` trong lệnh ghi vượt quá phạm vi vùng nhớ thiết bị cho phép |
+
+#### Ví dụ minh họa
+
+![Ví dụ minh họa lệnh DCML](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_10734f3934cb4211.png?rev=1.1)
+
+- Khi `M0` được bật ON (SET), toàn bộ 32 bit của cặp thanh ghi `(D1, D0)` được đảo ngược trạng thái và lưu sang cặp thanh ghi `(D3, D2)`.
+
+---
+
+## CMP — Xuất kết quả so sánh dữ liệu 16-bit
+
+**Ký hiệu lệnh:** `CMP` / `CMPP`
+
+So sánh đại số hai giá trị dữ liệu nhị phân (BIN) 16-bit tại `(S1)` và `(S2)`, sau đó xuất kết quả sang 3 bit liên tiếp bắt đầu từ `(D)`.
+
+```text
+-[CMP (S1) (S2) (D)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Dữ liệu giá trị chuẩn so sánh hoặc thiết bị lưu trữ giá trị chuẩn so sánh | `-32768` đến `+32767` | Signed BIN16 | `ANY16_S` |
+| `(S2)` | Dữ liệu nguồn đem so sánh hoặc thiết bị lưu trữ dữ liệu nguồn đem so sánh | `-32768` đến `32767` | Signed BIN16 | `ANY16_S` |
+| `(D)` | Thiết bị bit bắt đầu dùng để xuất kết quả so sánh (chiếm 3 điểm bit liên tiếp) | - | Bit | `ANYBIT_ARRAY` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `Y` | `M` | `S` | `SM` | `D.b` | `KnX` | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | `K` | `H` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `CMP` | Tham số 1 `(S1)` | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `CMP` | Tham số 2 `(S2)` | | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| `CMP` | Tham số 3 `(D)` | ● | ● | ● | ● | ● | | | | | | | | | | | | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- So sánh dữ liệu nhị phân (BIN) 16-bit tại `(S1)` với dữ liệu nhị phân (BIN) 16-bit tại `(S2)`. Tùy theo kết quả so sánh (lớn hơn, bằng nhau hoặc nhỏ hơn), một trong ba bit `(D)`, `(D)+1` hoặc `(D)+2` sẽ được bật ON.
+- Cả `(S1)` và `(S2)` đều được xử lý dưới dạng số nguyên nhị phân có dấu (Signed BIN) trong phạm vi cài đặt nêu trên.
+- Phép so sánh độ lớn được thực hiện theo phương pháp đại số có xét dấu (ví dụ `-10 < 2`).
+
+![Sơ đồ nguyên lý và giản đồ thời gian lệnh CMP](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_d5b466b2989a168c.png?height=295&rev=1.1)
+
+- `(*1)`: Ngay cả khi ngõ vào điều khiển lệnh chuyển sang OFF và lệnh `CMP` ngừng thực thi, các bit từ `(D)` đến `(D)+2` vẫn **giữ nguyên trạng thái cuối cùng** ngay trước thời điểm ngõ vào chuyển từ ON sang OFF (cần dùng lệnh `RST` hoặc `ZRST` nếu muốn xóa trạng thái kết quả).
+
+:::note[Lưu ý kỹ thuật]
+Lệnh tự động chiếm dụng **3 điểm thiết bị bit liên tiếp** tính từ địa chỉ bắt đầu `(D)` (`(D)`, `(D)+1`, `(D)+2`). Vui lòng kiểm tra kỹ để không khai báo trùng lặp các bit này cho mục đích điều khiển khác trong chương trình.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ kết quả truy xuất của `(S1)` và `(S2)` trong lệnh đọc vượt quá phạm vi vùng nhớ thiết bị |
+| `4086H` | Địa chỉ kết quả truy xuất của `(D)` trong lệnh ghi vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ minh họa lệnh CMP](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_3f1803378f8b10a8.png?rev=1.1)
+
+Khi `M0` được bật ON (SET), PLC thực hiện so sánh giá trị giữa `D0` và `D2`:
+- Nếu `(D0) > (D2)` thì `Y0` bật ON.
+- Nếu `(D0) = (D2)` thì `Y1` bật ON.
+- Nếu `(D0) < (D2)` thì `Y2` bật ON.
+
+---
+
+## DCMP — Xuất kết quả so sánh dữ liệu 32-bit
+
+**Ký hiệu lệnh:** `DCMP` / `DCMPP`
+
+So sánh đại số hai giá trị dữ liệu nhị phân (BIN) 32-bit tại `(S1)` và `(S2)`, sau đó xuất kết quả sang 3 bit liên tiếp bắt đầu từ `(D)`.
+
+```text
+-[DCMP (S1) (S2) (D)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Dữ liệu giá trị chuẩn so sánh 32-bit hoặc thiết bị bắt đầu lưu trữ giá trị chuẩn so sánh | `-2147483648` đến `2147483647` | Signed BIN32 | `ANY32_S` |
+| `(S2)` | Dữ liệu nguồn đem so sánh 32-bit hoặc thiết bị bắt đầu lưu trữ dữ liệu nguồn đem so sánh | `-2147483648` đến `2147483647` | Signed BIN32 | `ANY32_S` |
+| `(D)` | Thiết bị bit bắt đầu dùng để xuất kết quả so sánh (chiếm 3 điểm bit liên tiếp) | - | Bit | `ANYBIT_ARRAY` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `Y` | `M` | `S` | `SM` | `D.b` | `KnX` | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | `LC` | `HSC` | `K` | `H` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `DCMP` | Tham số 1 `(S1)` | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DCMP` | Tham số 2 `(S2)` | | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| `DCMP` | Tham số 3 `(D)` | ● | ● | ● | ● | ● | | | | | | | | | | | | | | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- So sánh dữ liệu nhị phân (BIN) 32-bit tại `(S1)` với dữ liệu nhị phân (BIN) 32-bit tại `(S2)`. Tùy theo kết quả so sánh (lớn hơn, bằng nhau hoặc nhỏ hơn), một trong ba bit `(D)`, `(D)+1` hoặc `(D)+2` sẽ bật ON.
+- Cả `(S1)` và `(S2)` đều được xử lý dưới dạng số nguyên nhị phân 32-bit có dấu trong phạm vi dữ liệu cài đặt nêu trên.
+- Sử dụng phương pháp đại số có xét dấu để so sánh độ lớn.
+
+![Sơ đồ nguyên lý và giản đồ thời gian lệnh DCMP](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_d5b466b2989a168c.png?height=295&rev=1.1)
+
+- `(*1)`: Ngay cả khi ngõ vào điều khiển lệnh chuyển sang OFF và lệnh `DCMP` không còn thực thi, các bit từ `(D)` đến `(D)+2` vẫn duy trì trạng thái trước khi ngõ vào chuyển từ ON sang OFF.
+
+:::note[Lưu ý kỹ thuật]
+Lệnh tự động chiếm dụng **3 điểm thiết bị bit liên tiếp** bắt đầu từ `(D)`. Vui lòng lưu ý không sử dụng chồng lấn các thiết bị bit này cho các mạch điều khiển khác.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ kết quả truy xuất của `(S1)` và `(S2)` trong lệnh đọc vượt quá phạm vi vùng nhớ thiết bị |
+| `4086H` | Địa chỉ kết quả truy xuất của `(D)` trong lệnh ghi vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ minh họa lệnh DCMP](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_db9a9675057311a.png?rev=1.1)
+
+Khi `M0` được bật ON (SET), PLC so sánh giá trị 32-bit giữa cặp `(D1, D0)` và cặp `(D3, D2)`:
+- Nếu `(D1, D0) > (D3, D2)` thì `Y0` bật ON.
+- Nếu `(D1, D0) = (D3, D2)` thì `Y1` bật ON.
+- Nếu `(D1, D0) < (D3, D2)` thì `Y2` bật ON.
+
+---
+
+## XCH — Hoán đổi dữ liệu 16-bit (16-bit Data Exchange)
+
+**Ký hiệu lệnh:** `XCH` / `XCHP`
+
+Hoán đổi nội dung dữ liệu nhị phân (BIN) 16-bit giữa hai vùng nhớ thiết bị `(D1)` và `(D2)`.
+
+```text
+-[XCH (D1) (D2)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(D1)` | Thiết bị thứ nhất lưu trữ dữ liệu cần hoán đổi | `-32768` đến `32767` | Signed BIN16 | `ANY16_S` |
+| `(D2)` | Thiết bị thứ hai lưu trữ dữ liệu cần hoán đổi | `-32768` đến `32767` | Signed BIN16 | `ANY16_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `XCH` | Tham số 1 `(D1)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `XCH` | Tham số 2 `(D2)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Hoán đổi giá trị dữ liệu nhị phân (BIN) 16-bit giữa `(D1)` và `(D2)`: `(D1) ↔ (D2)`.
+
+![Sơ đồ hoán đổi dữ liệu 16-bit giữa hai thanh ghi lệnh XCH](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_da762df21d9f9e95.png?height=276&rev=1.1)
+
+- Khi thực thi lệnh trong lúc cờ đặc biệt `SM160 = ON` (chế độ tráo byte cao/thấp) và số hiệu thiết bị của `(D1)` trùng với `(D2)`, PLC sẽ hoán đổi 8 bit cao (Upper Byte) và 8 bit thấp (Lower Byte) ngay bên trong chính thanh ghi từ (word) đó.
+
+![Sơ đồ hoán đổi Byte cao và Byte thấp khi SM160 ON của lệnh XCH](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_c0cea7cfb5b2e83c.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Nếu sử dụng dạng lệnh thực thi liên tục (`XCH` không có hậu tố `P`), dữ liệu sẽ bị hoán đổi qua lại ở **mỗi chu kỳ quét (scan cycle)** chừng nào điều kiện dẫn vẫn còn ON. Thông thường nên dùng dạng xung `XCHP`.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Khi bật chế độ tráo byte (`SM160 = ON`), địa chỉ thiết bị khai báo tại `(D1)` và `(D2)` không giống nhau |
+| `4085H` | Địa chỉ kết quả truy xuất của `(D1)` và `(D2)` trong lệnh đọc vượt quá phạm vi vùng nhớ thiết bị |
+| `4086H` | Địa chỉ kết quả truy xuất của `(D1)` và `(D2)` trong lệnh ghi vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+- Khi `M0` ở trạng thái OFF (RESET), kích hoạt xung `M1`: giá trị của `D0` và giá trị của `D2` được hoán đổi cho nhau.
+
+![Ví dụ hoán đổi hai thanh ghi D0 và D2 bằng lệnh XCH](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_379b08fc9ff53251.png?rev=1.1)
+
+- Khi `M0` được bật ON (SET, kích hoạt `SM160`) và kích hoạt `M1`: 8 bit cao (byte cao) và 8 bit thấp (byte thấp) của thanh ghi `D0` được hoán đổi vị trí cho nhau.
+
+![Ví dụ tráo Byte cao và Byte thấp trong thanh ghi D0 bằng lệnh XCH](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_3642e474e8c61a0f.png?rev=1.1)
+
+---
+
+## DXCH — Hoán đổi dữ liệu 32-bit (32-bit Data Exchange)
+
+**Ký hiệu lệnh:** `DXCH` / `DXCHP`
+
+Hoán đổi nội dung dữ liệu nhị phân (BIN) 32-bit giữa hai vùng nhớ thiết bị `(D1)` và `(D2)`.
+
+```text
+-[DXCH (D1) (D2)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(D1)` | Thiết bị bắt đầu thứ nhất lưu trữ dữ liệu 32-bit cần hoán đổi | `-2147483648` đến `2147483647` | Signed BIN32 | `ANY32_S` |
+| `(D2)` | Thiết bị bắt đầu thứ hai lưu trữ dữ liệu 32-bit cần hoán đổi | `-2147483648` đến `2147483647` | Signed BIN32 | `ANY32_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | `LC` | `HSC` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `DXCH` | Tham số 1 `(D1)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DXCH` | Tham số 2 `(D2)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Hoán đổi dữ liệu nhị phân (BIN) 32-bit giữa cặp thanh ghi `((D1)+1, (D1))` và cặp thanh ghi `((D2)+1, (D2))`.
+
+![Sơ đồ hoán đổi dữ liệu 32-bit của lệnh DXCH](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_3e35d534c210d03a.png?height=288&rev=1.1)
+
+- Khi thực thi lệnh trong lúc cờ `SM160 = ON`, nếu địa chỉ thiết bị của `(D1)` và `(D2)` giống nhau, PLC sẽ hoán đổi riêng biệt 8 bit cao (Upper Byte) và 8 bit thấp (Lower Byte) của từng thanh ghi từ `(D1)` và `(D1)+1`.
+
+![Sơ đồ tráo Byte cao/thấp trên cặp thanh ghi 32-bit khi SM160 ON của lệnh DXCH](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_f115854aba0c26e.png?height=222&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Nếu sử dụng lệnh thực thi liên tục (`DXCH`), phép hoán đổi sẽ được thực hiện lặp lại ở mỗi chu kỳ quét của PLC. Khuyến nghị sử dụng lệnh thực thi theo sườn xung `DXCHP`.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Khi ở chế độ tráo byte (`SM160 = ON`), thiết bị chỉ định tại `(D1)` và `(D2)` khác nhau |
+| `4085H` | Địa chỉ kết quả truy xuất của `(D1)` và `(D2)` trong lệnh đọc vượt quá phạm vi vùng nhớ thiết bị |
+| `4086H` | Địa chỉ kết quả truy xuất của `(D1)` và `(D2)` trong lệnh ghi vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+- Khi `M0` được bật ON (SET, kích hoạt `SM160`) và kích hoạt `M1`: 8 bit cao và 8 bit thấp của thanh ghi `D0` hoán đổi cho nhau; đồng thời 8 bit cao và 8 bit thấp của thanh ghi `D1` cũng hoán đổi cho nhau.
+
+![Ví dụ tráo Byte trên D0 và D1 bằng lệnh DXCH](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_4e345d7e7c986d10.png?rev=1.1)
+
+- Khi `M0` tắt OFF (RESET) và kích hoạt `M1`: giá trị 32-bit của `(D1, D0)` và giá trị 32-bit của `(D3, D2)` được hoán đổi cho nhau.
+
+![Ví dụ hoán đổi dữ liệu 32-bit giữa (D1, D0) và (D3, D2) bằng lệnh DXCH](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_9fff2f30b51cfc7f.png?rev=1.1)
+
+---
+
+## ZCP — So sánh vùng / khoảng dữ liệu 16-bit (16-bit Zone Comparison)
+
+**Ký hiệu lệnh:** `ZCP` / `ZCPP`
+
+So sánh giá trị dữ liệu nhị phân (BIN) 16-bit của nguồn cần kiểm tra `(S3)` với dải băng thông giới hạn dưới `(S1)` và giới hạn trên `(S2)`, sau đó xuất kết quả (nhỏ hơn vùng, nằm trong vùng, lớn hơn vùng) ra 3 điểm bit liên tiếp bắt đầu từ `(D)`.
+
+```text
+-[ZCP (S1) (S2) (S3) (D)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Dữ liệu giá trị giới hạn dưới hoặc thiết bị lưu trữ giá trị giới hạn dưới | `-32768` đến `32767` | Signed BIN16 | `ANY16_S` |
+| `(S2)` | Dữ liệu giá trị giới hạn trên hoặc thiết bị lưu trữ giá trị giới hạn trên | `-32768` đến `32767` | Signed BIN16 | `ANY16_S` |
+| `(S3)` | Dữ liệu nguồn đem so sánh hoặc thiết bị lưu trữ dữ liệu nguồn đem so sánh | `-32768` đến `32767` | Signed BIN16 | `ANY16_S` |
+| `(D)` | Thiết bị bit bắt đầu dùng để xuất kết quả so sánh vùng (chiếm 3 điểm bit) | - | Bit | `ANYBIT_ARRAY` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `Y` | `M` | `S` | `SM` | `D.b` | `KnX` | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | `K` | `H` | `E` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `ZCP` | Tham số 1 `(S1)` | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `ZCP` | Tham số 2 `(S2)` | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `ZCP` | Tham số 3 `(S3)` | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `ZCP` | Tham số 4 `(D)` | ● | ● | ● | ● | ● | | | | | | | | | | | | | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- So sánh dữ liệu nhị phân (BIN) 16-bit của nguồn `(S3)` với ngưỡng dưới `(S1)` và ngưỡng trên `(S2)`. Tùy theo kết quả (thấp hơn dải, nằm trong dải, cao hơn dải), một trong ba bit `(D)`, `(D)+1` hoặc `(D)+2` sẽ được bật ON.
+- Các toán hạng `(S1)`, `(S2)`, `(S3)` được xử lý dưới dạng số nguyên nhị phân có dấu (Signed BIN) và so sánh theo phương pháp đại số.
+
+![Sơ đồ nguyên lý và giản đồ thời gian lệnh ZCP](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_878004f8efa838b.gif?height=361&rev=1.1)
+
+- `(*1)`: Ngay cả khi ngõ vào điều khiển lệnh chuyển sang OFF và lệnh `ZCP` ngừng thực thi, các bit từ `(D)` đến `(D)+2` vẫn duy trì trạng thái ngay trước khi ngõ vào chuyển từ ON sang OFF.
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng cài đặt giá trị giới hạn dưới `(S1)` nhỏ hơn hoặc bằng giá trị giới hạn trên `(S2)` (`(S1) <= (S2)`).
+- Trường hợp `(S1)` lớn hơn `(S2)`, lệnh sẽ tự động xử lý như khi hai ngưỡng bằng nhau: `(S2) = (S1)`.
+- Lệnh chiếm dụng **3 điểm bit liên tiếp** tính từ thiết bị bắt đầu `(D)`. Hãy cẩn thận không sử dụng trùng lặp với các mạch điều khiển khác.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ kết quả truy xuất của `(S1)`, `(S2)` và `(S3)` trong lệnh đọc vượt quá phạm vi vùng nhớ thiết bị |
+| `4086H` | Địa chỉ kết quả truy xuất của `(D)` trong lệnh ghi vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ minh họa lệnh ZCP](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_db2bc281a152807e.png?rev=1.1)
+
+Khi `M0` được bật ON (SET), kiểm tra xem giá trị của `D0` có nằm trong khoảng từ `0` đến `1000` hay không:
+- Nếu `(D0) > (1000)` thì `Y0` bật ON.
+- Nếu `(0) ≤ (D0) ≤ (1000)` thì `Y1` bật ON.
+- Nếu `(D0) < (0)` thì `Y2` bật ON.
+
+---
+
+## DZCP — So sánh vùng / khoảng dữ liệu 32-bit (32-bit Zone Comparison)
+
+**Ký hiệu lệnh:** `DZCP` / `DZCPP`
+
+So sánh giá trị dữ liệu nhị phân (BIN) 32-bit của nguồn cần kiểm tra `(S3)` với dải băng thông giới hạn dưới `(S1)` và giới hạn trên `(S2)`, sau đó xuất kết quả (nhỏ hơn vùng, nằm trong vùng, lớn hơn vùng) ra 3 điểm bit liên tiếp bắt đầu từ `(D)`.
+
+```text
+-[DZCP (S1) (S2) (S3) (D)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Dữ liệu giá trị giới hạn dưới 32-bit hoặc thiết bị bắt đầu lưu trữ giới hạn dưới | `-2147483648` đến `2147483647` | Signed BIN32 | `ANY32_S` |
+| `(S2)` | Dữ liệu giá trị giới hạn trên 32-bit hoặc thiết bị bắt đầu lưu trữ giới hạn trên | `-2147483648` đến `2147483647` | Signed BIN32 | `ANY32_S` |
+| `(S3)` | Dữ liệu nguồn 32-bit đem so sánh hoặc thiết bị bắt đầu lưu trữ dữ liệu nguồn | `-2147483648` đến `2147483647` | Signed BIN32 | `ANY32_S` |
+| `(D)` | Thiết bị bit bắt đầu dùng để xuất kết quả so sánh vùng (chiếm 3 điểm bit) | - | Bit | `ANYBIT_ARRAY` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `Y` | `M` | `S` | `SM` | `D.b` | `KnX` | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | `LC` | `HSC` | `K` | `H` | `E` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `DZCP` | Tham số 1 `(S1)` | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DZCP` | Tham số 2 `(S2)` | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DZCP` | Tham số 3 `(S3)` | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DZCP` | Tham số 4 `(D)` | ● | ● | ● | ● | ● | | | | | | | | | | | | | | | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- So sánh dữ liệu nhị phân (BIN) 32-bit của nguồn `(S3)` với giới hạn dưới `(S1)` và giới hạn trên `(S2)`. Tùy theo kết quả (thấp hơn dải, nằm trong dải, cao hơn dải), một trong ba bit `(D)`, `(D)+1` hoặc `(D)+2` sẽ được bật ON.
+- Các toán hạng `(S1)`, `(S2)`, `(S3)` được xử lý dưới dạng số nguyên nhị phân 32-bit có dấu và so sánh độ lớn theo phương pháp đại số.
+
+![Sơ đồ nguyên lý và giản đồ thời gian lệnh DZCP](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_878004f8efa838b.gif?height=361&rev=1.1)
+
+- `(*1)`: Ngay cả khi ngõ vào điều khiển lệnh chuyển sang OFF và lệnh `DZCP` không còn thực thi, các bit từ `(D)` đến `(D)+2` vẫn giữ nguyên trạng thái trước khi ngõ vào chuyển từ ON sang OFF.
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng cài đặt giá trị giới hạn dưới `(S1)` nhỏ hơn hoặc bằng giá trị giới hạn trên `(S2)` (`(S1) <= (S2)`).
+- Khi `(S1)` lớn hơn `(S2)`, lệnh sẽ xử lý tương đương trường hợp `(S2) = (S1)`.
+- Lệnh chiếm dụng **3 điểm bit liên tiếp** bắt đầu từ `(D)`. Hãy lưu ý không khai báo chồng lấn với các thiết bị điều khiển khác.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ kết quả truy xuất của `(S1)`, `(S2)` và `(S3)` trong lệnh đọc vượt quá phạm vi vùng nhớ thiết bị |
+| `4086H` | Địa chỉ kết quả truy xuất của `(D)` trong lệnh ghi vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ minh họa lệnh DZCP](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/01%20Transfer%20and%20comparison/WebHome/07-1%20Basic%20instructions_html_a215dc073ae34e2c.png?rev=1.1)
+
+Khi `M0` được bật ON (SET), kiểm tra giá trị 32-bit của `(D1, D0)` có nằm trong khoảng từ `0` đến `100000` hay không:
+- Nếu `(D1, D0) > (100000)` thì `Y0` bật ON.
+- Nếu `(0) ≤ (D1, D0) ≤ (100000)` thì `Y1` bật ON.
+- Nếu `(D1, D0) < (0)` thì `Y2` bật ON.

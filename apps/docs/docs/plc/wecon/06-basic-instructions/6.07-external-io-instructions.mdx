@@ -293,9 +293,7 @@ Ví dụ: khi nhập 1→2→3→B→F, giá trị “23BF” được lưu vào
 
 ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/07%20Basic%20instructions/6.7%20External%20IO%20instructions/WebHome/1760513015140-977.png?rev=1.1)
 
-:::tip
-✎Lưu ý
-
+:::note[Lưu ý kỹ thuật]
 - Hạn chế về số lần sử dụng lệnh
 
 Lệnh HKY chỉ có thể sử dụng tối đa một lệnh trong chương trình.
@@ -426,9 +424,7 @@ Dữ liệu thập lục phân nhập bằng các phím 0 đến F được ghi 
 
 Ví dụ: khi nhập [9]→[2]→[3]→[B]→[F]→[A]→[F], lưu "923BFAF" vào [D2+1, D2] ở dạng BIN.
 
-:::tip
-✎Lưu ý
-
+:::note[Lưu ý kỹ thuật]
 - Hạn chế về số lần sử dụng lệnh
 
 Chỉ có thể sử dụng tối đa một lệnh DHKY trong chương trình.
@@ -537,9 +533,7 @@ Thiết bị liên quan
 | :-------------------------- | :------ | :-------------------------------------------------------------------------------------- |
 | SM227                       | PR mode | OFF: Xuất nối tiếp 8 byte (cố định 8 ký tự); ON: Xuất nối tiếp 16 byte (1 đến 16 ký tự) |
 
-:::tip
-✎Lưu ý
-
+:::note[Lưu ý kỹ thuật]
 - Đầu vào lệnh và hoạt động của lệnh
 
 Đầu vào lệnh = ON: Ngay cả khi lệnh ON liên tục hoặc thực thi lệnh xung, một khi hoàn tất việc xuất một chu kỳ, quá trình thực thi sẽ kết thúc.
@@ -616,9 +610,7 @@ Giải mã 4 bit thấp (1 chữ số) từ 0 đến F (số thập lục phân)
 
 ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/07%20Basic%20instructions/6.7%20External%20IO%20instructions/WebHome/1760513975975-174.png?rev=1.1)
 
-:::tip
-✎Lưu ý
-
+:::note[Lưu ý kỹ thuật]
 Số điểm thiết bị bị chiếm dụng: 8 bit thấp của thiết bị ngõ ra (d) bị chiếm dụng, còn 8 bit cao không thay đổi.
 :::
 
@@ -690,9 +682,7 @@ Sau khi chuyển đổi giá trị 4 chữ số của (s) từ BIN→BCD, sử d
 
 Sau khi chuyển đổi giá trị 4 chữ số của (s)+1 từ BIN→BCD, sử dụng phương pháp phân chia thời gian để xuất lần lượt từng chữ số từ (d)+10 đến (d)+13. Ngõ ra tín hiệu chọn (strobe) (d)+4 đến (d)+7 được xuất lần lượt theo phương pháp phân chia thời gian, chốt vào màn hình LED 7 đoạn của nhóm 4 chữ số thứ hai.
 
-:::tip
-✎Lưu ý
-
+:::note[Lưu ý kỹ thuật]
 - Về thời gian cần thiết để cập nhật màn hình LED 7 đoạn 4 chữ số
 
 Thời gian cần thiết để cập nhật màn hình 4 chữ số (1 nhóm hoặc 2 nhóm) bằng 12 lần thời gian quét (thời gian thực thi).
@@ -811,9 +801,7 @@ Khi nhấn bất kỳ phím nào từ 0 đến 9, ngõ ra phát hiện bàn phí
 
 ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/07%20Basic%20instructions/6.7%20External%20IO%20instructions/WebHome/1760514377832-451.png?rev=1.1)
 
-:::tip
-✎Lưu ý
-
+:::note[Lưu ý kỹ thuật]
 - Khi nhấn đồng thời nhiều phím
 
 Khi nhấn đồng thời nhiều phím, chỉ phím được nhấn đầu tiên mới có hiệu lực.
@@ -824,11 +812,11 @@ Ngay cả khi tín hiệu đầu vào chuyển sang OFF, nội dung của (d2) v
 
 - Số điểm thiết bị bị chiếm dụng
 
-✎ Connect the input of the number keys, occupying 10 points from (s).
+- Kết nối ngõ vào của các phím số, chiếm dụng liên tiếp 10 điểm tính từ thiết bị `(s)`.
 
-Ngay cả khi phím số không được kết nối (không sử dụng), vì (d2) đã bị chiếm dụng nên không thể sử dụng cho mục đích khác.
+Ngay cả khi phím số không được kết nối (không sử dụng), vì `(d2)` đã bị chiếm dụng nên không thể dùng cho mục đích khác.
 
-✎ It occupies 11 points from the start device (d2) for key information output.
+- Chiếm dụng liên tiếp 11 điểm tính từ thiết bị bắt đầu `(d2)` để xuất thông tin nhận diện phím nhấn.
 
 Vui lòng cẩn thận không để trùng lặp với các thiết bị dùng trong các phần điều khiển khác của máy.
 
@@ -900,9 +888,7 @@ Khi nhấn bất kỳ phím nào từ 0 đến 9, ngõ ra phát hiện bàn phí
 
 ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/07%20Basic%20instructions/6.7%20External%20IO%20instructions/WebHome/1760514844496-799.png?rev=1.1)
 
-:::tip
-✎Lưu ý
-
+:::note[Lưu ý kỹ thuật]
 - Khi nhấn đồng thời nhiều phím
 
 - Khi nhấn đồng thời nhiều phím, chỉ phím được nhấn đầu tiên mới có hiệu lực.
@@ -913,11 +899,11 @@ Ngay cả khi tín hiệu đầu vào chuyển sang OFF, nội dung của (d2) v
 
 - Số điểm thiết bị bị chiếm dụng
 
-✎ Connect the input of the number keys, occupying 10 points from (s).
+- Kết nối ngõ vào của các phím số, chiếm dụng liên tiếp 10 điểm tính từ thiết bị `(s)`.
 
-Ngay cả khi phím số không được kết nối (không sử dụng), vì (d2) đã bị chiếm dụng nên không thể sử dụng cho mục đích khác.
+Ngay cả khi phím số không được kết nối (không sử dụng), vì `(d2)` đã bị chiếm dụng nên không thể dùng cho mục đích khác.
 
-✎ It occupies 11 points from the start device (d2) for key information output.
+- Chiếm dụng liên tiếp 11 điểm tính từ thiết bị bắt đầu `(d2)` để xuất thông tin nhận diện phím nhấn.
 
 Vui lòng cẩn thận không để trùng lặp với các thiết bị dùng trong các phần điều khiển khác của máy.
 

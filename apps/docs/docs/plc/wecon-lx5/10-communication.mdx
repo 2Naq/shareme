@@ -1,0 +1,1263 @@
+---
+id: "10-communication"
+title: "10 Truyền thông nối tiếp và Giao thức Modbus (Communication)"
+sidebar_position: 10
+sidebar_label: "10 Communication"
+brand: "wecon"
+tags: ["wecon", "lx5v", "lx5s", "plc-editor-2", "manual"]
+description: "Tài liệu kỹ thuật chuẩn hãng WECON (LX5V / LX5S): Hướng dẫn toàn diện các lệnh truyền thông nối tiếp (PROTOCOL, PORTPARA, STATION, RS, RS2, MODBUS, PLCLINK), giao thức tự định nghĩa và Modbus RTU/ASCII trên PLC Editor 2."
+---
+
+## Lệnh cài đặt giao thức truyền thông (Communication Protocol)
+
+### PROTOCOL / Cài đặt giao thức truyền thông
+
+**PROTOCOL(P)**
+
+Thiết lập giao thức truyền thông `(S)` cho cổng truyền thông `(N)`.
+
+`-[PROTOCOL (S) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Mã số giao thức truyền thông cần cài đặt | - | Unsigned BIN 16-bit | `ANY16` |
+| `(N)` | Chọn cổng truyền thông cần cài đặt: `0` là `COM1`, `1` là `COM2` `(*1)` | `0`, `1` | Unsigned BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnY | KnM | KnS | T | C | D | R | SD | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `PROTOCOL` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `PROTOCOL` | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Lệnh này chủ yếu được sử dụng để thiết lập giao thức truyền thông trong quá trình PLC đang chạy (`RUN`), và cũng có thể sử dụng ngay trong chu kỳ quét đầu tiên khi chuyển sang `RUN`.
+- Giá trị của thanh ghi địa chỉ giao thức (`COM1`: `SD2542`, `COM2`: `SD2592`) và cờ xác nhận thay đổi giao thức (`COM1`: `SD2543`, `COM2`: `SD2593`) sẽ được thiết lập trực tiếp dựa theo các tham số của lệnh.
+- Công thức tính cụ thể để thiết lập cờ xác nhận thay đổi giao thức (`COM1`: `SD2543`, `COM2`: `SD2593`) là:
+  `(Giá trị tham số cài đặt + Độ lệch offset của thanh ghi đặc biệt so với thanh ghi khởi đầu của cổng nối tiếp tương ứng + 10) × 2`
+- Ví dụ: Thiết lập giao thức bằng `2` trên `COM2` sẽ có giá trị cờ là `(2 + 2593 - 2590 + 10) × 2 = (2 + 3 + 10) × 2 = 30` (hoặc khi cài đặt cho thanh ghi tương ứng, ví dụ `SD2592` đặt bằng `1`, `SD2593` đặt bằng `32`).
+
+:::note[Lưu ý kỹ thuật]
+- Dù người dùng tự tính toán rồi ghi trực tiếp giá trị định danh vào cờ thay đổi giao thức (`COM1`: `SD2543`, `COM2`: `SD2593`) hay sử dụng lệnh `PROTOCOL` để thiết lập, PLC đều cho phép thay đổi giao thức truyền thông ngay khi đang ở trạng thái `RUN`.
+:::
+
+- Về cờ xác nhận thay đổi giao thức (`COM1`: `SD2543`, `COM2`: `SD2593`): Trong quá trình `RUN`, ở chu kỳ quét đầu tiên khi giao thức được cài đặt và cờ xác nhận thay đổi hợp lệ (được kiểm tra tại thời điểm thực thi lệnh `END`), hệ thống sẽ tiến hành cập nhật giao thức. Sau khi quá trình thay đổi hoàn tất, cờ thay đổi giao thức (`COM1`: `SD2543`, `COM2`: `SD2593`) sẽ tự động được xóa về `0`; nếu sau đó tiếp tục ghi lại cùng một giá trị giao thức trùng lặp thì PLC sẽ bỏ qua không xử lý lại nhằm tránh việc thiết lập lặp đi lặp lại nhiều lần.
+
+#### Bảng mã số giao thức (Protocol Number)
+
+| Mã giao thức | Nội dung giao thức |
+| :--- | :--- |
+| `0H` | Trạm tớ Wecon Modbus (`Wecon Modbus slave`) |
+| `2H` | Trạm tớ Modbus RTU (`ModbusRTU slave`) |
+| `3H` | Trạm tớ Modbus ASCII (`ModbusASCII slave`) |
+| `10H` | Giao thức tự định nghĩa (`User-defined protocol`) |
+| `20H` | Trạm chủ Modbus RTU (`ModbusRTU master station`) |
+| `30H` | Trạm chủ Modbus ASCII (`ModbusASCII master`) |
+
+#### Các thanh ghi đặc biệt liên quan
+
+| Thiết bị | Nội dung mô tả |
+| :--- | :--- |
+| `SD2542` | Cài đặt giao thức truyền thông cổng `COM1` |
+| `SD2543` | Cờ xác nhận thay đổi giao thức cổng `COM1` |
+| `SD2592` | Cài đặt giao thức truyền thông cổng `COM2` |
+| `SD2593` | Cờ xác nhận thay đổi giao thức cổng `COM2` |
+
+:::note[Lưu ý kỹ thuật]
+- Việc thay đổi thông số truyền thông sẽ ảnh hưởng đến toàn bộ quá trình giao tiếp của cổng. Cơ chế xử lý bên trong PLC là chỉ thực hiện cập nhật khi đường truyền đang rỗi (không có giao tiếp) hoặc sau khi kết thúc trọn vẹn một phiên truyền thông hiện tại. Cần đặc biệt lưu ý điểm này khi lập trình.
+:::
+
+- Nếu mã giao thức cài đặt không khớp với danh sách mã giao thức hỗ trợ ở bảng trên, cờ thay đổi giao thức (`COM1`: `SD2543`, `COM2`: `SD2593`) sẽ không được xóa về `0` sau khi gán. Khi đó, giao thức mới không được thiết lập thành công và cổng vẫn tiếp tục vận hành theo giao thức cũ ban đầu.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc của `(S)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị. |
+| `4084H` | Giá trị `(N)` khác `1` (`(*1)` chỉ hỗ trợ thay đổi giao thức cho cổng được phép). |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_2947ba20da1d1c90.png?rev=1.1)
+
+Trong ví dụ trên:
+
+- Khi `M1` chuyển trạng thái từ `OFF -> ON` trong lúc PLC đang `RUN`:
+- Thanh ghi `SD2592` sẽ được gán giá trị `32` (`20H` — Modbus RTU Master), `SD2593` được đặt thành `90` rồi sau đó tự động xóa về `0`. Điều này cho biết việc thiết lập giao thức đã thành công.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_38333ed8624e86d1.png?rev=1.1)
+
+- Nếu bật `M1` chuyển từ `OFF -> ON` thêm một lần nữa với cùng giá trị:
+- `SD2592` vẫn được gán là `32` (`20H`), `SD2593` được gán là `90` nhưng sẽ không được xóa về `0` (do trùng với giao thức hiện hành nên hệ thống bỏ qua không cài đặt lại).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_54692bd97d6e3bfd.png?rev=1.1)
+
+---
+
+## Cài đặt thông số cổng nối tiếp Modbus (Modbus Serial Port Parameter Settings)
+
+### PORTPARA / Cài đặt thông số cổng nối tiếp Modbus
+
+**PORTPARA(P)**
+
+Thiết lập thông số cổng nối tiếp `(s)` cho cổng truyền thông `(N)`.
+
+`-[PORTPARA (s) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Thông số cổng nối tiếp cần cài đặt | - | Unsigned BIN 16-bit | `ANY16` |
+| `(N)` | Chọn cổng truyền thông cần cài đặt: `0` là `COM1`, `1` là `COM2` | `0`, `1` | Unsigned BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnY | KnM | KnS | T | C | D | R | SD | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `PORTPARA` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `PORTPARA` | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Lệnh này chủ yếu được sử dụng để thiết lập thông số cổng nối tiếp trong quá trình PLC đang chạy (`RUN`), và cũng có thể sử dụng trong chu kỳ quét đầu tiên của trạng thái `RUN`.
+- Lệnh trực tiếp gán giá trị vào thanh ghi thông số cổng nối tiếp (`COM1`: `SD2540`, `COM2`: `SD2590`) và cờ xác nhận thay đổi thông số cổng nối tiếp (`COM1`: `SD2541`, `COM2`: `SD2591`) dựa theo tham số đầu vào.
+- Công thức tính cụ thể cho cờ xác nhận thay đổi thông số cổng nối tiếp (`COM1`: `SD2541`, `COM2`: `SD2591`) là:
+  `(Giá trị tham số cài đặt + Độ lệch offset của thanh ghi đặc biệt so với thanh ghi khởi đầu của cổng nối tiếp tương ứng + 10) × 2`
+- Ví dụ: Cài đặt thông số cổng nối tiếp `COM1` bằng `193` (`HC1`) sẽ có giá trị cờ là `(193 + 2541 - 2540 + 10) × 2 = (193 + 1 + 10) × 2 = 408`. Khi đó, `SD2540` sẽ được đặt bằng `193` (`HC1`) và `SD2541` được đặt bằng `408`.
+
+:::note[Lưu ý kỹ thuật]
+- Dù người dùng tự tính toán rồi ghi trực tiếp vào cờ thay đổi thông số cổng nối tiếp (`COM1`: `SD2541`, `COM2`: `SD2591`) hay sử dụng lệnh `PORTPARA` để thiết lập, PLC đều cho phép cập nhật thông số cổng nối tiếp ngay khi đang ở trạng thái `RUN`.
+:::
+
+- Về cờ xác nhận thay đổi thông số cổng nối tiếp (`COM1`: `SD2541`, `COM2`: `SD2591`): Trong quá trình `RUN`, tại chu kỳ đầu tiên khi thông số cổng nối tiếp được gán và cờ xác nhận hợp lệ (được kiểm tra tại lệnh `END`), sau khi áp dụng xong, cờ thay đổi thông số (`COM1`: `SD2541`, `COM2`: `SD2591`) sẽ được xóa về `0`; nếu tiếp tục ghi lại cùng một giá trị giống hệt trước đó thì hệ thống sẽ không xử lý lại nhằm tránh việc thiết lập lặp lại nhiều lần.
+
+#### Bảng cấu hình bit thông số cổng nối tiếp
+
+| Số thứ tự bit | Trạng thái | `B0` | `B1, B2` | `B3` | `B4, B5, B6, B7, B8, B9` | `B10` | `B11` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Tên gọi** | - | Độ dài dữ liệu (Data length) | Bit chẵn lẻ (Parity) | Bit dừng (Stop Bit) | Tốc độ truyền Baud Rate (bps) | Ký tự bắt đầu (`STX`) | Ký tự kết thúc (`ETX`) |
+| **Nội dung** | `0` (`OFF`) | `7-bit` | `(b2, b1)`:<br/>`(0, 0)`: Không kiểm tra (`None`)<br/>`(0, 1)`: Kiểm tra lẻ (`ODD`)<br/>`(1, 1)`: Kiểm tra chẵn (`EVEN`) | `1-bit` | `4800`: `0111`<br/>`9600`: `1000`<br/>`19200`: `1001`<br/>`38400`: `1010`<br/>`57600`: `1011`<br/>`115200`: `1100`<br/>`187500`: `1101`<br/>`230400`: `1110`<br/>`460800`: `1111`<br/>`921600`: `10000` | Tắt chức năng `STX` | Tắt chức năng `ETX` |
+| **Nội dung** | `1` (`ON`) | `8-bit` | *(như trên)* | `2-bit` | *(như trên)* | Bật chức năng `STX`, giá trị cụ thể cài đặt tại thanh ghi cấu hình (`D8124` / `SD2600`) | Bật chức năng `ETX`, giá trị cụ thể cài đặt tại thanh ghi cấu hình (`D8125` / `SD2601`) |
+
+#### Các thanh ghi đặc biệt liên quan
+
+| Thiết bị | Nội dung mô tả |
+| :--- | :--- |
+| `SD2540` | Cài đặt thông số cổng nối tiếp `COM1` |
+| `SD2541` | Cờ xác nhận thay đổi thông số cổng nối tiếp `COM1` |
+| `SD2590` | Cài đặt thông số cổng nối tiếp `COM2` |
+| `SD2591` | Cờ xác nhận thay đổi thông số cổng nối tiếp `COM2` |
+
+:::note[Lưu ý kỹ thuật]
+- Việc thay đổi thông số truyền thông sẽ ảnh hưởng đến toàn bộ quá trình giao tiếp của cổng. PLC chỉ thực hiện cập nhật khi đường truyền đang rỗi hoặc sau khi hoàn tất trọn vẹn một vòng giao tiếp hiện hành.
+- Chức năng ký tự bắt đầu (`STX`) và ký tự kết thúc (`ETX`) chỉ có hiệu lực khi sử dụng giao thức tự định nghĩa (`Custom protocol`).
+:::
+
+- Nếu thông số cài đặt không hợp lệ với giao thức hiện hành, cờ xác nhận thay đổi thông số cổng nối tiếp (`COM1`: `SD2541`, `COM2`: `SD2591`) sẽ không được xóa về `0` sau khi gán. Khi đó thông số mới không được áp dụng thành công và cổng vẫn chạy theo cấu hình ban đầu.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc của `(s)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị. |
+| `4084H` | Giá trị `(N)` không phải là `0` hoặc `1`. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_4a65cac3b7fac971.png?rev=1.1)
+
+Trong ví dụ trên:
+
+- Khi `M1` chuyển từ `OFF -> ON` trong lúc PLC đang `RUN`:
+- Thanh ghi `SD2540` sẽ được gán giá trị `129` (`H81`: tốc độ truyền `9600`, bit dừng `1`, bit dữ liệu `8`, không kiểm tra chẵn lẻ `None`), `SD2541` được đặt bằng `280` rồi sau đó tự động xóa về `0`. Khi đó thông số cổng đã được thiết lập thành công.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_6c71076e92745b55.png?rev=1.1)
+
+- Nếu bật `M1` chuyển từ `OFF -> ON` thêm một lần nữa:
+- `SD2540` được đặt bằng `129` (`H81`), `SD2541` được đặt bằng `280` (nếu giá trị không đổi so với cấu hình hiện tại thì hệ thống không xử lý cài đặt lặp lại).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_b19182554f11878c.png?rev=1.1)
+
+---
+
+## Cài đặt địa chỉ trạm Modbus (Modbus Station Number Setting)
+
+### STATION / Cài đặt số hiệu trạm Modbus
+
+**STATION(P)**
+
+Trong chế độ giao thức trạm tớ Modbus (`Modbus slave`), lệnh này dùng để thiết lập địa chỉ số hiệu trạm `(s)` cho cổng truyền thông `(N)`.
+
+`-[STATION (s) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Địa chỉ số hiệu trạm cần cài đặt | `0` đến `255` | Unsigned BIN 16-bit | `ANY16` |
+| `(N)` | Chọn cổng truyền thông cần cài đặt: `0` là `COM1`, `1` là `COM2` | `0`, `1` | Unsigned BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnY | KnM | KnS | T | C | D | R | SD | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `STATION` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `STATION` | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Lệnh này chủ yếu được sử dụng để thiết lập số hiệu trạm trong quá trình PLC đang chạy (`RUN`), và cũng có thể sử dụng trong chu kỳ quét đầu tiên của trạng thái `RUN`.
+- Giá trị thanh ghi địa chỉ số trạm (`COM1`: `SD2544`, `COM2`: `SD2594`) và cờ xác nhận thay đổi số trạm (`COM1`: `SD2545`, `COM2`: `SD2595`) có thể được thiết lập trực tiếp thông qua các tham số của lệnh.
+- Công thức tính cụ thể cho cờ xác nhận thay đổi số hiệu trạm (`COM1`: `SD2545`, `COM2`: `SD2595`) là:
+  `(Giá trị tham số cài đặt + Độ lệch offset của thanh ghi đặc biệt so với thanh ghi khởi đầu của cổng nối tiếp tương ứng + 10) × 2`
+- Ví dụ: Thiết lập số hiệu trạm của cổng `COM2` bằng `1` sẽ có giá trị cờ là `(1 + 2595 - 2590 + 10) × 2 = (1 + 5 + 10) × 2 = 32`. Khi đó, `SD2594` được đặt bằng `1` và `SD2595` được đặt bằng `32`.
+
+:::note[Lưu ý kỹ thuật]
+- Dù người dùng tự tính toán rồi ghi trực tiếp giá trị định danh vào cờ thay đổi số trạm (`COM1`: `SD2545`, `COM2`: `SD2595`) hay sử dụng lệnh `STATION` để thiết lập, số hiệu trạm đều có thể thay đổi ngay khi PLC đang ở trạng thái `RUN`.
+- Việc thay đổi thông số truyền thông sẽ ảnh hưởng đến toàn bộ hoạt động giao tiếp. PLC chỉ áp dụng thay đổi khi đường truyền không có giao tiếp hoặc sau khi hoàn tất một vòng truyền thông.
+:::
+
+- Về cờ xác nhận thay đổi số hiệu trạm (`COM1`: `SD2545`, `COM2`: `SD2595`): Trong quá trình `RUN`, khi số trạm được gán và cờ xác nhận hợp lệ (được kiểm tra tại lệnh `END`) ở chu kỳ đầu tiên, số trạm mới sẽ được cập nhật; khi hoàn tất, cờ xác nhận (`COM1`: `SD2545`, `COM2`: `SD2595`) được xóa về `0`, và nếu gán lại cùng một giá trị trùng lặp thì PLC sẽ không xử lý lại để tránh cài đặt lặp nhiều lần.
+
+#### Các thanh ghi đặc biệt liên quan
+
+| Thiết bị | Nội dung mô tả |
+| :--- | :--- |
+| `SD2544` | Cài đặt số hiệu trạm cổng `COM1` |
+| `SD2545` | Cờ xác nhận thay đổi số hiệu trạm cổng `COM1` |
+| `SD2594` | Cài đặt số hiệu trạm cổng `COM2` |
+| `SD2595` | Cờ xác nhận thay đổi số hiệu trạm cổng `COM2` |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc của `(s)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị. |
+| `4084H` | Giá trị `(s)` nằm ngoài phạm vi từ `0` đến `255`. |
+| `4084H` | Giá trị `(N)` không phải là `0` hoặc `1`. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_687577f8e28f9089.png?rev=1.1)
+
+Trong ví dụ trên:
+
+- Khi `M1` chuyển từ `OFF -> ON` trong lúc PLC đang `RUN`:
+- Thanh ghi `SD2594` sẽ được gán bằng `2`, `SD2595` được gán bằng `34` rồi sau đó tự động xóa về `0`. Khi đó số hiệu trạm đã được thiết lập thành công.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_b474623d8ed5305f.png?rev=1.1)
+
+- Nếu bật `M1` chuyển từ `OFF -> ON` thêm một lần nữa với cùng giá trị:
+- `SD2594` được đặt bằng `2`, `SD2595` được đặt bằng `34` nhưng sẽ không được xóa về `0`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_309b7cb63c6f5d1b.png?rev=1.1)
+
+---
+
+## Lệnh truyền thông RS (RS Instruction)
+
+### RS / Lệnh giao tiếp truyền thông ngoại vi
+
+**RS**
+
+- Trong chế độ giao thức tự định nghĩa (`Custom protocol`): Lệnh truyền và nhận dữ liệu nối tiếp qua cổng truyền thông (`COM2`).
+- Trong chế độ giao thức trạm chủ Modbus (`Modbus master`): Lệnh đóng vai trò giao diện thiết lập để trạm chủ phát khung truyền giao thức. Dựa theo số trạm và mã chức năng `(s)`, địa chỉ thanh ghi trạm tớ `(m)` và độ dài dữ liệu `(d)` cài đặt trên lệnh, hệ thống sẽ căn cứ vào mã chức năng để xác định có cần lấy dữ liệu từ `(N)` nhằm tự động đóng gói khung truyền phát đi và nhận phản hồi hay không; nếu là mã chức năng đọc dữ liệu thì kết quả nhận về sẽ được ghi vào vùng nhớ bắt đầu từ `(N)`.
+
+`-[RS (s) (m) (d) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+**Trường hợp sử dụng giao thức tự định nghĩa (`User-defined protocol`):**
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Địa chỉ bắt đầu của vùng thanh ghi lưu trữ dữ liệu cần gửi đi | - | Unsigned BIN 16-bit | `ANY16` |
+| `(m)` | Độ dài dữ liệu cần gửi đi (đơn vị: byte) | `0` đến `523` | Unsigned BIN 16-bit | `ANY16` |
+| `(d)` | Địa chỉ bắt đầu của thiết bị lưu trữ dữ liệu nhận về | - | Unsigned BIN 16-bit | `ANY16` |
+| `(N)` | Số lượng dữ liệu nhận về (đơn vị: byte) | `0` đến `523` | Unsigned BIN 16-bit | `ANY16` |
+
+**Trường hợp sử dụng giao thức Modbus (`Modbus protocol`):**
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Byte cao lưu địa chỉ số trạm của trạm tớ (`Slave station`), byte thấp lưu mã chức năng (`Function code`) của Modbus | - | Unsigned BIN 16-bit | `ANY16` |
+| `(m)` | Địa chỉ thanh ghi/bit trên trạm tớ. Trạm chủ sẽ đọc hoặc ghi dữ liệu bắt đầu từ địa chỉ này của trạm tớ | - | Unsigned BIN 16-bit | `ANY16` |
+| `(d)` | Độ dài dữ liệu đọc hoặc ghi Modbus. Đơn vị tính phụ thuộc vào mã chức năng (bit hoặc thanh ghi word) | - | Unsigned BIN 16-bit | `ANY16` |
+| `(N)` | Địa chỉ thiết bị bắt đầu trên PLC dùng để lưu dữ liệu đọc về hoặc chứa dữ liệu cần ghi xuống trạm tớ | - | Unsigned BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `RS` | Tham số 1 | ● | ● | ● | ● | ● | ● | | |
+| `RS` | Tham số 2 | ● | ● | ● | ● | ● | ● | | |
+| `RS` | Tham số 3 | ● | ● | ● | ● | ● | ● | | |
+| `RS` | Tham số 4 | ● | ● | ● | ● | ● | ● | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+##### (1) Giao thức tự định nghĩa (Custom protocol)
+
+Khi giao thức truyền thông được thiết lập là giao thức tự định nghĩa (`Custom protocol`), nếu tiếp điểm điều khiển phía trước lệnh `RS` dẫn (`ON`) và cờ yêu cầu gửi `SM2591` đồng thời được bật lên `ON`, trong trường hợp độ dài gửi `(m)` khác `0`, PLC sẽ phát `(m)` byte dữ liệu bắt đầu từ thanh ghi `(s)` ra cổng truyền thông, sau đó chuyển sang trạng thái chờ nhận dữ liệu. Khi nhận được dữ liệu phản hồi, `(N)` byte dữ liệu sẽ được lưu vào vùng nhớ bắt đầu từ `(d)`. Cờ hoàn tất nhận dữ liệu `SM2593` sẽ tự động bật lên `ON` sau khi nhận đủ `(N)` byte dữ liệu.
+
+Ngoài ra, khi đặt độ dài gửi `(m) = 0`, lệnh sẽ hoạt động ở chế độ **chỉ nhận (`Receive-only`)**. Khi đặt độ dài nhận `(N) = 0`, lệnh sẽ hoạt động ở chế độ **chỉ gửi (`Send-only`)**.
+
+Để kích hoạt chế độ ký tự bắt đầu (`STX`) và ký tự kết thúc (`ETX`) cho lệnh `RS`, cần thiết lập trạng thái bit thứ 10 (`B10`) và bit thứ 11 (`B11`) của thanh ghi thông số cổng nối tiếp (`SD2590`), còn giá trị mã ký tự được cài trong `SD2600` và `SD2601`. Xem chi tiết trong bảng dưới đây:
+
+| Số thứ tự bit | Trạng thái | `B0` | `B1, B2` | `B3` | `B4, B5, B6, B7, B8, B9` | `B10` | `B11` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Tên gọi** | - | Độ dài dữ liệu | Bit chẵn lẻ | Bit dừng | Tốc độ truyền Baud rate (bps) | `STX` | `ETX` |
+| **Nội dung** | `0` (`OFF`) | `7-bit` | `(b2, b1)`:<br/>`(0, 0)`: Không (`None`)<br/>`(0, 1)`: Lẻ (`ODD`)<br/>`(1, 1)`: Chẵn (`EVEN`) | `1-bit` | `9600`: `001000`<br/>`19200`: `001001`<br/>`38400`: `001010`<br/>`57600`: `001011`<br/>`115200`: `001100`<br/>`187500`: `001101`<br/>`230400`: `001110`<br/>`460800`: `001111`<br/>`921600`: `010000` | Không sử dụng | Không sử dụng |
+| **Nội dung** | `1` (`ON`) | `8-bit` | *(như trên)* | `2-bit` | *(như trên)* | Bật `STX`, giá trị `STX` được cài trong `SD2600` | Bật `ETX`, giá trị `ETX` được cài trong `SD2601` |
+
+**Ví dụ minh họa (Giao thức tự định nghĩa):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_dbd00c955b74b44.png?rev=1.1)
+
+Khi `M1` bật `ON`, dữ liệu gửi đi và nhận về qua truyền thông sau khi thực thi lệnh được sắp xếp lưu trữ trong bộ nhớ như hình dưới đây:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_fa670961ae3e6f05.gif?rev=1.1)
+
+Khi lập trình thực tế, cần thực hiện một số bước cấu hình và chuẩn bị thông số truyền thông nối tiếp để hệ thống giao tiếp đúng như mong đợi, bao gồm: cài đặt chế độ thu phát của cổng nối tiếp, tốc độ baud, số bit dữ liệu, bit chẵn lẻ, cài đặt giao thức phần mềm, điều kiện phán đoán quá thời gian (`timeout`), chuẩn bị dữ liệu cho bộ đệm thu phát và xử lý các cờ báo gửi/nhận...
+
+Một chương trình thiết lập truyền thông `RS` hoàn chỉnh điển hình được trình bày như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_487e57593173359e.png?rev=1.1)
+
+Giải thích thông số cài đặt trong chương trình mẫu:
+- **Thông số cổng nối tiếp:** Tốc độ baud `115200` (`112500` trong ghi chú gốc), bit dừng `1`, bit dữ liệu `8`, không kiểm tra chẵn lẻ (`None`).
+- **Cài đặt giao thức:** Giao thức tự định nghĩa (`Custom protocol`).
+- **Khoảng cách giữa các lần gửi (`Sending interval`):** `5 ms`.
+- **Thời gian chờ nhận tối đa (`Receiving timeout`):** `100 ms`.
+- **Số lần gửi thử lại (`Number of repetitions`):** `3 lần`.
+- **Thời gian chờ giữa các ký tự (`Timeout between characters`):** `30 ms`.
+- **Cấu hình lệnh giao thức tự định nghĩa:** Địa chỉ bắt đầu gửi `D200`, độ dài gửi `8`; địa chỉ bắt đầu nhận `D300`, độ dài nhận `8` (hoặc địa chỉ bắt đầu nhận `D300`, độ dài nhận `6` tùy nhánh lệnh).
+- Kích hoạt gửi trực tiếp ngay sau khi có xung kích (`trigger`).
+- Sau khi nhận hoàn tất, ngắt trực tiếp lệnh và xóa (`reset`) cờ báo hoàn tất nhận của lệnh.
+
+Để xem hướng dẫn chi tiết về giao thức tự định nghĩa, vui lòng tham khảo mục **"Mô tả giao thức tự định nghĩa (Custom protocol description)"** ở phần sau của chương này.
+
+##### (2) Giao thức Modbus (Modbus protocol)
+
+Khi giao thức truyền thông được thiết lập là trạm chủ Modbus (`Modbus master`, dù là `RTU` hay `ASCII`), ngay khi tiếp điểm phía trước lệnh `RS` chuyển sang `ON`, lệnh `RS` sẽ tự động đóng gói và phát khung dữ liệu dựa theo số trạm & mã chức năng `(s)`, địa chỉ trạm tớ `(m)`, độ dài `(d)` và tự động xác định việc đọc/ghi dữ liệu tại vùng nhớ `(N)` tùy thuộc vào mã chức năng.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_9d0ddca3305d21b0.png?rev=1.1)
+
+| Tham số | Nội dung mô tả |
+| :--- | :--- |
+| `(s)` | Byte cao lưu địa chỉ số trạm của trạm tớ, byte thấp lưu mã chức năng của Modbus |
+| `(m)` | Địa chỉ trên trạm tớ. Trạm chủ sẽ đọc hoặc ghi dữ liệu từ địa chỉ này do trạm tớ cung cấp |
+| `(d)` | Độ dài đọc hoặc ghi Modbus. Đơn vị tính phụ thuộc vào mã chức năng |
+| `(N)` | Địa chỉ bắt đầu dùng để lưu dữ liệu đọc về hoặc chứa dữ liệu ghi đi |
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_a7e64b4f4526b73e.png?rev=1.1)
+
+Giải thích thông số cài đặt trong chương trình mẫu:
+- **Thông số cổng nối tiếp:** Tốc độ baud `115200`, bit dữ liệu `8`, không kiểm tra chẵn lẻ (`None`), bit dừng `1`.
+- **Cài đặt giao thức truyền thông:** Giao thức trạm chủ Modbus RTU (`ModbusRTU master station`).
+- **Khoảng cách giữa các lần gửi:** `5 ms`.
+- **Thời gian chờ nhận tối đa (`Receiving timeout`):** `100 ms`.
+- **Số lần thử lại khi quá thời gian (`Timeout retry times`):** `3 lần`.
+- **Tham số khung truyền:** Số trạm `01H`, mã chức năng `03H`, địa chỉ trạm tớ `10` (`000AH`), độ dài đọc `05`.
+
+Theo chương trình Ladder minh họa ở trên, khi `M1` bật `ON`, PLC sẽ phát chuỗi dữ liệu (dạng thập lục phân Hex) từ cổng `COM2` của PLC: `01 03 00 0A 00 05 A5 C8`, trong đó:
+- `01`: Địa chỉ trạm tớ (`Slave address`), tương ứng 8 bit cao của `(s)`;
+- `03`: Mã chức năng lệnh Modbus, tương ứng 8 bit thấp của `(s)`, mang ý nghĩa đọc thanh ghi giữ của trạm tớ;
+- `00 0A`: Địa chỉ thanh ghi của trạm tớ cần đọc, tương ứng giá trị của `(m)`;
+- `00 05`: Số lượng thanh ghi cần đọc, tương ứng giá trị của `(d)`;
+- `A5 C8`: Mã kiểm tra lỗi `CRC`.
+
+Để xem hướng dẫn chi tiết về giao thức Modbus, vui lòng tham khảo mục **"Mô tả giao thức Modbus (Modbus protocol description)"** ở phần sau của chương này.
+
+:::note[Lưu ý kỹ thuật]
+- Mặc dù lệnh `RS` hiện cho phép tất cả các tham số truyền vào sử dụng hằng số như `K` và `H`, nhưng sẽ có các giới hạn khác nhau tùy thuộc vào giao thức đang chọn:
+  - Khi sử dụng **giao thức tự định nghĩa (`Custom protocol`)**, toán hạng `(s)` và `(d)` **không được phép** là hằng số, nếu không PLC sẽ báo lỗi `3189H`.
+  - Khi sử dụng **giao thức Modbus**, toán hạng `(N)` **không được phép** là hằng số, nếu không PLC sẽ báo lỗi `3189H`.
+- Không thể cài đặt tổ hợp giao thức `Modbus RTU` đi kèm độ dài dữ liệu `7-bit`.
+- Nếu thông số cổng nối tiếp cài đặt ở nhiều nơi khác nhau, hệ thống vẫn có thể giao tiếp theo cấu hình hợp lệ gần nhất, nhưng thông thường chỉ nên thiết lập thống nhất tại một nơi.
+- Hiện tại, lệnh `RS` **không thể sử dụng** bên trong các chương trình con ngắt (`Interrupt`) và sự kiện (`Event`).
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc của `(s)`, `(m)`, `(d)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị. |
+| `3180H` | Lỗi nhận dữ liệu trên cổng `COM2`. Có thể xuất hiện nhiễu trên đường dây truyền thông, khuyến nghị đấu nối dây tiếp địa (`GND` / nối đất chống nhiễu). |
+| `3181H` | Quá thời gian chờ nhận dữ liệu (`Timeout`) trên cổng `COM2`. Kiểm tra lại đấu dây, kiểm tra thông số cổng nối tiếp giữa trạm chủ và trạm tớ đã khớp nhau chưa, kiểm tra nhiễu đường truyền, hoặc kiểm tra xem trạm tớ phản hồi quá chậm hay không (có thể thử tăng khoảng cách gửi `SD2546` / `SD2596`). |
+| `3182H` | Lỗi kiểm tra mã `CRC` trên cổng `COM2`. Có thể có nhiễu trên đường dây truyền thông, khuyến nghị đấu nối dây tiếp địa. |
+| `3183H` | Lỗi kiểm tra mã `LRC` trên cổng `COM2`. Có thể có nhiễu trên đường dây truyền thông, khuyến nghị đấu nối dây tiếp địa. |
+| `3184H` | Cấu hình số hiệu trạm trên cổng `COM2` không khớp. Kiểm tra cài đặt địa chỉ trạm tớ và kiểm tra cơ chế thu phát của trạm tớ có bất thường hay không. |
+| `3185H` | Tràn bộ đệm gửi (`Send buffer overflow`) trên cổng `COM2`. Vui lòng liên hệ bộ phận kỹ thuật nếu gặp lỗi này. |
+| `3186H` | Sai mã chức năng trên cổng `COM2`. Kiểm tra xem mã chức năng đã cài đặt có nằm trong danh sách mã chức năng được PLC hỗ trợ hay không. |
+| `3187H` | Sai địa chỉ trên cổng `COM2`. Kiểm tra xem trạm tớ có tồn tại địa chỉ thanh ghi/bit này hay không (tham khảo mã ngoại lệ Modbus `02`). |
+| `3188H` | Sai độ dài dữ liệu trên cổng `COM2`. Kiểm tra xem độ dài truyền thông có vượt quá giới hạn quy định của giao thức Modbus hoặc giới hạn độ dài của giao thức tự định nghĩa hay không. |
+| `3189H` | Lỗi dữ liệu trên cổng `COM2`. Kiểm tra xem tham số của lệnh có bị sai hay không, hoặc trạm tớ có hỗ trợ ghi giá trị này hay không (tham khảo mã ngoại lệ Modbus `03`). |
+| `318AH` | Trạm tớ trên cổng `COM2` đang bận. Trạm tớ trả về mã báo bận (tham khảo mã ngoại lệ Modbus `06`). |
+| `318BH` | Trạm tớ trên cổng `COM2` không hỗ trợ mã chức năng này. Kiểm tra xem thiết bị tớ có hỗ trợ mã chức năng đang gọi hay không (tham khảo mã ngoại lệ Modbus `01`). |
+| `318CH` | Trạm tớ trên cổng `COM2` gặp sự cố. Trạm tớ trả về thông báo lỗi thiết bị, vui lòng kiểm tra trạng thái phần cứng/vận hành của trạm tớ (tham khảo mã ngoại lệ Modbus `04`). |
+| `318DH` | Xác nhận từ trạm tớ trên cổng `COM2`. Trạm tớ trả về mã xác nhận đã tiếp nhận yêu cầu nhưng cần thời gian xử lý (tham khảo mã ngoại lệ Modbus `05`). |
+| `318EH` | Giao thức hiện tại của cổng `COM2` không hỗ trợ lệnh hoặc chức năng này. Các lệnh truyền thông hoặc chức năng của trạm chủ không thể sử dụng khi cổng đang cài đặt làm giao thức trạm tớ; vui lòng đổi lại giao thức, ngắt tiếp điểm trước lệnh tương ứng hoặc tắt chức năng truyền thông đó. |
+| `318FH` | Quá thời gian gửi (`Sending timeout`) trên cổng `COM2`. Vui lòng liên hệ bộ phận kỹ thuật nếu gặp lỗi này. |
+| `31A0H` | Cổng `COM2` báo Gateway không khả dụng. Trạm tớ trả về thông báo đường dẫn cổng chuyển đổi không khả dụng (tham khảo mã ngoại lệ Modbus `0A`). |
+| `31A1H` | Cổng `COM2` không nhận được phản hồi từ thiết bị đích sau Gateway. Trạm tớ trả về thông báo thiết bị đích không có mặt trên mạng (tham khảo mã ngoại lệ Modbus `0B`). |
+
+---
+
+## Lệnh truyền thông RS2 (RS2 Instruction)
+
+### RS2 / Lệnh giao tiếp truyền thông ngoại vi mở rộng chọn cổng
+
+**RS2**
+
+- **Trong chế độ giao thức tự định nghĩa (`Custom protocol`):** Đây là lệnh gửi và nhận dữ liệu truyền thông. Lệnh trích xuất `(m)` byte dữ liệu bắt đầu từ địa chỉ nguồn `(s)` để phát đi qua cổng truyền thông chỉ định bởi `(n1)`, đồng thời lưu `(N)` byte dữ liệu nhận được từ cổng nối tiếp vào vùng nhớ bắt đầu từ `(d)`.
+- **Trong chế độ giao thức trạm chủ Modbus (`Modbus master`):** Lệnh đóng vai trò giao diện thiết lập để trạm chủ phát khung truyền giao thức qua cổng truyền thông tùy chọn `(n1)`. Dựa trên số hiệu trạm & mã chức năng `(s)`, địa chỉ trạm tớ `(m)`, độ dài `(d)` được cài đặt trong lệnh và mã chức năng tương ứng, PLC sẽ xác định có cần lấy dữ liệu từ `(N)` để tự động đóng gói khung truyền phát đi và nhận phản hồi hay không; nếu là mã chức năng đọc dữ liệu, dữ liệu nhận về sẽ được ghi vào `(N)`.
+
+`-[RS2 (s) (m) (d) (N) (n1)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+**Trường hợp sử dụng giao thức tự định nghĩa (`Custom protocol`):**
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Địa chỉ bắt đầu của vùng thanh ghi lưu trữ dữ liệu cần gửi đi | - | Unsigned BIN 16-bit | `ANY16` |
+| `(m)` | Độ dài dữ liệu cần gửi đi (đơn vị: byte) | `0` đến `528` | Unsigned BIN 16-bit | `ANY16` |
+| `(d)` | Địa chỉ bắt đầu của thiết bị lưu trữ dữ liệu nhận về | - | Unsigned BIN 16-bit | `ANY16` |
+| `(N)` | Số lượng dữ liệu nhận về (đơn vị: byte) | `0` đến `528` | Unsigned BIN 16-bit | `ANY16` |
+| `(n1)` | Chỉ định cổng truyền thông thực thi (`K0`: `COM1`, `K1`: `COM2`) | `0`, `1` | Unsigned BIN 16-bit | `ANY16` |
+
+**Trường hợp sử dụng giao thức Modbus (`Modbus protocol`):**
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Byte cao lưu địa chỉ số trạm của trạm tớ, byte thấp lưu mã chức năng của Modbus | - | Unsigned BIN 16-bit | `ANY16` |
+| `(m)` | Địa chỉ trên trạm tớ. Trạm chủ sẽ đọc hoặc ghi dữ liệu bắt đầu từ địa chỉ này của trạm tớ | - | Unsigned BIN 16-bit | `ANY16` |
+| `(d)` | Độ dài dữ liệu đọc hoặc ghi Modbus. Đơn vị tính phụ thuộc vào mã chức năng | - | Unsigned BIN 16-bit | `ANY16` |
+| `(N)` | Địa chỉ bắt đầu của vùng dữ liệu cần đọc về hoặc ghi đi | - | Unsigned BIN 16-bit | `ANY16` |
+| `(n1)` | Chỉ định cổng truyền thông thực thi (`K0`: `COM1`, `K1`: `COM2`) | `0`, `1` | Unsigned BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | SD | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `RS2` | `(s)` | ● | ● | ● | ● | ● | ● | ● | - | - |
+| `RS2` | `(m)` | ● | ● | ● | ● | ● | ● | ● | - | - |
+| `RS2` | `(d)` | ● | ● | ● | ● | ● | ● | ● | - | - |
+| `RS2` | `(N)` | ● | ● | ● | ● | ● | ● | ● | - | - |
+| `RS2` | `(n1)` | | | | | | ● | ● | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Tham số `(n1)` dùng để chỉ định cổng truyền thông sử dụng. Hiện tại, `K0` biểu thị cổng `COM1` và `K1` biểu thị cổng `COM2`.
+
+##### (1) Giao thức tự định nghĩa (Custom protocol)
+
+Khi giao thức truyền thông được thiết lập là giao thức tự định nghĩa (`Custom protocol`), nếu tiếp điểm phía trước lệnh `RS2` bật `ON` đồng thời cờ **"Cho phép điều khiển gửi" (`Sending control enable`)** của cổng tương ứng cũng được bật `ON`, và độ dài gửi `(m)` khác `0`, dữ liệu từ `(s)` sẽ được gửi đi `(m)` byte ra ngoài cổng nối tiếp, sau đó chuyển sang chế độ chờ nhận phản hồi. Khi nhận được dữ liệu, `(N)` byte dữ liệu sẽ được lưu vào vùng nhớ bắt đầu từ `(d)`. Cờ **"Điều khiển nhận / Thông báo hoàn tất nhận" (`Reception control / Reception notice`)** sẽ bật `ON` sau khi nhận đủ `(N)` byte dữ liệu.
+
+Ngoài ra, khi độ dài gửi `(m) = 0`, lệnh sẽ hoạt động ở chế độ **chỉ nhận (`Receive-only`)**. Khi độ dài nhận `(N) = 0`, lệnh sẽ hoạt động ở chế độ **chỉ gửi (`Send-only`)**.
+
+Để bật chế độ ký tự bắt đầu (`STX`) và ký tự kết thúc (`ETX`) cho lệnh `RS2`, cần thiết lập trạng thái bit thứ 10 (`B10`) và bit thứ 11 (`B11`) trong thanh ghi đặc biệt cài đặt thông số cổng truyền thông tương ứng. Xem bảng chi tiết dưới đây:
+
+| Số thứ tự bit | Trạng thái | `B0` | `B1, B2` | `B3` | `B4, B5, B6, B7, B8, B9` | `B10` | `B11` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Tên gọi** | - | Độ dài dữ liệu | Bit chẵn lẻ | Bit dừng | Tốc độ truyền Baud rate (bps) | `STX` | `ETX` |
+| **Nội dung** | `0` (`OFF`) | `7-bit` | `(b2, b1)`:<br/>`(0, 0)`: Không (`None`)<br/>`(0, 1)`: Lẻ (`ODD`)<br/>`(1, 1)`: Chẵn (`EVEN`) | `1-bit` | `9600`: `001000`<br/>`19200`: `001001`<br/>`38400`: `001010`<br/>`57600`: `001011`<br/>`115200`: `001100`<br/>`187500`: `001101`<br/>`230400`: `001110`<br/>`460800`: `001111`<br/>`921600`: `010000` | Không sử dụng | Không sử dụng |
+| **Nội dung** | `1` (`ON`) | `8-bit` | *(như trên)* | `2-bit` | *(như trên)* | Bật `STX`, giá trị `STX` cài đặt trong thanh ghi đặc biệt của cổng truyền thông tương ứng | Bật `ETX`, giá trị `ETX` cài đặt trong thanh ghi đặc biệt của cổng truyền thông tương ứng |
+
+**Ví dụ minh họa (Giao thức tự định nghĩa):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_42196c0b440282c3.gif?rev=1.1)
+
+Khi `M1` bật `ON`, dữ liệu gửi đi và nhận về qua truyền thông sau khi thực thi lệnh được sắp xếp lưu trữ như hình dưới đây:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/image-20220926140831-1.jpeg?rev=1.1)
+
+Khi lập trình thực tế, cần cấu hình và chuẩn bị đầy đủ thông số truyền thông nối tiếp để giao tiếp hoạt động đúng mong đợi, bao gồm: cài đặt chế độ thu phát của cổng nối tiếp, tốc độ baud, số bit dữ liệu, bit chẵn lẻ, giao thức phần mềm, điều kiện phán đoán quá thời gian (`timeout`), chuẩn bị dữ liệu cho bộ đệm thu phát và xử lý cờ gửi/nhận...
+
+Một chương trình thiết lập truyền thông `RS2` hoàn chỉnh điển hình được trình bày như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_1917cca86a75115b.png?rev=1.1)
+
+- Thiết lập giao thức thành giao thức tự định nghĩa (`Custom protocol`).
+- Thiết lập thông số cổng nối tiếp: tốc độ baud `115200`, bit dừng `1`, bit dữ liệu `8`, không kiểm tra chẵn lẻ (`None`).
+- Để xem chi tiết về giao thức tự định nghĩa, vui lòng tham khảo mục **"Mô tả giao thức tự định nghĩa (Custom protocol description)"**.
+
+##### (2) Giao thức Modbus (Modbus protocol)
+
+Khi giao thức được cài đặt là trạm chủ Modbus (`Modbus master`, dù là `RTU` hay `ASCII`), khi tiếp điểm phía trước lệnh `RS2` bật `ON`, lệnh `RS2` sẽ đóng gói và gửi khung dữ liệu dựa trên số trạm & mã chức năng `(s)`, địa chỉ trạm tớ `(m)`, độ dài `(d)` và tự động xác định việc sử dụng vùng dữ liệu `(N)` tùy thuộc vào mã chức năng thông qua cổng truyền thông `(n1)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_d97afb4fe5346ca.gif?rev=1.1)
+
+| Tham số | Nội dung mô tả |
+| :--- | :--- |
+| `(s)` | Byte cao lưu địa chỉ số trạm của trạm tớ, byte thấp lưu mã chức năng của Modbus |
+| `(m)` | Địa chỉ trên trạm tớ. Trạm chủ sẽ đọc hoặc ghi dữ liệu từ địa chỉ này của trạm tớ |
+| `(d)` | Độ dài đọc hoặc ghi Modbus. Đơn vị tính phụ thuộc vào mã chức năng |
+| `(N)` | Địa chỉ bắt đầu của vùng dữ liệu cần đọc hoặc ghi |
+| `(n1)` | Chỉ định cổng truyền thông thực thi |
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_7400bc2aa339cd6d.png?rev=1.1)
+
+Theo chương trình Ladder minh họa ở trên, khi `M1` bật `ON`, PLC sẽ phát chuỗi dữ liệu (dạng thập lục phân Hex) từ cổng `COM2` của PLC: `01 03 00 0A 00 05 A5 C8`, trong đó:
+- `01`: Địa chỉ trạm tớ (`Slave address`), tương ứng 8 bit cao của `(s)`;
+- `03`: Mã lệnh Modbus, tương ứng 8 bit thấp của `(s)`, có ý nghĩa đọc thanh ghi của trạm tớ;
+- `00 0A`: Địa chỉ thanh ghi trạm tớ cần đọc, tương ứng giá trị của `(m)`;
+- `00 05`: Số lượng thanh ghi cần đọc, tương ứng giá trị của `(d)`;
+- `A5 C8`: Mã kiểm tra lỗi `CRC`.
+
+Để xem chi tiết về giao thức Modbus, vui lòng tham khảo mục **"Mô tả giao thức Modbus (Modbus protocol description)"**.
+
+:::note[Lưu ý kỹ thuật]
+- Lệnh `RS2` cho phép các tham số sử dụng hằng số `K` và `H`, nhưng có những ràng buộc khác nhau tùy theo giao thức đang chọn:
+  - Khi sử dụng **giao thức tự định nghĩa (`Custom protocol`)**, toán hạng `(s)` và `(d)` **không được phép** là hằng số, nếu không PLC sẽ báo lỗi `3X89H` (`3089H` hoặc `3189H`).
+  - Khi sử dụng **giao thức Modbus**, toán hạng `(N)` **không được phép** là hằng số, nếu không PLC sẽ báo lỗi `3X89H` (`3089H` hoặc `3189H`).
+- Khi cài đặt giao thức là `Modbus RTU`, chỉ được phép chọn độ dài dữ liệu `8-bit`.
+- Nếu thông số cổng nối tiếp cài đặt khác nhau ở các nơi, PLC vẫn có thể giao tiếp theo cấu hình hiệu lực, tuy nhiên khuyến nghị đồng bộ thống nhất thông số cổng nối tiếp để tránh phát sinh lỗi ngoài ý muốn.
+- Hiện tại, lệnh `RS2` **không thể sử dụng** bên trong các chương trình ngắt (`Interrupt`) và sự kiện (`Event`).
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc của `(s)`, `(m)`, `(d)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị. |
+| `4084H` | Giá trị tham số truyền vào vượt quá phạm vi quy định. |
+| `3080H` | Lỗi nhận dữ liệu trên cổng `COM1`. Có thể có nhiễu trên đường dây truyền thông, khuyến nghị đấu nối dây tiếp địa. |
+| `3081H` | Quá thời gian chờ nhận dữ liệu (`Timeout`) trên cổng `COM1`. Kiểm tra đấu dây, kiểm tra tính tương thích thông số cổng nối tiếp giữa trạm chủ và trạm tớ, kiểm tra nhiễu đường truyền hoặc kiểm tra trạm tớ phản hồi quá chậm (có thể thử tăng "khoảng cách giữa các lần gửi"). |
+| `3082H` | Lỗi kiểm tra mã `CRC` trên cổng `COM1`. Có thể có nhiễu trên đường dây truyền thông, khuyến nghị đấu nối dây tiếp địa. |
+| `3083H` | Lỗi kiểm tra mã `LRC` trên cổng `COM1`. Có thể có nhiễu trên đường dây truyền thông, khuyến nghị đấu nối dây tiếp địa. |
+| `3084H` | Cấu hình số hiệu trạm trên cổng `COM1` không khớp. Kiểm tra cài đặt số hiệu trạm tớ và cơ chế thu phát của trạm tớ. |
+| `3085H` | Tràn bộ đệm gửi (`Send buffer overflow`) trên cổng `COM1`. Vui lòng liên hệ bộ phận kỹ thuật nếu xảy ra lỗi này. |
+| `3086H` | Sai mã chức năng trên cổng `COM1`. Kiểm tra xem mã chức năng cài đặt có được PLC hỗ trợ hay không. |
+| `3087H` | Sai địa chỉ trên cổng `COM1`. Kiểm tra xem trạm tớ có địa chỉ này hay không (tham khảo mã ngoại lệ Modbus `02`). |
+| `3088H` | Sai độ dài dữ liệu trên cổng `COM1`. Kiểm tra xem độ dài truyền thông có vượt quá phạm vi quy định của giao thức Modbus hoặc giao thức tự định nghĩa hay không. |
+| `3089H` | Lỗi dữ liệu trên cổng `COM1`. Kiểm tra xem tham số lệnh có lỗi hay không, hoặc trạm tớ có hỗ trợ cài đặt giá trị này hay không (tham khảo mã ngoại lệ Modbus `03`). |
+| `308AH` | Trạm tớ trên cổng `COM1` đang bận. Trạm tớ trả về thông tin báo bận (tham khảo mã ngoại lệ Modbus `06`). |
+| `308BH` | Trạm tớ trên cổng `COM1` không hỗ trợ mã chức năng. Kiểm tra xem trạm tớ có hỗ trợ mã chức năng này hay không (tham khảo mã ngoại lệ Modbus `01`). |
+| `308CH` | Trạm tớ trên cổng `COM1` gặp sự cố. Trạm tớ trả về thông tin lỗi thiết bị, vui lòng kiểm tra trạm tớ (tham khảo mã ngoại lệ Modbus `04`). |
+| `308DH` | Xác nhận từ trạm tớ trên cổng `COM1`. Trạm tớ trả về thông tin xác nhận (tham khảo mã ngoại lệ Modbus `05`). |
+| `308EH` | Giao thức hiện tại của cổng `COM1` không hỗ trợ lệnh hoặc chức năng này. Không thể dùng lệnh hoặc chức năng của trạm chủ khi cổng đang cài làm giao thức trạm tớ; vui lòng đổi giao thức, ngắt tiếp điểm trước lệnh tương ứng hoặc vô hiệu hóa chức năng truyền thông đó. |
+| `308FH` | Quá thời gian gửi (`Sending timeout`) trên cổng `COM1`. Vui lòng liên hệ bộ phận kỹ thuật nếu xảy ra lỗi này. |
+| `30A0H` | Cổng `COM1` báo Gateway không khả dụng. Trạm tớ trả về thông tin Gateway không khả dụng (tham khảo mã ngoại lệ Modbus `0A`). |
+| `30A1H` | Cổng `COM1` không nhận được phản hồi từ thiết bị đích. Trạm tớ trả về thông tin thiết bị không có trong mạng (tham khảo mã ngoại lệ Modbus `0B`). |
+| `3181H` | Quá thời gian chờ nhận dữ liệu (`Timeout`) trên cổng `COM2`. Kiểm tra đấu dây, kiểm tra tính tương thích thông số cổng nối tiếp giữa trạm chủ và trạm tớ, kiểm tra nhiễu đường truyền hoặc kiểm tra trạm tớ phản hồi quá chậm (có thể thử tăng "khoảng cách giữa các lần gửi"). |
+| `3182H` | Lỗi kiểm tra mã `CRC` trên cổng `COM2`. Có thể có nhiễu trên đường dây truyền thông, khuyến nghị đấu nối dây tiếp địa. |
+| `3183H` | Lỗi kiểm tra mã `LRC` trên cổng `COM2`. Có thể có nhiễu trên đường dây truyền thông, khuyến nghị đấu nối dây tiếp địa. |
+| `3184H` | Cấu hình số hiệu trạm trên cổng `COM2` không khớp. Kiểm tra cài đặt số hiệu trạm tớ và cơ chế thu phát của trạm tớ. |
+| `3185H` | Tràn bộ đệm gửi (`Send buffer overflow`) trên cổng `COM2`. Vui lòng liên hệ bộ phận kỹ thuật nếu xảy ra lỗi này. |
+| `3186H` | Sai mã chức năng trên cổng `COM2`. Kiểm tra xem mã chức năng cài đặt có được PLC hỗ trợ hay không. |
+| `3187H` | Sai địa chỉ trên cổng `COM2`. Kiểm tra xem trạm tớ có địa chỉ này hay không (tham khảo mã ngoại lệ Modbus `02`). |
+| `3188H` | Sai độ dài dữ liệu trên cổng `COM2`. Kiểm tra xem độ dài truyền thông có vượt quá phạm vi quy định của giao thức Modbus hoặc giao thức tự định nghĩa hay không. |
+| `3189H` | Lỗi dữ liệu trên cổng `COM2`. Kiểm tra xem tham số lệnh có lỗi hay không, hoặc trạm tớ có hỗ trợ cài đặt giá trị này hay không (tham khảo mã ngoại lệ Modbus `03`). |
+| `318AH` | Trạm tớ trên cổng `COM2` đang bận. Trạm tớ trả về thông tin báo bận (tham khảo mã ngoại lệ Modbus `06`). |
+| `318BH` | Trạm tớ trên cổng `COM2` không hỗ trợ mã chức năng. Kiểm tra xem trạm tớ có hỗ trợ mã chức năng này hay không (tham khảo mã ngoại lệ Modbus `01`). |
+| `318CH` | Trạm tớ trên cổng `COM2` gặp sự cố. Trạm tớ trả về thông tin lỗi thiết bị, vui lòng kiểm tra trạm tớ (tham khảo mã ngoại lệ Modbus `04`). |
+| `318DH` | Xác nhận từ trạm tớ trên cổng `COM2`. Trạm tớ trả về thông tin xác nhận (tham khảo mã ngoại lệ Modbus `05`). |
+| `318EH` | Giao thức hiện tại của cổng `COM2` không hỗ trợ lệnh hoặc chức năng này. Không thể dùng lệnh hoặc chức năng của trạm chủ khi cổng đang cài làm giao thức trạm tớ; vui lòng đổi giao thức, ngắt tiếp điểm trước lệnh tương ứng hoặc vô hiệu hóa chức năng truyền thông đó. |
+| `318FH` | Quá thời gian gửi (`Sending timeout`) trên cổng `COM2`. Vui lòng liên hệ bộ phận kỹ thuật nếu xảy ra lỗi này. |
+| `31A0H` | Cổng `COM2` báo Gateway không khả dụng. Trạm tớ trả về thông tin Gateway không khả dụng (tham khảo mã ngoại lệ Modbus `0A`). |
+| `31A1H` | Cổng `COM2` không nhận được phản hồi từ thiết bị đích. Trạm tớ trả về thông tin thiết bị không có trong mạng (tham khảo mã ngoại lệ Modbus `0B`). |
+
+---
+
+## Giao tiếp với mô-đun mở rộng đặc biệt (Expansion Module Communication)
+
+### TO / Ghi dữ liệu Word đơn từ PLC sang mô-đun mở rộng (16-bit)
+
+**TO(P)**
+
+Ghi `(N)` từ đơn (word 16-bit) dữ liệu bắt đầu từ thiết bị chỉ định trong `(s3)` của PLC vào bộ nhớ đệm (`BFM` — Buffer Memory) từ địa chỉ `(s2)` trở đi bên trong mô-đun chức năng thông minh được chỉ định bởi `(s1)`.
+
+`-[TO (s1) (s2) (s3) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Số thứ tự mô-đun mở rộng: mô-đun thứ nhất là `0`, mô-đun thứ hai là `1`, tiếp tục tăng dần | `0` đến `32767` | Unsigned BIN 16-bit | `ANY16` |
+| `(s2)` | Địa chỉ thanh ghi bộ đệm `BFM` bắt đầu ghi bên trong mô-đun | `0` đến `32767` | Unsigned BIN 16-bit | `ANY16` |
+| `(s3)` | Địa chỉ bắt đầu của thiết bị trên PLC chứa dữ liệu cần ghi đi | `-32768` đến `32767` | Signed BIN 16-bit | `ANY16` |
+| `(N)` | Số lượng từ dữ liệu (word) cần ghi | `0` đến `512` | Unsigned BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnY | KnM | KnS | T | C | D | R | SD | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `TO` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `TO` | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `TO` | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `TO` | Tham số 4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Ghi `(N)` điểm dữ liệu 16-bit bắt đầu từ thiết bị `(s3)` vào bộ nhớ đệm (`BFM`) từ địa chỉ `(s2)` trở đi trong mô-đun chức năng đặc biệt có số hiệu `(s1)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_603a54a4bdbc6b8f.gif?rev=1.1)
+
+Xét chương trình mạch Ladder sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_9d053b1a8c234094.png?rev=1.1)
+
+- Chương trình trên có nghĩa là: Khi `X1` bật `ON`, dữ liệu trong thanh ghi `D220` của PLC sẽ được ghi vào thanh ghi đệm `BFM #24` bên trong mô-đun đặc biệt số `#1` (mô-đun thứ hai). Khi `X1` ở trạng thái `OFF`, lệnh không thực hiện thao tác nào.
+- Hiện tại, dòng PLC `LX5V` hỗ trợ kết nối đồng thời tối đa `16` mô-đun mở rộng đặc biệt.
+
+**Các thanh ghi đặc biệt liên quan:**
+
+| Thiết bị | Nội dung mô tả |
+| :--- | :--- |
+| `SD2081` | Tổng số lượng mô-đun mở rộng đang kết nối |
+| `SD2082` | Số lượng mô-đun mở rộng I/O số (Digital I/O) |
+| `SD2083` | Số lượng mô-đun mở rộng chức năng đặc biệt |
+| `SD2084` | Số thứ tự mô-đun mở rộng đầu tiên bị mất kết nối (giá trị bằng `-1` nghĩa là không có mô-đun nào bị mất kết nối) |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc của `(s1)`, `(s2)`, `(s3)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị. |
+| `4084H` | `(s1)` và `(s2)` không nằm trong phạm vi `0` đến `32767`, hoặc `(N)` không nằm trong phạm vi `0` đến `512`. |
+| `7080H` | Lỗi kiểm tra khung truyền (`Check error`) khi giao tiếp giữa PLC và mô-đun mở rộng. |
+| `7081H` | Bản tin truyền thông của mô-đun mở rộng bất thường. |
+| `7082H` | Lỗi thực thi lệnh `FROM` / `TO`. |
+| `7083H` | Không tìm thấy mô-đun mở rộng được chỉ định. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_936412ccc04cc4cb.png?rev=1.1)
+
+Khi `M1` bật `ON`, giá trị của `D200` và `D201` sẽ được truyền sang `BFM2` và `BFM3` của mô-đun `#0` (mô-đun thứ nhất):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_555c0224c9a9e02d.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_ab29c2a6c272559.png?rev=1.1)
+
+---
+
+### DTO / Ghi dữ liệu từ kép từ PLC sang mô-đun mở rộng (32-bit)
+
+**DTO(P)**
+
+Ghi `(N) × 2` từ đơn (tức `(N)` từ kép 32-bit) dữ liệu bắt đầu từ thiết bị chỉ định trong `(s3)` vào bộ nhớ đệm (`BFM`) từ địa chỉ `(s2)` trở đi bên trong mô-đun chức năng thông minh được chỉ định bởi `(s1)`.
+
+`-[DTO (s1) (s2) (s3) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Số thứ tự mô-đun mở rộng: mô-đun thứ nhất là `0`, mô-đun thứ hai là `1`, tiếp tục tăng dần | `0` đến `32767` | Unsigned BIN 16-bit | `ANY16` |
+| `(s2)` | Địa chỉ thanh ghi bộ đệm `BFM` bắt đầu ghi bên trong mô-đun | `0` đến `32767` | Unsigned BIN 16-bit | `ANY16` |
+| `(s3)` | Địa chỉ bắt đầu của thiết bị trên PLC chứa dữ liệu 32-bit cần ghi | `-2147483648` đến `2147483647` | Signed BIN 32-bit | `ANY32` |
+| `(N)` | Số lượng phần tử dữ liệu 32-bit cần ghi | `0` đến `256` | Unsigned BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `DTO` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● | ● | ● |
+| `DTO` | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● | ● | ● |
+| `DTO` | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DTO` | Tham số 4 | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Ghi `(N) × 2` word dữ liệu bắt đầu từ thiết bị `(s3)` vào bộ nhớ đệm (`BFM`) từ địa chỉ `(s2)` trở đi bên trong mô-đun chức năng thông minh `(s1)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_86bfbd89b2652fbf.gif?rev=1.1)
+
+Xét chương trình mạch Ladder sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_d3dfe7b80f649f8e.png?rev=1.1)
+
+- Chương trình trên có nghĩa là: Khi `M1` bật `ON`, dữ liệu trong cặp thanh ghi `D200` và `D201` của PLC sẽ được ghi xuống các thanh ghi đệm `BFM #1` và `BFM #2` của mô-đun đặc biệt `#0` (mô-đun thứ nhất). Khi tiếp điểm điều khiển `OFF`, lệnh không thực hiện thao tác nào.
+- Hiện tại, dòng PLC `LX5V` hỗ trợ kết nối đồng thời tối đa `16` mô-đun mở rộng đặc biệt.
+
+**Các thanh ghi đặc biệt liên quan:**
+
+| Thiết bị | Nội dung mô tả |
+| :--- | :--- |
+| `SD2081` | Tổng số lượng mô-đun mở rộng đang kết nối |
+| `SD2082` | Số lượng mô-đun mở rộng I/O số |
+| `SD2083` | Số lượng mô-đun mở rộng chức năng đặc biệt |
+| `SD2084` | Số thứ tự mô-đun mở rộng đầu tiên bị mất kết nối (giá trị bằng `-1` nghĩa là không có mô-đun nào bị mất kết nối) |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc của `(s1)`, `(s2)`, `(s3)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị. |
+| `4084H` | `(s1)`, `(s2)` không nằm trong phạm vi `0` đến `32767`, hoặc `(N)` không nằm trong phạm vi `0` đến `256`. |
+| `7080H` | Lỗi kiểm tra khung truyền khi giao tiếp giữa PLC và mô-đun mở rộng. |
+| `7081H` | Bản tin truyền thông của mô-đun mở rộng bất thường. |
+| `7082H` | Lỗi thực thi lệnh `FROM` / `TO`. |
+| `7083H` | Không tìm thấy mô-đun mở rộng được chỉ định. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_12ff08a3df52558c.png?rev=1.1)
+
+Khi `M1` bật `ON`, các giá trị từ `D200` đến `D203` sẽ được truyền sang `BFM1` đến `BFM4` của mô-đun `#0` (mô-đun thứ nhất):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_fe06c272cbdd1f7f.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_adeb00a341e12368.png?rev=1.1)
+
+---
+
+### FROM / Đọc dữ liệu Word đơn từ mô-đun mở rộng về PLC (16-bit)
+
+**FROM(P)**
+
+Đọc `(N)` từ đơn (word 16-bit) dữ liệu từ bộ nhớ đệm (`BFM`) bắt đầu tại địa chỉ `(s2)` bên trong mô-đun mở rộng `(s1)`, sau đó lưu vào vùng nhớ thiết bị bắt đầu từ `(d)` trở đi trên PLC.
+
+`-[FROM (s1) (s2) (d) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Số thứ tự mô-đun mở rộng: mô-đun thứ nhất là `0`, mô-đun thứ hai là `1`, tiếp tục tăng dần | `0` đến `32767` | Unsigned BIN 16-bit | `ANY16` |
+| `(s2)` | Địa chỉ thanh ghi bộ đệm `BFM` bắt đầu đọc bên trong mô-đun | `0` đến `32767` | Unsigned BIN 16-bit | `ANY16` |
+| `(d)` | Địa chỉ bắt đầu của thiết bị trên PLC dùng để lưu trữ dữ liệu đọc về | - | Signed BIN 16-bit | `ANY16` |
+| `(N)` | Số lượng từ dữ liệu (word) cần đọc | `0` đến `512` | Unsigned BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnY | KnM | KnS | T | C | D | R | SD | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `FROM` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `FROM` | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `FROM` | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| `FROM` | Tham số 4 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Đọc `(N)` word dữ liệu từ bộ nhớ đệm (`BFM`) chỉ định tại `(s2)` trong mô-đun chức năng thông minh `(s1)` và lưu trữ liên tiếp từ thiết bị `(d)` trở đi.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_1b9d34e74f852368.gif?rev=1.1)
+
+Xét chương trình mạch Ladder sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_ad9897d46ca8f957.png?rev=1.1)
+
+- Chương trình trên có nghĩa là: Khi `M1` bật `ON`, dữ liệu trong các thanh ghi đệm `BFM #10` và `BFM #11` của mô-đun đặc biệt `#0` (mô-đun thứ nhất) sẽ được đọc và ghi vào các thanh ghi `D200` và `D201` của PLC. Khi `M1` tắt `OFF`, lệnh không thực hiện thao tác nào.
+- Hiện tại, dòng PLC `LX5V` hỗ trợ kết nối đồng thời tối đa `16` mô-đun mở rộng đặc biệt.
+
+**Các thanh ghi đặc biệt liên quan:**
+
+| Thiết bị | Nội dung mô tả |
+| :--- | :--- |
+| `SD2081` | Tổng số lượng mô-đun mở rộng đang kết nối |
+| `SD2082` | Số lượng mô-đun mở rộng I/O số |
+| `SD2083` | Số lượng mô-đun mở rộng chức năng đặc biệt |
+| `SD2084` | Số thứ tự mô-đun mở rộng đầu tiên bị mất kết nối (giá trị bằng `-1` nghĩa là không có mô-đun nào bị mất kết nối) |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc của `(s1)`, `(s2)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị. |
+| `4086H` | Địa chỉ ghi của `(d)` vượt quá phạm vi vùng nhớ thiết bị. |
+| `4084H` | `(s1)`, `(s2)` không nằm trong phạm vi `0` đến `32767`, hoặc `(N)` không nằm trong phạm vi `0` đến `512`. |
+| `7080H` | Lỗi kiểm tra khung truyền khi giao tiếp giữa PLC và mô-đun mở rộng. |
+| `7081H` | Bản tin truyền thông của mô-đun mở rộng bất thường. |
+| `7082H` | Lỗi thực thi lệnh `FROM` / `TO`. |
+| `7083H` | Không tìm thấy mô-đun mở rộng được chỉ định. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_a9071734dc5cfce5.png?rev=1.1)
+
+Khi `M1` bật `ON`, giá trị của `BFM3`, `BFM4` và `BFM5` trong mô-đun `#0` (mô-đun thứ nhất) sẽ được truyền về `D200`, `D201` và `D202` của PLC:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_f1df0562ea9002cf.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_73bb66d1890735ff.png?rev=1.1)
+
+---
+
+### DFROM / Đọc dữ liệu từ kép từ mô-đun mở rộng về PLC (32-bit)
+
+**DFROM(P)**
+
+Đọc `(N) × 2` từ đơn (tức `(N)` từ kép 32-bit) dữ liệu từ bộ nhớ đệm (`BFM`) bắt đầu tại địa chỉ `(s2)` bên trong mô-đun mở rộng `(s1)`, sau đó lưu vào vùng nhớ thiết bị bắt đầu từ `(d)` trở đi trên PLC.
+
+`-[DFROM (s1) (s2) (d) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Số thứ tự mô-đun mở rộng: mô-đun thứ nhất là `0`, mô-đun thứ hai là `1`, tiếp tục tăng dần | `0` đến `32767` | Unsigned BIN 16-bit | `ANY16` |
+| `(s2)` | Địa chỉ thanh ghi bộ đệm `BFM` bắt đầu đọc bên trong mô-đun | `0` đến `32767` | Unsigned BIN 16-bit | `ANY16` |
+| `(d)` | Địa chỉ bắt đầu của thiết bị trên PLC dùng để lưu dữ liệu 32-bit đọc về | - | Signed BIN 32-bit | `ANY32` |
+| `(N)` | Số lượng phần tử dữ liệu 32-bit cần đọc | `0` đến `256` | Unsigned BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `DFROM` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● | ● | ● |
+| `DFROM` | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● | ● | ● |
+| `DFROM` | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● |
+| `DFROM` | Tham số 4 | ● | ● | ● | ● | ● | ● | ● | ● | | | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Đọc `(N) × 2` word dữ liệu từ bộ nhớ đệm (`BFM`) chỉ định tại `(s2)` trong mô-đun chức năng thông minh `(s1)` và lưu trữ liên tiếp từ thiết bị `(d)` trở đi.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_ea4017a0483ddbbe.gif?rev=1.1)
+
+Xét chương trình mạch Ladder sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_6d0c9e8bc37fe95.png?rev=1.1)
+
+- Chương trình trên có nghĩa là: Khi `M1` bật `ON`, dữ liệu trong các thanh ghi đệm từ `BFM #10` đến `BFM #13` của mô-đun đặc biệt `#0` (mô-đun thứ nhất) sẽ được đọc và ghi vào các thanh ghi từ `D200` đến `D203` của PLC. Khi `M1` tắt `OFF`, lệnh không thực hiện thao tác nào.
+- Hiện tại, dòng PLC `LX5V` hỗ trợ kết nối đồng thời tối đa `16` mô-đun mở rộng đặc biệt.
+
+**Các thanh ghi đặc biệt liên quan:**
+
+| Thiết bị | Nội dung mô tả |
+| :--- | :--- |
+| `SD2081` | Tổng số lượng mô-đun mở rộng đang kết nối |
+| `SD2082` | Số lượng mô-đun mở rộng I/O số |
+| `SD2083` | Số lượng mô-đun mở rộng chức năng đặc biệt |
+| `SD2084` | Số thứ tự mô-đun mở rộng đầu tiên bị mất kết nối (giá trị bằng `-1` nghĩa là không có mô-đun nào bị mất kết nối) |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc của `(s1)`, `(s2)` và `(N)` vượt quá phạm vi vùng nhớ thiết bị. |
+| `4086H` | Địa chỉ ghi của `(d)` vượt quá phạm vi vùng nhớ thiết bị. |
+| `4084H` | `(s1)`, `(s2)` không nằm trong phạm vi `0` đến `32767`, hoặc `(N)` không nằm trong phạm vi `0` đến `256`. |
+| `7080H` | Lỗi kiểm tra khung truyền khi giao tiếp giữa PLC và mô-đun mở rộng. |
+| `7081H` | Bản tin truyền thông của mô-đun mở rộng bất thường. |
+| `7082H` | Lỗi thực thi lệnh `FROM` / `TO`. |
+| `7083H` | Không tìm thấy mô-đun mở rộng được chỉ định. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_7389fb305b495d09.png?rev=1.1)
+
+Khi `M1` bật `ON`, giá trị từ `BFM3` đến `BFM8` của mô-đun `#0` (mô-đun thứ nhất) sẽ được truyền về `D200` đến `D205` của PLC:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_2f6f4ddff10c30ec.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_8a1de3e41b64afe1.png?rev=1.1)
+
+
+## Mô tả giao thức tương ứng cho lệnh `RS` và `RS2`
+
+### Mô tả giao thức tùy chỉnh (Custom protocol)
+
+#### Giới thiệu
+
+Chức năng của giao thức tùy chỉnh là có thể truyền trực tiếp dữ liệu với thiết bị mà không qua xử lý, hoặc giao tiếp với các thiết bị khác theo giao thức tương ứng do khách hàng tự định nghĩa.
+
+Hiện tại, giao thức tùy chỉnh của PLC `LX5V` được cấu hình và truyền qua cổng `COM2`, sử dụng lệnh `RS`, và cần cấu hình giao thức cũng như tham số cổng nối tiếp thông qua các vùng nhớ thiết bị đặc biệt.
+
+Giao thức tùy chỉnh hiện tại nhìn chung tương đồng với dòng `LX3V`.
+
+#### Cấu hình cơ bản
+
+**(1) Lệnh `RS`**
+
+Bản thân lệnh `RS` có cách sử dụng giống lệnh `RS` trước đây trên `LX3V`, và có thể sử dụng thiết bị `R`.
+
+Cú pháp: `RS (s) (m) (d) (N)`
+
+**Nội dung, phạm vi và kiểu dữ liệu**
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Địa chỉ bắt đầu của vùng thanh ghi lưu dữ liệu cần gửi | - | Số nguyên nhị phân không dấu 16-bit | `ANY16` |
+| `(m)` | Độ dài dữ liệu cần gửi (số byte) | `0` đến `528` | Số nguyên nhị phân không dấu 16-bit | `ANY16` |
+| `(d)` | Địa chỉ thiết bị bắt đầu lưu dữ liệu nhận được | - | Số nguyên nhị phân không dấu 16-bit | `ANY16` |
+| `(N)` | Số lượng dữ liệu nhận | `0` đến `528` | Số nguyên nhị phân không dấu 16-bit | `ANY16` |
+
+**Vùng nhớ thiết bị hỗ trợ (Device Used)**
+
+| Lệnh | Tham số | T | C | D | R | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `RS` | Tham số 1 | ● | ● | ● | ● | ● | ● | | |
+| `RS` | Tham số 2 | ● | ● | ● | ● | ● | ● | | |
+| `RS` | Tham số 3 | ● | ● | ● | ● | ● | ● | | |
+| `RS` | Tham số 4 | ● | ● | ● | ● | ● | ● | | |
+
+:::note[Lưu ý kỹ thuật]
+Mặc dù lệnh `RS` hiện cho phép tất cả các tham số sử dụng hằng số như `K` và `H`, nhưng có các giới hạn khác nhau tùy thuộc vào giao thức sử dụng. Khi giao thức là giao thức tùy chỉnh, `(s)` và `(d)` không thể là hằng số, nếu không sẽ báo lỗi.
+:::
+
+**(2) Cài đặt thiết bị đặc biệt**
+
+Bảng địa chỉ đặc biệt:
+
+| Thiết bị D đặc biệt `COM2` (`SD`) | Mô tả `SD` | Thiết bị M đặc biệt `COM2` (`SM`) | Mô tả `SM` |
+| :--- | :--- | :--- | :--- |
+| **`2590`** | **Cài đặt cổng truyền thông** | **`2590`** | **Bật điều khiển gửi** |
+| `2591` | Cờ xác nhận sửa đổi tham số nối tiếp | **`2591`** | **Điều khiển gửi / nhắc gửi** |
+| **`2592`** | **Cài đặt giao thức** | **`2592`** | **Bật điều khiển nhận** |
+| `2593` | Cờ xác nhận sửa đổi giao thức | **`2593`** | **Điều khiển nhận / nhắc nhận** |
+| `2594` | Cài đặt số trạm (Station number) | **`2594`** | **Chế độ 8-bit (cho giao thức tùy chỉnh)** |
+| `2595` | Cờ xác nhận sửa đổi số trạm | `2595` | |
+| **`2596`** | **Khoảng thời gian gửi (`0.1 ms`), `0`–`32767`<br/>Bằng `10` (`1 ms`) khi đặt bằng `0`** | `2596` | |
+| **`2597`** | **Cài đặt thời gian chờ truyền thông (`10 ms`), `0`–`32767`<br/>Bằng `10` (`100 ms`) khi đặt bằng `0`** | `2597` | |
+| **`2598`** | **Số lần thử lại khi hết thời gian chờ (`0`–`32767`)** | `2598` | |
+| **`2599`** | **Thời gian chờ giữa các ký tự (cho giao thức tùy chỉnh) (`0.1 ms`)<br/>`0`–`32767`. Bằng `10` (`1 ms`) khi đặt bằng `0`** | `2599` | |
+| **`2600`** | **Giá trị `STX`** | `2600` | |
+| **`2601`** | **Giá trị `ETX`** | `2601` | |
+| `...` | | `...` | |
+| **`2610`** | **Số lượng dữ liệu đã nhận** | **`2610`** | **Cờ hoàn tất truyền thông** |
+| `2611` | Lỗi gần nhất | **`2611`** | **Cờ đang nhận dữ liệu** |
+| `2612` | Lỗi hiện tại | `2612` | Đã xảy ra thử lại |
+| `2613` | Bước xảy ra lỗi | **`2613`** | **Lỗi truyền thông** |
+| `2614` | Số trạm bị lỗi | **`2614`** | **Hết thời gian chờ truyền thông (Timeout)** |
+| `2615` | Tổng số lỗi tích lũy | `2615` | |
+
+Các nội dung mà giao thức tùy chỉnh sẽ sử dụng và cài đặt đã được in đậm. Ngoài ra, các thiết bị dùng làm điều kiện phán đoán cũng được in đậm trong bảng.
+
+:::note[Lưu ý kỹ thuật]
+Cổng `COM1` hiện tại không hỗ trợ giao thức tùy chỉnh.
+:::
+
+**1) Cài đặt cổng truyền thông `SD2590`**
+
+| Số bit | Trạng thái | `B0` | `B1`, `B2` | `B3` | `B4`, `B5`, `B6`, `B7`, `B8`, `B9` | `B10` | `B11` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Tên | | Độ dài dữ liệu | Chẵn lẻ (Parity) | Bit dừng (Stop Bit) | Tốc độ baud (bps) | `STX` | `ETX` |
+| Nội dung | `0` (`OFF`) | `7 bit` | `b2, b1`<br/>`(0,0)`: Không (`None`)<br/>`(0,1)`: Lẻ (`ODD`)<br/>`(1,1)`: Chẵn (`EVEN`) | `1 bit` | Cài đặt mã bit tốc độ baud | Không | Không |
+| Nội dung | `1` (`ON`) | `8 bit` | | `2 bit` | | Bật `STX`, giá trị `STX` cài đặt tại `SD2600` | Bật `ETX`, giá trị `ETX` cài đặt tại `SD2601` |
+
+Cài đặt tham số cổng nối tiếp vào `SD2590` theo bảng thiết lập bit ở trên. Cách cài đặt nhìn chung giống `LX3V`. Điểm khác biệt chính là có thể đặt tốc độ baud cao hơn nên các bit dùng cho `STX` và `ETX` khi bật bị dịch lùi đi 2 bit.
+
+Ví dụ: Để cài đặt tham số cổng nối tiếp: tốc độ baud `115200`, `1` bit dừng, `8` bit dữ liệu, không có bit chẵn lẻ, bật `STX`, bạn cần đặt giá trị `H4C1` (`K1217`) vào `SD2590`. Các tham số gán trực tiếp vào `SD2590` chỉ có hiệu lực trong chu kỳ đầu tiên khi PLC chuyển sang `RUN`.
+
+Nếu cần thay đổi trong lúc PLC đang `RUN`, bạn có thể dùng lệnh `PORTPARA` để cài đặt.
+
+**2) Cài đặt giao thức `SD2592`**
+
+| Mã giá trị | Giao thức | Mã giá trị | Giao thức |
+| :--- | :--- | :--- | :--- |
+| `0 H` | Wecon Modbus slave | `10 H` | Giao thức tùy chỉnh (Custom protocol) |
+| `2 H` | Modbus RTU slave | `20 H` | Modbus RTU master |
+| `3 H` | Modbus ASCII slave | `30 H` | Modbus ASCII master |
+
+Có thể chọn giao thức tương ứng bằng cách gán giá trị vào `SD2592`.
+
+Các tham số gán trực tiếp vào `SD2592` chỉ có hiệu lực trong chu kỳ đầu tiên khi PLC `RUN`. Nếu cần thay đổi khi đang `RUN`, bạn có thể dùng lệnh `PROTOCOL` để cài đặt.
+
+**3) Khoảng thời gian gửi `SD2596`**
+
+Chức năng chính của khoảng thời gian gửi là quy định thời gian chờ trước khi gửi lệnh tiếp theo sau khi một lệnh hoàn tất. Nếu giá trị đặt bằng `0`, về cơ bản sẽ không chờ khoảng thời gian gửi, nhưng vẫn chịu ảnh hưởng của chu kỳ quét.
+
+Đơn vị của khoảng thời gian gửi là `0.1 ms`, tức là khi cài đặt `100` thì thời gian chờ là `10 ms`.
+
+**4) Thời gian chờ truyền thông `SD2597` và số lần thử lại `SD2598`**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_53f716718aad2197.png?rev=1.1)
+
+Chức năng chính của thời gian chờ truyền thông là quy định thời gian PLC chờ khi không nhận được dữ liệu phản hồi trước khi thực hiện gửi lại hoặc báo lỗi. Khi đặt bằng `0`, giá trị mặc định là `100 ms`.
+
+Đơn vị của thời gian chờ truyền thông là `10 ms`, tức là khi cài đặt `100` thì thời gian phán đoán timeout là `1000 ms` (theo tỷ lệ `10 ms/đơn vị`).
+
+Khi xảy ra quá thời gian chờ nhận (timeout), hệ thống sẽ kiểm tra xem có cấu hình số lần thử lại không và số lần đã thử lại hiện tại. Nếu số lần thử lại lớn hơn hoặc bằng `SD2598`, hệ thống sẽ báo lỗi.
+
+- Nếu `SD2598` đặt bằng `0`, hệ thống sẽ không thử lại.
+- Nếu đặt bằng `1`, hệ thống sẽ gửi lại thêm 1 lần sau khi bị timeout.
+
+**5) Thời gian chờ giữa các ký tự `SD2599`**
+
+Hiện tại cài đặt này chỉ khả dụng cho giao thức tùy chỉnh.
+
+Chức năng chính của thời gian chờ giữa các ký tự là: sau khi đã nhận được ít nhất một ký tự trước khi hết thời gian chờ truyền thông, hệ thống sẽ kiểm tra xem khoảng thời gian giữa hai ký tự liên tiếp có vượt quá ngưỡng hay không. Nếu vượt quá, hệ thống sẽ báo lỗi và kết thúc truyền thông.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_3725d523c70bd43d.png?rev=1.1)
+
+Cài đặt này được thiết kế chủ yếu cho các thiết bị gửi dữ liệu chậm hoặc có yêu cầu truyền cụ thể. Thời gian chờ giữa các ký tự sẽ không thực hiện thử lại.
+
+**(3) Hướng dẫn cài đặt tham số cổng nối tiếp**
+
+**1) Cài đặt trên giao diện phần mềm máy tính (Host computer)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_3f08ef293fcbfcf1.png?rev=1.1)
+
+Trong phần cài đặt tham số PLC trên giao diện máy tính, nếu mục giao thức đặt là `None`, hệ thống sẽ sử dụng giao thức tùy chỉnh.
+
+Phần tham số cổng nối tiếp chủ yếu cài đặt tốc độ baud, bit dữ liệu, v.v. Khi bật ký tự bắt đầu/kết thúc, các ký tự `STX`/`ETX` sẽ được gửi kèm và phân biệt khi nhận. Xem chi tiết trong phần quy trình gửi và nhận.
+
+:::note[Lưu ý kỹ thuật]
+Các giá trị ký tự cài đặt ở đây là giá trị hệ thập phân (decimal).
+:::
+
+**2) Lệnh `PORTPARA`**
+
+Cú pháp: `PORTPARA (s) (N)`
+
+**Nội dung, phạm vi và kiểu dữ liệu**
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Tham số cổng nối tiếp cần cài đặt | `0` đến `256` | Số nguyên nhị phân không dấu 16-bit | `ANY16` |
+| `(N)` | Cổng truyền thông cần cài đặt (`0`: `COM1`, `1`: `COM2`) | `0`, `1` | Số nguyên nhị phân không dấu 16-bit | `ANY16` |
+
+**Vùng nhớ thiết bị hỗ trợ (Device Used)**
+
+| Lệnh | Tham số | KnY | KnM | KnS | T | C | D | R | SD | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `PORTPARA` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `PORTPARA` | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+Chức năng: Dùng để cài đặt tham số truyền thông trong khi PLC đang chạy (`RUN`). Vui lòng tham khảo mục mô tả lệnh `PORTPARA` để biết thêm chi tiết.
+
+**3) Lệnh `PROTOCOL`**
+
+Cú pháp: `PROTOCOL (s) (N)`
+
+**Nội dung, phạm vi và kiểu dữ liệu**
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Mã giao thức cần cài đặt | `0` đến `65535` | Số nguyên nhị phân không dấu 16-bit | `ANY16` |
+| `(N)` | Cổng truyền thông cần cài đặt (`0`: `COM1`, `1`: `COM2` `(*1)`) | `1` | Số nguyên nhị phân không dấu 16-bit | `ANY16` |
+
+**Vùng nhớ thiết bị hỗ trợ (Device Used)**
+
+| Lệnh | Tham số | KnY | KnM | KnS | T | C | D | R | SD | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `PROTOCOL` | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `PROTOCOL` | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+
+**Chức năng:**
+
+Dùng để cài đặt giao thức truyền thông khi PLC đang chạy. Lệnh trên thực tế sẽ gán một giá trị cụ thể cho cờ xác nhận sửa đổi tham số. Công thức tính cụ thể là: `(giá trị cài đặt tham số + độ lệch thiết bị đặc biệt bắt đầu tương ứng với cổng nối tiếp + 10) × 2`.
+
+Ví dụ: Cài đặt giao thức thành Modbus RTU master (`H20`) là `(0x20 + 2593 - 2590 + 10) × 2`, tức `(32 + 3 + 10) × 2 = 90`. Cơ chế này nhằm ngăn việc tham số cổng nối tiếp bị thay đổi tùy tiện.
+
+- Lệnh kích hoạt cài đặt tham số trong giao thức tùy chỉnh sẽ không thay đổi giá trị cho đến khi một lệnh truyền hoàn tất.
+- Lệnh kích hoạt cài đặt tham số trong giao thức Modbus master sẽ không thay đổi giá trị cho đến khi một lệnh truyền hoàn tất.
+- Lệnh kích hoạt cài đặt tham số trong giao thức Modbus slave có thể chuyển đổi miễn là không đang xử lý dữ liệu nhận. Vui lòng tham khảo mục mô tả lệnh `PROTOCOL` để biết chi tiết.
+
+**4) Thứ tự ưu tiên cài đặt tham số cổng nối tiếp**
+
+Thứ tự ưu tiên các phương thức cài đặt tham số cổng nối tiếp như sau (các tham số cổng nối tiếp hiện được lưu giữ khi mất điện):
+
+`Cài đặt bằng lệnh tham số cổng nối tiếp = Gán bằng lệnh MOV vào thanh ghi SD tương ứng trong Ladder` > `Tham số tải xuống từ phần mềm máy tính` > `Dữ liệu lưu giữ trước khi mất điện`.
+
+**(4) Chương trình Ladder mẫu**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_487e57593173359e.png?rev=1.1)
+
+- Cài đặt tham số cổng nối tiếp:
+- Tốc độ baud `115200`, bit dừng `1`, bit dữ liệu `8`, không kiểm tra chẵn lẻ (`None`)
+- Cài đặt giao thức sang giao thức tùy chỉnh
+- Khoảng thời gian gửi: `5 ms`
+- Thời gian chờ nhận: `100 ms`
+- Số lần lặp lại: `3` lần
+- Thời gian chờ giữa các ký tự: `30 ms`
+- Địa chỉ bắt đầu gửi giao thức tùy chỉnh `D200`, độ dài gửi `8`
+- Địa chỉ bắt đầu nhận `D300`, độ dài nhận `6`
+- Gửi trực tiếp sau khi kích hoạt
+- Sau khi nhận xong, đóng trực tiếp lệnh và đặt lại (reset) cờ nhận của lệnh
+
+#### Quy trình gửi và nhận dữ liệu
+
+**(1) Cơ chế gửi và nhận**
+
+**1) Không có ký tự bắt đầu (`STX`) và ký tự kết thúc (`ETX`)**
+
+① Chế độ 16-bit (`SM2594` đang `OFF`):
+
+Các thiết bị sẽ được tách trực tiếp thành byte cao và byte thấp, gửi dữ liệu từ địa chỉ thấp trước rồi đến địa chỉ cao theo thứ tự.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_5891dcc3161d6651.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/image-20220926145824-1.jpeg?height=430&rev=1.1)
+
+② Chế độ 8-bit (`SM2594` đang `ON`):
+
+Lấy trực tiếp giá trị ở byte thấp của thiết bị và gửi đi.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_1d76c606ba1b2ba8.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_a46b2be94cb51e78.png?rev=1.1)
+
+Dữ liệu được gửi trong trường hợp chương trình Ladder và dữ liệu trên sẽ là `70 E1 31 62 6C`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_1920f501fdbca9b8.png?rev=1.1)
+
+Dữ liệu nhận về cũng sẽ được lưu vào byte thấp của thiết bị.
+
+**2) Bật và cài đặt ký tự bắt đầu `STX`**
+
+Giá trị của ký tự bắt đầu `SD2600` chỉ có hiệu lực ở byte thấp.
+
+Khi bật `STX`, khung gửi sẽ bắt đầu bằng `STX`. Khi nhận, khung nhận cũng bắt đầu nhận diện từ `STX`, nhưng `STX` sẽ không hiển thị trong vùng dữ liệu lưu trữ. Nếu nhận được `STX` trong khi đang nhận dữ liệu, quá trình nhận sẽ bắt đầu lại từ đầu.
+
+Nếu chưa nhận được ký tự đầu tiên, thời gian chờ được tính theo timeout ký tự đầu tiên. Khi đã nhận được một ký tự, bất kể dữ liệu nào được nhận, timeout giữa các ký tự sẽ được tính từ ký tự cuối cùng vừa nhận.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_bd054fd74ccaddc.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_a46b2be94cb51e78.png?rev=1.1)
+
+Ví dụ, kết quả gửi của chương trình Ladder và dữ liệu trên là `FE 70 7D E1 00 31`.
+
+Khi gửi `FE 51 26 34 15` tới PLC lúc này sẽ nhận được dữ liệu như sau; và nếu gửi `FE 25 63 FE 51 26 34 15` thì cũng sẽ nhận được dữ liệu tương tự:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_f2dbc2f6fb276e3f.png?rev=1.1)
+
+**3) Bật và cài đặt ký tự kết thúc `ETX`**
+
+Giá trị của ký tự kết thúc `SD2601` chỉ có hiệu lực ở byte thấp.
+
+Khi bật `ETX`, khung gửi sẽ kết thúc bằng `ETX`. Khi nhận được `ETX`, `SM2610` và `SM2593` sẽ lập tức bật `ON`, bất kể đã nhận đủ độ dài quy định hay chưa.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_17fa71d20bec1531.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_a46b2be94cb51e78.png?rev=1.1)
+
+Ví dụ, kết quả truyền của chương trình mạch trên là `70 7D E1 00 31 FD`.
+
+Nếu gửi `01 06 FD` tới PLC, dữ liệu sau sẽ được nhận. Nếu gửi trực tiếp `FD`, hệ thống sẽ phán đoán kết thúc ngay lập tức.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_72c7fdeee574504.png?rev=1.1)
+
+**4) Bật đồng thời cả ký tự bắt đầu `STX` và ký tự kết thúc `ETX`**
+
+Khi mở cả hai, cơ bản là sự kết hợp của hai trạng thái đơn lẻ ở trên. Tuy nhiên, nếu khi bắt đầu chỉ nhận được dữ liệu `ETX` (chưa nhận `STX`), quá trình nhận sẽ không kết thúc ngay mà tiếp tục kiểm tra thời gian giãn cách ký tự và chưa bắt đầu lưu dữ liệu.
+
+**(2) Nhận sau khi gửi (tương tự cơ chế trạm chủ Modbus)**
+
+**1) Công tắc điều khiển gửi (`SM2590`) và công tắc điều khiển nhận (`SM2592`) ở trạng thái `OFF` (mặc định)**
+
+- Khi tiếp điểm của lệnh `RS` đóng (`ON`), bật `SM2591` sang `ON` để gửi ngay lập tức. `SM2591` sẽ tự động `OFF` ngay sau khi gửi xong.
+- Sau khi gửi, `SM2593` ở trạng thái `ON`, hệ thống sẽ dừng tại lệnh này và chờ `SM2593` chuyển sang `OFF` để nhận dữ liệu. Nếu `SM2593` đang `OFF`, hệ thống sẽ bắt đầu nhận dữ liệu.
+- Sau thời gian chờ ký tự đầu tiên (`SD2597`), nếu không nhận được ký tự nào, hệ thống phán đoán là timeout. Nếu có cấu hình số lần thử lại, hệ thống sẽ thử lại; nếu vẫn thất bại sau khi thử lại, cờ `SM2593` và `SM2614` được bật `ON`.
+- Sau khi nhận được ký tự đầu tiên, hệ thống kiểm tra khoảng thời gian giữa các ký tự có vượt quá giá trị `SD2599` không; nếu vượt quá sẽ báo lỗi.
+- Khi có hai lệnh trở lên, lệnh `RS` đầu tiên đang bật `ON` sẽ được gửi sau khi `SM2591` bật `ON`. Sau đó, khi lệnh `RS` này hoàn tất `(*1)`, bật `SM2591` sẽ chuyển sang lệnh `RS` tiếp theo `(*2)` theo thứ tự bậc thang.
+- Khi có hai lệnh trở lên, nếu chuyển sang lệnh khác trong lúc đang nhận dữ liệu, hệ thống vẫn giữ ở lệnh ban đầu cho đến khi nhận xong.
+
+:::note[Lưu ý kỹ thuật]
+- `(*1)` Hoàn tất nghĩa là đã nhận xong dữ liệu hoặc đã báo lỗi.
+- `(*2)` Nếu không có lệnh `RS` nào khác đang mở phía sau trong thứ tự bậc thang, hệ thống sẽ quay lại lệnh `RS` đầu tiên đang mở để thực thi.
+:::
+
+**2) Phương thức gửi khi công tắc điều khiển gửi (`SM2590`) bật `ON`**
+
+Khi `SM2590` bật `ON`, không cần bật `SM2591` thủ công. Lúc này chỉ cần kích hoạt tiếp điểm của lệnh `RS` là có thể gửi, và `SM2591` tự động bật `ON`.
+
+**3) Phương thức nhận khi công tắc điều khiển nhận (`SM2592`) bật `ON`**
+
+Khi `SM2592` bật `ON`, `SM2593` sẽ tự động `OFF` khi lệnh được thực thi. Hệ thống không còn kiểm tra trạng thái `SM2593` khi bắt đầu nhận, và `SM2593` vẫn bật `ON` sau khi nhận xong.
+
+**4) Cả công tắc điều khiển gửi (`SM2590`) và nhận (`SM2592`) đều bật `ON`**
+
+Trong trường hợp này, bạn chỉ cần kích hoạt tiếp điểm trước lệnh `RS` để gửi dữ liệu, hệ thống sẽ tự động chuyển sang trạng thái chờ nhận. Khi nhận xong, hệ thống tự chuyển sang lệnh `RS` tiếp theo đang bật.
+
+**(3) Chế độ chỉ gửi (Send-only)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_ee6092e0d3a61be2.png?rev=1.1)
+
+Khi độ dài gửi khác `0` và độ dài nhận đặt bằng `0`, hệ thống hoạt động ở chế độ chỉ gửi.
+
+**1) Công tắc điều khiển gửi (`SM2590`) ở trạng thái `OFF`:** Khi `SM2591` bật `ON`, dữ liệu được gửi đi mà không chờ nhận. Khi có nhiều lệnh `RS`, lệnh đầu tiên đang `ON` được gửi khi `SM2591` bật `ON`; sau khi hoàn tất, bật `SM2591` sẽ chuyển sang lệnh tiếp theo trong chương trình Ladder.
+
+**2) Công tắc điều khiển gửi (`SM2590`) ở trạng thái `ON`:** Lệnh `RS` sẽ gửi ngay khi được kích hoạt. Nhiều lệnh được kích hoạt sẽ gửi theo vòng lặp, tuân theo khoảng thời gian gửi đã cài đặt.
+
+**(4) Chế độ chỉ nhận (Receive-only)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_46075eaee9d78457.png?rev=1.1)
+
+Khi độ dài gửi bằng `0` và độ dài nhận khác `0`, hệ thống hoạt động ở chế độ chỉ nhận.
+
+**1) Công tắc điều khiển nhận `SM2592` ở trạng thái `OFF`:** `SM2593` sẽ bật `ON` khi nhận dữ liệu, và chương trình Ladder phải tắt `SM2593` về `OFF` để tiếp tục nhận lần sau. `SM2593` không bật `ON` nếu không nhận được dữ liệu. Khi nhiều lệnh chỉ nhận được bật đồng thời, hệ thống bắt đầu nhận từ lệnh có số bước nhỏ nhất; khi timeout hoặc nhận xong sẽ chuyển sang lệnh thứ hai.
+
+**2) Công tắc điều khiển nhận `SM2592` ở trạng thái `ON`:** Nhận bình thường và không bị khống chế bởi cờ `SM2593`. Cờ `SM2593` đóng vai trò cờ nhắc đã nhận, và sẽ không bật `ON` nếu chưa nhận dữ liệu. Nếu bật đồng thời nhiều lệnh `RS` chỉ nhận, vị trí nhận có thể không xác định do cơ chế phán đoán timeout và chuyển lệnh.
+
+**(5) Kết hợp chỉ nhận và chỉ gửi để phản hồi sau khi nhận (tương tự cơ chế Modbus slave)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/10%20Communication/WebHome/10_html_a70fbc189fa39660.png?rev=1.1)
+
+- Chỉ nhận: Khi xác định nhận hoàn tất, hệ thống quyết định lệnh cần kích hoạt dựa theo nội dung nhận được và lưu trữ dữ liệu nhận.
+- Chỉ gửi: Nội dung gửi khi kích hoạt `M2` khác với khi kích hoạt `M3`. Sau khi gửi xong sẽ quay lại kích hoạt chế độ chỉ nhận của `M1`.
+
+#### Mã lỗi (Error Code)
+
+Hiện tại mã lỗi sẽ được hiển thị tại `SD7`, `SD0`, `SD2611` và `SD2612`. Các mã lỗi chính có thể xuất hiện trong giao thức tùy chỉnh gồm:
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `3181H` | Hết thời gian chờ nhận dữ liệu (Data receiving timeout) |
+| `3188H` | Sai độ dài dữ liệu (Wrong length) |
+| `3189H` | Lỗi dữ liệu `COM2`. Kiểm tra xem tham số lệnh có lỗi không hoặc trạm tớ (slave) có hỗ trợ giá trị cài đặt này không (tham khảo ngoại lệ Modbus `03`). |
+| `318EH` | Giao thức hiện tại không hỗ trợ lệnh này (lỗi này chỉ hiển thị trên `SD7` và `SD0`). |
+| `318FH` | Quá thời gian chờ gửi trên `COM2`. Liên hệ kỹ thuật viên nếu lỗi này xảy ra. |
+| `3190H` | Dữ liệu nhận trên `COM2` vượt quá giới hạn bộ đệm. |
+
+Sau khi đặt lại giao thức hoặc tham số truyền thông, lỗi sẽ được xóa. Ngoài ra, các cờ hoàn tất truyền thông / lỗi truyền thông / timeout truyền thông sẽ được thiết lập sau khi lệnh thực thi.
+
+#### Điểm khác biệt so với Mitsubishi
+
+Các điểm khác biệt hiện tại:
+
+- `STX` và `ETX`: Mitsubishi có thể cài đặt tối đa 4 byte, trong khi WECON chỉ dùng 1 byte.
+- Cộng tổng kiểm tra (Add sum check) và `CR`, `LF`.
+- Điều khiển lệnh của Mitsubishi cố định thực thi lệnh đầu tiên được kích hoạt, không chuyển sang lệnh khác giữa chừng trừ khi tiếp điểm của lệnh đó đóng lại.
+
+### Mô tả giao thức Modbus
+
+#### Giới thiệu
+
+Giao thức trạm chủ Modbus nhìn chung tương đồng với dòng `LX3V`. Địa chỉ đã được điều chỉnh trên phía trạm tớ (slave).
+
+#### Cấu hình cơ bản
+
+**(1) Giới thiệu lệnh `RS` cho Modbus**
+
+Lệnh `RS` có cách dùng giống lệnh `RS` trước đây của `LX3V` và có thể sử dụng thiết bị `R`.
+
+Cú pháp: `RS (s) (m) (d) (N)`
+
+**Nội dung, phạm vi và kiểu dữ liệu**
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Byte cao lưu số trạm của trạm tớ (slave), byte thấp lưu mã hàm Modbus (function code) | - | Số nguyên nhị phân không dấu 16-bit | `ANY16` |
+| `(m)` | Địa chỉ thanh ghi trên trạm tớ (slave) cần đọc hoặc ghi dữ liệu | - | Số nguyên nhị phân không dấu 16-bit | `ANY16` |
+| `(d)` | Độ dài đọc hoặc ghi Modbus (đơn vị phụ thuộc vào mã hàm) | - | Số nguyên nhị phân không dấu 16-bit | `ANY16` |
+| `(N)` | Địa chỉ bắt đầu trên PLC để lưu dữ liệu đọc về hoặc lấy dữ liệu ghi đi | - | Số nguyên nhị phân không dấu 16-bit | `ANY16` |
+
+**Vùng nhớ thiết bị hỗ trợ (Device Used)**
+
+| Lệnh | Tham số | T | C | D | R | K | H | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `RS` | Tham số 1 | ● | ● | ● | ● | ● | ● | | |
+| `RS` | Tham số 2 | ● | ● | ● | ● | ● | ● | | |
+| `RS` | Tham số 3 | ● | ● | ● | ● | ● | ● | | |
+| `RS` | Tham số 4 | ● | ● | ● | ● | | | | |
+
+:::note[Lưu ý kỹ thuật]
+Mặc dù lệnh `RS` cho phép sử dụng hằng số `K` và `H`, nhưng có các giới hạn khác nhau tùy thuộc vào giao thức. Khi sử dụng giao thức trạm chủ Modbus, `(N)` không thể là hằng số, nếu không sẽ báo lỗi.
+:::
+
+**(2) Cài đặt thiết bị đặc biệt**
+
+Bảng địa chỉ đặc biệt cho `COM1`:
+
+| Thiết bị D đặc biệt `COM1` (`SD`) | Nội dung mô tả |
+| :--- | :--- |
+| `2540` | Cài đặt cổng truyền thông |
+| `2541` | Cờ xác nhận sửa đổi tham số nối tiếp |
+| `2542` | Dự phòng |
+| `2543` | Dự phòng |
+| `2544` | Cài đặt số trạm (Station number) |
+| `2545` | Cờ xác nhận sửa đổi số trạm |
+
+:::note[Lưu ý kỹ thuật]
+Cổng `COM1` không hỗ trợ thay đổi giao thức.
+:::

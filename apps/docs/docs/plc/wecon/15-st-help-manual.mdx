@@ -385,11 +385,9 @@ Khi giá trị của &lt;Biểu thức Boolean&gt; là TRUE, dừng thực thi &
 
 Sau lần thực thi &lt;Nội dung câu lệnh&gt; đầu tiên, nếu giá trị của &lt;Biểu thức Boolean&gt; là TRUE thì &lt;Nội dung câu lệnh&gt; chỉ được thực thi đúng một lần.
 
-:::tip
-Lưu ý
-
-- Nếu biểu thức điều kiện luôn luôn là TRUE, vòng lặp vô hạn sẽ xảy ra (cần tuyệt đối tránh để không gây lỗi Watchdog). Có thể ngăn ngừa vòng lặp vô hạn bằng cách cập nhật biến đếm tăng/giảm trong thân vòng lặp.
-  :::
+:::warning[Lưu ý tránh vòng lặp vô hạn]
+- Nếu biểu thức điều kiện luôn luôn là `TRUE` (hoặc không bao giờ đạt điều kiện dừng), vòng lặp vô hạn sẽ xảy ra và gây lỗi Watchdog. Cần đảm bảo luôn cập nhật biến đếm hoặc điều kiện thoát bên trong thân vòng lặp.
+:::
 
 #### Ví dụ minh họa
 
@@ -744,11 +742,9 @@ Thực hiện đặt lại (reset) hàng loạt giữa các thiết bị cùng l
 
 Các lệnh trong hình sẽ đặt lại M0, D0, C0.
 
-:::tip
-✎Lưu ý
-
-- Vui lòng gán cùng địa chỉ thiết bị cho (d1) và (d2), đồng thời đảm bảo số hiệu thiết bị (d1)
-  :::
+:::note[Lưu ý dải thiết bị]
+- Phải chỉ định cùng loại vùng nhớ thiết bị cho `(d1)` và `(d2)`, đồng thời đảm bảo địa chỉ bắt đầu nhỏ hơn hoặc bằng địa chỉ kết thúc: `(d1) <= (d2)`.
+:::
 
 #### Mã lỗi (Error Code)
 
@@ -792,11 +788,9 @@ Chức năng của lệnh ứng dụng này là đặt giá trị của các thi
 
 ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/15%20ST%20Help%20Manual/WebHome/1774862630368-690.png?rev=1.1)
 
-:::tip
-✎Lưu ý
-
-- Please specify the same type of number for (d1), (d2) and make (d1) number
-  :::
+:::note[Lưu ý dải thiết bị]
+- Phải chỉ định cùng loại vùng nhớ thiết bị cho `(d1)` và `(d2)`, đồng thời đảm bảo địa chỉ bắt đầu nhỏ hơn hoặc bằng địa chỉ kết thúc: `(d1) <= (d2)`.
+:::
 
 #### Mã lỗi (Error Code)
 
@@ -852,10 +846,8 @@ Khi điều kiện thực thi lệnh là ON, thiết bị được chỉ định
 
 - Khi điều kiện thực thi lệnh là OFF, trạng thái của phần tử mềm không thay đổi.
 
-:::tip
-✎Lưu ý
-
-Đối với bộ định thời và bộ đếm, nếu lệnh RST được thực thi trong chương trình nhảy (jump), chương trình con hoặc chương trình ngắt, bộ định thời và bộ đếm có thể duy trì ở trạng thái đặt lại và ngừng hoạt động.
+:::note[Lưu ý khi gọi lệnh RST trong vùng rẽ nhánh]
+Đối với bộ định thời và bộ đếm, nếu lệnh `RST` được thực thi bên trong vùng nhảy (`CJ`), chương trình con (`CALL`) hoặc chương trình ngắt, bộ định thời và bộ đếm có thể duy trì ở trạng thái đặt lại và ngừng hoạt động nếu không được xóa điều kiện hợp lý.
 :::
 
 #### Mã lỗi (Error Code)
