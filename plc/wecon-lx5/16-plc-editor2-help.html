@@ -1,0 +1,1040 @@
+<!doctype html><html lang=en dir=ltr class="docs-wrapper plugin-docs plugin-id-plc docs-version-current docs-doc-page docs-doc-id-wecon-lx5/16-plc-editor2-help" data-has-hydrated=false><head><meta charset=UTF-8><meta name=generator content="Docusaurus v3.10.2"><title data-rh=true>16 Hướng dẫn sử dụng phần mềm PLC Editor 2 | Automation Notes</title><meta data-rh=true name=viewport content="width=device-width, initial-scale=1.0"/><meta data-rh=true name=twitter:card content=summary_large_image /><meta data-rh=true property=og:url content=https://2naq.github.io/shareme/plc/wecon-lx5/16-plc-editor2-help /><meta data-rh=true property=og:locale content=en /><meta data-rh=true name=docusaurus_locale content=en /><meta data-rh=true name=docsearch:language content=en /><meta data-rh=true name=docusaurus_version content=current /><meta data-rh=true name=docusaurus_tag content=docs-plc-current /><meta data-rh=true name=docsearch:version content=current /><meta data-rh=true name=docsearch:docusaurus_tag content=docs-plc-current /><meta data-rh=true property=og:title content="16 Hướng dẫn sử dụng phần mềm PLC Editor 2 | Automation Notes"/><meta data-rh=true name=description content="Tài liệu hướng dẫn chi tiết cách sử dụng phần mềm lập trình PLC Editor 2 cho dòng PLC WECON LX5V và LX5S: khởi tạo dự án, biên dịch, kết nối truyền thông, gỡ lỗi trực tuyến và cấu hình tham số."/><meta data-rh=true property=og:description content="Tài liệu hướng dẫn chi tiết cách sử dụng phần mềm lập trình PLC Editor 2 cho dòng PLC WECON LX5V và LX5S: khởi tạo dự án, biên dịch, kết nối truyền thông, gỡ lỗi trực tuyến và cấu hình tham số."/><link data-rh=true rel=icon href=/shareme/favicon.ico /><link data-rh=true rel=canonical href=https://2naq.github.io/shareme/plc/wecon-lx5/16-plc-editor2-help /><link data-rh=true rel=alternate href=https://2naq.github.io/shareme/plc/wecon-lx5/16-plc-editor2-help hreflang=en /><link data-rh=true rel=alternate href=https://2naq.github.io/shareme/plc/wecon-lx5/16-plc-editor2-help hreflang=x-default /><link data-rh=true rel=preconnect href=https://EN380UNNOE-dsn.algolia.net crossorigin=anonymous /><script data-rh=true type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://2naq.github.io/shareme/plc/category/wecon-lx5v--lx5s","name":"Wecon (LX5V / LX5S)","position":1},{"@type":"ListItem","item":"https://2naq.github.io/shareme/plc/wecon-lx5/16-plc-editor2-help","name":"16 PLC Editor2 Help","position":2}]}</script><link rel=alternate type=application/rss+xml href=/shareme/blog/rss.xml title="Automation Notes RSS Feed"><link rel=alternate type=application/atom+xml href=/shareme/blog/atom.xml title="Automation Notes Atom Feed"><link rel=search type=application/opensearchdescription+xml title="Automation Notes" href=/shareme/opensearch.xml><script>!function(){try{let e=new URLSearchParams(window.location.search).get("pwa")||localStorage.getItem("pwa-preference")||"all",t="/shareme/manifest-all.json";"docs"===e?(t="/shareme/manifest-docs.json",localStorage.setItem("pwa-preference","docs")):(t="/shareme/manifest-all.json",localStorage.setItem("pwa-preference","all"));let n=document.getElementById("pwa-manifest");n||((n=document.createElement("link")).rel="manifest",n.id="pwa-manifest",document.head.appendChild(n)),n.href=t}catch(e){console.error("Failed to set manifest",e)}"serviceWorker"in navigator&&window.addEventListener("load",function(){navigator.serviceWorker.register("/shareme/sw.js",{scope:"/shareme/"}).then(function(e){console.log("Docs SW registered:",e.scope),document.addEventListener("visibilitychange",function(){"visible"===document.visibilityState&&e.update()});let t=!1;navigator.serviceWorker.addEventListener("controllerchange",function(){t||(t=!0,window.location.reload())})}).catch(function(e){console.error("Docs SW registration failed:",e)})}),window.addEventListener("beforeinstallprompt",e=>{e.preventDefault(),window.deferredPrompt=e,window.dispatchEvent(new CustomEvent("pwa-install-prompt-ready"))})}()</script><link rel=stylesheet href=/shareme/assets/css/styles.3a6b8123.css /><script src=/shareme/assets/js/runtime~main.e1af9c3e.js defer></script><script src=/shareme/assets/js/main.2c0bd139.js defer></script></head><body><svg style="display: none;"><defs>
+<symbol id=theme-svg-external-link viewBox="0 0 24 24"><path fill=currentColor d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme-1c5")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")),document.documentElement.setAttribute("data-theme-choice",t||"system")}(),function(){try{for(var[t,e]of new URLSearchParams(window.location.search).entries())if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id=__docusaurus><link rel=preload as=image href=/shareme/favicon.svg /><div role=region aria-label="Skip to main content"><a class=skipToContent_G6ar href=#__docusaurus_skipToContent_fallback>Skip to main content</a></div><nav aria-label=Main class="theme-layout-navbar navbar navbar--fixed-top"><div class=navbar__inner><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded=false class="navbar__toggle clean-btn" type=button><svg width=30 height=30 viewBox="0 0 30 30" aria-hidden=true><path stroke=currentColor stroke-linecap=round stroke-miterlimit=10 stroke-width=2 d="M4 7h22M4 15h22M4 23h22"/></svg></button><a class=navbar__brand href=/shareme/><div class=navbar__logo><img src=/shareme/favicon.svg alt="Automation Notes" class="themedComponent_DHUr themedComponent--light_DIHH"/><img src=/shareme/favicon.svg alt="Automation Notes" class="themedComponent_DHUr themedComponent--dark_Bv2M"/></div><b class="navbar__title text--truncate">Automation Notes</b></a><a aria-current=page class="navbar__item navbar__link navbar__link--active" href=/shareme/plc/intro>PLC</a><a class="navbar__item navbar__link" href=/shareme/inverter/intro>Inverter</a><a class="navbar__item navbar__link" href=/shareme/other/intro>Other</a></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><div class=navbarSearchContainer_bmvg><button type=button class="DocSearch DocSearch-Button" aria-label="Search (Meta+k)" aria-keyshortcuts=Meta+k><span class=DocSearch-Button-Container><svg width=20 height=20 class=DocSearch-Search-Icon viewBox="0 0 24 24" aria-hidden=true><circle cx=11 cy=11 r=8 stroke=currentColor fill=none stroke-width=1.4 /><path d="m21 21-4.3-4.3" stroke=currentColor fill=none stroke-linecap=round stroke-linejoin=round /></svg><span class=DocSearch-Button-Placeholder>Search</span></span><span class=DocSearch-Button-Keys></span></button></div><a href=/shareme/tools/ target=_self rel="noopener noreferrer" class="navbar__item navbar__link">Tool<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_awgD><use href=#theme-svg-external-link /></svg></a><a class="navbar__item navbar__link" href=/shareme/blog>Blog</a><a class="navbar__item navbar__link" href=/shareme/about>About Me</a><div class="toggle_OLSw colorModeToggle_Hg9V"><button class="clean-btn toggleButton_wYmb toggleButtonDisabled_vaDU" type=button disabled title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_KEbZ lightToggleIcon_Sxwe"><path fill=currentColor d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_KEbZ darkToggleIcon_Yem1"><path fill=currentColor d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_KEbZ systemToggleIcon_txm5"><path fill=currentColor d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"/></svg></button></div></div></div><div role=presentation class=navbar-sidebar__backdrop></div></nav><div id=__docusaurus_skipToContent_fallback class="theme-layout-main main-wrapper mainWrapper_UyTV"><div class=docsWrapper_XLvK><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_z1FD" type=button></button><div class=docRoot_HciC><aside class="theme-doc-sidebar-container docSidebarContainer_e5ai"><div class=sidebarViewport_N8x0><div class=sidebar_vJCc><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_qiME"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class=menu__link href=/shareme/plc/intro><span class=linkLabel_PuAu>Tài liệu plc sưu tầm</span></a><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_d9ci menu__link menu__link--sublist" href=/shareme/plc/category/mitsubishi><span class=categoryLinkLabel_Oe72>Mitsubishi</span></a><button aria-label="Expand sidebar category 'Mitsubishi'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_d9ci menu__link menu__link--sublist" href=/shareme/plc/category/omron><span class=categoryLinkLabel_Oe72>Omron</span></a><button aria-label="Expand sidebar category 'Omron'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_d9ci menu__link menu__link--sublist" href=/shareme/plc/category/wecon-lx6a--lx6v><span class=categoryLinkLabel_Oe72>Wecon (LX6A / LX6V)</span></a><button aria-label="Expand sidebar category 'Wecon (LX6A / LX6V)'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class=menu__list-item-collapsible><a class="categoryLink_d9ci menu__link menu__link--sublist menu__link--active" href=/shareme/plc/category/wecon-lx5v--lx5s><span class=categoryLinkLabel_Oe72>Wecon (LX5V / LX5S)</span></a><button aria-label="Collapse sidebar category 'Wecon (LX5V / LX5S)'" aria-expanded=true type=button class="clean-btn menu__caret"></button></div><ul class=menu__list><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5><span class=linkLabel_PuAu>00. Tổng quan PLC Wecon LX5</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/01-program-execution><span class=linkLabel_PuAu>01 Program Execution</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/02-devices><span class=linkLabel_PuAu>02 Devices</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/03-sequence-control><span class=linkLabel_PuAu>03 Sequence Control</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/04-program-flow><span class=linkLabel_PuAu>04 Program Flow</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/05-timer-and-counter><span class=linkLabel_PuAu>05 Timer and Counter</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/06-high-speed-counter><span class=linkLabel_PuAu>06 High-Speed Counter</span></a><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_d9ci menu__link menu__link--sublist" tabindex=0 href=/shareme/plc/category/07-basic-instructions><span class=categoryLinkLabel_Oe72>07 Basic Instructions</span></a><button aria-label="Expand sidebar category '07 Basic Instructions'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/08-high-speed-pulse-output><span class=linkLabel_PuAu>08 High-Speed Pulse Output</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/09-electronic-cam><span class=linkLabel_PuAu>09 Electronic Cam</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/10-communication><span class=linkLabel_PuAu>10 Communication</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/11-pid-control><span class=linkLabel_PuAu>11 PID Control</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/12-string-instructions><span class=linkLabel_PuAu>12 String Instructions</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/13-step-ladder-instruction><span class=linkLabel_PuAu>13 Step Ladder Instruction</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/14-ethernet-communication><span class=linkLabel_PuAu>14 Ethernet Communication</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/15-appendixes><span class=linkLabel_PuAu>15 Appendix</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link menu__link--active" aria-current=page tabindex=0 href=/shareme/plc/wecon-lx5/16-plc-editor2-help><span class=linkLabel_PuAu>16 PLC Editor2 Help</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/17-lx3v-lx5v-lx5s-comparison><span class=linkLabel_PuAu>17 LX3V/5V/5S Comparison</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/18-download-and-demos><span class=linkLabel_PuAu>18 Download & Demos</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/19-plc-model><span class=linkLabel_PuAu>19 PLC Model</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/shareme/plc/wecon-lx5/20-faq><span class=linkLabel_PuAu>20 FAQ</span></a></ul></ul></nav></div></div></aside><main class=docMainContainer_namt><div class="container padding-top--md padding-bottom--lg"><div class=row><div class="col docItemCol_YAwJ"><div class=docItemContainer_Rv5Z><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_zCmv" aria-label=Breadcrumbs><ul class=breadcrumbs><li class=breadcrumbs__item><a aria-label="Home page" class=breadcrumbs__link href=/shareme/><svg viewBox="0 0 24 24" class=breadcrumbHomeIcon_JFrk><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill=currentColor /></svg></a><li class=breadcrumbs__item><a class=breadcrumbs__link href=/shareme/plc/category/wecon-lx5v--lx5s><span>Wecon (LX5V / LX5S)</span></a><li class="breadcrumbs__item breadcrumbs__item--active"><span class=breadcrumbs__link>16 PLC Editor2 Help</span></ul></nav><div class="tocCollapsible_O_Qc theme-doc-toc-mobile tocMobile_tjDr"><button type=button class="clean-btn tocCollapsibleButton_htYj">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>Hướng dẫn sử dụng phần mềm PLC Editor 2</h1></header>
+<h2 class="anchor anchorTargetStickyNavbar_SAay" id=khởi-động-nhanh-quick-start>Khởi động nhanh (Quick Start)<a href=#khởi-động-nhanh-quick-start class=hash-link aria-label="Direct link to Khởi động nhanh (Quick Start)" title="Direct link to Khởi động nhanh (Quick Start)" translate=no>​</a></h2>
+<p>Chương này giới thiệu ngắn gọn cách sử dụng phần mềm lập trình PLC (PLC Editor 2) để viết một chương trình điều khiển PLC đơn giản cùng các thao tác lập trình cơ bản, giúp người mới bắt đầu nhanh chóng làm quen và nắm vững cách vận hành phần mềm. Dưới đây là các bước phát triển chương trình PLC:</p>
+<ul>
+<li class=""><strong>Bước 1:</strong> Khởi động phần mềm PLC Editor 2 và truy cập vào cửa sổ lập trình chính.</li>
+<li class=""><strong>Bước 2:</strong> Nhấn <strong>"New"</strong> để mở cửa sổ <strong>"New Project"</strong>, sau đó thiết lập dòng PLC (<strong>"PLC Series"</strong>), mã máy (<strong>"PLC Type"</strong>) và ngôn ngữ lập trình (<strong>"Program Language"</strong>).</li>
+<li class=""><strong>Bước 3:</strong> Nhấn vào mục <strong>"Program"</strong> trong vùng quản lý dự án (<strong>"Project Management"</strong>) để bắt đầu viết chương trình sơ đồ thang (Ladder Diagram).</li>
+<li class=""><strong>Bước 4:</strong> Thêm các lệnh điều khiển.</li>
+<li class=""><strong>Bước 5:</strong> Lưu dự án chương trình (khi chương trình đã được chỉ định đường dẫn lưu trữ, phần mềm sẽ tự động lưu chương trình hiện tại theo định kỳ).</li>
+<li class=""><strong>Bước 6:</strong> Biên dịch chương trình (Compile).</li>
+<li class=""><strong>Bước 7:</strong> Thiết lập kết nối truyền thông với PLC.</li>
+<li class=""><strong>Bước 8:</strong> Nạp (Download) chương trình xuống PLC.</li>
+<li class=""><strong>Bước 9:</strong> Khởi chạy PLC (chuyển sang trạng thái <code>RUN</code>).</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=khởi-động-phần-mềm>Khởi động phần mềm<a href=#khởi-động-phần-mềm class=hash-link aria-label="Direct link to Khởi động phần mềm" title="Direct link to Khởi động phần mềm" translate=no>​</a></h3>
+<p>Sau khi cài đặt thành công phần mềm PLC Editor 2, hãy nhấp vào biểu tượng <strong>PLC Editor2</strong> trong trình đơn Start của Windows để khởi chạy phần mềm lập trình và truy cập giao diện lập trình chính như minh họa trong hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623161849-29.jpeg?height=861&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=tạo-dự-án-mới-create-a-project>Tạo dự án mới (Create a Project)<a href=#tạo-dự-án-mới-create-a-project class=hash-link aria-label="Direct link to Tạo dự án mới (Create a Project)" title="Direct link to Tạo dự án mới (Create a Project)" translate=no>​</a></h3>
+<p>Sau khi khởi động môi trường lập trình, trước tiên bạn cần tạo một dự án mới. Nhấn <strong>"New"</strong> để mở cửa sổ <strong>"New Program"</strong>, tại đây bạn có thể lựa chọn các thông số để khởi tạo dự án:</p>
+<ul>
+<li class="">Dòng PLC (<strong>PLC Series</strong>)</li>
+<li class="">Mã PLC (<strong>PLC Model</strong>)</li>
+<li class="">Ngôn ngữ lập trình PLC (<strong>PLC Language</strong>)</li>
+</ul>
+<p><strong>Để tạo một dự án mới, vui lòng thao tác theo hình minh họa dưới đây:</strong></p>
+<ul>
+<li class="">Di chuyển chuột lên góc trên bên trái của phần mềm và nhấp vào trình đơn <strong>"File"</strong>.</li>
+<li class="">Sau khi nhấp vào trình đơn <strong>"File"</strong> → chọn tạo mới, một hộp thoại khởi tạo dự án sẽ xuất hiện.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623134722-3.jpeg?height=348&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Chọn <strong>"PLC Series"</strong>, <strong>"PLC Model"</strong> và <strong>"Program Language"</strong> thông qua các danh sách thả xuống.</li>
+<li class="">Nhấn nút <strong>"OK"</strong> để hoàn tất tạo dự án mới.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623134805-4.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Trong ví dụ này, chúng ta chọn dòng PLC 5V và sử dụng sơ đồ thang (Ladder Diagram) làm ngôn ngữ lập trình. Giao diện sau khi hoàn thành các bước tạo dự án mới hiển thị như hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623135152-5.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><p>Để biết chi tiết thao tác của các chức năng quản lý dự án cụ thể, vui lòng tham khảo các mục liên quan bên dưới.</div></div>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=thêm-lệnh-add-instructions>Thêm lệnh (Add Instructions)<a href=#thêm-lệnh-add-instructions class=hash-link aria-label="Direct link to Thêm lệnh (Add Instructions)" title="Direct link to Thêm lệnh (Add Instructions)" translate=no>​</a></h3>
+<ul>
+<li class="">Sau khi tạo dự án, hãy mở rộng cây thư mục trong cửa sổ <strong>"Project Manager"</strong>.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220629110655-2.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Sau khi mở rộng <strong>"Project Manager"</strong>, nhấp vào <strong>"Instructions"</strong> → <strong>"Basic instructions"</strong>, rồi chọn lệnh cụ thể cần dùng, ví dụ lệnh <code>LD</code>.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623140414-8.jpeg?height=598&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nhấn giữ chuột trái vào lệnh <code>LD</code>, kéo sang khung soạn thảo <strong>"Ladder Diagram (Write)"</strong> ở bên phải, đặt vào vị trí mong muốn rồi nhả chuột trái. Sau đó nhập tham số toán hạng và nhấn <strong>"OK"</strong>.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625113552-26.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625113604-27.jpeg?height=184&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><ul>
+<li class="">Ngoài các tham số mặc định của hệ thống, phần ngõ vào và ngõ ra của một số lệnh khi mới thêm vào sẽ để trống; người dùng cần tự nhập tham số hoặc địa chỉ vùng nhớ thiết bị.</li>
+<li class="">Nếu muốn thêm nhiều lệnh, hãy lặp lại thao tác trên cho đến khi bổ sung đầy đủ tất cả các lệnh cần thiết.</li>
+</ul></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=biên-dịch-chương-trình-compile-program>Biên dịch chương trình (Compile Program)<a href=#biên-dịch-chương-trình-compile-program class=hash-link aria-label="Direct link to Biên dịch chương trình (Compile Program)" title="Direct link to Biên dịch chương trình (Compile Program)" translate=no>​</a></h3>
+<p>Sau khi viết xong chương trình, bạn cần biên dịch và lưu lại bằng cách nhấn phím <code>F4</code> trên bàn phím hoặc nhấp vào nút <strong>Compile</strong> trên thanh công cụ chương trình như hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623144306-12.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Nếu biên dịch thành công, cửa sổ thông báo sẽ hiển thị như dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623144157-11.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Nếu biên dịch thất bại, cửa sổ thông báo lỗi sẽ hiển thị như dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623153633-19.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Tất cả các lỗi sẽ được liệt kê trong khung danh sách kết quả. Bạn có thể chọn dòng thông báo lỗi cụ thể và nhấp đúp chuột trái vào dòng đó; hệ thống sẽ tự động di chuyển con trỏ đến đúng vị trí xảy ra lỗi hoặc cảnh báo, rất thuận tiện cho việc gỡ lỗi chương trình.</p>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><p>Chương trình chỉ có thể được nạp xuống PLC khi quá trình biên dịch thành công và không còn lỗi nào.</div></div>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=kiểm-tra-kết-nối-truyền-thông-communication-test>Kiểm tra kết nối truyền thông (Communication Test)<a href=#kiểm-tra-kết-nối-truyền-thông-communication-test class=hash-link aria-label="Direct link to Kiểm tra kết nối truyền thông (Communication Test)" title="Direct link to Kiểm tra kết nối truyền thông (Communication Test)" translate=no>​</a></h3>
+<p>Việc kiểm tra truyền thông giúp đảm bảo độ ổn định kết nối giữa PLC và máy tính (PC), tránh mất mát dữ liệu ngoài ý muốn trong quá trình truyền tải.</p>
+<p><strong>Các bước chuẩn bị:</strong></p>
+<ul>
+<li class="">Mở và chạy phần mềm PLC Editor 2.</li>
+<li class="">Nhấp vào nút <strong>"Transfer Settings"</strong> thuộc nhóm <strong>"Online"</strong> phía trên thanh công cụ chương trình như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623145502-14.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Hộp thoại <strong>"Transfer settings"</strong> xuất hiện. Khi chưa đánh dấu chọn ô <strong>"Detailed settings"</strong>, hãy chọn cổng kết nối tương ứng như hình minh họa dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623154113-20.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class=""><strong>Kết nối USB (USB connection):</strong> Giao diện nạp này chỉ hỗ trợ khi sử dụng cổng USB của PLC để nạp chương trình hoặc giám sát thiết bị. Nếu thiết bị USB đang được kết nối sẵn, hệ thống phần mềm sẽ mặc định chọn nút giao tiếp <strong>"PLC USB"</strong>.</li>
+<li class=""><strong>Cấu hình Ethernet (Ethernet configuration):</strong> Bạn có thể chọn card mạng (NIC) tương ứng và cấu hình địa chỉ IP để kết nối với PLC có tích hợp cổng Ethernet, hoặc tìm kiếm các thiết bị trong mạng nội bộ (LAN) thông qua chức năng quét tìm thiết bị.</li>
+</ul>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><p>Hiện tại cổng Ethernet chỉ được hỗ trợ trên dòng PLC LX5V-N và dòng LX6V.</div></div>
+<ul>
+<li class=""><strong>Kết nối cổng nối tiếp (Serial port / COM connection):</strong> Được sử dụng khi nạp chương trình hoặc giám sát thiết bị thông qua cổng tròn 8 chân (Mini-DIN 8-pin) của PLC.</li>
+<li class="">Khi đánh dấu chọn vào ô <strong>"Detailed Settings"</strong>, cửa sổ thiết lập chi tiết sẽ mở ra như hình dưới đây để bạn tùy chỉnh thông số truyền thông theo nhu cầu.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623154122-21.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><p>Phạm vi thời gian kiểm tra truyền thông (Communication time check) nằm trong khoảng từ <code>0</code> đến <code>9999</code> và số lần thử lại (Number of repetitions) nằm trong khoảng từ <code>0</code> đến <code>5</code>. Vui lòng không nhập vượt quá phạm vi giới hạn này.</div></div>
+<ul>
+<li class="">Sau khi hoàn tất thiết lập, bạn có thể nhấn <strong>"Communication Test"</strong> hoặc <strong>"OK"</strong> để thực hiện kiểm tra kết nối.</li>
+<li class="">Nếu kiểm tra thất bại, hệ thống sẽ hiển thị hộp thoại cảnh báo như dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623153332-17.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Khi kết nối thành công, thông báo hiển thị như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623153337-18.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Sau khi truyền thông thành công, bạn có thể nhấn <strong>"Device Info"</strong> để xem thông tin chi tiết của thiết bị PLC.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623154456-22.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=nạp-chương-trình-xuống-plc-download-program>Nạp chương trình xuống PLC (Download Program)<a href=#nạp-chương-trình-xuống-plc-download-program class=hash-link aria-label="Direct link to Nạp chương trình xuống PLC (Download Program)" title="Direct link to Nạp chương trình xuống PLC (Download Program)" translate=no>​</a></h3>
+<p><strong>Công việc cần chuẩn bị trước khi nạp chương trình:</strong></p>
+<ul>
+<li class="">Mở phần mềm lập trình;</li>
+<li class="">Tạo dự án mới và biên dịch dự án thành công;</li>
+<li class="">Cài đặt trình điều khiển (Driver) PLC tương ứng trên máy tính và kết nối cáp giữa PLC với PC;</li>
+<li class="">Hoàn tất thiết lập truyền thông trên phần mềm.</li>
+</ul>
+<p><strong>Các bước bắt đầu nạp chương trình:</strong></p>
+<ul>
+<li class="">Sau khi hoàn tất khâu chuẩn bị, di chuyển chuột đến nhóm <strong>"Online"</strong> và nhấn nút <strong>"Write to PLC"</strong> để mở cửa sổ thiết lập nạp chương trình như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623155646-23.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Cửa sổ thao tác trực tuyến (<strong>Online operation</strong>) xuất hiện như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623160440-24.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nhấn nút <strong>"Param+Prog (P)"</strong>, hệ thống sẽ tự động đánh dấu chọn các mục thông số và chương trình mặc định trong danh sách. Sau khi cấu hình xong, nhấn nút <strong>"Execute"</strong> như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623160446-25.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Sau khi nhấn <strong>"Execute"</strong>, hệ thống sẽ tự động bật lên hộp thoại xác nhận. Nhấn <strong>"Yes"</strong> để dừng hoạt động của PLC (<code>STOP</code>) và bắt đầu nạp chương trình xuống PLC. Nhấn <strong>"No"</strong> nếu không muốn dừng PLC và hủy thao tác nạp chương trình, như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623160453-26.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Sau khi nhấn <strong>"Yes"</strong>, cửa sổ tiến trình nạp chương trình bắt đầu chạy như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623160458-27.jpeg?height=619&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Khi thanh tiến trình chạy hết 100%, hệ thống sẽ thông báo <strong>"Write to PLC (Complete)"</strong> như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623160503-28.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h2 class="anchor anchorTargetStickyNavbar_SAay" id=giới-thiệu-tổng-quan-giao-diện-overall-introduction>Giới thiệu tổng quan giao diện (Overall Introduction)<a href=#giới-thiệu-tổng-quan-giao-diện-overall-introduction class=hash-link aria-label="Direct link to Giới thiệu tổng quan giao diện (Overall Introduction)" title="Direct link to Giới thiệu tổng quan giao diện (Overall Introduction)" translate=no>​</a></h2>
+<p>Sau khi khởi động phần mềm, giao diện chính hiển thị các khu vực chức năng như hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623161945-30.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=thanh-công-cụ-toolbar>Thanh công cụ (Toolbar)<a href=#thanh-công-cụ-toolbar class=hash-link aria-label="Direct link to Thanh công cụ (Toolbar)" title="Direct link to Thanh công cụ (Toolbar)" translate=no>​</a></h3>
+<p>Hầu hết các chức năng của phần mềm đều tập trung tại đây và được chia thành 3 thẻ chính: <strong>PLC</strong>, <strong>View</strong> và <strong>Help</strong>.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625155137-1.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Trong thẻ <strong>PLC</strong> bao gồm các nhóm chức năng như ký hiệu sơ đồ thang (Ladder Symbol), chế độ sửa chú thích/ghi chú dòng lệnh, biên dịch chương trình, chức năng truyền thông trực tuyến và công cụ mã hóa bảo mật; chi tiết sẽ được giải thích trong các mục tiếp theo.</li>
+<li class="">Trong thẻ <strong>View</strong> cho phép bật/tắt các cửa sổ nổi (Floating windows) và điều chỉnh tỷ lệ thu phóng hiển thị sơ đồ thang.</li>
+<li class="">Trong thẻ <strong>Help</strong> cho phép tra cứu tài liệu hướng dẫn phần mềm và xem thông tin phiên bản phần mềm thông qua nút <strong>About</strong>.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=quản-lý-dự-án-project-management>Quản lý dự án (Project Management)<a href=#quản-lý-dự-án-project-management class=hash-link aria-label="Direct link to Quản lý dự án (Project Management)" title="Direct link to Quản lý dự án (Project Management)" translate=no>​</a></h3>
+<p>Khu vực này được sử dụng để tạo chương trình mới, thao tác với các trang chương trình hoặc khối chương trình, cũng như cấu hình tham số phần cứng PLC.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623162814-32.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=vùng-soạn-thảo-sơ-đồ-thang-ladder-editing>Vùng soạn thảo sơ đồ thang (Ladder Editing)<a href=#vùng-soạn-thảo-sơ-đồ-thang-ladder-editing class=hash-link aria-label="Direct link to Vùng soạn thảo sơ đồ thang (Ladder Editing)" title="Direct link to Vùng soạn thảo sơ đồ thang (Ladder Editing)" translate=no>​</a></h3>
+<p>Đây là phân hệ phát triển chính của phần mềm. Tại đây, người dùng có thể viết chương trình điều khiển, cấu hình PLC và thực hiện các thao tác thêm, xóa, chỉnh sửa, kiểm tra các nhánh lệnh PLC.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625113828-28.jpeg?height=197&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=các-cửa-sổ-nổi-và-thanh-trạng-thái-floating-windows--status-bar>Các cửa sổ nổi và thanh trạng thái (Floating Windows & Status Bar)<a href=#các-cửa-sổ-nổi-và-thanh-trạng-thái-floating-windows--status-bar class=hash-link aria-label="Direct link to Các cửa sổ nổi và thanh trạng thái (Floating Windows & Status Bar)" title="Direct link to Các cửa sổ nổi và thanh trạng thái (Floating Windows & Status Bar)" translate=no>​</a></h3>
+<p>Các cửa sổ nổi được sử dụng để hiển thị thông tin đầu ra hoặc thực hiện một chức năng tra cứu/giám sát cụ thể, sẽ được trình bày chi tiết ở các phần sau.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220629110748-3.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Thanh trạng thái (Status bar):</strong> Dùng để hiển thị trạng thái kết nối hiện tại của PLC hoặc thông tin trang chương trình đang mở.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623163359-35.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h2 class="anchor anchorTargetStickyNavbar_SAay" id=trình-đơn-chức-năng-plc-plc-function-menu>Trình đơn chức năng PLC (PLC Function Menu)<a href=#trình-đơn-chức-năng-plc-plc-function-menu class=hash-link aria-label="Direct link to Trình đơn chức năng PLC (PLC Function Menu)" title="Direct link to Trình đơn chức năng PLC (PLC Function Menu)" translate=no>​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=bộ-nhớ-tạm-clipboard>Bộ nhớ tạm (Clipboard)<a href=#bộ-nhớ-tạm-clipboard class=hash-link aria-label="Direct link to Bộ nhớ tạm (Clipboard)" title="Direct link to Bộ nhớ tạm (Clipboard)" translate=no>​</a></h3>
+<p>Clipboard là nhóm chức năng biên tập cơ bản nhưng rất quan trọng của PLC Editor 2. Phần này mô tả chi tiết 5 thao tác trong Clipboard gồm: <strong>"Cut"</strong> (Cắt), <strong>"Copy"</strong> (Sao chép), <strong>"Paste"</strong> (Dán), <strong>"Undo"</strong> (Hoàn tác) và <strong>"Redo"</strong> (Làm lại).</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623170127-36.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class=""><strong>Cut (Cắt):</strong> Sau khi chọn vùng sơ đồ thang, bạn có thể nhấn tổ hợp phím <code>Ctrl+X</code> hoặc nhấp chuột phải để cắt dữ liệu đã chọn vào bộ nhớ tạm và di chuyển sang vị trí khác.</li>
+<li class=""><strong>Copy (Sao chép):</strong> Sau khi chọn vùng sơ đồ thang, bạn có thể nhấn tổ hợp phím <code>Ctrl+C</code> hoặc nhấp chuột phải để sao chép dữ liệu đã chọn.</li>
+<li class=""><strong>Paste (Dán):</strong> Sau khi chọn vị trí đích trên sơ đồ thang, bạn có thể nhấn tổ hợp phím <code>Ctrl+V</code> hoặc nhấp chuột phải để dán dữ liệu từ bộ nhớ tạm.</li>
+<li class=""><strong>Undo (Hoàn tác):</strong> Thông qua tổ hợp phím <code>Ctrl+Z</code> hoặc trình đơn chuột phải, thao tác vừa thực hiện của người dùng sẽ được quay lui. Tính năng này chỉ hoạt động trong phiên chạy liên tục của phần mềm; bộ nhớ đệm hoàn tác sẽ bị xóa khi thoát phần mềm.</li>
+<li class=""><strong>Redo (Làm lại):</strong> Thông qua tổ hợp phím <code>Ctrl+Y</code> hoặc trình đơn chuột phải, bạn có thể khôi phục lại thao tác vừa hoàn tác trước đó.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=ký-hiệu-sơ-đồ-thang-ladder-symbol>Ký hiệu sơ đồ thang (Ladder Symbol)<a href=#ký-hiệu-sơ-đồ-thang-ladder-symbol class=hash-link aria-label="Direct link to Ký hiệu sơ đồ thang (Ladder Symbol)" title="Direct link to Ký hiệu sơ đồ thang (Ladder Symbol)" translate=no>​</a></h3>
+<p>PLC Editor 2 cung cấp đầy đủ các biểu tượng lệnh trên thanh công cụ giúp tăng đáng kể tốc độ lập trình như hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623171113-37.jpeg?height=120&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Bảng dưới đây mô tả chi tiết các biểu tượng sơ đồ thang và phím tắt tương ứng:</strong></p>
+<table><thead><tr><th style=text-align:left>Biểu tượng<th style=text-align:left>Mã lệnh<th style=text-align:left>Mô tả chức năng lệnh<th style=text-align:left>Phím tắt<tbody><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_17467c64c59b7dcc.jpg?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left><code>LD</code> / <code>AND</code><td style=text-align:left>Nhập tiếp điểm thường mở mắc nối tiếp<td style=text-align:left><code>F5</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_78ee1c120297f15c.jpg?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left><code>OR</code><td style=text-align:left>Nhập tiếp điểm thường mở mắc song song<td style=text-align:left><code>SHIFT+F5</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_6d69b74c12b3d4ac.jpg?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left><code>LDI</code> / <code>ANI</code><td style=text-align:left>Nhập tiếp điểm thường đóng mắc nối tiếp<td style=text-align:left><code>F6</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_16ca0a4e28932a25.jpg?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left><code>ORI</code><td style=text-align:left>Nhập tiếp điểm thường đóng mắc song song<td style=text-align:left><code>SHIFT+F6</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_91ad97fbb1766cde.jpg?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left><code>OUT</code><td style=text-align:left>Nhập cuộn dây ngõ ra trên sơ đồ thang<td style=text-align:left><code>F7</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_bb11bf59792412cb.jpg?height=35" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left><code>CJ</code> / <code>CALL</code> và các lệnh ứng dụng khác<td style=text-align:left>Nhập lệnh ứng dụng (Application instruction)<td style=text-align:left><code>F8</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_e11c169668fbc3d7.jpg?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left>—<td style=text-align:left>Kẻ đường nối ngang trên sơ đồ thang<td style=text-align:left><code>F9</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_25d3575219c37c40.jpg?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left>—<td style=text-align:left>Kẻ đường nối dọc trên sơ đồ thang<td style=text-align:left><code>F11</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_e1fd81d831e4cc1e.jpg?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left>—<td style=text-align:left>Xóa đường nối ngang trên sơ đồ thang<td style=text-align:left><code>CTRL+F9</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_50a964bc9aa2388f.jpg?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left>—<td style=text-align:left>Xóa đường nối dọc trên sơ đồ thang<td style=text-align:left><code>CTRL+F11</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_4c194d2b4c3e9166.jpg?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left><code>LDP</code> / <code>ANP</code><td style=text-align:left>Nhập tiếp điểm xung sườn lên mắc nối tiếp<td style=text-align:left><code>SHIFT+F7</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_4e945174029d8824.jpg?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left><code>LDF</code> / <code>ANF</code><td style=text-align:left>Nhập tiếp điểm xung sườn xuống mắc nối tiếp<td style=text-align:left><code>SHIFT+F8</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_94c5f7c4566eeb6e.jpg?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left><code>ORP</code><td style=text-align:left>Nhập tiếp điểm xung sườn lên mắc song song<td style=text-align:left><code>CTRL+ALT+F7</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_fe027a1353a855e2.jpg?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left><code>ORF</code><td style=text-align:left>Nhập tiếp điểm xung sườn xuống mắc song song<td style=text-align:left><code>CTRL+ALT+F8</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_8213f80a4dec5ecc.jpg?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left><code>INV</code><td style=text-align:left>Đảo trạng thái kết quả phép toán logic<td style=text-align:left><code>CTRL+ALT+F11</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_bd63cbbc541dc1c9.png?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left>—<td style=text-align:left>Chế độ kẻ đoạn dây bằng chuột<td style=text-align:left><code>SHIFT+F9</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_fb82ee5fc2b94c23.png?height=42&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left>—<td style=text-align:left>Chế độ xóa đoạn dây bằng chuột<td style=text-align:left><code>SHIFT+F11</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_236aac83ad0c365e.png?height=37&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left><code>MEP</code><td style=text-align:left>Phát xung sườn lên từ kết quả phép toán logic<td style=text-align:left><code>ALT+F5</code><tr><td style=text-align:left><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_fc7bf55c55a8fc75.png?height=35&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /><td style=text-align:left><code>MEF</code><td style=text-align:left>Phát xung sườn xuống từ kết quả phép toán logic<td style=text-align:left><code>CTRL+ALT+F5</code></table>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=chú-thích-thiết-bị--ghi-chú-dòng-lệnh-comment--statement>Chú thích thiết bị & Ghi chú dòng lệnh (Comment & Statement)<a href=#chú-thích-thiết-bị--ghi-chú-dòng-lệnh-comment--statement class=hash-link aria-label="Direct link to Chú thích thiết bị & Ghi chú dòng lệnh (Comment & Statement)" title="Direct link to Chú thích thiết bị & Ghi chú dòng lệnh (Comment & Statement)" translate=no>​</a></h3>
+<p>Chức năng soạn thảo chú thích (Comment) hoặc ghi chú dòng lệnh (Statement) chủ yếu dùng để giải thích ý nghĩa mã lệnh trong dự án, giúp người lập trình đọc hiểu và bảo trì dự án dễ dàng hơn.</p>
+<p>Như hình minh họa dưới đây, nhấn vào các nút tương ứng để chuyển sang trạng thái biên tập chú thích:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623172114-38.jpeg?height=129&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=chỉnh-sửa-chú-thích-thiết-bị-edit-comment>Chỉnh sửa chú thích thiết bị (Edit Comment)<a href=#chỉnh-sửa-chú-thích-thiết-bị-edit-comment class=hash-link aria-label="Direct link to Chỉnh sửa chú thích thiết bị (Edit Comment)" title="Direct link to Chỉnh sửa chú thích thiết bị (Edit Comment)" translate=no>​</a></h4>
+<ul>
+<li class=""><strong>Chức năng:</strong> Gán chú thích giải nghĩa cho từng vùng nhớ thiết bị (Device).</li>
+<li class=""><strong>Điều kiện tiên quyết:</strong> Đã có các phần tử thiết bị trên sơ đồ thang.</li>
+<li class=""><strong>Các bước thực hiện:</strong>
+<ul>
+<li class="">Nhấp vào nút <strong>"Comment"</strong>, khi màu nền nút chuyển sang đậm hơn nghĩa là đã vào chế độ chỉnh sửa chú thích.</li>
+<li class="">Sau khi vào chế độ chỉnh sửa chú thích, di chuyển chuột đến thiết bị cần gán tên trên đoạn mã và nhấp đúp chuột trái vào vùng đích, cửa sổ <strong>"Comment Edit"</strong> sẽ xuất hiện.</li>
+<li class="">Nhập nội dung chú thích mong muốn vào ô nhập liệu tương ứng.</li>
+<li class="">Sau khi nhập xong, nhấn <strong>"Execute"</strong> để lưu lại.</li>
+</ul>
+</li>
+</ul>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><p>Nội dung chú thích (Comment) cho phép nhập tối đa <code>128</code> ký tự và tên bí danh (Alias) cho phép nhập tối đa <code>8</code> ký tự.</div></div>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623172401-39.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Kết quả hiển thị:</strong></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623172710-40.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=chỉnh-sửa-ghi-chú-khối-lệnh-edit-statement>Chỉnh sửa ghi chú khối lệnh (Edit Statement)<a href=#chỉnh-sửa-ghi-chú-khối-lệnh-edit-statement class=hash-link aria-label="Direct link to Chỉnh sửa ghi chú khối lệnh (Edit Statement)" title="Direct link to Chỉnh sửa ghi chú khối lệnh (Edit Statement)" translate=no>​</a></h4>
+<ul>
+<li class=""><strong>Chức năng:</strong> Thêm dòng ghi chú tiêu đề cho từng nhánh/khối sơ đồ thang.</li>
+<li class=""><strong>Các bước thực hiện:</strong>
+<ul>
+<li class="">Nhấp vào nút <strong>"Statement"</strong>, khi màu nền nút chuyển sang đậm hơn nghĩa là đã vào chế độ chỉnh sửa ghi chú dòng lệnh.</li>
+<li class="">Di chuyển chuột đến nhánh mã lệnh mong muốn, nhấp đúp chuột trái vào vùng đích để mở cửa sổ <strong>"Statement Edit"</strong>.</li>
+<li class="">Nhập nội dung ghi chú vào ô nhập liệu.</li>
+<li class="">Sau khi biên tập xong, nhấn <strong>"Execute"</strong> để lưu lại.</li>
+</ul>
+</li>
+</ul>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><p>Mỗi dòng ghi chú (Statement) cho phép nhập tối đa <code>64</code> ký tự và có thể được nạp trực tiếp xuống bộ nhớ PLC cùng với sơ đồ thang.</div></div>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623172907-41.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Kết quả hiển thị:</strong></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220623172913-42.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=biên-dịch-chương-trình-program-compilation>Biên dịch chương trình (Program Compilation)<a href=#biên-dịch-chương-trình-program-compilation class=hash-link aria-label="Direct link to Biên dịch chương trình (Program Compilation)" title="Direct link to Biên dịch chương trình (Program Compilation)" translate=no>​</a></h3>
+<p>Mục này giới thiệu chi tiết nhóm chức năng biên dịch chương trình.</p>
+<p>Nhóm biên dịch chương trình gồm 3 nút chức năng: <strong>Compile</strong> (Biên dịch trang hiện tại), <strong>Switch</strong> (Chuyển đổi chế độ hiển thị) và <strong>Compile All</strong> (Biên dịch toàn bộ), như minh họa dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624090820-2.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=biên-dịch-trang-hiện-tại-compile>Biên dịch trang hiện tại (Compile)<a href=#biên-dịch-trang-hiện-tại-compile class=hash-link aria-label="Direct link to Biên dịch trang hiện tại (Compile)" title="Direct link to Biên dịch trang hiện tại (Compile)" translate=no>​</a></h4>
+<ul>
+<li class=""><strong>Chức năng:</strong> Chuyển đổi sơ đồ thang (chương trình) của trang chương trình đang mở sang dạng danh sách lệnh (Instruction List - IL) và kiểm tra cú pháp.</li>
+<li class=""><strong>Cách thực hiện:</strong> Sau khi vẽ xong sơ đồ thang, nhấn nút <strong>Compile</strong> hoặc nhấn phím tắt <code>F4</code>.</li>
+<li class=""><strong>Kết quả:</strong>
+<ul>
+<li class="">Khi không có lỗi cú pháp, phần mềm thông báo biên dịch thành công.</li>
+</ul>
+</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624091026-3.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Khi có lỗi, phần mềm sẽ báo biên dịch thất bại, định vị lỗi và xuất chi tiết ra cửa sổ thông tin đầu ra (<strong>Output Window</strong>). Người dùng có thể chỉnh sửa lại sơ đồ thang dựa theo gợi ý lỗi.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220629110819-4.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220629110833-5.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Kiểm tra trùng cuộn dây (Double coil inspection) sẽ được hiển thị dưới dạng cảnh báo (<strong>Warning</strong>).</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624092222-6.png?height=244&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=chuyển-đổi-giao-diện-ladder--il-switch>Chuyển đổi giao diện Ladder / IL (Switch)<a href=#chuyển-đổi-giao-diện-ladder--il-switch class=hash-link aria-label="Direct link to Chuyển đổi giao diện Ladder / IL (Switch)" title="Direct link to Chuyển đổi giao diện Ladder / IL (Switch)" translate=no>​</a></h4>
+<ul>
+<li class=""><strong>Chức năng:</strong> Chuyển đổi qua lại trang chương trình hiện tại giữa giao diện sơ đồ thang (Ladder Diagram) và giao diện danh sách lệnh (Instruction List - IL).</li>
+<li class=""><strong>Cách thực hiện:</strong> Nhấp vào nút <strong>Switch</strong> trên thanh công cụ khi đang mở trang chương trình.</li>
+<li class=""><strong>Kết quả:</strong>
+<ul>
+<li class="">Nếu trang chương trình đã được biên dịch, giao diện sẽ lập tức chuyển sang dạng danh sách lệnh (IL).</li>
+</ul>
+</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624093016-7.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nếu trang chương trình chưa biên dịch, phần mềm sẽ hiển thị hộp thoại hỏi: <em>"The current ladder diagram is not compiled. Do you want to abandon the current ladder diagram?"</em> (Sơ đồ thang hiện tại chưa được biên dịch. Bạn có muốn hủy bỏ phần chỉnh sửa chưa biên dịch không?). Nhấn <strong>"Yes"</strong> để bỏ phần đang sửa dở và chuyển sang danh sách lệnh, hoặc nhấn <strong>"No"</strong> để hủy việc chuyển đổi.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624094410-9.jpeg?height=380&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=biên-dịch-toàn-bộ-compile-all>Biên dịch toàn bộ (Compile All)<a href=#biên-dịch-toàn-bộ-compile-all class=hash-link aria-label="Direct link to Biên dịch toàn bộ (Compile All)" title="Direct link to Biên dịch toàn bộ (Compile All)" translate=no>​</a></h4>
+<ul>
+<li class=""><strong>Chức năng:</strong> Chuyển đổi sơ đồ thang của tất cả các khối chương trình thuộc dự án hiện tại sang dạng danh sách lệnh (IL).</li>
+<li class=""><strong>Cách thực hiện:</strong> Nhấp vào nút <strong>Compile All</strong> hoặc nhấn tổ hợp phím tắt <code>Ctrl+F4</code>.</li>
+<li class=""><strong>Kết quả mong đợi:</strong> Chỉ cần có bất kỳ lỗi biên dịch nào trong dự án, hệ thống sẽ báo biên dịch thất bại; chỉ khi tất cả các khối chương trình đều biên dịch hợp lệ thì hệ thống mới thông báo biên dịch thành công.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624095005-10.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=chế-độ-chương-trình-program-mode>Chế độ chương trình (Program Mode)<a href=#chế-độ-chương-trình-program-mode class=hash-link aria-label="Direct link to Chế độ chương trình (Program Mode)" title="Direct link to Chế độ chương trình (Program Mode)" translate=no>​</a></h3>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=chế-độ-giám-sát-monitor-mode>Chế độ giám sát (Monitor Mode)<a href=#chế-độ-giám-sát-monitor-mode class=hash-link aria-label="Direct link to Chế độ giám sát (Monitor Mode)" title="Direct link to Chế độ giám sát (Monitor Mode)" translate=no>​</a></h4>
+<ul>
+<li class=""><strong>Chức năng:</strong> Giám sát trực tuyến giá trị tức thời của các vùng nhớ thiết bị ngay trên sơ đồ thang, đồng thời hỗ trợ thay đổi giá trị để gỡ lỗi chương trình.</li>
+<li class=""><strong>Các bước thực hiện:</strong>
+<ul>
+<li class="">Kết nối với PLC và chuyển sang chế độ giám sát (<strong>Monitor Mode</strong>).</li>
+</ul>
+</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624095815-11.jpeg?height=860&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nhấp chuột phải vào thiết bị trên sơ đồ thang, chọn <strong>"Debug"</strong> → <strong>"Modify Current Value"</strong> để thay đổi giá trị của thiết bị.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624095855-12.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nhấn nút <strong>ON</strong>, <strong>OFF</strong> hoặc đảo trạng thái <strong>ON/OFF</strong> để cưỡng bức/thiết lập trạng thái cho thiết bị.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624100037-13.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=chỉnh-sửa-trực-tuyến-khi-đang-giám-sát-monitor-edit>Chỉnh sửa trực tuyến khi đang giám sát (Monitor Edit)<a href=#chỉnh-sửa-trực-tuyến-khi-đang-giám-sát-monitor-edit class=hash-link aria-label="Direct link to Chỉnh sửa trực tuyến khi đang giám sát (Monitor Edit)" title="Direct link to Chỉnh sửa trực tuyến khi đang giám sát (Monitor Edit)" translate=no>​</a></h4>
+<p>PLC Editor 2 cung cấp tính năng <strong>"Monitor edit"</strong> (Online Edit), cho phép người lập trình trực tiếp chỉnh sửa và cập nhật chương trình sơ đồ thang ngay trong khi đang giám sát PLC chạy thực tế mà không cần dừng máy.</p>
+<p><strong>Các bước thực hiện:</strong></p>
+<ul>
+<li class="">Kết nối với PLC và chuyển sang chế độ <strong>"Monitor edit"</strong>.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624101413-14.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Chỉnh sửa nhánh lệnh trên sơ đồ thang.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624101446-15.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nhấn biên dịch sơ đồ thang vừa sửa.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624101510-16.jpeg?height=861&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Ngay sau khi biên dịch, xác nhận nạp phần thay đổi trực tiếp xuống PLC.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624101609-17.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><p>Tính năng chỉnh sửa trực tuyến (Monitor edit) yêu cầu phiên bản Firmware của PLC từ <code>v2.000</code> trở lên.</div></div>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=trực-tuyến-online>Trực tuyến (Online)<a href=#trực-tuyến-online class=hash-link aria-label="Direct link to Trực tuyến (Online)" title="Direct link to Trực tuyến (Online)" translate=no>​</a></h3>
+<p>Trình đơn <strong>Online</strong> cung cấp hệ thống tính năng giao tiếp phong phú với PLC, được chia thành 10 mục chính: Thiết lập truyền dẫn (<strong>Transfer settings</strong>), Đọc từ PLC (<strong>Read from PLC</strong>), Ghi xuống PLC (<strong>Write to PLC</strong>), Kiểm tra đối chiếu chương trình (<strong>Checksum PLC</strong>), Chẩn đoán PLC (<strong>PLC Diagnosis</strong>), Điều khiển từ xa (<strong>Remote operation</strong>), Giám sát vùng nhớ (<strong>Device monitor</strong>), Giám sát mô-đun mở rộng (<strong>Module monitoring</strong>), Xóa bộ nhớ PLC (<strong>Clear PLC memory</strong>) và Cài đặt đồng hồ PLC (<strong>PLC clock set</strong>).</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624103113-18.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=thiết-lập-truyền-dẫn-transfer-settings>Thiết lập truyền dẫn (Transfer Settings)<a href=#thiết-lập-truyền-dẫn-transfer-settings class=hash-link aria-label="Direct link to Thiết lập truyền dẫn (Transfer Settings)" title="Direct link to Thiết lập truyền dẫn (Transfer Settings)" translate=no>​</a></h4>
+<ul>
+<li class=""><strong>Chức năng:</strong> Nhằm tăng cường độ ổn định kết nối giữa PLC và máy tính (PC), tránh các sự cố gián đoạn truyền dẫn dẫn đến mất mát dữ liệu.</li>
+<li class=""><strong>Các bước thực hiện:</strong></li>
+</ul>
+<p>Mở phần mềm PLC Editor 2, nhấp chọn <strong>"Online"</strong> → <strong>"Transfer Settings"</strong> như hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624103242-19.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Hộp thoại <strong>"Transfer setting"</strong> sẽ xuất hiện. Khi sử dụng kết nối USB, hãy chọn cổng giao tiếp tương ứng như hình minh họa dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624103637-20.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Khi sử dụng cấu hình mạng Ethernet, bạn có thể nhấn <strong>"Device search"</strong> (hoặc <strong>"Devices research"</strong>) sau khi chọn card mạng (NIC) tương ứng và cấu hình địa chỉ IP để kết nối với PLC có tích hợp cổng Ethernet.</p>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><p>Hiện tại cấu hình truyền thông Ethernet chỉ được hỗ trợ trên dòng PLC LX5V-N và dòng LX6V.</div></div>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624105239-21.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Nhấn nút <strong>"Device search"</strong> để mở cửa sổ dò tìm thiết bị trong mạng như dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624105429-22.jpeg?height=367&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class=""><strong>Mô tả nguyên lý:</strong> Khi nhấn <strong>"Device search"</strong>, phần mềm sẽ tự động quét tìm tất cả các thiết bị PLC hỗ trợ Ethernet nằm trong cùng phân đoạn mạng (Network segment) khớp với mặt nạ mạng con (Subnet mask); nghĩa là máy tính và PLC bắt buộc phải nằm trong cùng một lớp mạng con thì mới nhận diện được nhau.</li>
+<li class=""><strong>Quy tắc khớp mặt nạ mạng con (Subnet mask) với phân đoạn mạng:</strong>
+<ul>
+<li class="">Nếu địa chỉ IP của máy tính là <code>192.168.56.237</code> và Subnet mask là <code>255.255.255.0</code>, hệ thống sẽ dò tìm các PLC nằm trong dải mạng <code>192.168.56.x</code>.</li>
+<li class="">Nếu địa chỉ IP của máy tính là <code>172.16.56.1</code> và Subnet mask là <code>255.255.0.0</code>, hệ thống sẽ dò tìm các PLC nằm trong dải mạng <code>172.16.x.x</code>.</li>
+<li class="">Nếu địa chỉ IP của máy tính là <code>10.244.56.9</code> và Subnet mask là <code>255.0.0.0</code>, hệ thống sẽ dò tìm các PLC nằm trong dải mạng <code>10.x.x.x</code>.</li>
+</ul>
+</li>
+</ul>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><p>Card mạng (NIC) được dùng cho chức năng quét địa chỉ IP chính là card mạng mà người dùng đã chọn trong mục lựa chọn giao diện mạng (NIC selection).</div></div>
+<ul>
+<li class=""><strong>Cách sử dụng:</strong> Nhấn <strong>"Device search"</strong> để tìm kiếm thiết bị trong mạng LAN; danh sách các PLC tìm thấy sẽ hiển thị trên bảng giao diện. Chọn dòng thiết bị tương ứng rồi nhấn <strong>"OK"</strong>, thông tin địa chỉ IP của thiết bị đó sẽ tự động điền vào ô địa chỉ IP trong phần cấu hình Ethernet. Vui lòng tham khảo tài liệu hướng dẫn lập trình PLC để biết cách cấu hình địa chỉ mạng chi tiết trên máy tính.</li>
+</ul>
+<p>Khi sử dụng cổng nối tiếp (Serial port / COM) để kết nối, hãy chọn cổng COM tương ứng và đánh dấu chọn <strong>"Detailed setting"</strong>, cửa sổ thiết lập chi tiết sẽ xuất hiện như dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625114042-29.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Người dùng có thể tùy chỉnh các thông số truyền thông theo nhu cầu thực tế.</p>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><p>Phạm vi thời gian kiểm tra truyền thông (Communication time check) là từ <code>0</code> đến <code>9999</code>, và số lần thử lại (Number of repetitions) là từ <code>0</code> đến <code>5</code>. Vui lòng không thiết lập vượt quá giới hạn này.</div></div>
+<p>Sau khi hoàn tất cài đặt, bạn có thể nhấn <strong>"Communication Test"</strong> hoặc <strong>"OK"</strong> để kiểm tra kết nối.</p>
+<p>Nếu kiểm tra thất bại, hệ thống sẽ cảnh báo như hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624111448-24.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Nếu kết nối thành công, thông báo hiển thị như hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624111451-25.jpeg?height=186&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Sau khi truyền thông thành công, bạn có thể nhấn <strong>"Device Info"</strong> để xem thông tin phần cứng và phiên bản của PLC.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624111617-26.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=đọc-dữ-liệu-từ-plc-read-from-plc>Đọc dữ liệu từ PLC (Read from PLC)<a href=#đọc-dữ-liệu-từ-plc-read-from-plc class=hash-link aria-label="Direct link to Đọc dữ liệu từ PLC (Read from PLC)" title="Direct link to Đọc dữ liệu từ PLC (Read from PLC)" translate=no>​</a></h4>
+<p><strong>Chức năng:</strong> Tải lên (Upload) chương trình và dữ liệu từ PLC về phần mềm máy tính thông qua cáp truyền thông.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624114311-27.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Giới thiệu các nút trên giao diện:</strong></p>
+<ul>
+<li class=""><strong>Para + program:</strong> Chỉ tải tham số cấu hình và chương trình từ PLC lên phần mềm.</li>
+<li class=""><strong>Select all:</strong> Chọn tải toàn bộ tham số, chương trình, chú thích (Comments), dữ liệu vùng nhớ thiết bị (Device memory) và bảng cam điện tử (Electronic cam tables) từ PLC lên phần mềm.</li>
+<li class=""><strong>Cancel all select:</strong> Bỏ chọn tất cả các mục.</li>
+<li class=""><strong>Execute:</strong> Bắt đầu thực thi quá trình tải dữ liệu từ PLC lên máy tính.</li>
+<li class=""><strong>Stop:</strong> Dừng quá trình tải lên đang chạy.</li>
+<li class=""><strong>Close:</strong> Đóng cửa sổ hiện tại.</li>
+<li class=""><strong>Execute (upload):</strong> Thực hiện tải dữ liệu từ bộ điều khiển cấp dưới (PLC) lên phần mềm.</li>
+<li class=""><strong>Display/Hide:</strong> Hiển thị hoặc ẩn chi tiết tiến trình tải lên cùng các thông báo liên quan, như minh họa dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624114427-28.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Các bước thực hiện:</strong></p>
+<p>Đánh dấu chọn các mục dữ liệu cần tải từ PLC lên:</p>
+<ul>
+<li class="">Nếu mục được chọn có bao gồm bộ nhớ thiết bị (<strong>Device memory</strong>), bạn có thể nhấn nút <strong>"Set"</strong> để đặt tên tệp dữ liệu vùng nhớ tải lên cũng như chỉ định dải địa chỉ thanh ghi cần đọc về.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624114632-29.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nếu mục được chọn có bao gồm bảng cam điện tử (<strong>Electronic cam table</strong>), bạn có thể nhấn nút <strong>"Set"</strong> để đặt tên và chọn các bảng cam điện tử cần đọc về.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624114647-30.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Nhấn nút <strong>"Execute"</strong> để bắt đầu tải lên. Lưu ý tại thời điểm này PLC cần ở trạng thái dừng (<code>STOP</code>).</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624114918-31.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Giữ nguyên kết nối truyền thông và chờ quá trình tải lên hoàn tất.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624114941-32.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=ghi-dữ-liệu-xuống-plc-write-to-plc>Ghi dữ liệu xuống PLC (Write to PLC)<a href=#ghi-dữ-liệu-xuống-plc-write-to-plc class=hash-link aria-label="Direct link to Ghi dữ liệu xuống PLC (Write to PLC)" title="Direct link to Ghi dữ liệu xuống PLC (Write to PLC)" translate=no>​</a></h4>
+<p><strong>Chức năng:</strong> Nạp (Download) chương trình sơ đồ thang hoặc các cấu hình tham số từ máy tính xuống PLC.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624115206-33.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Giới thiệu các nút trên giao diện:</strong></p>
+<ul>
+<li class=""><strong>Para + program:</strong> Nạp tham số cấu hình và chương trình điều khiển xuống PLC.</li>
+<li class=""><strong>Select all:</strong> Chọn nạp toàn bộ tham số, chương trình, chú thích và dữ liệu vùng nhớ thiết bị xuống PLC.</li>
+<li class=""><strong>Cancel all selections:</strong> Bỏ chọn tất cả các mục.</li>
+<li class=""><strong>Execute:</strong> Bắt đầu thực thi quá trình nạp xuống PLC.</li>
+<li class=""><strong>Stop:</strong> Dừng quá trình nạp đang diễn ra.</li>
+<li class=""><strong>Close:</strong> Đóng cửa sổ hiện tại.</li>
+<li class=""><strong>Calculated size:</strong> Tính toán số bước lệnh (Steps) của sơ đồ thang, dung lượng tệp nạp và dung lượng chú thích (yêu cầu đang kết nối với PLC).</li>
+<li class=""><strong>Display/Hide:</strong> Hiển thị hoặc ẩn chi tiết tiến trình nạp và các thông tin trạng thái, như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624115419-34.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Các bước thực hiện:</strong></p>
+<p>Đánh dấu chọn các mục dữ liệu cần nạp xuống PLC:</p>
+<ul>
+<li class="">Nếu mục được chọn là bộ nhớ thiết bị (<strong>Device memory</strong>), bạn có thể nhấn nút <strong>"Set"</strong> để chọn bảng dữ liệu vùng nhớ và giới hạn dải địa chỉ thiết bị cần ghi xuống PLC.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624115440-35.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Khi nạp chương trình, PLC bắt buộc phải chuyển sang trạng thái dừng (<code>STOP</code>).</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624115451-36.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Giữ kết nối truyền thông ổn định và chờ cho đến khi quá trình nạp hoàn tất.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624115455-37.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=giám-sát-vùng-nhớ-thiết-bị-device-monitor>Giám sát vùng nhớ thiết bị (Device Monitor)<a href=#giám-sát-vùng-nhớ-thiết-bị-device-monitor class=hash-link aria-label="Direct link to Giám sát vùng nhớ thiết bị (Device Monitor)" title="Direct link to Giám sát vùng nhớ thiết bị (Device Monitor)" translate=no>​</a></h4>
+<p><strong>Chức năng:</strong> Cho phép theo dõi và thay đổi trực tuyến giá trị các thanh ghi nội bộ của PLC cũng như vùng nhớ đệm của các mô-đun mở rộng. Nhấp vào mục này sẽ mở giao diện như hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624134515-1.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Mô tả giao diện:</strong></p>
+<ul>
+<li class=""><strong>Monitoring start:</strong> Bắt đầu phiên giám sát trực tuyến; người dùng có thể xem và sửa giá trị thanh ghi theo thời gian thực.</li>
+<li class=""><strong>End of monitoring:</strong> Kết thúc phiên giám sát hiện tại; ngừng cập nhật và không thể sửa giá trị trực tuyến.</li>
+<li class=""><strong>Edit current value:</strong> Sau khi nhấp vào sẽ mở hộp thoại <strong>"Modify device value"</strong> để nhập giá trị mới cho thanh ghi/bit đang chọn.</li>
+<li class=""><strong>Close:</strong> Đóng cửa sổ <strong>"Device Monitor"</strong>.</li>
+</ul>
+<p><strong>Các bước thực hiện:</strong></p>
+<ul>
+<li class="">Nhấp vào <strong>"Device monitor"</strong> trên trình đơn để mở giao diện giám sát.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624135018-2.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Đảm bảo PC đã kết nối truyền thông với PLC, sau đó nhấn nút <strong>"Monitoring start"</strong>.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624135057-3.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Có thể tùy biến kiểu hiển thị dữ liệu giám sát thông qua việc chọn định dạng độ dài từ (16-bit/32-bit), kiểu hiển thị, hệ cơ số (thập phân, thập lục phân, số thực dấu phẩy động) và thứ tự bit.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624135102-4.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Hỗ trợ chuyển đổi nhanh loại vùng nhớ thiết bị, tìm kiếm địa chỉ thiết bị hoặc chuyển sang giám sát vùng nhớ đệm mô-đun mở rộng (<strong>Buffer memory</strong>).</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624135106-5.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=xóa-bộ-nhớ-plc-clear-plc-memory>Xóa bộ nhớ PLC (Clear PLC Memory)<a href=#xóa-bộ-nhớ-plc-clear-plc-memory class=hash-link aria-label="Direct link to Xóa bộ nhớ PLC (Clear PLC Memory)" title="Direct link to Xóa bộ nhớ PLC (Clear PLC Memory)" translate=no>​</a></h4>
+<p><strong>Chức năng:</strong> Xóa trắng dữ liệu vùng nhớ lưu trữ bên trong PLC.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624135402-6.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Các bước thực hiện:</strong></p>
+<ul>
+<li class="">Trước khi xóa bộ nhớ PLC, bắt buộc phải chuyển PLC về trạng thái dừng (<code>STOP</code>).</li>
+<li class="">Đánh dấu chọn đối tượng vùng dữ liệu cần xóa. Nếu chọn xóa vùng nhớ PLC (<strong>PLC memory</strong>), phạm vi xóa sẽ bao gồm (nhưng không giới hạn ở) các thanh ghi dữ liệu (Data devices), thiết bị bit (Bit devices) và các thanh ghi/cờ đặc biệt (Special devices).</li>
+<li class="">Nhấn nút <strong>"Execution"</strong> và đợi PLC hoàn tất việc xóa dữ liệu.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=cài-đặt-đồng-hồ-thời-gian-thực-plc-plc-clock-set>Cài đặt đồng hồ thời gian thực PLC (PLC Clock Set)<a href=#cài-đặt-đồng-hồ-thời-gian-thực-plc-plc-clock-set class=hash-link aria-label="Direct link to Cài đặt đồng hồ thời gian thực PLC (PLC Clock Set)" title="Direct link to Cài đặt đồng hồ thời gian thực PLC (PLC Clock Set)" translate=no>​</a></h4>
+<p><strong>Chức năng:</strong> Thiết lập thời gian cho đồng hồ thời gian thực (RTC) tích hợp trong PLC, giúp đồng bộ hóa thời gian chính xác cho các bài toán định thời biểu và ghi nhận sự kiện.</p>
+<p>Nhấp vào <strong>"PLC clock set"</strong> để mở cửa sổ cài đặt đồng hồ như hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624143649-1.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Giải thích các thành phần trên cửa sổ:</strong></p>
+<ul>
+<li class=""><strong>Connection:</strong> Hiển thị thông tin kết nối hiện tại với PLC và đọc thông số thời gian từ PLC (chỉ hiển thị, không chỉnh sửa trực tiếp tại ô này).</li>
+<li class=""><strong>Khu vực ngày giờ và lịch (Time and calendar area):</strong> Cho phép chọn ngày tháng năm và giờ phút giây linh hoạt.</li>
+<li class=""><strong>Read PC time (Get PC Time):</strong> Phần mềm tự động lấy thời gian hệ thống hiện tại của máy tính mà không cần nhập tay.</li>
+<li class=""><strong>Set time:</strong> Sau khi chọn xong thời gian, nhấn nút này để ghi cấu hình thời gian mới xuống PLC.</li>
+<li class=""><strong>Close:</strong> Không lưu thay đổi hiện tại và đóng cửa sổ.</li>
+</ul>
+<p><strong>Các bước cài đặt thời gian:</strong></p>
+<ul>
+<li class="">Đảm bảo PLC và máy tính đang giao tiếp bình thường. Nếu chưa kết nối được, vui lòng vào <strong>"Transfer Settings"</strong> kiểm tra lại đường truyền và đưa PLC về trạng thái <code>STOP</code>.</li>
+<li class="">Nhấp vào <strong>"PLC clock set"</strong> để mở cửa sổ thiết lập thời gian.</li>
+<li class="">Chọn ngày giờ mong muốn trên bảng điều khiển thời gian hoặc bảng lịch:<!-- -->
+<ul>
+<li class="">Phạm vi năm: từ <code>2000</code> đến <code>2099</code>; phạm vi tháng: từ tháng <code>1</code> đến tháng <code>12</code>.</li>
+<li class="">Phạm vi giờ: từ <code>0</code> giờ đến <code>23</code> giờ; phút: từ <code>0</code> đến <code>59</code> phút; giây: từ <code>0</code> đến <code>59</code> giây.</li>
+</ul>
+</li>
+<li class="">Bạn cũng có thể nhấn nút <strong>"Get PC Time"</strong> (hoặc <strong>"Read PC time"</strong>) để lấy nhanh giờ hiện hành của máy tính (với điều kiện đồng hồ máy tính đang chuẩn).</li>
+<li class="">Sau khi hoàn tất cấu hình, vui lòng nhấn nút <strong>"Set time"</strong> để lưu xuống PLC; nếu không nhấn, thay đổi sẽ không có hiệu lực. Khi cài đặt thành công, thông báo sẽ hiển thị như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624143711-2.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=điều-khiển-vận-hành-từ-xa-remote-operation>Điều khiển vận hành từ xa (Remote Operation)<a href=#điều-khiển-vận-hành-từ-xa-remote-operation class=hash-link aria-label="Direct link to Điều khiển vận hành từ xa (Remote Operation)" title="Direct link to Điều khiển vận hành từ xa (Remote Operation)" translate=no>​</a></h4>
+<p><strong>Chức năng:</strong> Cho phép thay đổi nhanh trạng thái làm việc của PLC (<code>RUN</code> / <code>STOP</code>) trực tuyến từ phần mềm trên máy tính mà không cần gạt công tắc cứng trên thân PLC.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624144217-3.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=chẩn-đoán-lỗi-plc-plc-diagnostics>Chẩn đoán lỗi PLC (PLC Diagnostics)<a href=#chẩn-đoán-lỗi-plc-plc-diagnostics class=hash-link aria-label="Direct link to Chẩn đoán lỗi PLC (PLC Diagnostics)" title="Direct link to Chẩn đoán lỗi PLC (PLC Diagnostics)" translate=no>​</a></h4>
+<p><strong>Chức năng:</strong> Giám sát các lỗi phát sinh trên PLC theo thời gian thực và liệt kê chi tiết vào bảng chẩn đoán. Thông qua giao diện này, người dùng có thể xem tóm tắt mã lỗi, nguyên nhân gây lỗi và hướng xử lý khắc phục. Nếu lỗi xuất phát từ lệnh trên sơ đồ thang, nhấn nút <strong>"Error Jump"</strong> để nhảy trực tiếp đến bước lệnh gây lỗi.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624144649-4.jpeg?height=465&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=đối-chiếu-kiểm-tra-chương-trình-plc-plc-checksum--verify>Đối chiếu kiểm tra chương trình PLC (PLC Checksum / Verify)<a href=#đối-chiếu-kiểm-tra-chương-trình-plc-plc-checksum--verify class=hash-link aria-label="Direct link to Đối chiếu kiểm tra chương trình PLC (PLC Checksum / Verify)" title="Direct link to Đối chiếu kiểm tra chương trình PLC (PLC Checksum / Verify)" translate=no>​</a></h4>
+<p><strong>Chức năng:</strong> Cho phép chọn các hạng mục dữ liệu cần đối chiếu tính đồng nhất giữa dự án đang mở trên máy tính và dữ liệu thực tế lưu trong PLC, như hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624145100-5.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>So sánh sự khác biệt giữa chương trình trên phần mềm PC hiện tại với chương trình trong PLC, kết quả tổng hợp hiển thị như hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624145157-6.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Nhấp đúp chuột vào dòng kết quả trong danh sách để xem chi tiết từng vị trí lệnh khác nhau giữa hai chương trình như hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624145325-7.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=giám-sát-mô-đun-mở-rộng-module-monitor>Giám sát mô-đun mở rộng (Module Monitor)<a href=#giám-sát-mô-đun-mở-rộng-module-monitor class=hash-link aria-label="Direct link to Giám sát mô-đun mở rộng (Module Monitor)" title="Direct link to Giám sát mô-đun mở rộng (Module Monitor)" translate=no>​</a></h4>
+<p><strong>Chức năng:</strong> Dùng để theo dõi trực tuyến giá trị các thanh ghi bộ nhớ đệm (<code>BFM</code> - Buffer Memory) của các mô-đun chức năng đặc biệt (Analog, nhiệt độ, cân điện tử...) và sửa đổi dữ liệu <code>BFM</code>. Dựa trên cột mô tả chức năng đi kèm từng địa chỉ <code>BFM</code>, người dùng dễ dàng nắm bắt ý nghĩa của từng thanh ghi mà không cần tra cứu thủ công.</p>
+<p><strong>Mô tả các nút trên giao diện:</strong></p>
+<ul>
+<li class=""><strong>Customization:</strong> Tạo một phương án cấu hình mô-đun mới và lấy bộ dữ liệu mặc định của nhà sản xuất làm giá trị khởi tạo cho các thanh ghi <code>BFM</code>, từ đó người dùng có thể chỉnh sửa tiếp trên nền dữ liệu này.</li>
+<li class=""><strong>Save:</strong> Tạo một phương án cấu hình mô-đun mới và lấy chính dữ liệu đang giám sát thực tế của mô-đun hiện tại làm giá trị khởi tạo cho <code>BFM</code>, cho phép lưu trữ và chỉnh sửa lại khi cần.</li>
+<li class=""><strong>Help:</strong> Mở trực tiếp tệp tài liệu hướng dẫn sử dụng chi tiết của mô-đun đang chọn.</li>
+<li class=""><strong>Refresh:</strong> Cập nhật lại danh sách và thông tin các mô-đun mở rộng đang kết nối thực tế với PLC.</li>
+<li class=""><strong>Chế độ làm việc (Working mode):</strong>
+<ul>
+<li class=""><strong>Offline (Ngoại tuyến):</strong> Hiển thị danh sách toàn bộ các mã mô-đun mở rộng tương thích với dòng PLC hiện tại. Người dùng có thể tra cứu trước bảng thanh ghi <code>BFM</code> ngay cả khi chưa kết nối phần cứng, hoặc nhấn <strong>"Help"</strong> để đọc tài liệu hướng dẫn mô-đun.</li>
+<li class=""><strong>Online (Trực tuyến):</strong> Hiển thị chính xác danh sách các mô-đun đang ghép nối thực tế với PLC, cho phép giám sát và thay đổi trực tiếp giá trị các thanh ghi <code>BFM</code>.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Các bước thực hiện:</strong></p>
+<ul>
+<li class="">Nhấp chọn <strong>"Module Monitor"</strong> trên thanh công cụ.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624151636-8.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Chọn mô-đun cần giám sát trong danh sách để xem và điều chỉnh giá trị <code>BFM</code>.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_70be57a90d675c22.png?height=453&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=công-cụ-tiện-ích-tool>Công cụ tiện ích (Tool)<a href=#công-cụ-tiện-ích-tool class=hash-link aria-label="Direct link to Công cụ tiện ích (Tool)" title="Direct link to Công cụ tiện ích (Tool)" translate=no>​</a></h3>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=công-cụ-mã-hóa-bảo-mật-plc-plc-encryption-tool>Công cụ mã hóa bảo mật PLC (PLC Encryption Tool)<a href=#công-cụ-mã-hóa-bảo-mật-plc-plc-encryption-tool class=hash-link aria-label="Direct link to Công cụ mã hóa bảo mật PLC (PLC Encryption Tool)" title="Direct link to Công cụ mã hóa bảo mật PLC (PLC Encryption Tool)" translate=no>​</a></h4>
+<p>Trong PLC Editor 2, người dùng có thể đặt mật khẩu cho PLC để bảo vệ bản quyền chương trình và an toàn vận hành. Công cụ mã hóa PLC hỗ trợ thiết lập riêng biệt 3 loại mật khẩu gồm: <strong>"Upload password"</strong> (Mật khẩu chống đọc ngược chương trình), <strong>"Download password"</strong> (Mật khẩu chống ghi đè chương trình) và <strong>"Clock password"</strong> (Mật khẩu khóa cài đặt đồng hồ).</p>
+<p><strong>Giải thích cơ chế:</strong> Ba loại mật khẩu này hoạt động hoàn toàn độc lập với nhau (khi thực hiện thao tác nào thì phải mở khóa đúng loại mật khẩu đó). Người dùng có thể đặt cả ba mật khẩu giống nhau hoặc khác nhau tùy ý nhằm đảm bảo tính bảo mật và phân quyền linh hoạt cho PLC, như minh họa dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624152122-9.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Các lưu ý quan trọng khi đặt mật khẩu:</strong></p>
+<ul>
+<li class="">Quy trình cài đặt cho <strong>"Upload password"</strong>, <strong>"Download password"</strong> và <strong>"Clock password"</strong> hoàn toàn giống nhau (chỉ khác nhau ở bước chọn loại mật khẩu).</li>
+<li class="">Độ dài mật khẩu bắt buộc phải đúng <code>8</code> ký tự, không được dài hơn hoặc ngắn hơn.</li>
+<li class="">Khi thiết lập mật khẩu mới, mật khẩu nhập lần đầu và mật khẩu xác nhận lần hai bắt buộc phải trùng khớp nhau.</li>
+<li class="">Khi thực hiện các thao tác cài đặt mật khẩu, hãy đảm bảo PLC và máy tính đang kết nối bình thường, đồng thời PLC bắt buộc phải ở trạng thái dừng (<code>NOT RUN</code> — gạt công tắc cứng trên thân PLC sang <code>STOP</code>).</li>
+<li class="">Nếu nhập sai mật khẩu liên tiếp <code>5</code> lần, chức năng nhập mật khẩu sẽ bị khóa tạm thời; chỉ khi ngắt nguồn điện và khởi động lại PLC thì mới có thể nhập lại mật khẩu.</li>
+</ul>
+<p><strong>Các bước thiết lập mật khẩu:</strong></p>
+<ul>
+<li class="">Kết nối cáp truyền thông giữa PLC với PC bình thường và mở phần mềm lập trình;</li>
+<li class="">Tắt trạng thái <code>RUN</code> của PLC (chuyển về <code>STOP</code>);</li>
+<li class="">Nhấp vào nút <strong>"PLC Encryption Tool"</strong> trong nhóm <strong>"Tool"</strong>;</li>
+<li class="">Sau khi cửa sổ mới mở ra, nếu ô <strong>"Old password"</strong> bị mờ không cho nhập thì có nghĩa là PLC hiện chưa được cài mật khẩu cho mục đó;</li>
+<li class="">Chọn loại mật khẩu cần cài đặt trong mục <strong>"Type"</strong> và chọn chế độ <strong>"Set"</strong> (ví dụ dưới đây minh họa cài đặt mật khẩu tải lên - Upload password):</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624153523-10.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nhập mật khẩu hợp lệ theo đúng quy định rồi nhấn thực thi.</li>
+<li class="">Nếu độ dài mật khẩu chưa đủ <code>8</code> ký tự, phần mềm sẽ hiển thị cảnh báo như dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624153725-11.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nếu mật khẩu xác nhận lần hai không khớp với mật khẩu mới, phần mềm sẽ hiển thị cảnh báo như dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624153816-12.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Khi đặt mật khẩu thành công, hệ thống thông báo như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624153830-13.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Xóa mật khẩu (Clear password):</strong></p>
+<p>Nếu PLC chưa đặt mật khẩu thì có thể bỏ qua phần này. Nếu PLC đang có mật khẩu và bạn muốn gỡ bỏ mật khẩu, bạn bắt buộc phải nhập đúng mật khẩu hiện hành. Lưu ý quy định khóa tạm thời nếu nhập sai quá <code>5</code> lần.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624154242-16.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Các bước xóa mật khẩu:</strong></p>
+<ul>
+<li class="">Kết nối PLC với PC bình thường và mở phần mềm lập trình;</li>
+<li class="">Chuyển PLC sang trạng thái <code>STOP</code>;</li>
+<li class="">Nhấp vào <strong>"PLC Encryption Tool"</strong> trong nhóm <strong>"Tool"</strong>;</li>
+<li class="">Chọn loại mật khẩu cần gỡ bỏ tại mục <strong>"Type"</strong> và chọn <strong>"Clear"</strong>.</li>
+<li class="">Trong cửa sổ mới mở ra, nhập mật khẩu hiện tại vào ô <strong>"Please enter password"</strong> rồi nhấn <strong>"Execute"</strong>.</li>
+<li class="">Nếu nhập sai mật khẩu, hệ thống sẽ báo lỗi như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624154309-17.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nếu mật khẩu chính xác, hệ thống xác nhận đã xóa mật khẩu thành công như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624154314-18.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Mã định danh PLC và Mã chương trình (PLC Code & Program Code):</strong></p>
+<p>Để bảo vệ chuyên sâu hơn nữa bản quyền chương trình và ràng buộc phần cứng, tính năng <strong>PLC code</strong> (Mã định danh phần cứng PLC) và <strong>Program code</strong> (Mã định danh dự án chương trình) được bổ sung nhằm khóa chặt một dự án chỉ được phép nạp vào những bộ PLC được chỉ định. Người dùng có thể gán một mã <code>Program code</code> cho tệp dự án và một mã <code>PLC code</code> cho thiết bị PLC. Mỗi khi thực hiện nạp chương trình, đối chiếu kiểm tra (Verify) hoặc biên dịch trực tuyến trong chế độ <strong>"Monitor edit"</strong>, PLC sẽ tự động so khớp <code>Program code</code> và <code>PLC code</code> để đảm bảo dự án có gắn mã chỉ hoạt động với đúng PLC tương ứng.</p>
+<p>Giao diện thiết lập mã chương trình và mã PLC hiển thị như dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/1.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Các lưu ý khi thiết lập mã định danh (Code setting):</strong></p>
+<ul>
+<li class="">Việc cài đặt, thay đổi và xóa <code>Program code</code> hoặc <code>PLC code</code> được thực hiện bằng cách đánh dấu vào ô kiểm (Checkbox) tương ứng của từng loại mã. Nếu chưa đánh dấu chọn mục nào mà nhấn thực thi, phần mềm sẽ nhắc nhở như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/2.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Có thể cài đặt riêng từng mã hoặc cài đặt đồng thời cả <code>Program code</code> lẫn <code>PLC code</code>. Tuy nhiên, chỉ khi <code>Program code</code> và <code>PLC code</code> hiện tại đang giống nhau hoặc cả hai cùng đang trống thì mới được phép đánh dấu chọn cả hai cùng lúc. Nếu hai mã hiện tại đang khác nhau mà đánh dấu chọn đồng thời cả hai, phần mềm sẽ cảnh báo như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/3.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nếu thiết bị PLC đang kết nối có Firmware không hỗ trợ chức năng <code>PLC code</code>, khi đánh dấu chọn ô <code>PLC code</code> hệ thống sẽ thông báo như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5.png?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Định dạng mã hợp lệ: Chuỗi đúng <code>8</code> ký tự chữ và số thuộc các dải <code>0~9</code>, <code>a~z</code>, <code>A~Z</code>.</li>
+<li class="">Khi thiết lập mã mới, mã mới nhập vào và mã xác nhận lại phải hoàn toàn trùng khớp.</li>
+<li class="">Nếu <code>Program code</code> và <code>PLC code</code> không khớp nhau mà cố tình kiểm tra đồng thời <code>5</code> lần, hoặc sau khi nhập sai mã cũ <code>5</code> lần liên tiếp, <code>PLC code</code> sẽ bị khóa bảo vệ và bật thông báo như hình dưới đây. Khi đó phải ngắt nguồn điện hoàn toàn và khởi động lại PLC mới có thể thao tác nhập mã trở lại.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/4.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><p>Mã định danh <code>PLC code</code> <strong>không thể</strong> bị xóa ngay cả khi thực hiện lệnh xóa trắng bộ nhớ PLC (<strong>Clear PLC memory</strong>). Vui lòng ghi nhớ kỹ mã <code>PLC code</code> đã đặt!</div></div>
+<p><strong>Các bước thiết lập mã định danh:</strong></p>
+<ul>
+<li class="">Kết nối chính xác PLC với máy tính và chạy phần mềm lập trình;</li>
+<li class="">Nhấp vào <strong>"PLC encryption tool"</strong> trong nhóm <strong>"Tool"</strong>;</li>
+<li class="">Chuyển sang thẻ <strong>PLC code</strong> và đánh dấu chọn loại mã cần thiết lập;</li>
+<li class="">Sau khi đánh dấu chọn, nếu ô <strong>"Old code"</strong> bị mờ không cho phép nhập liệu thì nghĩa là mã đó chưa từng được thiết lập trước đây;</li>
+<li class="">Điền mã hợp lệ theo hướng dẫn trên màn hình;</li>
+<li class="">Nếu để trống ô mã mà nhấn thực thi, phần mềm sẽ cảnh báo như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/6.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nếu độ dài mã chưa đủ <code>8</code> ký tự, phần mềm sẽ cảnh báo như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/7.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nếu mã mới và mã xác nhận (hoặc mã cũ) không khớp nhau, phần mềm sẽ cảnh báo như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/8.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nếu nhập ký tự đặc biệt không hợp lệ, phần mềm sẽ cảnh báo như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/9.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Khi thiết lập mã thành công, hệ thống hiển thị xác nhận như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/10.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Xóa mã định danh (Clear code):</strong></p>
+<ul>
+<li class="">Nếu loại mã được đánh dấu chọn hiện chưa tồn tại mật mã, nút xóa mã sẽ bị vô hiệu hóa; nếu đã có mã, nút xóa sẽ sáng lên cho phép nhấn;</li>
+<li class="">Nhấn <strong>"Clear Password"</strong> và nhập mã hiện hành vào hộp thoại xác thực bật lên như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/11.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nếu nhập đúng mã hiện hành, hệ thống báo xóa thành công như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/12.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nếu nhập sai mã, hệ thống sẽ báo lỗi như hình dưới đây (lưu ý nếu sai quá <code>5</code> lần liên tiếp, mã PLC sẽ tạm khóa cho tới khi tắt nguồn khởi động lại):</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/13.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Cơ chế kiểm tra mã định danh trong quá trình vận hành:</strong></p>
+<p>Khi thực hiện nạp chương trình xuống PLC, đối chiếu kiểm tra (Verify) hoặc biên dịch trực tuyến ở chế độ <strong>"Monitor edit"</strong>, hệ thống sẽ kiểm tra đối xứng <code>Program code</code> và <code>PLC code</code>. Thao tác chỉ được tiếp tục thực thi khi hai mã hoàn toàn trùng khớp nhau hoặc cả hai cùng để trống; ngược lại hệ thống sẽ chặn thao tác và báo lỗi như hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/14.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Khi thực hiện thao tác đọc chương trình từ PLC lên máy tính (Upload), nếu trong PLC có cài đặt <code>PLC code</code>, hộp thoại yêu cầu xác thực <code>PLC code</code> (như hình dưới đây) sẽ bật lên. Quá trình tải lên chỉ tiếp tục sau khi người dùng nhập đúng <code>PLC code</code>. Sau khi tải lên thành công, mã <code>Program code</code> của tệp dự án vừa đọc về sẽ tự động được gán trùng khớp với <code>PLC code</code> đó:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/15.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=công-cụ-mã-hóa-tệp-dự-án-project-encryption-tool>Công cụ mã hóa tệp dự án (Project Encryption Tool)<a href=#công-cụ-mã-hóa-tệp-dự-án-project-encryption-tool class=hash-link aria-label="Direct link to Công cụ mã hóa tệp dự án (Project Encryption Tool)" title="Direct link to Công cụ mã hóa tệp dự án (Project Encryption Tool)" translate=no>​</a></h4>
+<p>Trong PLC Editor 2, bạn có thể đặt mật khẩu bảo vệ trực tiếp cho tệp dự án trên máy tính để ngăn người không có thẩm quyền mở xem mã nguồn, như minh họa dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624154810-19.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Các lưu ý khi đặt mật khẩu dự án:</strong></p>
+<ul>
+<li class="">Độ dài mật khẩu bắt buộc phải đúng <code>8</code> ký tự, không nhiều hơn hay ít hơn.</li>
+<li class="">Khi thiết lập mật khẩu mới, mật khẩu nhập lần đầu và mật khẩu xác nhận lần hai phải giống hệt nhau.</li>
+<li class="">Khi mở tệp dự án mà nhập sai mật khẩu <code>5</code> lần liên tiếp, hộp thoại mật khẩu sẽ bị khóa; bạn phải đóng và mở lại tệp dự án mới có thể nhập lại mật khẩu.</li>
+</ul>
+<p><strong>Các bước đặt mật khẩu dự án:</strong></p>
+<ul>
+<li class="">Nhấp vào nút <strong>"Project encryption tool"</strong> trong nhóm <strong>"Tool"</strong>;</li>
+<li class="">Sau khi cửa sổ mở ra, nếu ô <strong>"Old password"</strong> không cho phép nhập liệu thì nghĩa là tệp dự án hiện chưa có mật khẩu;</li>
+<li class="">Chọn chế độ <strong>"Set"</strong> và tiến hành nhập mật khẩu cần khóa.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624155700-20.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Điền mật khẩu hợp lệ theo hướng dẫn.</li>
+<li class="">Nếu mật khẩu chưa đủ độ dài <code>8</code> ký tự, hệ thống sẽ cảnh báo như dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624155810-21.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nếu mật khẩu xác nhận lần hai không khớp, hệ thống sẽ cảnh báo như dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624155815-22.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Khi đặt mật khẩu dự án thành công, hệ thống hiển thị thông báo như dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624155841-23.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Xóa mật khẩu dự án (Clear password):</strong></p>
+<p>Nếu dự án chưa cài mật khẩu thì có thể bỏ qua mục này. Nếu dự án đã khóa mật khẩu, vui lòng nhập mật khẩu hiện tại để gỡ bỏ (lưu ý giới hạn nhập sai tối đa <code>5</code> lần).</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624155909-24.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Các bước xóa mật khẩu dự án:</strong></p>
+<ul>
+<li class="">Nhấp vào <strong>"Project Encryption Tool"</strong> trong nhóm <strong>"Tool"</strong> và chọn <strong>"Clear"</strong>.</li>
+<li class="">Khi cửa sổ xác thực mở ra, nhập mật khẩu hiện hành vào vùng <strong>"Please enter password"</strong> rồi nhấn <strong>"Execute"</strong>.</li>
+<li class="">Nếu nhập sai mật khẩu, hệ thống thông báo lỗi như dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624155915-25.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nếu nhập đúng mật khẩu, hệ thống thông báo xóa mật khẩu thành công như dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624155920-26.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=tải-xuống-qua-usb-usb-download>Tải xuống qua USB (USB download)<a href=#tải-xuống-qua-usb-usb-download class=hash-link aria-label="Direct link to Tải xuống qua USB (USB download)" title="Direct link to Tải xuống qua USB (USB download)" translate=no>​</a></h4>
+<p><strong>Chức năng:</strong> Tạo tệp <code>.bin</code> để bạn có thể sử dụng tệp này tải chương trình và các cấu hình khác xuống PLC thông qua màn hình HMI.</p>
+<p><strong>Các bước thực hiện:</strong></p>
+<ul>
+<li class="">Nhấp vào chức năng <strong>U disk download</strong> (tải xuống qua USB) để mở giao diện.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624161054-27.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Đánh dấu chọn các hạng mục cần tải xuống, thiết lập thông số cổng truyền thông và chọn đường dẫn lưu trên ổ USB.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624161153-28.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nhấp <strong>"Execute"</strong> để tạo tệp <code>.bin</code>.</li>
+<li class="">Cắm ổ USB vào màn hình HMI để thực hiện nạp chương trình xuống PLC.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=tự-động-sao-lưu-automatic-backup>Tự động sao lưu (Automatic backup)<a href=#tự-động-sao-lưu-automatic-backup class=hash-link aria-label="Direct link to Tự động sao lưu (Automatic backup)" title="Direct link to Tự động sao lưu (Automatic backup)" translate=no>​</a></h4>
+<p><strong>Chức năng:</strong> Sao lưu tệp dự án tự động. Bạn có thể xem và khôi phục các phiên bản lịch sử thông qua chức năng này.</p>
+<p><strong>Các bước thực hiện:</strong></p>
+<ul>
+<li class="">Mở tệp dự án đã lưu, nhấp biên dịch (<code>Compile</code>), biên dịch tất cả (<code>Compile all</code>), đóng dự án, chuyển đổi phiên bản lịch sử hoặc chuyển đổi loại chương trình sau khi chỉnh sửa. Bạn có thể thấy số phiên bản lịch sử tăng lên khi mở cửa sổ <strong>Automatic backup</strong>.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624162512-29.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nhấp vào mục ghi chú (<code>Remark</code>) để thêm chú thích cho phiên bản lịch sử, sau đó nhấn <strong>"OK"</strong> để lưu lại.</li>
+<li class="">Đánh dấu chọn số phiên bản mong muốn và nhấp <strong>"Switch to this version"</strong>; phần mềm sẽ đóng phiên bản hiện tại và nạp lại phiên bản lịch sử đó như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624162515-30.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=tạo-tệp-chỉ-tải-xuống-generate-download-file>Tạo tệp chỉ tải xuống (Generate download file)<a href=#tạo-tệp-chỉ-tải-xuống-generate-download-file class=hash-link aria-label="Direct link to Tạo tệp chỉ tải xuống (Generate download file)" title="Direct link to Tạo tệp chỉ tải xuống (Generate download file)" translate=no>​</a></h4>
+<p><strong>Chức năng:</strong> Tạo một tệp chỉ dùng để tải xuống PLC; tệp này không thể xem mã nguồn và không thể tải lên (<code>upload</code>) được.</p>
+<p><strong>Các bước thực hiện:</strong></p>
+<ul>
+<li class="">Biên dịch tất cả các trang chương trình, sau đó nhấp chọn tạo tệp tải xuống (<strong>Generate download file</strong>).</li>
+<li class="">Chọn thư mục lưu và đặt tên tệp.</li>
+<li class="">Mở tệp <strong><code>.swcp2</code></strong> vừa tạo và nhấp nút tải xuống (<code>Download</code>).</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624163706-1.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h4 class="anchor anchorTargetStickyNavbar_SAay" id=đặt-lại-bố-cục-cửa-sổ-reset-window-layout>Đặt lại bố cục cửa sổ (Reset window layout)<a href=#đặt-lại-bố-cục-cửa-sổ-reset-window-layout class=hash-link aria-label="Direct link to Đặt lại bố cục cửa sổ (Reset window layout)" title="Direct link to Đặt lại bố cục cửa sổ (Reset window layout)" translate=no>​</a></h4>
+<p><strong>Chức năng:</strong> Khôi phục toàn bộ các cửa sổ nổi trong phần mềm về vị trí mặc định ban đầu.</p>
+<p><strong>Các bước thực hiện:</strong> Nhấp vào nút <strong>Reset window layout</strong> trong mục <strong>View</strong>.</p>
+<p>Trước khi đặt lại:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624163720-2.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Sau khi đặt lại:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220624163725-3.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h2 class="anchor anchorTargetStickyNavbar_SAay" id=vùng-soạn-thảo-chương-trình-program-editing-area>Vùng soạn thảo chương trình (Program editing area)<a href=#vùng-soạn-thảo-chương-trình-program-editing-area class=hash-link aria-label="Direct link to Vùng soạn thảo chương trình (Program editing area)" title="Direct link to Vùng soạn thảo chương trình (Program editing area)" translate=no>​</a></h2>
+<p>Trong vùng soạn thảo chương trình, người dùng có thể tự do chuyển đổi qua lại giữa dạng sơ đồ bậc thang (Ladder Diagram) và danh sách lệnh (Instruction List). Giao diện sơ đồ bậc thang cho phép thực hiện các thao tác chỉnh sửa trực tiếp, trong khi giao diện danh sách lệnh chỉ cho phép xem và không thể sửa đổi.</p>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=vùng-làm-việc-sơ-đồ-bậc-thang-ladder-work-area>Vùng làm việc sơ đồ bậc thang (Ladder work area)<a href=#vùng-làm-việc-sơ-đồ-bậc-thang-ladder-work-area class=hash-link aria-label="Direct link to Vùng làm việc sơ đồ bậc thang (Ladder work area)" title="Direct link to Vùng làm việc sơ đồ bậc thang (Ladder work area)" translate=no>​</a></h3>
+<p><strong>Chèn hàng mới (Insert a new row)</strong></p>
+<ul>
+<li class="">Chọn vị trí dòng muốn chèn (vị trí chèn <code>+1</code>).</li>
+<li class="">Nhấn tổ hợp phím <strong><code>Shift + Insert</code></strong> trên bàn phím để chèn hàng mới, hoặc di chuyển chuột đến vị trí bất kỳ trên hàng chỉ định, nhấp chuột phải và chọn <strong>"Edit" → "Insert row above (Shift+Insert)"</strong>.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625091617-1.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Chèn dòng chú thích câu lệnh (Insert the statement)</strong></p>
+<p>Chọn vị trí hàng muốn chèn dòng chú thích:</p>
+<ul>
+<li class="">Cách 1: Dùng phím tắt bàn phím <strong><code>Shift + Ctrl + Insert</code></strong>.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625092707-2.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Cách 2: Dùng phím tắt <strong><code>Ctrl + F7</code></strong>.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625092847-3.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Cách 3: Nhấp chuột phải, chọn <strong>"Edit" → "Insert Statement"</strong>.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625092929-4.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Xóa hàng (Delete row)</strong></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625093015-5.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Di chuyển chuột tới hàng cần xóa; nhấn giữ chuột trái và kéo để chọn vùng hàng cần xóa (có thể chọn nhiều hàng), vùng được chọn sẽ đổi màu, sau đó nhấn phím <strong><code>Delete</code></strong> trên bàn phím.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625093149-6.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Bạn cũng có thể chọn hàng cần xóa, nhấp chuột phải và chọn <strong>"Edit" → "Delete row"</strong>.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625093415-7.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Xóa dòng chú thích câu lệnh (Delete the statement)</strong></p>
+<p>Thực hiện tương tự như thao tác xóa hàng.</p>
+<p><strong>Chèn cột (Insert column)</strong></p>
+<ul>
+<li class="">Chọn vị trí cột muốn chèn.</li>
+<li class="">Nhấn phím tắt <strong><code>Ctrl + Insert</code></strong> trên bàn phím để chèn, hoặc di chuyển chuột đến vị trí bất kỳ trên hàng chỉ định, nhấp chuột phải và chọn <strong>"Edit" → "Insert column to the left"</strong>.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625094524-8.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625094809-10.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Xóa cột (Delete column)</strong></p>
+<ul>
+<li class="">Chọn vị trí cột cần xóa.</li>
+<li class="">Nhấn <strong><code>Ctrl + Delete</code></strong> trên bàn phím để xóa cột, hoặc nhấp chuột phải tại vị trí bất kỳ và chọn trực tiếp <strong>"Delete"</strong>, hoặc chọn <strong>"Edit" → "Delete row"</strong>.</li>
+</ul>
+<p>Trước khi xóa:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625094823-11.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Sau khi xóa:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625094828-12.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Sao chép và dán (Copy and paste)</strong></p>
+<p>Chức năng sao chép và dán giúp tiết kiệm thời gian và giảm thiểu các thao tác lặp lại.</p>
+<p><strong>Các bước thực hiện:</strong></p>
+<ul>
+<li class="">Di chuyển chuột vào vùng soạn thảo sơ đồ bậc thang.</li>
+<li class="">Chọn một ô cụ thể hoặc kéo chuột để chọn một vùng các ô.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_d5aa6c70c096349a.png?height=155&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nhấn nút <strong>"Copy"</strong> trong nhóm <strong>"Clipboard"</strong> trên menu <strong>PLC</strong>, hoặc nhấp chuột phải chọn <strong>"Copy"</strong>, hoặc nhấn phím tắt <strong><code>Ctrl + C</code></strong>.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625095651-14.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Sau khi sao chép vùng dữ liệu vào bộ nhớ tạm (Clipboard), di chuyển chuột tới vị trí đích muốn dán, nhấn nút <strong>"Paste"</strong> trên <strong>"Clipboard"</strong>, hoặc nhấp chuột phải chọn <strong>"Paste"</strong>, hoặc nhấn <strong><code>Ctrl + V</code></strong> để dán dữ liệu vào vị trí đã chọn.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625095656-15.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Xóa và sửa đổi phần tử trong sơ đồ bậc thang (Delete and modify ladder diagram devices)</strong></p>
+<p>Các bước thực hiện:</p>
+<ul>
+<li class="">Sơ đồ bậc thang chỉ có thể được sửa đổi khi đang ở trạng thái <strong>"Edit mode"</strong> (Chế độ chỉnh sửa).</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625100200-16.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Dùng chuột chọn phần tử cần sửa đổi, nhấp đúp chuột trái hoặc nhấn phím <strong><code>Enter</code></strong> trên bàn phím.</li>
+<li class="">Hộp thoại nhập lệnh ngõ ra sẽ bật lên.</li>
+<li class="">Nhập lệnh mới tương ứng cho phần tử đã chọn vào hộp thoại.</li>
+<li class="">Nhấp <strong>"Execute"</strong> để lưu lại thay đổi.</li>
+</ul>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><ul>
+<li class="">Lệnh sau khi sửa đổi phải vượt qua bước kiểm tra cú pháp hợp lệ thì mới có thể lưu lại.</li>
+<li class="">Phần tử tiếp điểm chiếm một ô (tiếp điểm thường hở, thường đóng, cạnh lên, cạnh xuống, đảo trạng thái, bước) không thể sửa đổi qua lại trực tiếp với tiếp điểm so sánh.</li>
+<li class="">Toàn bộ các phần tử tiếp điểm không thể sửa đổi qua lại trực tiếp với cuộn dây (coil) hoặc lệnh ứng dụng.</li>
+</ul></div></div>
+<p><strong>Xóa phần tử sơ đồ bậc thang (Delete ladder diagram components)</strong></p>
+<p>Các bước thực hiện:</p>
+<ul>
+<li class="">Sơ đồ bậc thang chỉ có thể xóa khi đang ở trạng thái <strong>"Edit mode"</strong>.</li>
+<li class="">Dùng chuột chọn ô phần tử cần xóa, nhấp chuột trái để khung màu xanh khóa chọn phần tử đó, rồi nhấn phím <strong><code>Delete</code></strong> trên bàn phím để xóa.</li>
+<li class="">Xóa hàng loạt: Di chuyển chuột đến vùng cần xóa, giữ chuột trái và kéo để chọn nhiều ô cùng lúc (các ô được chọn sẽ chuyển sang màu xanh), sau đó nhấn <strong><code>Delete</code></strong> để xóa.</li>
+<li class="">Xóa đường nối ngang và dọc: Chọn đối tượng mục tiêu bằng một trong hai cách trên, rồi nhấp vào biểu tượng <strong>"CF9"</strong> hoặc <strong>"CF11"</strong> trong nhóm chức năng <strong>"Ladder symbol"</strong> trên thanh menu để thực hiện xóa tương ứng.</li>
+</ul>
+<p><strong>Nhập lệnh vào sơ đồ bậc thang (Enter ladder diagram instructions)</strong></p>
+<p>Có 5 cách để nhập lệnh vào sơ đồ bậc thang:</p>
+<ul>
+<li class="">Nhập trực tiếp (Direct input)</li>
+<li class="">Nhập từ cây tập lệnh (Input through instruction set)</li>
+<li class="">Nhấp đúp vào ô (Double-click cell)</li>
+<li class="">Trợ giúp lệnh (Instruction help)</li>
+<li class="">Biểu tượng Ladder / Phím tắt (Ladder symbol/Shortcut)</li>
+</ul>
+<p><em>Phương pháp nhập trực tiếp:</em></p>
+<ul>
+<li class="">Di chuyển chuột và nhấp chuột trái vào ô chỉ định.</li>
+<li class="">Gõ trực tiếp lệnh mong muốn trên bàn phím, hệ thống sẽ tự động bật hộp thoại nhập lệnh Ladder.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625102401-17.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class="">Nhập đầy đủ mã lệnh và các toán hạng vào hộp thoại.</li>
+<li class="">Nhấp <strong>"Execute"</strong> hoặc nhấn phím <strong><code>Enter</code></strong> trên bàn phím.</li>
+<li class="">Hệ thống sẽ kiểm tra tính hợp lệ của dữ liệu nhập và tạo phần tử đồ họa tương ứng với lệnh.</li>
+<li class="">Nếu lệnh nhập bị sai, giao diện trợ giúp lệnh (<code>Instruction help</code>) sẽ tự động bật lên.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625102414-18.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><em>Nhập thông qua tập lệnh (Input through instruction set):</em></p>
+<ul>
+<li class="">Di chuyển chuột sang giao diện <strong>[Project Management]</strong> ở cạnh trái cửa sổ.</li>
+<li class="">Mở rộng mục <strong>"Instruction Set"</strong> và tìm đến nhóm lệnh bạn cần.</li>
+<li class="">Chọn lệnh mong muốn, nhấn giữ chuột trái, kéo thả sang vùng soạn thảo sơ đồ bậc thang tại vị trí chỉ định.</li>
+<li class="">Hộp thoại <strong>"Ladder input"</strong> sẽ bật lên, hãy nhập đúng toán hạng.</li>
+<li class="">Nhấp <strong>"Execute"</strong> hoặc nhấn <strong><code>Enter</code></strong> trên bàn phím.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625103448-19.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><em>Nhấp đúp vào ô (Double-click the cell):</em></p>
+<ul>
+<li class="">Di chuyển chuột tới vùng chỉ định và nhấp đúp chuột trái.</li>
+<li class="">Hộp thoại <strong>"Ladder input"</strong> bật lên, nhập đúng lệnh vào ô nhập liệu.</li>
+<li class="">Nhấp <strong>"Execute"</strong> hoặc nhấn <strong><code>Enter</code></strong>.</li>
+<li class="">Nếu lệnh bị sai, giao diện trợ giúp lệnh sẽ bật lên.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625104404-20.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><em>Trợ giúp lệnh (Instruction help):</em></p>
+<ul>
+<li class="">Di chuyển chuột đến vùng chỉ định và nhấp đúp chuột trái để mở <strong>"Ladder input"</strong>.</li>
+<li class="">Nhấp <strong>"Help"</strong> để mở cửa sổ <strong>"Instruction Help"</strong>.</li>
+<li class="">Sau khi chọn lệnh cần nhập, nhấp nút <strong>"Detail"</strong> để mở trình hướng dẫn <strong>"Instruction Wizard"</strong>.</li>
+<li class="">Chọn các toán hạng phù hợp theo hướng dẫn cho từng lệnh.</li>
+<li class="">Sau khi hoàn tất, nhấp <strong>"Execute"</strong> để lưu và chèn lệnh vào sơ đồ.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625105747-21.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625105752-22.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><em>Biểu tượng Ladder / Phím tắt (Ladder symbol/shortcut):</em></p>
+<p>Các biểu tượng sơ đồ bậc thang nằm trên menu <strong>PLC</strong> như hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625105848-23.jpeg?height=161&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Sau khi chọn ô, nhấp vào <strong>"Ladder Symbol"</strong> trên menu rồi nhập toán hạng trong hộp thoại bật lên để hoàn tất. Nếu là lệnh ứng dụng, sau khi nhấp biểu tượng <img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_1c8d975fb5bd8c.png?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /> trên bảng công cụ, bạn phải nhập đầy đủ tên lệnh ứng dụng cùng các toán hạng của nó vào hộp thoại nhập lệnh. Bạn cũng có thể sử dụng phím tắt tương ứng với lệnh (xem bảng phím tắt ở cuối chương) với cách thao tác tương tự.</p>
+<p>Sau khi nhập xong, nhấp nút <strong>"Execute"</strong> trong hộp thoại để hiển thị phần tử lên vùng soạn thảo sơ đồ bậc thang.</p>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><ul>
+<li class="">Một số lệnh chỉ có thể nhập trong trình soạn thảo danh sách lệnh (IL), không thể nhập trực tiếp trên sơ đồ bậc thang (ví dụ: <code>MPS</code>, <code>MPP</code>...). Nếu nhập trực tiếp trên sơ đồ bậc thang sẽ không có phần tử nào được tạo ra.</li>
+<li class="">Vì cuộn dây (<code>coil</code>) và lệnh ứng dụng đại diện cho điểm kết thúc của một nhánh chương trình bậc thang, không thể nhập thêm phần tử nào phía sau các thành phần này.</li>
+<li class="">Vì đường nối dọc chiếm không gian của hai dòng, nên khi chèn đường nối dọc, nếu vị trí tương ứng ở dòng kế tiếp đang là phần giữa của phần tử khác thì sẽ không thể chèn đường nối dọc được.</li>
+<li class="">Số cột nhập liệu tối đa trên sơ đồ bậc thang là <code>13</code> cột.</li>
+</ul></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=vùng-làm-việc-danh-sách-lệnh-instruction-list-work-area>Vùng làm việc danh sách lệnh (Instruction list work area)<a href=#vùng-làm-việc-danh-sách-lệnh-instruction-list-work-area class=hash-link aria-label="Direct link to Vùng làm việc danh sách lệnh (Instruction list work area)" title="Direct link to Vùng làm việc danh sách lệnh (Instruction list work area)" translate=no>​</a></h3>
+<p>Trong <code>PLC Editor</code>, phần mềm không chỉ cung cấp trình soạn thảo sơ đồ bậc thang mà còn có giao diện danh sách lệnh (<code>Instruction List</code> - IL). Giao diện danh sách lệnh chỉ cho phép xem chứ không thể chỉnh sửa trực tiếp, như minh họa dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_550c5cb7f37a8b23.png?height=190&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class=""><strong>Số bước (Step number):</strong> Cho biết vị trí của lệnh trong chương trình, giúp định vị nhanh và nâng cao khả năng đọc hiểu chương trình.</li>
+<li class=""><strong>Chuyển đổi Ladder – Instruction List:</strong> Nếu trong logic chương trình đang có lỗi cú pháp thì không thể chuyển đổi sang dạng danh sách lệnh.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=menu-chuột-phải-shortcut-menu>Menu chuột phải (Shortcut menu)<a href=#menu-chuột-phải-shortcut-menu class=hash-link aria-label="Direct link to Menu chuột phải (Shortcut menu)" title="Direct link to Menu chuột phải (Shortcut menu)" translate=no>​</a></h3>
+<p>Trong vùng soạn thảo chương trình, nhấp chuột phải để mở menu các chức năng thường dùng giúp nâng cao tốc độ lập trình:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625111835-24.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class=""><strong>Undo:</strong> Hoàn tác thao tác vừa thực hiện và quay lại bước trước đó.</li>
+<li class=""><strong>Redo:</strong> Khôi phục lại thao tác vừa hoàn tác.</li>
+<li class=""><strong>Cut:</strong> Cắt nội dung đang chọn trên sơ đồ bậc thang và đưa vào bộ nhớ tạm.</li>
+<li class=""><strong>Copy:</strong> Sao chép nội dung đang chọn trên sơ đồ bậc thang và đưa vào bộ nhớ tạm.</li>
+<li class=""><strong>Paste:</strong> Dán dữ liệu từ bộ nhớ tạm vào vị trí đang chọn trên sơ đồ bậc thang (không khả dụng nếu bộ nhớ tạm trống).</li>
+<li class=""><strong>Delete:</strong> Xóa nội dung đang chọn trên sơ đồ bậc thang.</li>
+<li class=""><strong>Compile:</strong> Biên dịch trang chương trình hiện tại.</li>
+</ul>
+<p><strong>Các tùy chọn chỉnh sửa (Editing options):</strong></p>
+<ul>
+<li class=""><strong>Insert row:</strong> Chèn một hàng trống tại hàng đang chọn.</li>
+<li class=""><strong>Insert statement:</strong> Chèn một dòng chú thích câu lệnh trống tại hàng đang chọn.</li>
+<li class=""><strong>Delete row:</strong> Xóa hàng đang chọn.</li>
+<li class=""><strong>Insert column to the left:</strong> Thêm một ô trống bên trái lệnh đang chọn và đẩy các lệnh khác sang phải một ô.</li>
+<li class=""><strong>Delete column:</strong> Xóa lệnh đang chọn và kéo các lệnh phía sau sang trái một ô.</li>
+</ul>
+<p><strong>Tìm kiếm (Search):</strong></p>
+<ul>
+<li class=""><strong>Device search:</strong> Mở cửa sổ tìm kiếm/thay thế ở tab tìm kiếm thiết bị; nếu phần tử đang chọn có chứa thiết bị thì ô tìm kiếm sẽ tự động điền thiết bị đó.</li>
+<li class=""><strong>Instruction search:</strong> Mở cửa sổ tìm kiếm/thay thế ở tab tìm kiếm lệnh; tự động điền lệnh đang chọn nếu có.</li>
+<li class=""><strong>String search:</strong> Mở cửa sổ tìm kiếm/thay thế ở tab tìm kiếm chuỗi ký tự; tự động điền chuỗi đang chọn nếu có.</li>
+</ul>
+<p><strong>Hiển thị (View):</strong></p>
+<ul>
+<li class=""><strong>Comment display:</strong> Hiển thị chú thích của thiết bị trên sơ đồ bậc thang.</li>
+<li class=""><strong>Alias display:</strong> Hiển thị bí danh (<code>alias</code>) của thiết bị trên sơ đồ bậc thang.</li>
+</ul>
+<p><strong>Gỡ lỗi (Debugging):</strong></p>
+<ul>
+<li class=""><strong>Modify the current value:</strong> Trong chế độ giám sát (<code>Monitor mode</code>, không khả dụng ở chế độ ghi), mở hộp thoại ghi giá trị thiết bị để thay đổi giá trị của thiết bị thuộc lệnh đang chọn.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_SAay" id=quản-lý-dự-án-project-management-1>Quản lý dự án (Project management)<a href=#quản-lý-dự-án-project-management-1 class=hash-link aria-label="Direct link to Quản lý dự án (Project management)" title="Direct link to Quản lý dự án (Project management)" translate=no>​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=chương-trình-program>Chương trình (Program)<a href=#chương-trình-program class=hash-link aria-label="Direct link to Chương trình (Program)" title="Direct link to Chương trình (Program)" translate=no>​</a></h3>
+<p><code>MAIN</code> (trong giao diện cũ hiển thị là <code>MIAN</code>) là tên trang chương trình mặc định khi tạo dự án mới. Một dự án có thể có nhiều trang chương trình. Nhấp đúp vào tên trang chương trình để mở vùng soạn thảo sơ đồ bậc thang và tiến hành lập trình.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625134223-1.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Tạo trang chương trình mới:</strong> Chọn mục <code>Scan</code> / <code>Event</code> / <code>Subroutine</code> / <code>Interrupt</code>, nhấp chuột phải (ví dụ vào <strong>"Scan" → "New"</strong>) để mở cửa sổ tạo trang chương trình mới như hình dưới đây:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5V%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3_%E4%B8%AD%E6%80%A7_html_a8e9017d31a283f4.png?height=253&rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625134350-3.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Các thao tác trên trang chương trình:</strong> Nhấp chuột phải vào trang chương trình để thực hiện các thao tác tương ứng.</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625134542-5.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class=""><strong>Delete:</strong> Xóa trang chương trình.</li>
+<li class=""><strong>Rename:</strong> Đổi tên trang chương trình.</li>
+<li class=""><strong>Program encryption:</strong> Mã hóa và giải mã trang chương trình:<!-- -->
+<ul>
+<li class=""><em>Mã hóa (Encryption):</em> Chọn trang chương trình cần mã hóa và đặt mật khẩu. Sau khi mã hóa, trang chương trình ở trạng thái "encrypted" và nội dung bên trong sẽ không hiển thị.</li>
+</ul>
+</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5-4.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5-5.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5-6.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class=""><em>Hủy mã hóa (Cancel encryption):</em> Sau khi nhập đúng mật khẩu, hủy trạng thái mã hóa của trang chương trình.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625140048-6.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625140150-7.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class=""><em>Đổi mật khẩu (Modify password):</em> Nhập mật khẩu cũ của trang chương trình rồi đặt mật khẩu mới.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625140231-9.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625140328-10.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class=""><em>Hiển thị nội dung đã mã hóa (Display encrypted content):</em> Cho phép tạm thời hiển thị nội dung trang chương trình để chỉnh sửa mà không cần hủy bỏ trạng thái mã hóa.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5-11.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625140706-11.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class=""><strong>Set:</strong> Nhấp chuột phải để xem thông tin tác giả, ngày tạo và ghi chú của trang chương trình.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625141015-13.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class=""><strong>Configuration:</strong> Đối với trang chương trình định thời (Timed) và ngắt (Interrupt), nhấp nút cấu hình để thiết lập điều kiện kích hoạt.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625142325-15.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class=""><strong>Move up:</strong> Di chuyển trang chương trình lên trên để điều chỉnh thứ tự thực thi.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5-15.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /> <img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5-16.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class=""><strong>Move down:</strong> Di chuyển trang chương trình xuống dưới để điều chỉnh thứ tự thực thi.</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5-17.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /> <img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/5-18.jpg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=chú-thích-thiết-bị-device-comment>Chú thích thiết bị (Device comment)<a href=#chú-thích-thiết-bị-device-comment class=hash-link aria-label="Direct link to Chú thích thiết bị (Device comment)" title="Direct link to Chú thích thiết bị (Device comment)" translate=no>​</a></h3>
+<p>Mỗi tệp dự án <strong><code>.wcp2</code></strong> chỉ có duy nhất một mô-đun tên là <strong>"COMMENT"</strong> trong mục <strong>"Device comment"</strong>. Nhấp đúp vào <strong>"COMMENT"</strong> để mở giao diện như bên dưới:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625143125-16.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Mô tả các trường trên giao diện:</strong></p>
+<ul>
+<li class=""><strong>Enter device name:</strong> Nhập tên thiết bị cần tìm và nhấn <strong><code>Enter</code></strong> để xác nhận, danh sách sẽ tự động cuộn và chọn đúng thiết bị đó.</li>
+<li class=""><strong>Danh sách chú thích gồm 3 cột:</strong> tên thiết bị (<code>device name</code>), chú thích thiết bị (<code>device comment</code>) và bí danh thiết bị (<code>device alias</code>). Nhấp chọn dòng thiết bị và nhấp đúp vào cột chú thích hoặc bí danh để chỉnh sửa. Chú thích cho phép tối đa <code>128</code> ký tự, còn bí danh chỉ cho phép tối đa <code>8</code> ký tự.</li>
+<li class=""><strong>Chọn dải thiết bị (Device interval selection):</strong> Nhấp chọn khoảng thiết bị muốn hiển thị trong danh sách. Phần màu xanh biểu thị dải thiết bị đang được chọn như hình dưới đây:</li>
+</ul>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625143652-17.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Mô tả các nút chức năng:</strong></p>
+<ul>
+<li class=""><strong>Display commented devices:</strong> Chỉ hiển thị các thiết bị đã được gán chú thích hoặc bí danh.</li>
+<li class=""><strong>Import EXCEL:</strong> Chọn tệp <code>*.xls</code> (hoặc <code>*.csv</code>) để nhập toàn bộ chú thích và bí danh thiết bị vào phần mềm.</li>
+<li class=""><strong>Export EXCEL:</strong> Xuất và lưu toàn bộ thông tin chú thích và bí danh thiết bị ra tệp <code>*.xls</code> trên ổ đĩa.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=tham-số-plc-parameter>Tham số PLC (Parameter)<a href=#tham-số-plc-parameter class=hash-link aria-label="Direct link to Tham số PLC (Parameter)" title="Direct link to Tham số PLC (Parameter)" translate=no>​</a></h3>
+<p>Bạn có thể cài đặt vùng nhớ giữ khi mất điện (<code>latch range</code>) và thông số truyền thông cổng <code>COM</code> theo nhu cầu. Nhấp biểu tượng <strong><code>×</code></strong> ở góc trên bên phải để đóng hộp thoại mà không lưu thay đổi.</p>
+<p>Nhấp đúp vào nút <strong>"PLC Parameters"</strong> để mở giao diện như bên dưới:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625144326-19.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Mô tả các nút chức năng:</strong></p>
+<ul>
+<li class=""><strong>Check:</strong> Kiểm tra cấu hình hiện tại của các mục <code>"device latch"</code>, <code>"COM1"</code> và <code>"COM2"</code>. Nếu kiểm tra lỗi, nhấn <code>"OK"</code> sẽ báo lỗi.</li>
+<li class=""><strong>Reset:</strong> Khôi phục toàn bộ cài đặt về mặc định.</li>
+<li class=""><strong>OK:</strong> Xác nhận và lưu cấu hình tham số PLC vừa thay đổi.</li>
+<li class=""><strong>Cancel:</strong> Hủy bỏ thay đổi và giữ nguyên cấu hình trước đó.</li>
+</ul>
+<p><strong>Vùng nhớ lưu giữ khi mất điện (Device latch)</strong></p>
+<p>Thiết lập dải địa chỉ lưu giữ cho các loại thanh ghi trong PLC. Bạn chỉ có thể sửa thông số trong các ô màu trắng trên bảng, các ô màu xám là cố định không thể thay đổi. Bằng cách sửa địa chỉ bắt đầu và kết thúc, phạm vi lưu giữ sẽ được cập nhật (phải nằm trong giới hạn cho phép).</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625145833-20.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p><strong>Cài đặt COM1 (COM1 settings)</strong></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625145902-21.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class=""><strong>Whether to set:</strong> Bật/tắt cấu hình cổng <code>COM1</code>.</li>
+<li class=""><strong>Baud rate:</strong> Chọn tốc độ truyền dữ liệu.</li>
+<li class=""><strong>Data bit:</strong> Chọn độ dài bit dữ liệu.</li>
+<li class=""><strong>Stop bit:</strong> Chọn số bit dừng.</li>
+<li class=""><strong>Parity:</strong> Chọn chế độ kiểm tra chẵn/lẻ.</li>
+<li class=""><strong>Station No.:</strong> Đặt số trạm trong khoảng từ <code>1</code> đến <code>47</code>.</li>
+</ul>
+<p><strong>Cài đặt COM2 (COM2 settings)</strong></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625150016-22.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<ul>
+<li class=""><strong>Whether to set:</strong> Bật/tắt cấu hình cổng <code>COM2</code>.</li>
+<li class=""><strong>Communication settings:</strong>
+<ul>
+<li class=""><strong>Baud rate:</strong> Chọn tốc độ truyền dữ liệu.</li>
+<li class=""><strong>Data bit:</strong> Chọn độ dài bit dữ liệu.</li>
+<li class=""><strong>Stop bit:</strong> Chọn số bit dừng.</li>
+<li class=""><strong>Parity:</strong> Chọn bit kiểm tra chẵn/lẻ.</li>
+<li class=""><strong>Timeout:</strong> Đặt thời gian chờ (từ <code>0</code> đến <code>32767</code>).</li>
+<li class=""><strong>Sending interval:</strong> Đặt khoảng thời gian giãn cách gửi (từ <code>0</code> đến <code>32767</code>).</li>
+<li class=""><strong>Protocol:</strong> Chọn giao thức truyền thông.</li>
+</ul>
+</li>
+<li class=""><strong>Protocol related:</strong>
+<ul>
+<li class=""><strong>Station No.:</strong> Đặt số trạm (dải giá trị phụ thuộc vào giao thức đã chọn).</li>
+<li class=""><strong>Whether to enable the start character / Starter:</strong> Bật và đặt ký tự bắt đầu cho giao thức tự định nghĩa.</li>
+<li class=""><strong>Whether to enable terminator / Terminator:</strong> Bật và đặt ký tự kết thúc cho giao thức tự định nghĩa.</li>
+<li class=""><strong>Timeout between characters:</strong> Thời gian chờ giữa các ký tự cho giao thức tự định nghĩa.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Cài đặt Ethernet (Ethernet settings)</strong></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625150721-23.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><p>Hiện tại cấu hình Ethernet chỉ hỗ trợ trên dòng PLC <code>5V-N</code> và <code>6V</code>.</div></div>
+<ul>
+<li class=""><strong>Communication settings:</strong>
+<ul>
+<li class=""><strong>Whether to set:</strong> Bật/tắt cấu hình truyền thông Ethernet.</li>
+<li class=""><strong>DHCP:</strong> Bật/tắt chức năng tự động cấp phát IP cho PLC (<strong>hiện chỉ hỗ trợ trên dòng 6V</strong>).</li>
+<li class=""><strong>IP address:</strong> Cấu hình địa chỉ IP cho PLC.</li>
+<li class=""><strong>Subnet mask:</strong> Cấu hình mặt nạ mạng con (<code>Subnet mask</code>).</li>
+<li class=""><strong>Default gateway:</strong> Cấu hình cổng mặc định (<code>Default gateway</code>).</li>
+</ul>
+</li>
+<li class=""><strong>Protocol related:</strong>
+<ul>
+<li class=""><strong>Whether to set:</strong> Bật/tắt cấu hình giao thức Ethernet.</li>
+<li class=""><strong>Maximum number of connections supported by ModbusTCP server:</strong> Số lượng kết nối đồng thời tối đa cho phép các ModbusTCP Client truy cập (<strong>hiện chỉ hỗ trợ trên dòng 5V-N</strong>).</li>
+</ul>
+</li>
+</ul>
+<p><strong>Cài đặt thông tin cơ bản (Basic information settings)</strong></p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625152250-24.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></p>
+<p>Dùng để cấu hình một số thông tin cơ bản của thiết bị:</p>
+<ul>
+<li class=""><strong>Whether to set:</strong> Bật/tắt cấu hình thông tin cơ bản.</li>
+<li class=""><strong>PLC name:</strong> Đặt tên cho PLC. Độ dài tối đa cho phép là <code>32</code> ký tự; các ký tự không hợp lệ bị cấm nhập gồm: <code>/%$@&=~`^&lt;>? :{}[],;! *.\'"|</code>.</li>
+</ul>
+<div class="theme-admonition theme-admonition-note admonition_IZjC alert alert--secondary"><div class=admonitionHeading_uVvU><span class=admonitionIcon_HiR3><svg viewBox="0 0 14 16"><path fill-rule=evenodd d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Lưu ý kỹ thuật</div><div class=admonitionContent_bl22><ul>
+<li class="">Ký tự đầu tiên không được là khoảng trắng, và khoảng trắng cũng được xem là ký tự không hợp lệ.</li>
+<li class="">Hiện tại tính năng này chỉ hỗ trợ các dòng PLC có cổng Ethernet (<code>5V-N</code> và <code>6V</code>).</li>
+</ul></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_SAay" id=bộ-nhớ-thiết-bị-device-memory>Bộ nhớ thiết bị (Device memory)<a href=#bộ-nhớ-thiết-bị-device-memory class=hash-link aria-label="Direct link to Bộ nhớ thiết bị (Device memory)" title="Direct link to Bộ nhớ thiết bị (Device memory)" translate=no>​</a></h3>
+<p>Dùng để thiết lập dữ liệu khối nhớ khi tải chương trình xuống PLC và hiển thị dữ liệu khối nhớ đọc lên khi tải chương trình từ PLC.</p>
+<p><strong>Tạo mới Device memory:</strong> Nhấp chuột phải chọn <strong>"Device memory" → "New"</strong> để tạo tệp bộ nhớ thiết bị mới (tên tệp có thể chứa ký tự bất kỳ dài tối đa <code>64</code> ký tự và chỉ có thể tải xuống một tệp tại một thời điểm). Giao diện như sau:</p>
+<p><img decoding=async loading=lazy src="https://docs.we-con.com.cn/bin/download/PLC%20Editor2/2.2PLC%20editor2%20software%20help/WebHome/image-20220625170448-1.jpeg?rev=1.1" alt="Sơ đồ kỹ thuật" class=img__Ss2 /></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-tags-row"><div class=col><b>Tags:</b><ul class="tags_q74f padding--none margin-left--sm"><li class=tag_lSC7><a rel=tag class="tag_qE9H tagRegular_aHXt" href=/shareme/plc/tags/wecon>wecon</a><li class=tag_lSC7><a rel=tag class="tag_qE9H tagRegular_aHXt" href=/shareme/plc/tags/lx-5-v>lx5v</a><li class=tag_lSC7><a rel=tag class="tag_qE9H tagRegular_aHXt" href=/shareme/plc/tags/lx-5-s>lx5s</a><li class=tag_lSC7><a rel=tag class="tag_qE9H tagRegular_aHXt" href=/shareme/plc/tags/plc-editor-2>plc-editor-2</a><li class=tag_lSC7><a rel=tag class="tag_qE9H tagRegular_aHXt" href=/shareme/plc/tags/manual>manual</a></ul></div></div><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_HJkF"><a href=https://github.com/2naq/shareme/tree/main/apps/docs/docs/plc/wecon-lx5/16-plc-editor2-help.mdx target=_blank rel="noopener noreferrer" class=theme-edit-this-page><svg fill=currentColor height=20 width=20 viewBox="0 0 40 40" class=iconEdit_UohW aria-hidden=true><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"/></g></svg>Edit this page</a></div><div class="col lastUpdated_g62E"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href=/shareme/plc/wecon-lx5/15-appendixes><div class=pagination-nav__sublabel>Previous</div><div class=pagination-nav__label>15 Appendix</div></a><a class="pagination-nav__link pagination-nav__link--next" href=/shareme/plc/wecon-lx5/17-lx3v-lx5v-lx5s-comparison><div class=pagination-nav__sublabel>Next</div><div class=pagination-nav__label>17 LX3V/5V/5S Comparison</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_TN1Q thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href=#khởi-động-nhanh-quick-start class="table-of-contents__link toc-highlight">Khởi động nhanh (Quick Start)</a><ul><li><a href=#khởi-động-phần-mềm class="table-of-contents__link toc-highlight">Khởi động phần mềm</a><li><a href=#tạo-dự-án-mới-create-a-project class="table-of-contents__link toc-highlight">Tạo dự án mới (Create a Project)</a><li><a href=#thêm-lệnh-add-instructions class="table-of-contents__link toc-highlight">Thêm lệnh (Add Instructions)</a><li><a href=#biên-dịch-chương-trình-compile-program class="table-of-contents__link toc-highlight">Biên dịch chương trình (Compile Program)</a><li><a href=#kiểm-tra-kết-nối-truyền-thông-communication-test class="table-of-contents__link toc-highlight">Kiểm tra kết nối truyền thông (Communication Test)</a><li><a href=#nạp-chương-trình-xuống-plc-download-program class="table-of-contents__link toc-highlight">Nạp chương trình xuống PLC (Download Program)</a></ul><li><a href=#giới-thiệu-tổng-quan-giao-diện-overall-introduction class="table-of-contents__link toc-highlight">Giới thiệu tổng quan giao diện (Overall Introduction)</a><ul><li><a href=#thanh-công-cụ-toolbar class="table-of-contents__link toc-highlight">Thanh công cụ (Toolbar)</a><li><a href=#quản-lý-dự-án-project-management class="table-of-contents__link toc-highlight">Quản lý dự án (Project Management)</a><li><a href=#vùng-soạn-thảo-sơ-đồ-thang-ladder-editing class="table-of-contents__link toc-highlight">Vùng soạn thảo sơ đồ thang (Ladder Editing)</a><li><a href=#các-cửa-sổ-nổi-và-thanh-trạng-thái-floating-windows--status-bar class="table-of-contents__link toc-highlight">Các cửa sổ nổi và thanh trạng thái (Floating Windows & Status Bar)</a></ul><li><a href=#trình-đơn-chức-năng-plc-plc-function-menu class="table-of-contents__link toc-highlight">Trình đơn chức năng PLC (PLC Function Menu)</a><ul><li><a href=#bộ-nhớ-tạm-clipboard class="table-of-contents__link toc-highlight">Bộ nhớ tạm (Clipboard)</a><li><a href=#ký-hiệu-sơ-đồ-thang-ladder-symbol class="table-of-contents__link toc-highlight">Ký hiệu sơ đồ thang (Ladder Symbol)</a><li><a href=#chú-thích-thiết-bị--ghi-chú-dòng-lệnh-comment--statement class="table-of-contents__link toc-highlight">Chú thích thiết bị & Ghi chú dòng lệnh (Comment & Statement)</a><ul><li><a href=#chỉnh-sửa-chú-thích-thiết-bị-edit-comment class="table-of-contents__link toc-highlight">Chỉnh sửa chú thích thiết bị (Edit Comment)</a><li><a href=#chỉnh-sửa-ghi-chú-khối-lệnh-edit-statement class="table-of-contents__link toc-highlight">Chỉnh sửa ghi chú khối lệnh (Edit Statement)</a></ul><li><a href=#biên-dịch-chương-trình-program-compilation class="table-of-contents__link toc-highlight">Biên dịch chương trình (Program Compilation)</a><ul><li><a href=#biên-dịch-trang-hiện-tại-compile class="table-of-contents__link toc-highlight">Biên dịch trang hiện tại (Compile)</a><li><a href=#chuyển-đổi-giao-diện-ladder--il-switch class="table-of-contents__link toc-highlight">Chuyển đổi giao diện Ladder / IL (Switch)</a><li><a href=#biên-dịch-toàn-bộ-compile-all class="table-of-contents__link toc-highlight">Biên dịch toàn bộ (Compile All)</a></ul><li><a href=#chế-độ-chương-trình-program-mode class="table-of-contents__link toc-highlight">Chế độ chương trình (Program Mode)</a><ul><li><a href=#chế-độ-giám-sát-monitor-mode class="table-of-contents__link toc-highlight">Chế độ giám sát (Monitor Mode)</a><li><a href=#chỉnh-sửa-trực-tuyến-khi-đang-giám-sát-monitor-edit class="table-of-contents__link toc-highlight">Chỉnh sửa trực tuyến khi đang giám sát (Monitor Edit)</a></ul><li><a href=#trực-tuyến-online class="table-of-contents__link toc-highlight">Trực tuyến (Online)</a><ul><li><a href=#thiết-lập-truyền-dẫn-transfer-settings class="table-of-contents__link toc-highlight">Thiết lập truyền dẫn (Transfer Settings)</a><li><a href=#đọc-dữ-liệu-từ-plc-read-from-plc class="table-of-contents__link toc-highlight">Đọc dữ liệu từ PLC (Read from PLC)</a><li><a href=#ghi-dữ-liệu-xuống-plc-write-to-plc class="table-of-contents__link toc-highlight">Ghi dữ liệu xuống PLC (Write to PLC)</a><li><a href=#giám-sát-vùng-nhớ-thiết-bị-device-monitor class="table-of-contents__link toc-highlight">Giám sát vùng nhớ thiết bị (Device Monitor)</a><li><a href=#xóa-bộ-nhớ-plc-clear-plc-memory class="table-of-contents__link toc-highlight">Xóa bộ nhớ PLC (Clear PLC Memory)</a><li><a href=#cài-đặt-đồng-hồ-thời-gian-thực-plc-plc-clock-set class="table-of-contents__link toc-highlight">Cài đặt đồng hồ thời gian thực PLC (PLC Clock Set)</a><li><a href=#điều-khiển-vận-hành-từ-xa-remote-operation class="table-of-contents__link toc-highlight">Điều khiển vận hành từ xa (Remote Operation)</a><li><a href=#chẩn-đoán-lỗi-plc-plc-diagnostics class="table-of-contents__link toc-highlight">Chẩn đoán lỗi PLC (PLC Diagnostics)</a><li><a href=#đối-chiếu-kiểm-tra-chương-trình-plc-plc-checksum--verify class="table-of-contents__link toc-highlight">Đối chiếu kiểm tra chương trình PLC (PLC Checksum / Verify)</a><li><a href=#giám-sát-mô-đun-mở-rộng-module-monitor class="table-of-contents__link toc-highlight">Giám sát mô-đun mở rộng (Module Monitor)</a></ul><li><a href=#công-cụ-tiện-ích-tool class="table-of-contents__link toc-highlight">Công cụ tiện ích (Tool)</a><ul><li><a href=#công-cụ-mã-hóa-bảo-mật-plc-plc-encryption-tool class="table-of-contents__link toc-highlight">Công cụ mã hóa bảo mật PLC (PLC Encryption Tool)</a><li><a href=#công-cụ-mã-hóa-tệp-dự-án-project-encryption-tool class="table-of-contents__link toc-highlight">Công cụ mã hóa tệp dự án (Project Encryption Tool)</a><li><a href=#tải-xuống-qua-usb-usb-download class="table-of-contents__link toc-highlight">Tải xuống qua USB (USB download)</a><li><a href=#tự-động-sao-lưu-automatic-backup class="table-of-contents__link toc-highlight">Tự động sao lưu (Automatic backup)</a><li><a href=#tạo-tệp-chỉ-tải-xuống-generate-download-file class="table-of-contents__link toc-highlight">Tạo tệp chỉ tải xuống (Generate download file)</a><li><a href=#đặt-lại-bố-cục-cửa-sổ-reset-window-layout class="table-of-contents__link toc-highlight">Đặt lại bố cục cửa sổ (Reset window layout)</a></ul></ul><li><a href=#vùng-soạn-thảo-chương-trình-program-editing-area class="table-of-contents__link toc-highlight">Vùng soạn thảo chương trình (Program editing area)</a><ul><li><a href=#vùng-làm-việc-sơ-đồ-bậc-thang-ladder-work-area class="table-of-contents__link toc-highlight">Vùng làm việc sơ đồ bậc thang (Ladder work area)</a><li><a href=#vùng-làm-việc-danh-sách-lệnh-instruction-list-work-area class="table-of-contents__link toc-highlight">Vùng làm việc danh sách lệnh (Instruction list work area)</a><li><a href=#menu-chuột-phải-shortcut-menu class="table-of-contents__link toc-highlight">Menu chuột phải (Shortcut menu)</a></ul><li><a href=#quản-lý-dự-án-project-management-1 class="table-of-contents__link toc-highlight">Quản lý dự án (Project management)</a><ul><li><a href=#chương-trình-program class="table-of-contents__link toc-highlight">Chương trình (Program)</a><li><a href=#chú-thích-thiết-bị-device-comment class="table-of-contents__link toc-highlight">Chú thích thiết bị (Device comment)</a><li><a href=#tham-số-plc-parameter class="table-of-contents__link toc-highlight">Tham số PLC (Parameter)</a><li><a href=#bộ-nhớ-thiết-bị-device-memory class="table-of-contents__link toc-highlight">Bộ nhớ thiết bị (Device memory)</a></ul></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class=footer__title>Share docs</div><ul class="footer__items clean-list"><li class=footer__item><a class=footer__link-item href=/shareme/plc/intro>PLC</a><li class=footer__item><a class=footer__link-item href=/shareme/inverter/intro>Invertor</a><li class=footer__item><a class=footer__link-item href=/shareme/other/intro>Other</a></ul></div><div class="theme-layout-footer-column col footer__col"><div class=footer__title>Blog</div><ul class="footer__items clean-list"><li class=footer__item><a class=footer__link-item href=/shareme/blog>All blog</a><li class=footer__item><a class=footer__link-item href=/shareme/blog/authors>Authors</a></ul></div></div><div class="footer__bottom text--center"><div class=footer__copyright>Built by anTng. TRUONG SA, HOANG SA BELONG TO VIETNAM.</div></div></div></footer></div></body>
