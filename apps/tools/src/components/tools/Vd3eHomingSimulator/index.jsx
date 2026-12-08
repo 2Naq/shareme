@@ -218,7 +218,7 @@ export default function Vd3eHomingSimulator() {
           </p>
         </div>
         <a
-          href="/shareme/docs/other/servo/wecon/07-operation-running"
+          href="/shareme/other/servo/wecon/07-operation-running"
           target="_blank"
           rel="noreferrer"
         >

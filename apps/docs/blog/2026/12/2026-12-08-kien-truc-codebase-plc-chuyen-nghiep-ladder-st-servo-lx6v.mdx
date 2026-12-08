@@ -1,0 +1,1242 @@
+---
+slug: kien-truc-codebase-plc-chuyen-nghiep-ladder-st-servo-lx6v
+title: "Kiến Trúc Codebase PLC Chuẩn Công Nghiệp: Kết Hợp Ladder & ST, Điều Khiển Đa Trục Servo và Truy Vết Lỗi Tức Thì Trên WECON LX6V"
+authors: [an]
+tags: [plc, wecon, servo, ethercat, structured-text, clean-code, tu-dong-hoa, motor-control, hmi, tips]
+date: 2026-12-08
+image: https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80
+---
+
+Viết một chương trình PLC làm cho máy **"chạy được"** trong ngày bàn giao thì chỉ tốn 20% công sức, nhưng thiết kế một **Codebase PLC chuẩn công nghiệp** để máy vận hành ổn định suốt 5–10 năm — nơi kỹ sư mới vào dự án 15 phút hiểu ngay luồng điều khiển, kỹ thuật viên bảo trì nhìn màn hình biết chính xác máy đang dừng ở bước nào trong 3 giây, khôi phục máy an toàn không gãy cơ khí và tự động lưu hộp đen truy vết nguyên nhân gốc rễ (Root Cause) — mới là 80% giá trị thực sự của người làm kỹ thuật hệ thống.
+
+Bài viết này là cẩm nang thực chiến toàn diện giúp bạn xây dựng bộ khung phần mềm (Software Framework) chuẩn **IEC 61131-3 & PackML** trên dòng PLC **WECON LX6V** (phần mềm **PLC Editor 2**), kết hợp sức mạnh song song của **Ladder (LD)** và **Structured Text (ST)** để làm chủ các hệ thống máy tự động hóa phức tạp nhiều trục Servo mạng **EtherCAT**.
+
+{/* truncate */}
+
+---
+
+## 1. Giải Phẫu 4 "Cơn Ác Mộng" Của Codebase PLC Kiểu Mì Ống (Spaghetti Code)
+
+Trước khi bắt tay vào thiết kế kiến trúc chuẩn, chúng ta cần nhìn thẳng vào 4 căn bệnh kinh niên khiến hàng loạt dự án máy tự động tại nhà máy trở thành gánh nặng bảo trì:
+
+1. **Chương trình nguyên khối (Monolithic MAIN) & Bẫy Double Coil:** Toàn bộ máy 4–5 trạm cơ khí với hàng chục trục Servo và xy-lanh bị nhồi chung vào một file `MAIN` dài hơn `12,000` bước Ladder. Các vùng nhớ `M0..M2000`, `D0..D4000` được gán tùy hứng không quy hoạch, lệnh `SET` / `RST` và xung cạnh lên `LDP` / `PLS` rải khắp nơi. Chỉ cần sửa một nhánh điều kiện ở dòng `8,500` là vô tình phá hỏng liên động ở dòng `1,200`.
+2. **Máy "Đứng Hình" Lúc 2 Giờ Sáng Nhưng Không Báo Lỗi (Silent Hang):** Máy đang chạy tự động bỗng dừng im lìm, đèn tháp vẫn sáng vàng hoặc xanh, không hề có một cảnh báo (Alarm) nào trên HMI. Lý do là một cảm biến từ trên thân xy-lanh bị trôi nhẹ hoặc cảm biến quang bám bụi chưa on, làm chu trình bị treo giữa chừng. Bảo trì nhà máy hoàn toàn mù thông tin, buộc phải dựng kỹ sư lập trình dậy cắm laptop online dò ngược từ cuộn dây `Y` qua hàng chục tầng tiếp điểm `M`.
+3. **Tai Nạn Va Chạm Cơ Khí Khi Bấm Reset / Về Gốc (Unsafe Recovery):** Sau khi xử lý kẹt phôi, công nhân nhấn nút `Reset` rồi bấm `Home`. Do chương trình phát lệnh cho cả 3 trục `X - Y - Z` chạy về gốc đồng thời trong khi trục `Z` đang cắm sâu dưới khuôn gá, bàn máy `X - Y` kéo ngang làm **cong ty xy-lanh, gãy cụm đầu hút hoặc vỡ đồ gá cơ khí**.
+4. **Mất Khả Năng Kế Thừa Giữa Người Cũ Và Người Mới & Không Có Dữ Liệu Truy Vết:** Người đi trước viết bằng `STL`, người sau chắp vá thêm bằng `SET/RST`, người thứ ba dùng biến đếm bước nhưng không theo quy ước. Khi lỗi chập chờn xảy ra 2 lần/ca rồi tự hết khi bấm Reset, không có bất kỳ bản ghi lịch sử (Blackbox Snapshot) nào lưu lại tọa độ trục, bước dừng hay thời gian chết (Downtime) để làm báo cáo phân tích gốc rễ (**RCA — Root Cause Analysis**).
+
+:::tip[Tư duy cốt lõi của Kỹ sư Kiến trúc Hệ thống]
+Một Codebase PLC chuyên nghiệp **không được phụ thuộc vào trí nhớ của người viết ra nó**. Bản thân cấu trúc mã nguồn phải đóng vai trò là **hàng rào kỹ thuật** ép buộc cả kỹ sư mới (Junior) lẫn kỹ sư kỳ cựu (Senior) đi chung một luồng duy nhất, và tự động phơi bày mọi điểm nghẽn ra màn hình chẩn đoán theo thời gian thực.
+:::
+
+---
+
+## 2. Triết Lý "Đúng Ngôn Ngữ Cho Đúng Tầng": Tại Sao Phải Kết Hợp Song Song Ladder Và ST Trên WECON LX6V?
+
+Trên các dòng PLC hiện đại hỗ trợ chuẩn **IEC 61131-3** như **WECON LX6V / LX6A** (lập trình trên [PLC Editor 2](/plc/wecon/15-st-help-manual)), cuộc tranh cãi *"Nên viết 100% Ladder hay 100% Structured Text?"* thực chất là một câu hỏi sai. Các hãng chế tạo máy hàng đầu châu Âu và Nhật Bản đều áp dụng kiến trúc **Hybrid LD + ST** — tận dụng thế mạnh tuyệt đối của từng ngôn ngữ ở đúng tầng kiến trúc của nó:
+
+| Tiêu chí kỹ thuật | Ngôn ngữ Ladder (LD) | Ngôn ngữ Structured Text (ST) | Lựa chọn tối ưu trong kiến trúc Hybrid |
+| :--- | :--- | :--- | :--- |
+| **Giám sát tiếp điểm trực quan cho Bảo trì** | **Xuất sắc:** Nhìn dải màu xanh/đỏ biết ngay mạch kín hay hở ở tiếp điểm nào | Kém trực quan hơn khi có 8–10 điều kiện Boolean nối tiếp | Dùng **Ladder** cho mạch An toàn, Interlock cơ khí & I/O Mapping |
+| **Điều khiển tuần tự (State Machine)** | Rất dễ rối khi có rẽ nhánh, retry, tạm dừng và phục hồi (`SET/RST` chồng chéo) | **Xuất sắc:** Cấu trúc `CASE iStep OF` tường minh tuyệt đối, tại một thời điểm chỉ chạy đúng 1 bước | Dùng **ST** cho toàn bộ chu trình công nghệ của từng Trạm |
+| **Toán học, Ma trận khay (2D/3D) & Nội suy** | Cực kỳ cồng kềnh, tốn hàng chục thanh ghi trung gian dễ tràn số | **Xuất sắc:** Công thức viết gọn trên 2–3 dòng giống Pascal/C | Dùng **ST** 100% |
+| **Quản lý Recipe, Mảng dữ liệu & Hộp đen lỗi** | Gần như bất khả thi nếu không dùng con trỏ thanh ghi `V/Z` khó đọc | **Xuất sắc:** Vòng lặp `FOR`, mảng cấu trúc `ARRAY OF STRUCT` rõ ràng | Dùng **ST** 100% |
+| **Gọi khối hàm (FB) tổng quan cấp hệ thống** | **Xuất sắc:** Hiển thị dạng khối hộp I/O lớn dễ theo dõi trạng thái chân vào/ra | Gọn code, phù hợp khi gói bên trong một FB quản lý thiết bị | Viết ruột `FB` bằng **ST**, kéo thả vỏ khối `FB` ra **Ladder** (hoặc gọi mảng trục bằng ST) |
+| **Quản lý mã nguồn (Git Diff / Code Review)** | Dạng đồ họa khó so sánh lịch sử sửa đổi | **Xuất sắc:** Văn bản thuần túy, copy/paste và review từng dòng tức thì | Tăng tỷ trọng logic nghiệp vụ trong **ST** |
+
+### Bản đồ Kiến trúc Phần mềm PLC 5 Tầng (5-Layer Industrial PLC Architecture)
+
+Để triệt tiêu hoàn toàn sự hỗn loạn, toàn bộ chương trình trên **WECON LX6V** được chia thành **5 tầng độc lập theo chiều dọc của một chu kỳ quét (Scan Cycle)**:
+
+```mermaid
+flowchart TD
+    subgraph L1["Tầng 1: Physical Input Mapping (Ngôn ngữ: LADDER)"]
+        P00["POU: 00_IO_Map_In\nLọc chống rung (Debounce), Đảo NO/NC,\nÁnh xạ X0..X77 sang biến cấu trúc g_stIn"]
+    end
+
+    subgraph L2["Tầng 2: Safety, Interlock & System Mode (Ngôn ngữ: LADDER + ST)"]
+        P01["POU: 01_Safety_And_Mode\nMạch E-Stop, Cửa an toàn, Áp suất khí (LD)\nMáy trạng thái chế độ PackML: IDLE / HOMING / RUN / FAULT / RECOVERY (ST)"]
+    end
+
+    subgraph L3["Tầng 3: Station State Machines (Ngôn ngữ: STRUCTURED TEXT)"]
+        P02A["POU: 02_Stn1_Feeder\nCASE iStep OF (0, 10, 20...)\n+ Step Timer + Mã chờ u16WaitCode"]
+        P02B["POU: 02_Stn2_GantryXYZ\nĐiều phối gắp đặt Ma trận 3 trục\n+ Chu trình Khôi phục an toàn (800..890)"]
+        P02C["POU: 02_Stn3_Unload\nBắt tay Handshake với Stn2"]
+    end
+
+    subgraph L4["Tầng 4: Standard Device & Multi-Axis Drivers (Ruột FB: ST | Gọi ngoài: LADDER/ST)"]
+        FB_AX["FB_Axis_VD3E (x3 Instance: Trục X, Y, Z)\nBọc MC_ReadStatus, MC_Power, MC_Reset,\nMC_Home, MC_MoveAbsolute, MC_Stop + Khóa bMovePermit"]
+        FB_CYL["FB_Cylinder_2Sensor (xN Instance)\nKiểm tra chập cảm biến + Bắt lỗi Timeout đi/về"]
+    end
+
+    subgraph L5["Tầng 5: Fault Blackbox & Physical Output Mapping (ST + LADDER)"]
+        P04["POU: 04_Fault_And_Trace (ST)\nChốt lỗi đầu tiên (First-Out Freeze),\nGhi Hộp đen 50 bản ghi RTC + Đo Downtime MTTR"]
+        P99["POU: 99_IO_Map_Out (LADDER)\nKết hợp Auto/Manual xuất ra Y0..Y77\n(Nơi DUY NHẤT ghi ra ngõ ra vật lý)"]
+    end
+
+    L1 --> L2 --> L3 --> L4 --> L5
+```
+
+:::warning[Quy tắc Bất Di Bất Dịch Của Kiến Trúc 5 Tầng]
+1. **Không bao giờ gõ trực tiếp `X0` hay `Y0` bên trong logic Trạm (`Tầng 3`)**: Nếu ngày mai chân `X12` trên PLC bị cháy opto phải dời dây sang chân dự phòng `X35`, kỹ thuật viên chỉ mở đúng `00_IO_Map_In` sửa trong 10 giây mà không phải lục tìm trong 20 chương trình con.
+2. **Mỗi ngõ ra vật lý `Y` chỉ xuất hiện duy nhất 1 lần trong `99_IO_Map_Out`**: Chấm dứt vĩnh viễn lỗi **Double Coil** kinh điển.
+:::
+
+---
+
+## 3. Tổ Chức Cây Dự Án, Quy Ước Đặt Tên Biến & Khai Báo `STRUCT` Chuẩn Hóa
+
+Để một đội ngũ từ 2 đến 10 kỹ sư (cả người cũ lẫn người mới) viết code như cùng một người viết, dự án trên **PLC Editor 2** bắt buộc phải có **Khung Xương Dữ Liệu (`DUT / STRUCT`)** và **Quy Ước Đặt Tên (Naming Convention)** ngay từ phút khởi tạo dự án.
+
+### 3.1. Cây thư mục POU chuẩn trên WECON PLC Editor 2
+
+Trong cửa sổ *Project Management* của PLC Editor 2 (hỗ trợ tạo tối đa 100 chương trình quét chạy tuần tự từ trên xuống dưới theo [Chương 01 Thực thi chương trình](/plc/wecon/01-execution-of-program)), ta đặt tiền tố số hai chữ số để khóa cứng thứ tự quét CPU:
+
+```text
+Project_Gantry3Axis_LX6V/
+├── EtherCAT Configuration/
+│   ├── Slave_001_VD3E_AxisX (Axis ID := 0, DC-Synchron 2ms)
+│   ├── Slave_002_VD3E_AxisY (Axis ID := 1, DC-Synchron 2ms)
+│   └── Slave_003_VD3E_AxisZ (Axis ID := 2, DC-Synchron 2ms)
+├── Data Type (DUT - Struct)/
+│   ├── ST_SysMode              // Trạng thái vận hành toàn máy (PackML)
+│   ├── ST_StationDiag          // Chuẩn hóa chẩn đoán bước, mã chờ, lỗi cho mọi trạm
+│   ├── ST_AxisCmd / ST_AxisFeedback  // Giao diện điều khiển & phản hồi trục Servo
+│   ├── ST_CylinderIO           // Giao diện chuẩn cho cơ cấu khí nén
+│   └── ST_FaultLogRecord       // Cấu trúc bản ghi hộp đen truy vết sự cố
+├── Global Variable List (GVL)/
+│   ├── GVL_IO                  // g_stIn, g_stOut
+│   ├── GVL_System              // g_stSys, g_aAxisCmd[0..2], g_aAxisFb[0..2]
+│   └── GVL_Retain_Recipe_Log   // Biến lưu mất điện (Retain): Recipe khay & Mảng 50 lỗi Blackbox
+├── FB / FC (Thư viện khối hàm nội bộ)/
+│   ├── FB_Cylinder_Dual        // (Ngôn ngữ: ST)
+│   ├── FB_ServoAxis_PLCOpen    // (Ngôn ngữ: ST)
+│   └── FB_FaultBlackbox        // (Ngôn ngữ: ST)
+└── Program -> Scan (Thực thi tuần tự từ trên xuống dưới)/
+    ├── 00_IO_Map_In            // [LADDER] Đọc & lọc nhiễu X -> g_stIn
+    ├── 01_Safety_Interlock     // [LADDER] E-Stop, Cửa, Khí nén, Khóa chống va chạm X-Y-Z
+    ├── 02_SysMode_Manager      // [ST] Quản lý chuyển chế độ IDLE/HOMING/READY/RUN/RECOVERY/FAULT
+    ├── 03_Stn1_Feeder          // [ST] Máy trạng thái trạm cấp phôi
+    ├── 04_Stn2_PickAndPlace    // [ST] Máy trạng thái trạm Gantry 3 trục Servo X-Y-Z
+    ├── 05_Servo_Axes_Call      // [LADDER] Gọi 3 khối FB_ServoAxis_PLCOpen trực quan để giám sát
+    ├── 06_Pneumatics_Call      // [LADDER] Gọi các khối FB_Cylinder_Dual
+    ├── 07_Fault_Blackbox_Mgr   // [ST] Gom lỗi First-Out, ghi lịch sử RTC, tính MTTR & Pareto
+    └── 99_IO_Map_Out           // [LADDER] Xuất g_stOut -> Y vật lý & Đèn tháp
+```
+
+### 3.2. Quy ước đặt tên biến (IEC 61131-3 Hungarian Prefix)
+
+Mọi biến trong dự án đều tuân theo công thức: **`[Phạm_vi]_[Kiểu_dữ_liệu][Tên_Mô_Tả_PascalCase]`**:
+
+| Nhóm | Tiền tố | Kiểu dữ liệu trên LX6V | Ví dụ chuẩn | Ý nghĩa thực tế |
+| :--- | :---: | :--- | :--- | :--- |
+| **Phạm vi** | `g_` | Biến toàn cục (GVL) | `g_bSafetyOK` | Nhìn thấy `g_` là biết biến chia sẻ liên POU |
+| **Phạm vi** | `c_` | Hằng số (Constant) | `c_iMaxTrayCol := 6` | Ngưỡng cố định, không bao giờ ghi đè |
+| **Cơ bản** | `b` | `BOOL` | `bPartPresent`, `bHomeDone` | Cờ trạng thái Đúng/Sai (`TRUE`/`FALSE`) |
+| **Số nguyên** | `i` / `i16` | `INT` (16-bit có dấu) | `iStep`, `iPrevStep`, `iRow` | Số bước State Machine (`-32768..32767`) |
+| **Không dấu** | `u16` / `w` | `UINT` / `WORD` | `u16FaultCode`, `u16WaitCode` | Mã lỗi, mã điều kiện chờ, thanh ghi bitmask |
+| **32-bit** | `u32` / `dw` | `UDINT` / `DWORD` | `dwServoErrID`, `u32DowntimeSec` | Mã lỗi Hex từ PLCOpen (`ErrorID`), thời gian dừng |
+| **Số thực** | `r` / `lr` | `REAL` / `LREAL` | `lrTargetPosX`, `lrActVelZ` | Tọa độ `mm`, vận tốc `mm/s` (PLCOpen dùng `LREAL`) |
+| **Cấu trúc** | `st` | `STRUCT` (DUT) | `stDiag`, `stAxisX` | Gom nhóm dữ liệu có quan hệ chặt chẽ |
+| **Mảng** | `a` | `ARRAY` | `aFaultLog`, `aAxisFb` | Danh sách đồng nhất hỗ trợ duyệt vòng lặp `FOR` |
+| **Khối hàm** | `fb` / `ton` | `FB Instance` / `TON` | `fbAxisX`, `tonStepWatchdog` | Thể hiện lưu trạng thái của khối hàm |
+
+### 3.3. Thiết kế 4 Cấu Trúc Dữ Liệu (`STRUCT`) Định Hình Kỷ Luật Toàn Hệ Thống
+
+Khi bạn định nghĩa sẵn 4 `STRUCT` dưới đây trong mục **Data Type (DUT)** của PLC Editor 2, người mới vào dự án bắt buộc phải điền đúng các trường chẩn đoán mà không thể "quên" viết báo lỗi hay mã chờ:
+
+```pascal
+// ============================================================================
+// 1. STRUCT CHẨN ĐOÁN TRẠM TIÊU CHUẨN (Mọi Trạm trong máy đều dùng chung!)
+// ============================================================================
+TYPE ST_StationDiag :
+STRUCT
+    iStep               : INT := 0;         // Bước hiện tại (0, 10, 20... 800.. 900..)
+    iPrevStep           : INT := 0;         // Bước ngay trước đó (cực kỳ quý giá khi truy vết!)
+    iStepAtFault        : INT := 0;         // Đóng băng số bước ngay khoảnh khắc xảy ra lỗi
+    u16WaitReason       : WORD := 0;        // Mã lý do đang đứng chờ (0 = Không chờ / Đang chạy)
+    u32StepElapsedMs    : DWORD := 0;       // Thời gian đã lưu lại ở bước hiện tại (ms)
+    u32StepTimeoutMs    : DWORD := 5000;    // Ngưỡng thời gian tối đa cho phép của bước (ms)
+    bStationReady       : BOOL := FALSE;    // Trạm đã ở vị trí gốc an toàn, sẵn sàng chạy Auto
+    bStationBusy        : BOOL := FALSE;    // Trạm đang giữa chu trình gia công
+    bStationFault       : BOOL := FALSE;    // Cờ báo trạm đang có lỗi
+    u16FaultCode        : WORD := 0;        // Mã lỗi chuẩn hóa 4 chữ số (VD: 2203)
+    dwSubErrorID        : DWORD := 0;       // Mã lỗi chi tiết tầng dưới (VD: ErrorID Hex từ Servo)
+END_STRUCT
+END_TYPE
+
+// ============================================================================
+// 2. STRUCT GIAO TIẾP ĐIỀU KHIỂN & PHẢN HỒI TRỤC SERVO ETHERCAT
+// ============================================================================
+TYPE ST_AxisCommand :
+STRUCT
+    bServoOn            : BOOL := FALSE;    // Yêu cầu bật kích từ Servo (MC_Power)
+    bResetFault         : BOOL := FALSE;    // Yêu cầu xóa lỗi trục (MC_Reset)
+    bStartHome          : BOOL := FALSE;    // Yêu cầu về gốc (MC_Home)
+    bMoveAbs            : BOOL := FALSE;    // Lệnh chạy tuyệt đối (MC_MoveAbsolute)
+    bJogFwd             : BOOL := FALSE;    // Chạy nhích chiều thuận (Manual)
+    bJogRev             : BOOL := FALSE;    // Chạy nhích chiều nghịch (Manual)
+    bQuickStop          : BOOL := FALSE;    // Dừng hãm khẩn (MC_Stop)
+    lrTargetPos         : LREAL := 0.0;     // Tọa độ đích (mm)
+    lrTargetVel         : LREAL := 100.0;   // Vận tốc chạy (mm/s)
+    lrAccel             : LREAL := 800.0;   // Gia tốc tăng (mm/s^2)
+    lrDecel             : LREAL := 800.0;   // Gia tốc giảm (mm/s^2)
+END_STRUCT
+END_TYPE
+
+TYPE ST_AxisFeedback :
+STRUCT
+    bPowerOn            : BOOL := FALSE;    // Servo đã ON thành công
+    bIsHomed            : BOOL := FALSE;    // Đã xác lập gốc tọa độ an toàn
+    bStandStill         : BOOL := FALSE;    // Đang đứng yên sẵn sàng nhận lệnh
+    bBusy               : BOOL := FALSE;    // Đang di chuyển
+    bInTargetPos        : BOOL := FALSE;    // Đã tới đúng cửa sổ tọa độ đích (In-Position)
+    bInterlockBlocked   : BOOL := FALSE;    // Đang bị chặn bởi khóa liên động cơ khí!
+    bError              : BOOL := FALSE;    // Trục đang gặp lỗi (ErrorStop / FB Error)
+    dwErrorID           : DWORD := 0;       // Mã lỗi gốc PLCOpen / CiA 402
+    lrActPos            : LREAL := 0.0;     // Vị trí thực tế hiện tại (mm)
+    lrActVel            : LREAL := 0.0;     // Vận tốc thực tế hiện tại (mm/s)
+END_STRUCT
+END_TYPE
+
+// ============================================================================
+// 3. STRUCT BẢN GHI HỘP ĐEN LỊCH SỬ SỰ CỐ (Lưu trong vùng nhớ RETAIN)
+// ============================================================================
+TYPE ST_FaultLogRecord :
+STRUCT
+    u32RecordID         : DWORD := 0;       // Số thứ tự sự cố tăng dần
+    u16Year             : WORD := 0;        // Năm xảy ra sự cố (RTC)
+    u16MonthDay         : WORD := 0;        // Tháng*100 + Ngày (VD: 1208 = 08/12)
+    u16HourMin          : WORD := 0;        // Giờ*100 + Phút (VD: 1435 = 14:35)
+    u16Second           : WORD := 0;        // Giây
+    u16StationID        : WORD := 0;        // Mã trạm gây lỗi đầu tiên (First-Out)
+    u16FaultCode        : WORD := 0;        // Mã lỗi 4 chữ số (VD: 2204)
+    iFaultStep          : INT := 0;         // Đang dừng ở bước nào khi nổ lỗi
+    iPrevStep           : INT := 0;         // Bước vừa đi qua trước đó
+    dwRawServoErr       : DWORD := 0;       // Mã lỗi Hex của Servo Drive (nếu là lỗi trục)
+    rSnapPosX           : REAL := 0.0;      // Tọa độ X lúc xảy ra lỗi (mm)
+    rSnapPosY           : REAL := 0.0;      // Tọa độ Y lúc xảy ra lỗi (mm)
+    rSnapPosZ           : REAL := 0.0;      // Tọa độ Z lúc xảy ra lỗi (mm)
+    u32DowntimeSec      : DWORD := 0;       // Thời gian máy dừng thực tế cho đến khi chạy lại (giây)
+END_STRUCT
+END_TYPE
+```
+
+---
+
+## 4. Xây Dựng Các Khối Hàm Tiêu Chuẩn (Standard Device Function Blocks)
+
+Thay vì lặp lại 5–10 network kiểm tra cảm biến và bộ định thời cho từng chiếc xy-lanh hay từng trục Servo, ta đóng gói chúng thành các **Function Block (FB)** viết bằng **ST** một lần duy nhất, kiểm thử kỹ lưỡng và khóa lại làm thư viện chuẩn của công ty.
+
+### 4.1. Khối hàm điều khiển Xy-lanh Khí nén 2 Cảm biến (`FB_Cylinder_Dual`)
+
+Khối hàm này tự động bắt **3 loại lỗi thực tế ngoài hiện trường**:
+1. **Chập cảm biến**: Cả cảm biến gốc (`bSensHome`) và cảm biến cuối hành trình (`bSensWork`) cùng báo `ON` một lúc (do kẹt từ hoặc chạm dây).
+2. **Lỗi Timeout hành trình đi (`Work Timeout`)**: Đã kích van đẩy ra quá thời gian `tMoveTimeout` nhưng chưa thấy `bSensWork` sáng (tụt áp khí, kẹt cơ khí hoặc hỏng cảm biến đầu ra).
+3. **Lỗi Timeout hành trình về (`Home Timeout`)**: Đã ngắt van thu về quá thời gian `tMoveTimeout` nhưng chưa thấy `bSensHome` sáng.
+
+```pascal
+// ============================================================================
+// FUNCTION_BLOCK: FB_Cylinder_Dual
+// Chuẩn hóa điều khiển & tự chẩn đoán lỗi cho mọi Xy-lanh khí nén trong máy
+// ============================================================================
+FUNCTION_BLOCK FB_Cylinder_Dual
+VAR_INPUT
+    bCmdWork            : BOOL;             // Lệnh đẩy xy-lanh ra vị trí làm việc (TRUE = Work, FALSE = Home)
+    bInterlockOK        : BOOL := TRUE;     // Điều kiện an toàn cho phép thay đổi trạng thái xy-lanh
+    bSensHome           : BOOL;             // Tín hiệu cảm biến gốc (Thu về hết)
+    bSensWork           : BOOL;             // Tín hiệu cảm biến làm việc (Đẩy ra hết)
+    bResetFault         : BOOL;             // Xung xóa lỗi từ hệ thống
+    tMoveTimeout        : TIME := T#2500ms; // Thời gian tối đa cho phép di chuyển
+    u16BaseFaultCode    : WORD := 2100;     // Mã gốc của xy-lanh này (VD: 2110 -> sinh lỗi 2111, 2112, 2113)
+END_VAR
+VAR_OUTPUT
+    bValveOut           : BOOL;             // Tín hiệu xuất ra cuộn coil van điện từ (Single Solenoid)
+    bAtHome             : BOOL;             // Xác nhận xy-lanh đang ở gốc an toàn
+    bAtWork             : BOOL;             // Xác nhận xy-lanh đã ra hết hành trình
+    bError              : BOOL;             // Cờ báo lỗi xy-lanh
+    u16FaultCode        : WORD;             // Mã lỗi cụ thể (0 = OK, +1 = Timeout Ra, +2 = Timeout Về, +3 = Chập 2 Sensor)
+END_VAR
+VAR
+    tonWorkWatchdog     : TON;
+    tonHomeWatchdog     : TON;
+    tonBothSensFilter   : TON;
+END_VAR
+
+// 1. Xóa lỗi khi nhận lệnh Reset và điều kiện chập cảm biến đã hết
+IF bResetFault THEN
+    bError       := FALSE;
+    u16FaultCode := 0;
+END_IF;
+
+// 2. Điều khiển xuất van có bảo vệ khóa liên động (Interlock)
+// Nếu Interlock mất giữa chừng khi chưa ra tới nơi hoặc chưa phát lệnh, giữ trạng thái an toàn
+IF bInterlockOK AND (NOT bError) THEN
+    bValveOut := bCmdWork;
+END_IF;
+
+// 3. Xác nhận trạng thái vị trí sạch (Loại trừ trường hợp cả 2 cảm biến cùng sáng)
+bAtHome := bSensHome AND (NOT bSensWork);
+bAtWork := bSensWork AND (NOT bSensHome);
+
+// 4. Bắt lỗi 1: Cả 2 cảm biến gốc & làm việc cùng ON quá 200ms -> Lỗi chập dây / lệch cữ từ
+tonBothSensFilter(IN := (bSensHome AND bSensWork), PT := T#200ms);
+IF tonBothSensFilter.Q AND (NOT bError) THEN
+    bError       := TRUE;
+    u16FaultCode := u16BaseFaultCode + 3; // Mã +3: Cả hai cảm biến xy-lanh cùng tác động
+END_IF;
+
+// 5. Bắt lỗi 2: Đã xuất van đi ra nhưng quá hạn tMoveTimeout chưa tới bSensWork
+tonWorkWatchdog(IN := (bValveOut AND (NOT bAtWork) AND (NOT bError)), PT := tMoveTimeout);
+IF tonWorkWatchdog.Q THEN
+    bError       := TRUE;
+    u16FaultCode := u16BaseFaultCode + 1; // Mã +1: Quá thời gian đẩy xy-lanh ra (Timeout Work)
+END_IF;
+
+// 6. Bắt lỗi 3: Đã ngắt van thu về nhưng quá hạn tMoveTimeout chưa tới bSensHome
+tonHomeWatchdog(IN := ((NOT bValveOut) AND (NOT bAtHome) AND (NOT bError)), PT := tMoveTimeout);
+IF tonHomeWatchdog.Q THEN
+    bError       := TRUE;
+    u16FaultCode := u16BaseFaultCode + 2; // Mã +2: Quá thời gian thu xy-lanh về (Timeout Home)
+END_IF;
+```
+
+### 4.2. Khối hàm Quản lý Trục Servo EtherCAT Chuẩn PLCOpen (`FB_ServoAxis_PLCOpen`)
+
+Trên **WECON LX6V**, khi kết nối với các bộ điều khiển [Servo mạng EtherCAT WECON VD3E](/other/servo/wecon/07-operation-running) (chuẩn **CoE — CiA 402**), ta sử dụng bộ khối hàm [PLCOpen Motion Control](/plc/wecon/motion-control). Nếu gọi rời rạc `MC_Power`, `MC_Home`, `MC_MoveAbsolute`, `MC_Stop`, `MC_Reset` cho 6–8 trục ở khắp nơi, chương trình sẽ cực kỳ phình to.
+
+Đóng gói tất cả vào một khối **`FB_ServoAxis_PLCOpen`** duy nhất mang lại 4 lợi ích lớn:
+- **Khóa liên động chuyển động ngay tại cửa ngõ (`bMovePermitFwd`, `bMovePermitRev`)**: Chặn cứng lệnh chạy nếu vùng không gian phía trước chưa thông thoáng.
+- **Chặn tuyệt đối lệnh chạy định vị tự động (`MoveAbsolute`) khi trục chưa về gốc (`NOT bIsHomed`)**.
+- **Tự động thu thập `ErrorID` từ mọi khối hàm `MC_*`** về một đầu ra duy nhất `stFb.dwErrorID`.
+- **Tích hợp sẵn kiểm tra cửa sổ đến đích thực tế (`bInTargetPos`)** kết hợp cả cờ `Done` của khối hàm và sai số vị trí thực tế `` `ABS(lrActPos - lrTargetPos) <= lrInPosWindow` ``.
+
+```pascal
+// ============================================================================
+// FUNCTION_BLOCK: FB_ServoAxis_PLCOpen
+// Wrapper chuẩn hóa toàn bộ vòng đời 1 trục Servo EtherCAT trên WECON LX6V
+// ============================================================================
+FUNCTION_BLOCK FB_ServoAxis_PLCOpen
+VAR_INPUT
+    wAxisID             : WORD;             // Số hiệu Axis cấu hình trong EtherCAT (0, 1, 2...)
+    bSafetyOK           : BOOL;             // Chuỗi an toàn cứng E-Stop & Cửa bảo vệ OK
+    bMovePermit         : BOOL := TRUE;     // Khóa liên động không gian cho phép trục di chuyển
+    lrHomeOffsetPos     : LREAL := 0.0;     // Giá trị tọa độ gán sau khi hoàn tất Homing
+    lrInPosWindow       : LREAL := 0.05;    // Dung sai xác nhận đã vào vị trí đích (mm)
+    stCmd               : ST_AxisCommand;   // Cấu trúc lệnh điều khiển từ Trạm / Manual HMI
+END_VAR
+VAR_OUTPUT
+    stFb                : ST_AxisFeedback;  // Cấu trúc trạng thái & chẩn đoán trả về
+END_VAR
+VAR
+    fbReadStatus        : MC_READSTATUS;
+    fbReadPos           : MC_READACTUALPOSITION;
+    fbReadVel           : MC_READACTUALVELOCITY;
+    fbPower             : MC_POWER;
+    fbReset             : MC_RESET;
+    fbHome              : MC_HOME;
+    fbMoveAbs           : MC_MOVEABSOLUTE;
+    fbJogFwd            : MC_MOVEVELOCITY;
+    fbJogRev            : MC_MOVEVELOCITY;
+    fbStop              : MC_STOP;
+
+    bLatchedHomed       : BOOL := FALSE;
+    bSafeMoveAbsExec    : BOOL := FALSE;
+END_VAR
+
+// 1. Đọc liên tục trạng thái máy trạng thái PLCOpen & Tọa độ / Vận tốc thực mỗi chu kỳ quét
+fbReadStatus(
+    Axis        := wAxisID,
+    Enable      := TRUE,
+    StandStill  => stFb.bStandStill,
+    Errorstop   => stFb.bError
+);
+
+fbReadPos(Axis := wAxisID, Enable := TRUE, Position => stFb.lrActPos);
+fbReadVel(Axis := wAxisID, Enable := TRUE, Velocity => stFb.lrActVel);
+
+// 2. Cấp nguồn Servo ON (Tự động ngắt kích từ nếu mất chuỗi an toàn cứng bSafetyOK)
+fbPower(
+    Axis            := wAxisID,
+    Enable          := stCmd.bServoOn AND bSafetyOK,
+    EnablePositive  := TRUE,
+    EnableNegative  := TRUE,
+    Status          => stFb.bPowerOn
+);
+
+// Nếu mất Servo ON do E-Stop hoặc lỗi nặng ở hệ tương đối, yêu cầu xác nhận lại trạng thái sẵn sàng
+IF NOT bSafetyOK THEN
+    bLatchedHomed := FALSE;
+END_IF;
+
+// 3. Xóa lỗi trục Servo (MC_Reset)
+fbReset(
+    Axis    := wAxisID,
+    Execute := stCmd.bResetFault
+);
+IF stCmd.bResetFault THEN
+    stFb.dwErrorID := 0;
+END_IF;
+
+// 4. Quy trình Về gốc tọa độ (MC_Home - Phương pháp 6098h đã cấu hình trong tham số VD3E)
+fbHome(
+    Axis        := wAxisID,
+    Execute     := stCmd.bStartHome AND stFb.bPowerOn AND bMovePermit,
+    Position    := lrHomeOffsetPos,
+    BufferMode  := 0
+);
+IF fbHome.Done THEN
+    bLatchedHomed := TRUE;
+END_IF;
+stFb.bIsHomed := bLatchedHomed;
+
+// 5. Kiểm tra khóa liên động trước khi cho phép chạy Định vị tuyệt đối (MC_MoveAbsolute)
+stFb.bInterlockBlocked := (stCmd.bMoveAbs OR stCmd.bJogFwd OR stCmd.bJogRev) AND (NOT bMovePermit);
+bSafeMoveAbsExec       := stCmd.bMoveAbs AND stFb.bPowerOn AND bLatchedHomed AND bMovePermit AND (NOT stCmd.bQuickStop);
+
+fbMoveAbs(
+    Axis            := wAxisID,
+    Execute         := bSafeMoveAbsExec,
+    Position        := stCmd.lrTargetPos,
+    Velocity        := stCmd.lrTargetVel,
+    Acceleration    := stCmd.lrAccel,
+    Deceleration    := stCmd.lrDecel,
+    Jerk            := stCmd.lrAccel * 5.0, // Làm mượt đường cong chữ S (S-Curve) giảm rung cơ khí
+    BufferMode      := 0
+);
+
+// 6. Chạy JOG thủ công ở chế độ bảo trì / căn điểm (MC_MoveVelocity)
+fbJogFwd(
+    Axis            := wAxisID,
+    Execute         := stCmd.bJogFwd AND stFb.bPowerOn AND bMovePermit AND (NOT stCmd.bQuickStop),
+    Velocity        := 30.0,
+    Acceleration    := 300.0,
+    Deceleration    := 300.0,
+    Direction       := 1
+);
+
+fbJogRev(
+    Axis            := wAxisID,
+    Execute         := stCmd.bJogRev AND stFb.bPowerOn AND bMovePermit AND (NOT stCmd.bQuickStop),
+    Velocity        := 30.0,
+    Acceleration    := 300.0,
+    Deceleration    := 300.0,
+    Direction       := 3
+);
+
+// 7. Dừng hãm ưu tiên cao (MC_Stop) khi nhấn Pause gấp, mất Interlock lúc đang chạy, hoặc QuickStop
+fbStop(
+    Axis            := wAxisID,
+    Execute         := stCmd.bQuickStop OR (fbMoveAbs.Busy AND (NOT bMovePermit)),
+    Deceleration    := 2500.0,
+    Jerk            := 10000.0
+);
+
+// 8. Tổng hợp trạng thái Bận, Đã tới đích & Thu thập Mã lỗi Hex chuẩn xác
+stFb.bBusy := fbHome.Busy OR fbMoveAbs.Busy OR fbJogFwd.Busy OR fbJogRev.Busy OR fbStop.Busy;
+
+stFb.bInTargetPos := fbMoveAbs.Done
+                     AND (ABS(stFb.lrActPos - stCmd.lrTargetPos) <= lrInPosWindow)
+                     AND stFb.bStandStill;
+
+// Chốt mã lỗi đầu tiên phát sinh từ bất kỳ khối hàm chuyển động nào
+IF fbPower.Error THEN
+    stFb.bError    := TRUE;
+    stFb.dwErrorID := fbPower.ErrorID;
+ELSIF fbHome.Error THEN
+    stFb.bError    := TRUE;
+    stFb.dwErrorID := fbHome.ErrorID;
+ELSIF fbMoveAbs.Error THEN
+    stFb.bError    := TRUE;
+    stFb.dwErrorID := fbMoveAbs.ErrorID;
+ELSIF fbStop.Error THEN
+    stFb.bError    := TRUE;
+    stFb.dwErrorID := fbStop.ErrorID;
+END_IF;
+```
+
+---
+
+## 5. Bài Toán Thực Tế: Trạm Gắp Đặt Ma Trận Khay 3 Trục Servo EtherCAT (`X - Y - Z`) Phối Hợp Song Song Ladder & ST
+
+Để thấy rõ sự ăn khớp nhịp nhàng giữa **Ladder** và **Structured Text**, hãy xét một hệ thống công nghiệp điển hình sử dụng **PLC WECON LX6V** điều khiển mạng [EtherCAT](/plc/wecon/07-ethercat) kết nối 3 bộ Servo **WECON VD3E**:
+
+- **Cơ cấu chấp hành:**
+  - `Axis 0 (Trục X)` & `Axis 1 (Trục Y)`: Hệ bàn trượt cổng Gantry di chuyển ngang từ băng tải cấp phôi sang khay thành phẩm ma trận `4 hàng × 6 cột` (`24` ô).
+  - `Axis 2 (Trục Z)`: Trục nâng hạ đầu gắp theo phương thẳng đứng (`0.0 mm` là điểm cao nhất an toàn; đi xuống lấy phôi tại `185.0 mm`, đặt phôi tại `160.0 mm`).
+  - `Cyl_Gripper`: Xy-lanh kẹp khí nén có 2 cảm biến mở (`X14`) / đóng (`X15`) kết hợp giác hút chân không và cảm biến áp suất chân không (`X16`).
+- **Yêu cầu sống còn về an toàn cơ khí:** Trục `X` và trục `Y` **tuyệt đối không được phép di chuyển ngang** nếu trục `Z` chưa rút lên cao hơn ngưỡng an toàn `lrSafeZ = 15.0 mm`!
+
+### 5.1. Tầng Ladder (`00_IO_Map_In`, `01_Safety_Interlock`, `05_Servo_Axes_Call`, `99_IO_Map_Out`)
+
+Tại các POU viết bằng **Ladder**, kỹ thuật viên bảo trì mở màn hình giám sát lên là thấy ngay đường dẫn tín hiệu trực quan như bản vẽ điện:
+
+```text
+// ============================================================================
+// [POU: 00_IO_Map_In - Ngôn ngữ: LADDER]
+// Chuẩn hóa tín hiệu vật lý & Lọc chống rung cảm biến quang
+// ============================================================================
+Network 1: Nút dừng khẩn cấp E-Stop (Tiếp điểm thường đóng NC -> TRUE là An toàn)
+|   X00 (EStop_NC)      X01 (SafetyDoor_NC)     X02 (MainAirPress_OK)   g_bSafetyChainOK
+|-------||--------------------||-----------------------||---------------------( )---|
+
+Network 2: Lọc chống rung 30ms cho Cảm biến phát hiện phôi tại Băng tải cấp (X10)
+|   X10 (FeederPart_Sens)                                            [TON T10, K30]
+|-------||-------------------------------------------------------------( IN     Q )---( g_stIn.bPartAtPick )
+
+Network 3: Ánh xạ Cảm biến Xy-lanh Kẹp & Chân không (Nếu hỏng chân X14 chỉ sửa tại đây!)
+|   X14 (Grip_Open_Sens)                                              g_stIn.bGripOpenSens
+|-------||--------------------------------------------------------------------( )---|
+|   X15 (Grip_Close_Sens)                                             g_stIn.bGripCloseSens
+|-------||--------------------------------------------------------------------( )---|
+|   X16 (Vacuum_OK_Sens)                                              g_stIn.bVacuumReached
+|-------||--------------------------------------------------------------------( )---|
+
+
+// ============================================================================
+// [POU: 01_Safety_Interlock - Ngôn ngữ: LADDER]
+// Khóa liên động không gian 3D cứng: Chặn va chạm X-Y khi Z đang ở dưới thấp!
+// ============================================================================
+Network 1: Điều kiện cho phép Trục X và Trục Y di chuyển ngang (g_bPermit_MoveXY)
+|  g_bSafetyChainOK   g_aAxisFb[2].bIsHomed   [g_aAxisFb[2].lrActPos <= 15.0]   g_bPermit_MoveXY
+|--------||-------------------||---------------------------||-------------------------( )---|
+|                                                                                     |
+|  *Giải thích: Khi bảo trì nhìn Network này không sáng xanh, họ thấy ngay ô so sánh  |
+|   cho biết Trục Z chưa về Home hoặc đang nằm sâu dưới 15.0 mm nên X-Y bị khóa!*     |
+
+
+// ============================================================================
+// [POU: 05_Servo_Axes_Call - Ngôn ngữ: LADDER]
+// Gọi trực quan 3 Instance của khối hàm FB_ServoAxis_PLCOpen
+// ============================================================================
+Network 1: Trục X (EtherCAT Axis 0)
+|   SM0 (Always ON)    +---------------------------------------------+
+|-------||-------------|            fbAxisX (FB_ServoAxis_PLCOpen)   |
+                       | wAxisID         := 0        stFb => g_aAxisFb[0] |
+                       | bSafetyOK       := g_bSafetyChainOK         |
+                       | bMovePermit     := g_bPermit_MoveXY         |
+                       | lrHomeOffsetPos := 0.0                      |
+                       | lrInPosWindow   := 0.05                     |
+                       | stCmd           := g_aAxisCmd[0]            |
+                       +---------------------------------------------+
+
+Network 2: Trục Y (EtherCAT Axis 1 - Cũng chịu khóa bởi g_bPermit_MoveXY)
+|   SM0 (Always ON)    +---------------------------------------------+
+|-------||-------------|            fbAxisY (FB_ServoAxis_PLCOpen)   |
+                       | wAxisID         := 1        stFb => g_aAxisFb[1] |
+                       | bSafetyOK       := g_bSafetyChainOK         |
+                       | bMovePermit     := g_bPermit_MoveXY         |
+                       | stCmd           := g_aAxisCmd[1]            |
+                       +---------------------------------------------+
+
+Network 3: Trục Z (EtherCAT Axis 2)
+|   SM0 (Always ON)    +---------------------------------------------+
+|-------||-------------|            fbAxisZ (FB_ServoAxis_PLCOpen)   |
+                       | wAxisID         := 2        stFb => g_aAxisFb[2] |
+                       | bSafetyOK       := g_bSafetyChainOK         |
+                       | bMovePermit     := g_bSafetyChainOK         |
+                       | stCmd           := g_aAxisCmd[2]            |
+                       +---------------------------------------------+
+
+
+// ============================================================================
+// [POU: 99_IO_Map_Out - Ngôn ngữ: LADDER]
+// Điểm ghi DUY NHẤT ra chân Y vật lý (Loại bỏ 100% lỗi Double Coil)
+// ============================================================================
+Network 1: Van điện từ đóng mở Kẹp (Y10) & Van hút Chân không (Y11)
+|   g_bSafetyChainOK      fbCylGripper.bValveOut                     Y10 (Sol_GripperClose)
+|---------||-----------------------||-----------------------------------------( )---|
+|   g_bSafetyChainOK      g_stOut.bVacuumValveCmd                    Y11 (Sol_VacuumOn)
+|---------||-----------------------||-----------------------------------------( )---|
+```
+
+### 5.2. Tầng Structured Text (`04_Stn2_PickAndPlace` — Bộ khung State Machine Mẫu Mực)
+
+Ở tầng quy trình công nghệ viết bằng **ST**, chúng ta áp dụng **5 Quy Tắc Vàng của Máy Trạng Thái Công Nghiệp**:
+1. **Đánh số bước nhảy cách 10 đơn vị (`0, 10, 20, 30...`)**: Khi khách hàng yêu cầu bổ sung thêm bước *"Thổi khí làm sạch phôi trước khi kẹp"*, kỹ sư chỉ việc chèn bước `25` vào giữa `20` và `30` mà không làm xô lệch bất kỳ mã bước nào trên màn hình HMI.
+2. **Quy hoạch dải số bước cố định toàn nhà máy**:
+   - `0`: Trạng thái nghỉ chờ lệnh (`IDLE / READY`).
+   - `10 .. 790`: Chu trình sản xuất tự động (`AUTO CYCLE`).
+   - `800 .. 890`: Chu trình thu hồi khôi phục máy an toàn (`SAFE AUTO-RECOVERY`).
+   - `900 .. 999`: Trạng thái dừng xử lý lỗi (`FAULT HANDLER`).
+3. **Bộ đếm thời gian bước tự động dùng chung (Universal Step Timer)**: Đặt đúng 6 dòng code ở đầu POU để tự động phát hiện sự kiện đổi bước (`iStep <> iLastScanStep`), tự động lưu vết `iPrevStep` và tự động reset đồng hồ đo thời gian `tonStepTimer` mà không tốn hàng chục bộ Timer rời rạc!
+4. **Khai báo tường minh `u16WaitReason` ngay đầu mỗi bước**: Máy đang ở bước nào thì thanh ghi `u16WaitReason` lập tức mang mã giải thích điều kiện thoát của bước đó.
+5. **Tích hợp chế độ chạy từng bước (`bSingleStepMode`)**: Khi bảo trì bật công tắc `Single Step` trên HMI để test căn máy, chuyển động hoàn tất bước hiện tại sẽ tạm dừng chờ nhấn nút `bNextStepPulse` rồi mới sang bước kế tiếp.
+
+```pascal
+// ============================================================================
+// [POU: 04_Stn2_PickAndPlace - Ngôn ngữ: STRUCTURED TEXT]
+// Máy trạng thái Gắp - Xếp Khay Ma Trận 4x6 điều phối 3 trục Servo X-Y-Z
+// ============================================================================
+
+// --- A. BỘ GIÁM SÁT CHUYỂN BƯỚC & ĐỒNG HỒ WATCHDOG DÙNG CHUNG ---
+bStepChanged := (stDiag.iStep <> iLastScanStep);
+IF bStepChanged THEN
+    stDiag.iPrevStep := iLastScanStep;
+    iLastScanStep    := stDiag.iStep;
+END_IF;
+
+// Đồng hồ tự động reset về 0 mỗi khi bước thay đổi (bStepChanged = TRUE)
+tonStepTimer(
+    IN := (NOT bStepChanged) AND (stDiag.iStep >= 10) AND (stDiag.iStep < 900) AND (NOT g_bSysPaused),
+    PT := UDINT_TO_TIME(stDiag.u32StepTimeoutMs)
+);
+stDiag.u32StepElapsedMs := TIME_TO_UDINT(tonStepTimer.ET);
+
+// Cho phép chuyển bước tự động hoặc chờ xung Next Step khi đang ở chế độ Căn chỉnh từng bước
+bAllowAdvance := (NOT g_bSingleStepMode) OR g_bNextStepBtnPulse;
+
+// Reset cờ xung lệnh MoveAbs mặc định đầu chu kỳ (tránh giữ cạnh lên ngoài ý muốn)
+g_aAxisCmd[0].bMoveAbs := FALSE;
+g_aAxisCmd[1].bMoveAbs := FALSE;
+g_aAxisCmd[2].bMoveAbs := FALSE;
+
+// Nếu bất kỳ trục Servo hay Xy-lanh nào báo lỗi phần cứng -> Nhảy ngay về Bước 900 (Fault)
+IF (stDiag.iStep < 900) THEN
+    IF g_aAxisFb[0].bError THEN
+        stDiag.iStepAtFault := stDiag.iStep; stDiag.u16FaultCode := 2201; // Lỗi Servo X
+        stDiag.dwSubErrorID := g_aAxisFb[0].dwErrorID; stDiag.iStep := 900;
+    ELSIF g_aAxisFb[1].bError THEN
+        stDiag.iStepAtFault := stDiag.iStep; stDiag.u16FaultCode := 2202; // Lỗi Servo Y
+        stDiag.dwSubErrorID := g_aAxisFb[1].dwErrorID; stDiag.iStep := 900;
+    ELSIF g_aAxisFb[2].bError THEN
+        stDiag.iStepAtFault := stDiag.iStep; stDiag.u16FaultCode := 2203; // Lỗi Servo Z
+        stDiag.dwSubErrorID := g_aAxisFb[2].dwErrorID; stDiag.iStep := 900;
+    ELSIF fbCylGripper.bError THEN
+        stDiag.iStepAtFault := stDiag.iStep; stDiag.u16FaultCode := fbCylGripper.u16FaultCode;
+        stDiag.dwSubErrorID := 0; stDiag.iStep := 900;
+    END_IF;
+END_IF;
+
+// --- B. MÁY TRẠNG THÁI CHÍNH (MAIN CASE STATE MACHINE) ---
+CASE stDiag.iStep OF
+
+    // ------------------------------------------------------------------------
+    // BƯỚC 0: TRẠNG THÁI SẴN SÀNG CHỜ LỆNH CHẠY AUTO HOẶC RECOVERY
+    // ------------------------------------------------------------------------
+    0:
+        stDiag.bStationBusy  := FALSE;
+        stDiag.bStationFault := FALSE;
+        stDiag.u16WaitReason := 100; // "Đang chờ lệnh Auto Start hoặc Yêu cầu Khôi phục gốc"
+
+        stDiag.bStationReady := g_aAxisFb[0].bIsHomed AND g_aAxisFb[1].bIsHomed
+                                AND g_aAxisFb[2].bIsHomed
+                                AND (g_aAxisFb[2].lrActPos <= 15.0)
+                                AND fbCylGripper.bAtHome;
+
+        IF g_bCmdAutoRecovery THEN
+            stDiag.iStep := 800; // Vào luồng thu hồi cơ khí an toàn
+        ELSIF g_bSysAutoRun AND stDiag.bStationReady THEN
+            stDiag.bStationBusy := TRUE;
+            stDiag.iStep        := 10;
+        END_IF;
+
+    // ------------------------------------------------------------------------
+    // BƯỚC 10: CHỜ PHÔI TỚI VỊ TRÍ GẮP TRÊN BĂNG TẢI CẤP (HANDSHAKE VỚI TRẠM 1)
+    // ------------------------------------------------------------------------
+    10:
+        stDiag.u16WaitReason    := 110;    // "Chờ cảm biến có phôi tại vị trí Gắp (X10)"
+        stDiag.u32StepTimeoutMs := 15000;  // Quá 15s không có phôi -> Cảnh báo hết phôi đầu vào
+
+        IF g_stIn.bPartAtPick AND g_bStn1_PickPermit THEN
+            IF bAllowAdvance THEN
+                stDiag.iStep := 20;
+            END_IF;
+        ELSIF tonStepTimer.Q THEN
+            stDiag.iStepAtFault := 10;
+            stDiag.u16FaultCode := 2101; // Mã 2101: Quá thời gian chờ phôi đầu vào tại băng tải
+            stDiag.iStep        := 900;
+        END_IF;
+
+    // ------------------------------------------------------------------------
+    // BƯỚC 20: DI CHUYỂN ĐỒNG THỜI X & Y ĐẾN TỌA ĐỘ GẮP (PICK POSITION)
+    // ------------------------------------------------------------------------
+    20:
+        stDiag.u16WaitReason    := 120;   // "Đang di chuyển trục X-Y tới tọa độ Gắp phôi"
+        stDiag.u32StepTimeoutMs := 4000;
+
+        g_aAxisCmd[0].lrTargetPos := g_stRecipe.lrPickPosX;
+        g_aAxisCmd[0].lrTargetVel := 450.0;
+        g_aAxisCmd[0].bMoveAbs    := TRUE;
+
+        g_aAxisCmd[1].lrTargetPos := g_stRecipe.lrPickPosY;
+        g_aAxisCmd[1].lrTargetVel := 450.0;
+        g_aAxisCmd[1].bMoveAbs    := TRUE;
+
+        IF g_aAxisFb[0].bInTargetPos AND g_aAxisFb[1].bInTargetPos THEN
+            IF bAllowAdvance THEN
+                stDiag.iStep := 30;
+            END_IF;
+        ELSIF tonStepTimer.Q THEN
+            stDiag.iStepAtFault := 20;
+            stDiag.u16FaultCode := 2210; // Mã 2210: Timeout di chuyển X-Y tới điểm Gắp
+            stDiag.iStep        := 900;
+        END_IF;
+
+    // ------------------------------------------------------------------------
+    // BƯỚC 30: HẠ TRỤC Z XUỐNG CAO ĐỘ LẤY PHÔI (185.0 mm)
+    // ------------------------------------------------------------------------
+    30:
+        stDiag.u16WaitReason    := 130;   // "Đang hạ trục Z xuống vị trí gắp phôi (185.0 mm)"
+        stDiag.u32StepTimeoutMs := 3000;
+
+        g_aAxisCmd[2].lrTargetPos := g_stRecipe.lrPickPosZ;
+        g_aAxisCmd[2].lrTargetVel := 250.0;
+        g_aAxisCmd[2].bMoveAbs    := TRUE;
+
+        IF g_aAxisFb[2].bInTargetPos THEN
+            IF bAllowAdvance THEN
+                stDiag.iStep := 40;
+            END_IF;
+        ELSIF tonStepTimer.Q THEN
+            stDiag.iStepAtFault := 30;
+            stDiag.u16FaultCode := 2211; // Mã 2211: Timeout hạ trục Z tại điểm Gắp
+            stDiag.iStep        := 900;
+        END_IF;
+
+    // ------------------------------------------------------------------------
+    // BƯỚC 40: ĐÓNG XY-LANH KẸP & BẬT HÚT CHÂN KHÔNG, XÁC NHẬN ÁP SUẤT ĐẠT
+    // ------------------------------------------------------------------------
+    40:
+        stDiag.u16WaitReason    := 140;   // "Chờ cảm biến Kẹp đóng (X15) & Đạt áp chân không (X16)"
+        stDiag.u32StepTimeoutMs := 2000;
+
+        bCmdGripClose              := TRUE;
+        g_stOut.bVacuumValveCmd    := TRUE;
+
+        IF fbCylGripper.bAtWork AND g_stIn.bVacuumReached THEN
+            IF bAllowAdvance THEN
+                stDiag.iStep := 50;
+            END_IF;
+        ELSIF tonStepTimer.Q THEN
+            stDiag.iStepAtFault := 40;
+            stDiag.u16FaultCode := 2301; // Mã 2301: Lỗi hút hụt phôi / Không đạt áp suất chân không X16
+            stDiag.iStep        := 900;
+        END_IF;
+
+    // ------------------------------------------------------------------------
+    // BƯỚC 50: RÚT TRỤC Z LÊN ĐỘ CAO AN TOÀN (0.0 mm) TRƯỚC KHI CHẠY NGANG
+    // ------------------------------------------------------------------------
+    50:
+        stDiag.u16WaitReason    := 150;   // "Đang rút trục Z lên cao độ an toàn (<= 15.0 mm)"
+        stDiag.u32StepTimeoutMs := 3000;
+
+        g_aAxisCmd[2].lrTargetPos := 0.0;
+        g_aAxisCmd[2].lrTargetVel := 300.0;
+        g_aAxisCmd[2].bMoveAbs    := TRUE;
+
+        IF g_aAxisFb[2].bInTargetPos THEN
+            IF bAllowAdvance THEN
+                stDiag.iStep := 60;
+            END_IF;
+        ELSIF tonStepTimer.Q THEN
+            stDiag.iStepAtFault := 50;
+            stDiag.u16FaultCode := 2212;
+            stDiag.iStep        := 900;
+        END_IF;
+
+    // ------------------------------------------------------------------------
+    // BƯỚC 60: TÍNH TOÁN TỌA ĐỘ Ô KHAY MA TRẬN (4x6) & CHẠY X-Y ĐẾN Ô ĐÍCH
+    // (Sức mạnh tuyệt đối của ST: chỉ mất 4 dòng cho bài toán Palletizing 2D!)
+    // ------------------------------------------------------------------------
+    60:
+        stDiag.u16WaitReason    := 160;   // "Đang chạy X-Y tới ô khay thành phẩm & Kiểm tra rớt phôi"
+        stDiag.u32StepTimeoutMs := 4500;
+
+        // Kiểm tra liên tục xem phôi có bị rơi giữa đường bay không!
+        IF NOT g_stIn.bVacuumReached THEN
+            stDiag.iStepAtFault := 60;
+            stDiag.u16FaultCode := 2302; // Mã 2302: Rơi phôi giữa hành trình di chuyển sang khay!
+            stDiag.iStep        := 900;
+        ELSE
+            iCurRow := iTrayIndex / 6;   // Hàng: 0..3
+            iCurCol := iTrayIndex MOD 6; // Cột:  0..5
+
+            lrCalcPlaceX := g_stRecipe.lrTrayOriginX + INT_TO_LREAL(iCurCol) * g_stRecipe.lrPitchX;
+            lrCalcPlaceY := g_stRecipe.lrTrayOriginY + INT_TO_LREAL(iCurRow) * g_stRecipe.lrPitchY;
+
+            g_aAxisCmd[0].lrTargetPos := lrCalcPlaceX;
+            g_aAxisCmd[0].lrTargetVel := 500.0;
+            g_aAxisCmd[0].bMoveAbs    := TRUE;
+
+            g_aAxisCmd[1].lrTargetPos := lrCalcPlaceY;
+            g_aAxisCmd[1].lrTargetVel := 500.0;
+            g_aAxisCmd[1].bMoveAbs    := TRUE;
+
+            IF g_aAxisFb[0].bInTargetPos AND g_aAxisFb[1].bInTargetPos THEN
+                IF bAllowAdvance THEN
+                    stDiag.iStep := 70;
+                END_IF;
+            ELSIF tonStepTimer.Q THEN
+                stDiag.iStepAtFault := 60;
+                stDiag.u16FaultCode := 2213;
+                stDiag.iStep        := 900;
+            END_IF;
+        END_IF;
+
+    // ------------------------------------------------------------------------
+    // BƯỚC 70..90: HẠ TRỤC Z ĐẶT PHÔI -> NHẢ KẸP & XẢ CHÂN KHÔNG -> RÚT Z LÊN
+    // ------------------------------------------------------------------------
+    70:
+        stDiag.u16WaitReason    := 170;   // "Hạ trục Z đặt phôi vào ô khay"
+        stDiag.u32StepTimeoutMs := 3000;
+        g_aAxisCmd[2].lrTargetPos := g_stRecipe.lrPlacePosZ;
+        g_aAxisCmd[2].lrTargetVel := 200.0;
+        g_aAxisCmd[2].bMoveAbs    := TRUE;
+
+        IF g_aAxisFb[2].bInTargetPos AND bAllowAdvance THEN
+            stDiag.iStep := 80;
+        ELSIF tonStepTimer.Q THEN
+            stDiag.iStepAtFault := 70; stDiag.u16FaultCode := 2214; stDiag.iStep := 900;
+        END_IF;
+
+    80:
+        stDiag.u16WaitReason    := 180;   // "Mở xy-lanh kẹp (X14) & Xả chân không thả phôi"
+        stDiag.u32StepTimeoutMs := 2000;
+        bCmdGripClose           := FALSE;
+        g_stOut.bVacuumValveCmd := FALSE;
+
+        IF fbCylGripper.bAtHome AND (NOT g_stIn.bVacuumReached) AND bAllowAdvance THEN
+            stDiag.iStep := 90;
+        ELSIF tonStepTimer.Q THEN
+            stDiag.iStepAtFault := 80; stDiag.u16FaultCode := 2303; stDiag.iStep := 900;
+        END_IF;
+
+    90:
+        stDiag.u16WaitReason    := 190;   // "Rút trục Z lên 0.0 mm hoàn tất chu kỳ ô khay"
+        stDiag.u32StepTimeoutMs := 3000;
+        g_aAxisCmd[2].lrTargetPos := 0.0;
+        g_aAxisCmd[2].lrTargetVel := 350.0;
+        g_aAxisCmd[2].bMoveAbs    := TRUE;
+
+        IF g_aAxisFb[2].bInTargetPos AND bAllowAdvance THEN
+            // Tăng chỉ số ô khay (0..23), nếu đầy khay 24 sản phẩm thì báo Trạm 3 đổi khay mới
+            iTrayIndex := iTrayIndex + 1;
+            IF iTrayIndex >= 24 THEN
+                iTrayIndex       := 0;
+                g_bTrayFullEvent := TRUE;
+            END_IF;
+
+            // Nếu hệ thống vẫn giữ lệnh Auto Run thì lặp lại Bước 10, nếu bấm Cycle Stop thì về 0
+            IF g_bSysAutoRun AND (NOT g_bCycleStopReq) THEN
+                stDiag.iStep := 10;
+            ELSE
+                stDiag.iStep := 0;
+            END_IF;
+        ELSIF tonStepTimer.Q THEN
+            stDiag.iStepAtFault := 90; stDiag.u16FaultCode := 2215; stDiag.iStep := 900;
+        END_IF;
+```
+
+*(Các nhánh `800..890` Khôi phục tự động và `900` Xử lý lỗi của `CASE` trên được phân tích chi tiết ngay ở Mục 7 bên dưới).*
+
+---
+
+## 6. Nghệ Thuật Chẩn Đoán "Nhìn Là Biết Ngay Đang Dừng Ở Đâu" (Zero-Guesswork Diagnostics)
+
+Để kỹ thuật viên bảo trì hoặc người vận hành **không bao giờ phải mở laptop dò code khi máy dừng**, hệ thống chẩn đoán trên PLC và HMI phải phân biệt rạch ròi 2 cơ chế: **Chẩn đoán Trạng thái Chờ (`Wait Reason`)** và **Chẩn đoán Lỗi Gốc Đầu Tiên (`First-Out Fault`)**.
+
+### 6.1. Thanh Trạng Thái "Đang Chờ Gì?" Trực Tiếp Trên HMI (`u16WaitReason`)
+
+Nhờ biến `stDiag.u16WaitReason` được gán ở dòng đầu tiên của mọi bước, trên màn hình HMI WECON (PIStudio) ta chỉ cần đặt một đối tượng **Word Lamp / Dynamic Text List** liên kết với `stDiag.u16WaitReason`, kèm thanh tiến trình thời gian `u32StepElapsedMs / u32StepTimeoutMs`:
+
+| Giá trị `u16WaitReason` | Dòng chữ hiển thị trực tiếp trên Banner HMI | Ngõ vào vật lý cần kiểm tra ngay |
+| :---: | :--- | :--- |
+| `100` | Trạm 2 sẵn sàng — Đang chờ nhấn nút Auto Start | Nút `Start` hoặc điều kiện `bStationReady` |
+| `110` | **[Bước 10]** Đang chờ cảm biến có phôi tại đầu băng tải cấp | Kiểm tra cảm biến quang **`X10`** & Trạm 1 |
+| `120` | **[Bước 20]** Đang di chuyển trục Servo X-Y tới tọa độ Gắp | Kiểm tra khóa `g_bPermit_MoveXY` & Servo X/Y |
+| `140` | **[Bước 40]** Đang chờ Xy-lanh Kẹp đóng & Áp suất chân không đạt | Kiểm tra cảm biến từ **`X15`** & Áp kế **`X16`** |
+| `160` | **[Bước 60]** Đang di chuyển X-Y xếp phôi vào Ô khay `[iCurRow, iCurCol]` | Giám sát giác hút **`X16`** |
+| `180` | **[Bước 80]** Đang mở kẹp & Chờ xả áp chân không thả phôi | Kiểm tra cảm biến mở **`X14`** & Van xả **`Y11`** |
+
+Ngay cả khi bạn đặt Timeout dài (ví dụ `15 giây` chờ phôi) hoặc kỹ thuật viên đang bật chế độ `Single Step`, bất kỳ ai đi ngang qua màn hình HMI nhìn vào cũng đọc được ngay lập tức: **"À, máy đang dừng ở Trạm 2 — Bước 40 vì chưa thấy tín hiệu X16 đạt áp suất chân không!"** — thời gian tìm điểm nghẽn giảm từ **45 phút xuống đúng 3 giây**.
+
+### 6.2. Quy Chuẩn Mã Lỗi Phân Cấp 4 Chữ Số (`[Trạm][Nhóm][Thiết bị][Sự cố]`)
+
+Thay vì đặt mã lỗi lộn xộn `Alarm 1, Alarm 2, Alarm 37`, hãy quy định cấu trúc mã thập phân 4 chữ số `ABCD` thống nhất cho mọi dự án trong công ty:
+
+- **Chữ số `A` (Hàng nghìn — Mã Trạm cơ khí):** `0` = Hệ thống chung / An toàn; `1` = Trạm 1 (Cấp phôi); `2` = Trạm 2 (Gantry 3 trục X-Y-Z); `3` = Trạm 3 (Đổi khay thành phẩm).
+- **Chữ số `B` (Hàng trăm — Phân loại nhóm phần cứng):**
+  - `1` = Cảm biến / Xy-lanh khí nén
+  - `2` = Động cơ Servo / Biến tần / Motion Control
+  - `3` = Hệ thống Chân không / Đo lường Analog
+  - `4` = Truyền thông mạng (EtherCAT / Modbus / Vision Camera)
+- **Hai chữ số `CD` (`01..99` — Chi tiết lỗi cụ thể):** Quy ước cố định đuôi lẻ/chẵn hoặc theo bảng thiết bị.
+
+**Ví dụ đọc vị trong 1 giây:** Khi màn hình báo mã **`2203`** kèm mã phụ `dwSubErrorID = 16#00007320`:
+- `2` → **Trạm số 2** (Cụm Gantry Gắp Đặt)
+- `2` → **Nhóm Servo Motion**
+- `03` → **Trục số 3 của trạm (Trục Z — VD3E Slave 3)** đang bị `ErrorStop`! Kỹ thuật viên mở thẳng cánh tủ điện vị trí biến tần Servo số 3 đối chiếu mã lỗi mà không cần hỏi ai.
+
+### 6.3. Kỹ thuật "Chốt Lỗi Đầu Tiên" (First-Out Fault Freeze) Chống Bẫy Lỗi Domino
+
+Khi một sự cố vật lý xảy ra (ví dụ: rơ-le áp suất khí nén chính bị tụt hoặc cáp mạng EtherCAT lỏng ở trạm đầu), trong vòng `20 ms` tiếp theo hàng loạt thiết bị phía sau sẽ đồng loạt báo lỗi kéo theo (3 trục Servo mất đồng bộ, 4 xy-lanh mất cảm biến gốc). Nếu HMI hiện danh sách 12 lỗi cùng lúc, người vận hành sẽ bị hoảng loạn không biết đâu là nguyên nhân gốc, đâu là hậu quả.
+
+Đoạn mã ST trong `07_Fault_Blackbox_Mgr` xử lý triệt để bằng cơ chế **First-Out Lock**: Chỉ ghi nhận và đóng băng hiện trường tại **thủ phạm đầu tiên nổ ra trong chu kỳ quét đó**:
+
+```pascal
+// ============================================================================
+// CƠ CHẾ CHỐT THỦ PHẠM ĐẦU TIÊN (FIRST-OUT FAULT FREEZE)
+// ============================================================================
+IF (NOT g_bSystemFaultLatched) THEN
+    // Quét theo thứ tự ưu tiên từ tầng vật lý gốc (Nguồn/E-Stop/Khí) xuống từng Trạm
+    IF NOT g_stIn.bEStopNC THEN
+        u16FirstStation := 0; u16FirstCode := 0001; // Nút dừng khẩn E-Stop bị nhấn
+    ELSIF NOT g_stIn.bMainAirOK THEN
+        u16FirstStation := 0; u16FirstCode := 0101; // Áp suất khí nén nguồn chính thấp
+    ELSIF g_stStn1Diag.bStationFault THEN
+        u16FirstStation := 1; u16FirstCode := g_stStn1Diag.u16FaultCode;
+    ELSIF g_stStn2Diag.bStationFault THEN
+        u16FirstStation := 2; u16FirstCode := g_stStn2Diag.u16FaultCode;
+    END_IF;
+
+    // Ngay khoảnh khắc bắt được lỗi đầu tiên -> KHÓA ĐÓNG BĂNG TOÀN BỘ HIỆN TRƯỜNG!
+    IF u16FirstCode <> 0 THEN
+        g_bSystemFaultLatched       := TRUE;
+        g_stActiveSnap.u16StationID := u16FirstStation;
+        g_stActiveSnap.u16FaultCode := u16FirstCode;
+        g_stActiveSnap.iFaultStep   := g_stStn2Diag.iStepAtFault;
+        g_stActiveSnap.iPrevStep    := g_stStn2Diag.iPrevStep;
+        g_stActiveSnap.dwRawServoErr:= g_stStn2Diag.dwSubErrorID;
+        g_stActiveSnap.rSnapPosX    := LREAL_TO_REAL(g_aAxisFb[0].lrActPos);
+        g_stActiveSnap.rSnapPosY    := LREAL_TO_REAL(g_aAxisFb[1].lrActPos);
+        g_stActiveSnap.rSnapPosZ    := LREAL_TO_REAL(g_aAxisFb[2].lrActPos);
+
+        // Phát xung kích hoạt ghi ngay vào Hộp đen Retain (Mục 8)
+        bTriggerWriteBlackbox       := TRUE;
+    END_IF;
+END_IF;
+```
+
+---
+
+## 7. Chiến Lược Khôi Phục Máy Nhanh & Chống Va Chạm Cơ Khí (Safe Auto-Recovery `STEP 800..890`)
+
+Làm sao để sau khi khắc phục sự cố, công nhân vận hành khôi phục lại máy **nhanh nhất (dưới 10 giây)** mà **không bao giờ gây đâm va cơ khí**? Câu trả lời nằm ở việc thiết kế hai cấp độ phục hồi rõ ràng trong máy trạng thái:
+
+```mermaid
+stateDiagram-v2
+    [*] --> IDLE_0
+    IDLE_0 --> AUTO_10_90 : Auto Start (bStationReady = TRUE)
+    AUTO_10_90 --> FAULT_900 : Timeout / Servo Error / Rơi phôi
+
+    state FAULT_900 {
+        [*] --> FreezeSnapshot : Chốt iStepAtFault & Tọa độ X-Y-Z
+        FreezeSnapshot --> WaitOperator : Dừng hãm an toàn & Báo đèn đỏ
+    }
+
+    FAULT_900 --> AUTO_10_90 : Cấp độ 1 - Soft Retry (Thử lại ngay tại iStepAtFault cho lỗi mềm)
+    FAULT_900 --> RECOVERY_800 : Cấp độ 2 - Safe Auto-Recovery (Thu hồi Z -> Xử lý phôi dở -> Về gốc X-Y)
+
+    state RECOVERY_800 {
+        Step800_ClearErr : 800 - Xóa lỗi Servo (MC_Reset) & Bật kích từ
+        Step810_RetractZ : 810 - RÚT TRỤC Z LÊN 0.0mm TRƯỚC TIÊN
+        Step820_CheckPart : 820 - Kiểm tra tay gắp còn giữ phôi dở không?
+        Step825_DumpReject : 825 - Chạy tới Khay Phế Phẩm (Reject Bin) thả phôi dở
+        Step830_RetractXY : 830 - Mở kẹp & Đưa X-Y về tọa độ Chờ (Standby)
+        Step800_ClearErr --> Step810_RetractZ
+        Step810_RetractZ --> Step820_CheckPart
+        Step820_CheckPart --> Step825_DumpReject : Còn giữ phôi (X16 = ON)
+        Step820_CheckPart --> Step830_RetractXY : Tay gắp trống (X16 = OFF)
+        Step825_DumpReject --> Step830_RetractXY
+    }
+
+    RECOVERY_800 --> IDLE_0 : Hoàn tất 100% cơ cấu ở gốc an toàn (bStationReady = TRUE)
+```
+
+### Mã nguồn ST thực thi Khối Xử Lý Lỗi (`900`) & Chu trình Khôi Phục An Toàn (`800..840`)
+
+Tiếp nối câu lệnh `CASE stDiag.iStep OF` ở Mục 5.2, đây là đoạn code bảo vệ trị giá hàng chục triệu đồng tiền sửa chữa cơ khí:
+
+```pascal
+    // ------------------------------------------------------------------------
+    // BƯỚC 900: TRẠNG THÁI DỪNG SỰ CỐ (FAULT HANDLER) - HÃM AN TOÀN & CHỜ PHỤC HỒI
+    // ------------------------------------------------------------------------
+    900:
+        stDiag.bStationFault := TRUE;
+        stDiag.bStationBusy  := FALSE;
+        stDiag.u16WaitReason := 900; // "Máy đang dừng do Lỗi - Xem mã lỗi & Chọn Chế độ Khôi phục"
+
+        // Lưu ý quan trọng: KHÔNG tự ý tắt van kẹp hay chân không khi đang lỗi!
+        // Nếu tay gắp đang giữ phôi lơ lửng trên cao mà ngắt van sẽ làm rơi vỡ phôi!
+
+        IF g_bBtnFaultReset THEN
+            // Lựa chọn 1: Lỗi mềm (VD: hết phôi đầu vào 2101) -> Cho phép thử lại đúng bước vừa dừng!
+            IF g_bBtnSoftRetry AND ((stDiag.u16FaultCode = 2101) OR (stDiag.u16FaultCode = 2301)) THEN
+                stDiag.bStationFault := FALSE;
+                stDiag.u16FaultCode  := 0;
+                stDiag.iStep         := stDiag.iStepAtFault; // Quay lại đúng bước bị gián đoạn!
+
+            // Lựa chọn 2: Khôi phục thu hồi toàn trạm về gốc an toàn theo trình tự 3D
+            ELSIF g_bCmdAutoRecovery AND g_bSafetyChainOK THEN
+                stDiag.bStationFault := FALSE;
+                stDiag.u16FaultCode  := 0;
+                stDiag.iStep         := 800;
+            END_IF;
+        END_IF;
+
+    // ------------------------------------------------------------------------
+    // BƯỚC 800..840: QUY TRÌNH KHÔI PHỤC TỰ ĐỘNG CHỐNG VA CHẠM (SAFE RECOVERY)
+    // ------------------------------------------------------------------------
+    800: // Bước 1: Xóa lỗi các bộ Servo VD3E & Đảm bảo cả 3 trục đã Servo ON
+        stDiag.u16WaitReason    := 800; // "[Khôi phục 1/4] Xóa lỗi & Kích từ 3 trục Servo"
+        stDiag.u32StepTimeoutMs := 3000;
+
+        g_aAxisCmd[0].bResetFault := NOT g_aAxisFb[0].bPowerOn;
+        g_aAxisCmd[1].bResetFault := NOT g_aAxisFb[1].bPowerOn;
+        g_aAxisCmd[2].bResetFault := NOT g_aAxisFb[2].bPowerOn;
+
+        g_aAxisCmd[0].bServoOn := TRUE;
+        g_aAxisCmd[1].bServoOn := TRUE;
+        g_aAxisCmd[2].bServoOn := TRUE;
+
+        IF g_aAxisFb[0].bPowerOn AND g_aAxisFb[1].bPowerOn AND g_aAxisFb[2].bPowerOn THEN
+            g_aAxisCmd[0].bResetFault := FALSE;
+            g_aAxisCmd[1].bResetFault := FALSE;
+            g_aAxisCmd[2].bResetFault := FALSE;
+            stDiag.iStep := 810;
+        ELSIF tonStepTimer.Q THEN
+            stDiag.iStepAtFault := 800; stDiag.u16FaultCode := 2290; stDiag.iStep := 900;
+        END_IF;
+
+    810: // Bước 2: BẮT BUỘC RÚT TRỤC Z LÊN CAO ĐỘ AN TOÀN (0.0 mm) TRƯỚC KHI ĐỤNG TỚI X-Y!
+        stDiag.u16WaitReason    := 810; // "[Khôi phục 2/4] Đang rút Trục Z lên đỉnh an toàn (0.0 mm)"
+        stDiag.u32StepTimeoutMs := 6000;
+
+        IF NOT g_aAxisFb[2].bIsHomed THEN
+            // Nếu trục Z mất gốc, gọi lệnh Home trục Z (cấu hình VD3E 6098h rút hướng lên cảm biến trên)
+            g_aAxisCmd[2].bStartHome := TRUE;
+        ELSE
+            g_aAxisCmd[2].bStartHome  := FALSE;
+            g_aAxisCmd[2].lrTargetPos := 0.0;
+            g_aAxisCmd[2].lrTargetVel := 80.0; // Tốc độ rút chậm an toàn khi khôi phục
+            g_aAxisCmd[2].bMoveAbs    := TRUE;
+        END_IF;
+
+        IF g_aAxisFb[2].bIsHomed AND g_aAxisFb[2].bInTargetPos THEN
+            g_aAxisCmd[2].bStartHome := FALSE;
+            stDiag.iStep := 820;
+        ELSIF tonStepTimer.Q THEN
+            stDiag.iStepAtFault := 810; stDiag.u16FaultCode := 2291; stDiag.iStep := 900;
+        END_IF;
+
+    820: // Bước 3: KIỂM TRA PHÔI DỞ TRÊN TAY GẮP - NẾU CÓ PHẢI ĐƯA RA HỘP PHẾ PHẨM!
+        stDiag.u16WaitReason := 820; // "[Khôi phục 3/4] Kiểm tra phôi còn kẹp dở trên tay gắp"
+
+        IF g_stIn.bVacuumReached OR fbCylGripper.bAtWork THEN
+            // Đang còn phôi kẹp dở -> Nếu X-Y đã Homed thì đem thả vào hộp phế phẩm (Reject Chute)
+            IF g_aAxisFb[0].bIsHomed AND g_aAxisFb[1].bIsHomed THEN
+                stDiag.iStep := 825;
+            ELSE
+                // Nếu X-Y chưa Homed, dừng nhắc công nhân lấy phôi khỏi tay gắp trước khi mở kẹp
+                stDiag.u16WaitReason := 821; // "Vui lòng giữ phôi trên tay gắp và nhấn Xác nhận mở kẹp"
+                IF g_bOperatorConfirmClearPart THEN
+                    bCmdGripClose           := FALSE;
+                    g_stOut.bVacuumValveCmd := FALSE;
+                    stDiag.iStep            := 830;
+                END_IF;
+            END_IF;
+        ELSE
+            stDiag.iStep := 830;
+        END_IF;
+
+    825: // Di chuyển tốc độ an toàn tới Hộp xả phôi dở (Reject Bin) và nhả phôi
+        stDiag.u16WaitReason    := 825; // "[Khôi phục 3/4] Đưa phôi dở về khay Reject Bin"
+        stDiag.u32StepTimeoutMs := 5000;
+
+        g_aAxisCmd[0].lrTargetPos := g_stRecipe.lrRejectBinX;
+        g_aAxisCmd[0].lrTargetVel := 120.0;
+        g_aAxisCmd[0].bMoveAbs    := TRUE;
+
+        g_aAxisCmd[1].lrTargetPos := g_stRecipe.lrRejectBinY;
+        g_aAxisCmd[1].lrTargetVel := 120.0;
+        g_aAxisCmd[1].bMoveAbs    := TRUE;
+
+        IF g_aAxisFb[0].bInTargetPos AND g_aAxisFb[1].bInTargetPos THEN
+            bCmdGripClose           := FALSE;
+            g_stOut.bVacuumValveCmd := FALSE;
+            IF fbCylGripper.bAtHome AND (NOT g_stIn.bVacuumReached) THEN
+                stDiag.iStep := 830;
+            END_IF;
+        ELSIF tonStepTimer.Q THEN
+            stDiag.iStepAtFault := 825; stDiag.u16FaultCode := 2292; stDiag.iStep := 900;
+        END_IF;
+
+    830: // Bước 4: ĐƯA TRỤC X & Y VỀ GỐC HOẶC VỊ TRÍ CHỜ STANDBY (0.0, 0.0)
+        stDiag.u16WaitReason    := 830; // "[Khôi phục 4/4] Thu hồi hai trục X - Y về vị trí gốc chờ"
+        stDiag.u32StepTimeoutMs := 8000;
+
+        bCmdGripClose           := FALSE;
+        g_stOut.bVacuumValveCmd := FALSE;
+
+        IF (NOT g_aAxisFb[0].bIsHomed) OR (NOT g_aAxisFb[1].bIsHomed) THEN
+            g_aAxisCmd[0].bStartHome := NOT g_aAxisFb[0].bIsHomed;
+            g_aAxisCmd[1].bStartHome := NOT g_aAxisFb[1].bIsHomed;
+        ELSE
+            g_aAxisCmd[0].bStartHome  := FALSE;
+            g_aAxisCmd[1].bStartHome  := FALSE;
+            g_aAxisCmd[0].lrTargetPos := 0.0;
+            g_aAxisCmd[0].lrTargetVel := 150.0;
+            g_aAxisCmd[0].bMoveAbs    := TRUE;
+
+            g_aAxisCmd[1].lrTargetPos := 0.0;
+            g_aAxisCmd[1].lrTargetVel := 150.0;
+            g_aAxisCmd[1].bMoveAbs    := TRUE;
+        END_IF;
+
+        IF g_aAxisFb[0].bIsHomed AND g_aAxisFb[1].bIsHomed
+           AND g_aAxisFb[0].bInTargetPos AND g_aAxisFb[1].bInTargetPos
+           AND fbCylGripper.bAtHome THEN
+            g_aAxisCmd[0].bStartHome := FALSE;
+            g_aAxisCmd[1].bStartHome := FALSE;
+            stDiag.iStep             := 0; // Hoàn tất 100% -> Quay về trạng thái READY!
+        ELSIF tonStepTimer.Q THEN
+            stDiag.iStepAtFault := 830; stDiag.u16FaultCode := 2293; stDiag.iStep := 900;
+        END_IF;
+
+END_CASE;
+```
+
+:::tip[Điểm khác biệt đẳng cấp ngoài nhà máy]
+Với quy trình `STEP 800..830` trên, công nhân không cần biết gạt tay JOG từng trục thế nào. Sau khi lấy dị vật ra và đóng cửa bảo vệ, họ chỉ nhấn đúng **1 nút "Auto Recovery"** trên màn hình: Máy tự động rút trục Z lên cao trước, tự mang phôi lỗi thả vào máng loại, rồi mới kéo X-Y về điểm chuẩn và bật đèn xanh `READY` trong vòng chưa đầy 8 giây!
+:::
+
+---
+
+## 8. Truy Vết Lịch Sử Hộp Đen (Blackbox Ring Buffer), Tự Động Đo MTTR/MTBF & Làm Báo Cáo Chống Lặp Lại
+
+Sửa xong máy để chạy tiếp mới chỉ là **Chữa cháy (Firefighting)**. Muốn hệ thống đạt độ tin cậy cao (OEE `> 85%`) và **ngăn lỗi tái diễn**, PLC phải tự động lưu lại dữ liệu định lượng phục vụ báo cáo kỹ thuật hàng tuần.
+
+### 8.1. Khối hàm Ghi Hộp Đen Lịch Sử 50 Lỗi & Thống Kê Pareto (`FB_FaultBlackbox`)
+
+Trên PLC **WECON LX6V**, đồng hồ thời gian thực (RTC) được lưu sẵn trong các thanh ghi hệ thống đặc biệt:
+- `SD210`: Năm (4 chữ số, ví dụ `2026`)
+- `SD211`: Tháng (`1..12`), `SD212`: Ngày (`1..31`)
+- `SD213`: Giờ (`0..23`), `SD214`: Phút (`0..59`), `SD215`: Giây (`0..59`)
+
+Ta xây dựng khối hàm **`FB_FaultBlackbox`** lưu vào vùng nhớ **Retain (Lưu dữ liệu khi mất điện)** thực hiện 3 nhiệm vụ tự động:
+1. **Ghi bản ghi vòng tròn (Circular Ring Buffer `0..49`)** ngay khi có cờ `bTriggerWrite`: lưu dấu thời gian RTC, mã lỗi, bước dừng, bước trước đó và tọa độ 3 trục `X-Y-Z`.
+2. **Đo thời gian dừng máy thực tế (`u32DowntimeSec`)**: Đếm số giây từ lúc máy chuyển sang `FAULT` cho tới khi người vận hành khôi phục xong và bấm chạy lại `AUTO RUN` — cập nhật ngược vào chính bản ghi vừa tạo!
+3. **Cộng dồn Bảng Thống Kê Tần Suất Pareto (`aParetoTopFaults[0..15]`)**: Đếm xem mã lỗi nào xuất hiện nhiều lần nhất và gây tổng thời gian chết (`Total Downtime`) lớn nhất trong tuần/ca sản xuất.
+
+```pascal
+// ============================================================================
+// FUNCTION_BLOCK: FB_FaultBlackbox
+// Bộ ghi hộp đen 50 sự cố gần nhất + Đo thời gian chết MTTR + Thống kê Pareto
+// ============================================================================
+FUNCTION_BLOCK FB_FaultBlackbox
+VAR_INPUT
+    bFaultTrigger       : BOOL;                 // Cạnh lên khi xuất hiện First-Out Fault
+    bSystemRunning      : BOOL;                 // TRUE khi máy đã khôi phục & chạy Auto trở lại
+    bClearStatistics    : BOOL;                 // Xóa bộ đếm thống kê tuần/ca sau khi xuất báo cáo
+    stSnapIn            : ST_FaultLogRecord;    // Dữ liệu đóng băng hiện trường tại thời điểm lỗi
+    wRtcYear            : WORD;                 // Nối với SD210
+    wRtcMonth           : WORD;                 // Nối với SD211
+    wRtcDay             : WORD;                 // Nối với SD212
+    wRtcHour            : WORD;                 // Nối với SD213
+    wRtcMin             : WORD;                 // Nối với SD214
+    wRtcSec             : WORD;                 // Nối với SD215
+END_VAR
+VAR_IN_OUT
+    // Khai báo trong GVL_Retain để không bao giờ mất dữ liệu khi cúp điện tủ máy!
+    aHistoryLog         : ARRAY[0..49] OF ST_FaultLogRecord;
+    u32TotalFaultCount  : DWORD;
+    u32TotalDowntimeSec : DWORD;
+    iWriteHead          : INT;                  // Con trỏ ghi vòng tròn 0..49
+END_VAR
+VAR
+    bTrigLast           : BOOL := FALSE;
+    bMeasuringDowntime  : BOOL := FALSE;
+    iActiveLogIdx       : INT := 0;
+    tonOneSecTick       : TON;
+END_VAR
+
+// 1. Phát hiện cạnh lên của sự cố mới -> Ghi ngay vào ô nhớ vòng tròn (Ring Buffer)
+IF bFaultTrigger AND (NOT bTrigLast) THEN
+    u32TotalFaultCount := u32TotalFaultCount + 1;
+
+    aHistoryLog[iWriteHead]                := stSnapIn;
+    aHistoryLog[iWriteHead].u32RecordID    := u32TotalFaultCount;
+    aHistoryLog[iWriteHead].u16Year        := wRtcYear;
+    aHistoryLog[iWriteHead].u16MonthDay    := wRtcMonth * 100 + wRtcDay;
+    aHistoryLog[iWriteHead].u16HourMin     := wRtcHour * 100 + wRtcMin;
+    aHistoryLog[iWriteHead].u16Second      := wRtcSec;
+    aHistoryLog[iWriteHead].u32DowntimeSec := 0;
+
+    iActiveLogIdx      := iWriteHead;
+    bMeasuringDowntime := TRUE; // Bắt đầu bấm giờ đo thời gian dừng máy (Downtime / MTTR)
+
+    // Dịch con trỏ vòng tròn (0 -> 49 -> quay về 0)
+    iWriteHead := iWriteHead + 1;
+    IF iWriteHead > 49 THEN
+        iWriteHead := 0;
+    END_IF;
+END_IF;
+bTrigLast := bFaultTrigger;
+
+// 2. Đo chính xác từng giây máy nằm chờ sửa chữa cho đến khi chạy Auto trở lại
+tonOneSecTick(IN := bMeasuringDowntime AND (NOT bSystemRunning), PT := T#1000ms);
+IF tonOneSecTick.Q THEN
+    tonOneSecTick(IN := FALSE); // Reset nhịp 1 giây
+    aHistoryLog[iActiveLogIdx].u32DowntimeSec := aHistoryLog[iActiveLogIdx].u32DowntimeSec + 1;
+    u32TotalDowntimeSec                       := u32TotalDowntimeSec + 1;
+END_IF;
+
+// Ngay khi máy vào lại guồng chạy tự động (bSystemRunning = TRUE) -> Chốt xong Downtime ca lỗi đó!
+IF bMeasuringDowntime AND bSystemRunning THEN
+    bMeasuringDowntime := FALSE;
+END_IF;
+
+// 3. Xóa bộ đếm thống kê định kỳ sau khi xuất file CSV từ HMI / SCADA
+IF bClearStatistics THEN
+    u32TotalFaultCount  := 0;
+    u32TotalDowntimeSec := 0;
+END_IF;
+```
+
+### 8.2. Quy trình Đọc Báo Cáo Hộp Đen & Phân Tích Chống Lặp Lại (5-Whys Root Cause Analysis)
+
+Từ bảng dữ liệu `aHistoryLog[0..49]` hiển thị ngay trên trang **"Truy Vết Hộp Đen"** của màn hình HMI (hoặc xuất ra thẻ nhớ USB / đẩy lên SCADA qua Modbus TCP / OPC UA), buổi họp kỹ thuật cuối tuần không còn cảnh đoán mò hay đổ lỗi giữa cơ khí và điện.
+
+Hãy xem ví dụ thực tế cách đội kỹ thuật đọc 3 dòng log từ PLC để trị dứt điểm bệnh máy:
+
+| ID | Thời gian (RTC) | Mã lỗi | Bước dừng (`Prev → Fault`) | Tọa độ Snapshot (`X, Y, Z`) | Downtime | Kết luận Truy vết & Hành động Chống lặp lại (Preventive Action) |
+| :-: | :--- | :---: | :---: | :--- | :---: | :--- |
+| `#41` | `12/08 02:14:09` | **`2302`** | `50 → 60` | `X=215.4, Y=80.2, Z=0.0` | `145s` | Rơi phôi giữa đường bay ở tốc độ cao `500 mm/s`. Lặp lại 7 lần trong ca đêm luôn ở quanh `X=210..220mm` → **Gốc rễ:** Giác hút silicon bị mòn rách mép + gia tốc trục X đặt quá gắt. **Khắc phục:** Thay giác hút 2 tầng & giảm `lrAccel` trục X từ `1500` xuống `900 mm/s²`. |
+| `#42` | `12/08 04:51:33` | **`2111`** | `30 → 40` | `X=10.0, Y=15.0, Z=185.0` | `320s` | Timeout đẩy xy-lanh kẹp ra (`> 2.5s`). **Gốc rễ:** Van tiết lưu đầu xy-lanh bị siết quá chặt khi áp khí nhà máy giảm nhẹ lúc 4h sáng. **Khắc phục:** Chỉnh lại van tiết lưu đạt hành trình `0.6s` (dư biên an toàn `4x` so với Timeout `2.5s`). |
+| `#43` | `12/08 09:12:04` | **`2203`** (`16#7320`) | `60 → 70` | `X=340.0, Y=140.0, Z=158.8` | `610s` | Servo Z báo quá tải mô-men đúng tại ô khay `[Hàng 2, Cột 4]` ở cao độ `158.8mm` (sớm hơn đáy `160.0mm`). **Gốc rễ:** Khuôn nhựa khay số 4 bị cong vênh cấn phôi. **Khắc phục:** Căn lại gá định vị khay & bật giới hạn mô-men mềm kiểm tra kẹt phôi sớm. |
+
+Từ tổng thời gian chạy máy (`Total Run Time`), tổng số lỗi (`u32TotalFaultCount`) và tổng thời gian dừng (`u32TotalDowntimeSec`), PLC tính trực tiếp hai chỉ số bảo trì chuẩn quốc tế ngay trên màn hình quản lý:
+
+$$
+\text{MTTR} = \frac{\sum T_{\text{downtime}}}{N_{\text{faults}}}, \qquad \text{MTBF} = \frac{T_{\text{uptime}}}{N_{\text{faults}}}
+$$
+
+*(Trong đó: $\text{MTTR}$ là thời gian sửa chữa phục hồi trung bình, $\text{MTBF}$ là thời gian vận hành ổn định trung bình giữa hai sự cố, $\sum T_{\text{downtime}}$ là tổng thời gian dừng máy `u32TotalDowntimeSec`, $T_{\text{uptime}}$ là tổng thời gian máy chạy thực tế và $N_{\text{faults}}$ là tổng số sự cố `u32TotalFaultCount`).*
+
+---
+
+## 9. Quy Tắc Quản Trị Nhóm & Checklist 10 Điểm Bắt Buộc Trước Khi Nghiệm Thu Máy (Code Review)
+
+Để mọi thành viên trong team — từ thực tập sinh mới nhận việc tuần đầu đến kỹ sư trưởng 10 năm kinh nghiệm — luôn giữ codebase sạch sẽ, nhất quán qua nhiều thế hệ dự án, hãy dán **10 Quy Tắc Kỷ Luật Sắt** này vào tài liệu quy chuẩn nội bộ:
+
+1. **Cấm tuyệt đối địa chỉ thô (`M123`, `D456`, `X12`, `Y05`) trong logic nghiệp vụ:** Mọi biến phải đi qua `STRUCT` hoặc `GVL` có tên định danh rõ nghĩa; I/O vật lý chỉ được phép nằm ở `00_IO_Map_In` và `99_IO_Map_Out`.
+2. **Quy tắc Single Source of Write (Đơn điểm ghi):** Mỗi ngõ ra vật lý hoặc biến lệnh chỉ được gán giá trị ở một POU duy nhất. Tuyệt đối không dùng `SET` / `RST` một biến toàn cục từ 3–4 chương trình khác nhau.
+3. **Không dùng số bước liền kề (`1, 2, 3`):** Luôn đánh bước cách 10 (`0, 10, 20, 30...`), giữ nguyên phân vùng `800..890` cho Auto-Recovery và `900..999` cho Fault Handler ở mọi trạm trong công ty.
+4. **Không bước nào được thiếu `u16WaitReason` và `u32StepTimeoutMs`:** Mọi bước có chờ tín hiệu bên ngoài bắt buộc phải khai báo mã lý do chờ và thời gian giới hạn; cấm để vòng chờ treo vô thời hạn không lối thoát.
+5. **Khóa liên động chống va chạm cơ khí phải đặt ở tầng Ladder độc lập (`01_Safety_Interlock`):** Luôn nối chân `bMovePermit` của khối hàm Servo với điều kiện vị trí thực tế `lrActPos` của các trục giao cắt, tuyệt đối không chỉ tin vào thứ tự bước trong `CASE`.
+6. **Không bao giờ tắt van giữ phôi (Kẹp / Chân không / Phanh từ) một cách mù quáng khi vào trạng thái `FAULT 900`:** Phải giữ nguyên trạng thái kẹp phôi an toàn để tránh rơi vật nặng gây tai nạn hoặc hư hỏng sản phẩm.
+7. **Mọi lệnh định vị tự động (`MC_MoveAbsolute`) bắt buộc phải kiểm tra cờ `bIsHomed`:** Ngăn chặn 100% rủi ro trục lao kịch cữ cơ khí khi mới bật điện tủ máy.
+8. **Tách biệt hoàn toàn tham số Công thức sản phẩm (`g_stRecipe` — Retain) khỏi hằng số code cứng (Hardcoded Magic Numbers):** Không gõ chết tọa độ `345.5` bên trong code `CASE`; phải đưa vào `g_stRecipe` để kỹ thuật viên chỉnh trên HMI có phân quyền mật khẩu và lưu vết thay đổi.
+9. **Bắt buộc có cơ chế First-Out Fault & Hộp đen Retain (`0..49` bản ghi):** Phải chụp được tọa độ các trục và bước dừng tại đúng mili-giây đầu tiên xảy ra sự cố.
+10. **Kiểm thử "Rút Dây Giả Lập Lỗi" (Fault Injection Test) trước khi bàn giao FAT:** Trước khi xuất xưởng, kỹ sư trưởng rút thử 3 giắc cảm biến ngẫu nhiên khi máy đang chạy tốc độ tối đa để nghiệm thu 3 câu hỏi:
+    - *Màn hình HMI có chỉ đích danh đúng tên cảm biến và bước đang dừng trong vòng `3 giây` không?*
+    - *Cơ khí có dừng êm ái mà không va chạm hay làm rơi phôi không?*
+    - *Cắm giắc cảm biến lại và bấm đúng 1 nút `Auto Recovery`, máy có tự thu hồi về gốc an toàn và chạy tiếp mượt mà không?*
+
+---
+
+## Tổng Kết
+
+Xây dựng một codebase PLC chuẩn mực trên **WECON LX6V** không làm bạn tốn thêm thời gian — ngược lại, khi đã đúc kết được bộ khung **5 Tầng Hybrid (Ladder + ST)**, bộ `STRUCT` chẩn đoán chuẩn hóa, các khối `FB_Cylinder_Dual`, `FB_ServoAxis_PLCOpen` và `FB_FaultBlackbox`, tốc độ triển khai từ dự án thứ hai của bạn sẽ **nhanh gấp 3 lần**, thời gian nằm xưởng căn chỉnh máy giảm một nửa, và đội ngũ bảo trì nhà máy sẽ thực sự biết ơn bạn mỗi khi ca đêm có sự cố phát sinh.
+
+Nếu bạn đang làm việc với hệ truyền động Servo mạng EtherCAT trên LX6V, đừng quên tham khảo thêm bộ [Tài liệu kỹ thuật PLC WECON LX6V / PLC Editor 2](/plc/wecon/15-st-help-manual), chuyên mục [30 Phương pháp Về gốc Servo WECON VD3E](/other/servo/wecon/07-operation-running) và trải nghiệm trực tiếp công cụ mô phỏng hoạt ảnh Homing ngay trên hệ sinh thái công cụ của ShareMe!
