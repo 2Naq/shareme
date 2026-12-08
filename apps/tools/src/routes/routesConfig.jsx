@@ -14,6 +14,7 @@ import {
   Gauge,
   Cpu,
   ArrowLeftRight,
+  Crosshair,
 } from "lucide-react";
 
 const ToolPage = React.lazy(() => import("@/pages/tools/index"));
@@ -54,6 +55,9 @@ const InverterFaultsPage = React.lazy(
 );
 const WeconModbusMapPage = React.lazy(
   () => import("@/pages/tools/wecon-modbus-map"),
+);
+const Vd3eHomingSimulatorPage = React.lazy(
+  () => import("@/pages/tools/vd3e-homing-simulator"),
 );
 
 // Định nghĩa các nhóm công cụ
@@ -184,6 +188,14 @@ export const routeConfig = [
     element: <PidSimulatorPage />,
     showInSidebar: true,
     icon: Gauge,
+    group: "calculation",
+  },
+  {
+    path: "/tools/vd3e-homing-simulator",
+    label: "Mô Phỏng Homing Servo VD3E",
+    element: <Vd3eHomingSimulatorPage />,
+    showInSidebar: true,
+    icon: Crosshair,
     group: "calculation",
   },
   {

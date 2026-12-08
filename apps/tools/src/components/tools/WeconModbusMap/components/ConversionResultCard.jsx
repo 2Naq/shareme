@@ -11,7 +11,15 @@ import {
 } from "lucide-react";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 
-function CopyValueBox({ label, sublabel, value, highlight = false, badgeText, onCopy, copiedValue }) {
+function CopyValueBox({
+  label,
+  sublabel,
+  value,
+  highlight = false,
+  badgeText,
+  onCopy,
+  copiedValue,
+}) {
   const isCopied = copiedValue === String(value);
 
   return (
@@ -25,7 +33,9 @@ function CopyValueBox({ label, sublabel, value, highlight = false, badgeText, on
       title={`Nhấn để sao chép: ${value}`}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-muted-foreground text-xs font-medium">{label}</span>
+        <span className="text-muted-foreground text-xs font-medium">
+          {label}
+        </span>
         <div className="flex items-center gap-1">
           {badgeText && (
             <Badge
@@ -64,7 +74,15 @@ function CopyValueBox({ label, sublabel, value, highlight = false, badgeText, on
   );
 }
 
-function ReverseMatchItem({ title, subtitle, isHighlight, result, onSelectDevice, onCopy, copiedValue }) {
+function ReverseMatchItem({
+  title,
+  subtitle,
+  isHighlight,
+  result,
+  onSelectDevice,
+  onCopy,
+  copiedValue,
+}) {
   if (!result) return null;
 
   const { addr0, addr1, hex, bitMatch, wordMatch } = result;
@@ -107,12 +125,18 @@ function ReverseMatchItem({ title, subtitle, isHighlight, result, onSelectDevice
                     {match.device}
                   </span>
                   {match.radix === 8 && (
-                    <Badge variant="secondary" className="font-mono text-[10px]">
+                    <Badge
+                      variant="secondary"
+                      className="font-mono text-[10px]"
+                    >
                       Hệ Bát Phân (Octal) = {match.index} Dec
                     </Badge>
                   )}
                   {match.wordPart && (
-                    <Badge variant="secondary" className="font-mono text-[10px]">
+                    <Badge
+                      variant="secondary"
+                      className="font-mono text-[10px]"
+                    >
                       {match.wordPart}
                     </Badge>
                   )}
@@ -165,9 +189,9 @@ function ReverseMatchItem({ title, subtitle, isHighlight, result, onSelectDevice
             </div>
           ) : (
             <div className="text-muted-foreground py-3 text-xs">
-              Địa chỉ <code className="font-mono font-bold">{addr0}</code> ({hex}) nằm
-              trong <strong>Vùng dự phòng (Reserved)</strong> của bảng{" "}
-              {isBit ? "Bit (Coil)" : "Word (Register)"}.
+              Địa chỉ <code className="font-mono font-bold">{addr0}</code> (
+              {hex}) nằm trong <strong>Vùng dự phòng (Reserved)</strong> của
+              bảng {isBit ? "Bit (Coil)" : "Word (Register)"}.
             </div>
           )}
         </div>
@@ -198,7 +222,9 @@ function ReverseMatchItem({ title, subtitle, isHighlight, result, onSelectDevice
               {title}
             </h4>
             {isHighlight && (
-              <Badge className="font-mono text-[11px]">Khuyên dùng cho HMI Weintek</Badge>
+              <Badge className="font-mono text-[11px]">
+                Khuyên dùng cho HMI Weintek
+              </Badge>
             )}
           </div>
           <p className="text-muted-foreground text-xs">{subtitle}</p>
@@ -289,7 +315,7 @@ export function ConversionResultCard({
                       </Badge>
                     )}
                     {item.is32Bit && (
-                      <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 font-mono text-xs">
+                      <Badge className="border-amber-500/30 bg-amber-500/15 font-mono text-xs text-amber-700 dark:text-amber-300">
                         32-bit (Chiếm 2 Word liên tiếp)
                       </Badge>
                     )}
@@ -310,7 +336,7 @@ export function ConversionResultCard({
                   {item.inStandardRange ? (
                     <Badge
                       variant="outline"
-                      className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 gap-1"
+                      className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       Trong phạm vi chuẩn
@@ -318,14 +344,15 @@ export function ConversionResultCard({
                   ) : (
                     <Badge
                       variant="outline"
-                      className="border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 gap-1"
+                      className="gap-1 border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
                     >
                       <AlertTriangle className="h-3.5 w-3.5" />
                       Vượt phạm vi chuẩn ({item.rule.rangeText})
                     </Badge>
                   )}
                   <span className="text-muted-foreground font-mono text-xs">
-                    Modbus FC: <strong>{item.rule.functionCodes.join(", ")}</strong> •{" "}
+                    Modbus FC:{" "}
+                    <strong>{item.rule.functionCodes.join(", ")}</strong> •{" "}
                     {item.rule.rw}
                   </span>
                 </div>
@@ -375,13 +402,15 @@ export function ConversionResultCard({
               <div className="bg-muted/50 border-border/50 flex flex-col justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs sm:flex-row sm:items-center">
                 <div className="flex items-center gap-2">
                   <Info className="text-primary h-4 w-4 shrink-0" />
-                  <span className="text-muted-foreground">Công thức ánh xạ:</span>
+                  <span className="text-muted-foreground">
+                    Công thức ánh xạ:
+                  </span>
                   <code className="text-foreground font-mono font-semibold">
                     {item.formula}
                   </code>
                 </div>
                 {item.is32Bit && (
-                  <span className="text-amber-600 dark:text-amber-400 font-mono text-[11px] font-medium">
+                  <span className="font-mono text-[11px] font-medium text-amber-600 dark:text-amber-400">
                     Low Word = {item.addr0} (+1: {item.addr1}) | High Word ={" "}
                     {item.highWordAddr0} (+1: {item.highWordAddr1})
                   </span>

@@ -2,7 +2,12 @@ import React, { useState } from "react";
 import { BIT_ADDRESS_MAP, WORD_ADDRESS_MAP } from "../utils/weconAddressMapper";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Table as TableIcon, Binary, Layers, MousePointerClick } from "lucide-react";
+import {
+  Table as TableIcon,
+  Binary,
+  Layers,
+  MousePointerClick,
+} from "lucide-react";
 
 export function AddressReferenceTable({ onSelectExample }) {
   const [activeTab, setActiveTab] = useState("all");
@@ -47,7 +52,8 @@ export function AddressReferenceTable({ onSelectExample }) {
           </thead>
           <tbody className="divide-border/40 divide-y">
             {items.map((item) => {
-              const endDec0 = item.baseDec + (item.maxIndex + 1) * item.step - 1;
+              const endDec0 =
+                item.baseDec + (item.maxIndex + 1) * item.step - 1;
               const startDec1 = item.baseDec + 1;
               const endDec1 = endDec0 + 1;
               const sampleDevice = `${item.prefix}0`;
@@ -81,7 +87,9 @@ export function AddressReferenceTable({ onSelectExample }) {
                   </td>
 
                   <td className="px-4 py-3 font-mono text-xs">
-                    <span className="text-foreground font-bold">{item.baseDec}</span>
+                    <span className="text-foreground font-bold">
+                      {item.baseDec}
+                    </span>
                     <span className="text-muted-foreground"> ~ {endDec0}</span>
                   </td>
 
@@ -128,7 +136,8 @@ export function AddressReferenceTable({ onSelectExample }) {
         <div className="flex items-center gap-2">
           <TableIcon className="text-primary h-5 w-5" />
           <h3 className="text-foreground text-base font-bold sm:text-lg">
-            ⑧ Bảng Quy Chiếu Địa Chỉ Trạm Tớ Chuẩn Hãng WECON (Slave Station Address Table)
+            ⑧ Bảng Quy Chiếu Địa Chỉ Trạm Tớ Chuẩn Hãng WECON (Slave Station
+            Address Table)
           </h3>
         </div>
 

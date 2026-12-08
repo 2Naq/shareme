@@ -42,11 +42,15 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
 
   const handleCopyTable = () => {
     if (!batchResult.rows.length) return;
-    const header = "PLC Device\tHEX\tModbus 0-Based (PLC)\tModbus 1-Based (+1 Weintek)\tWeintek Tag";
+    const header =
+      "PLC Device\tHEX\tModbus 0-Based (PLC)\tModbus 1-Based (+1 Weintek)\tWeintek Tag";
     const lines = batchResult.rows.map(
       (r) => `${r.device}\t${r.hex}\t${r.addr0}\t${r.addr1}\t${r.weintekTag}`,
     );
-    copyToClipboard([header, ...lines].join("\n"), "Đã sao chép bảng địa chỉ (dán trực tiếp vào Excel)!");
+    copyToClipboard(
+      [header, ...lines].join("\n"),
+      "Đã sao chép bảng địa chỉ (dán trực tiếp vào Excel)!",
+    );
     setCopiedCsv(true);
     setTimeout(() => setCopiedCsv(false), 2000);
   };
@@ -62,7 +66,8 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
             </h3>
           </div>
           <p className="text-muted-foreground text-xs">
-            Tạo nhanh danh sách địa chỉ liên tiếp (tối đa 128 điểm) để lập bảng Tag truyền thông RS485 / Modbus RTU.
+            Tạo nhanh danh sách địa chỉ liên tiếp (tối đa 128 điểm) để lập bảng
+            Tag truyền thông RS485 / Modbus RTU.
           </p>
         </div>
 
@@ -141,7 +146,11 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
         {/* Địa chỉ bắt đầu */}
         <div className="space-y-1.5">
           <label className="text-muted-foreground text-xs font-semibold">
-            3. Chỉ số bắt đầu ({prefix === "X" || prefix === "Y" ? "Hệ Bát phân 0~7" : "Hệ Thập phân"})
+            3. Chỉ số bắt đầu (
+            {prefix === "X" || prefix === "Y"
+              ? "Hệ Bát phân 0~7"
+              : "Hệ Thập phân"}
+            )
           </label>
           <div className="relative">
             <span className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2 font-mono text-sm font-bold">

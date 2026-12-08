@@ -23,8 +23,7 @@ export default function DocsShowcase() {
   );
   const selectedBrandId = queryParams.get("brand") || null;
   const activeCategory = queryParams.get("category") || "all";
-  const viewMode =
-    queryParams.get("view") === "manuals" ? "manuals" : "brands";
+  const viewMode = queryParams.get("view") === "manuals" ? "manuals" : "brands";
 
   const updateUrlParams = useCallback(
     (updater, replace = false) => {

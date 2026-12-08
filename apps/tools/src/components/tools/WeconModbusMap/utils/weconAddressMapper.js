@@ -62,7 +62,8 @@ export const BIT_ADDRESS_MAP = [
     rw: "R/W",
     functionCodes: ["0x01", "0x05", "0x0F"],
     weintekPrefix: "0x",
-    description: "Trạng thái tiếp điểm ON/OFF của bộ đếm dài 32-bit LC0 đến LC255.",
+    description:
+      "Trạng thái tiếp điểm ON/OFF của bộ đếm dài 32-bit LC0 đến LC255.",
   },
   {
     prefix: "HSC",
@@ -83,7 +84,8 @@ export const BIT_ADDRESS_MAP = [
     rw: "R/W",
     functionCodes: ["0x01", "0x05", "0x0F"],
     weintekPrefix: "0x",
-    description: "Trạng thái tiếp điểm ON/OFF của bộ đếm tốc độ cao HSC0 đến HSC15 (dự phòng tối đa 64 bit).",
+    description:
+      "Trạng thái tiếp điểm ON/OFF của bộ đếm tốc độ cao HSC0 đến HSC15 (dự phòng tối đa 64 bit).",
   },
   {
     prefix: "M",
@@ -104,7 +106,8 @@ export const BIT_ADDRESS_MAP = [
     rw: "R/W",
     functionCodes: ["0x01", "0x05", "0x0F"],
     weintekPrefix: "0x",
-    description: "Rơ-le trung gian người dùng M0 đến M7999 (chiếm 8192 bit đến 0x2FFF, dự phòng 16384 bit).",
+    description:
+      "Rơ-le trung gian người dùng M0 đến M7999 (chiếm 8192 bit đến 0x2FFF, dự phòng 16384 bit).",
   },
   {
     prefix: "SM",
@@ -167,7 +170,8 @@ export const BIT_ADDRESS_MAP = [
     rw: "R (Chỉ đọc)",
     functionCodes: ["0x01", "0x02"],
     weintekPrefix: "0x",
-    description: "Ngõ vào vật lý X0 ~ X1777 đánh số theo hệ Bát phân (Octal: 0~7, sau X7 là X10). Chỉ đọc.",
+    description:
+      "Ngõ vào vật lý X0 ~ X1777 đánh số theo hệ Bát phân (Octal: 0~7, sau X7 là X10). Chỉ đọc.",
   },
   {
     prefix: "Y",
@@ -188,7 +192,8 @@ export const BIT_ADDRESS_MAP = [
     rw: "R/W",
     functionCodes: ["0x01", "0x05", "0x0F"],
     weintekPrefix: "0x",
-    description: "Ngõ ra vật lý Y0 ~ Y1777 đánh số theo hệ Bát phân (Octal: 0~7, sau Y7 là Y10).",
+    description:
+      "Ngõ ra vật lý Y0 ~ Y1777 đánh số theo hệ Bát phân (Octal: 0~7, sau Y7 là Y10).",
   },
 ];
 
@@ -212,7 +217,8 @@ export const WORD_ADDRESS_MAP = [
     rw: "R/W",
     functionCodes: ["0x03", "0x06", "0x10"],
     weintekPrefix: "4x",
-    description: "Thanh ghi giá trị đếm thời gian hiện tại (16-bit Word) của T0 đến T511.",
+    description:
+      "Thanh ghi giá trị đếm thời gian hiện tại (16-bit Word) của T0 đến T511.",
   },
   {
     prefix: "C",
@@ -233,7 +239,8 @@ export const WORD_ADDRESS_MAP = [
     rw: "R/W",
     functionCodes: ["0x03", "0x06", "0x10"],
     weintekPrefix: "4x",
-    description: "Thanh ghi giá trị đếm hiện tại (16-bit Word) của C0 đến C255.",
+    description:
+      "Thanh ghi giá trị đếm hiện tại (16-bit Word) của C0 đến C255.",
   },
   {
     prefix: "LC",
@@ -254,12 +261,14 @@ export const WORD_ADDRESS_MAP = [
     rw: "R/W",
     functionCodes: ["0x03", "0x10"],
     weintekPrefix: "4x",
-    description: "Mỗi bộ đếm 32-bit LC chiếm 2 Word liên tiếp (Low Word + High Word): Addr = 2560 + n × 2.",
+    description:
+      "Mỗi bộ đếm 32-bit LC chiếm 2 Word liên tiếp (Low Word + High Word): Addr = 2560 + n × 2.",
   },
   {
     prefix: "HSC",
     type: "word",
-    label: "High-Speed Counter Value (Giá trị Bộ đếm tốc độ cao 32-bit - 2 Word)",
+    label:
+      "High-Speed Counter Value (Giá trị Bộ đếm tốc độ cao 32-bit - 2 Word)",
     rangeText: "HSC0 ~ HSC15",
     occupation: "128 WORD",
     minIndex: 0,
@@ -275,7 +284,8 @@ export const WORD_ADDRESS_MAP = [
     rw: "R/W",
     functionCodes: ["0x03", "0x10"],
     weintekPrefix: "4x",
-    description: "Mỗi bộ đếm tốc độ cao 32-bit HSC chiếm 2 Word liên tiếp: Addr = 3584 + n × 2.",
+    description:
+      "Mỗi bộ đếm tốc độ cao 32-bit HSC chiếm 2 Word liên tiếp: Addr = 3584 + n × 2.",
   },
   {
     prefix: "D",
@@ -296,7 +306,8 @@ export const WORD_ADDRESS_MAP = [
     rw: "R/W",
     functionCodes: ["0x03", "0x06", "0x10"],
     weintekPrefix: "4x",
-    description: "Thanh ghi dữ liệu đa năng 16-bit D0 đến D7999 (hỗ trợ truy cập bit D.b từ 0~F).",
+    description:
+      "Thanh ghi dữ liệu đa năng 16-bit D0 đến D7999 (hỗ trợ truy cập bit D.b từ 0~F).",
   },
   {
     prefix: "SD",
@@ -359,7 +370,9 @@ export function formatHexBytes(num) {
 export function mapPlcDeviceToModbus(rawDevice) {
   const cleaned = rawDevice.trim().toUpperCase();
   // Hỗ trợ dạng chuẩn: HSC0, LC10, SM20, SD100, M0, D200, X10, Y77, hoặc D2000.E (bit trong thanh ghi D)
-  const match = cleaned.match(/^(HSC|LC|SM|SD|M|D|R|S|T|C|X|Y)(\d+)(?:\.([0-9A-F]))?$/);
+  const match = cleaned.match(
+    /^(HSC|LC|SM|SD|M|D|R|S|T|C|X|Y)(\d+)(?:\.([0-9A-F]))?$/,
+  );
   if (!match) {
     return null;
   }
@@ -394,7 +407,8 @@ export function mapPlcDeviceToModbus(rawDevice) {
   }
 
   const results = [];
-  const bitOffset = bitInWordHex !== undefined ? parseInt(bitInWordHex, 16) : null;
+  const bitOffset =
+    bitInWordHex !== undefined ? parseInt(bitInWordHex, 16) : null;
 
   // Nếu có trong bảng Bit (và không phải dạng D.b)
   if (bitRule && bitOffset === null) {
@@ -418,7 +432,10 @@ export function mapPlcDeviceToModbus(rawDevice) {
       hex: formatHex16(addr0),
       hexFrameBytes: formatHexBytes(addr0),
       weintekTag: `${bitRule.weintekPrefix} ${addr1}`,
-      modbus5Digit: addr1 <= 9999 ? `0${String(addr1).padStart(4, "0")}` : `0${String(addr1).padStart(5, "0")}`,
+      modbus5Digit:
+        addr1 <= 9999
+          ? `0${String(addr1).padStart(4, "0")}`
+          : `0${String(addr1).padStart(5, "0")}`,
       modbus6Digit: `0${String(addr1).padStart(5, "0")}`,
       inStandardRange,
       inReservedRange,
@@ -444,7 +461,10 @@ export function mapPlcDeviceToModbus(rawDevice) {
           : is32Bit
             ? "Địa chỉ Từ Kép 32-bit (Double Word - 2×16-bit Register)"
             : "Địa chỉ Từ 16-bit (Holding Register - 4x)",
-      device: bitOffset !== null ? `${prefix}${digits}.${bitInWordHex}` : `${prefix}${digits}`,
+      device:
+        bitOffset !== null
+          ? `${prefix}${digits}.${bitInWordHex}`
+          : `${prefix}${digits}`,
       prefix,
       rawDigits: digits,
       decimalIndex: parsedIndex,
@@ -464,7 +484,10 @@ export function mapPlcDeviceToModbus(rawDevice) {
         bitOffset !== null
           ? `4x_Bit ${addr1}${String(bitOffset).padStart(2, "0")} (hoặc 4x ${addr1}.${bitInWordHex})`
           : `${wordRule.weintekPrefix} ${addr1}`,
-      modbus5Digit: addr1 <= 9999 ? `4${String(addr1).padStart(4, "0")}` : `4${String(addr1).padStart(5, "0")}`,
+      modbus5Digit:
+        addr1 <= 9999
+          ? `4${String(addr1).padStart(4, "0")}`
+          : `4${String(addr1).padStart(5, "0")}`,
       modbus6Digit: `4${String(addr1).padStart(5, "0")}`,
       inStandardRange,
       inReservedRange,
@@ -494,8 +517,14 @@ function findDeviceAtAddr0(table, addr0) {
     if (addr0 >= start && addr0 <= reservedEnd) {
       const offset = addr0 - start;
       const index = Math.floor(offset / rule.step);
-      const wordPart = rule.step === 2 ? (offset % 2 === 0 ? "Low Word (Từ thấp)" : "High Word (Từ cao)") : null;
-      const formattedIndex = rule.radix === 8 ? index.toString(8) : index.toString(10);
+      const wordPart =
+        rule.step === 2
+          ? offset % 2 === 0
+            ? "Low Word (Từ thấp)"
+            : "High Word (Từ cao)"
+          : null;
+      const formattedIndex =
+        rule.radix === 8 ? index.toString(8) : index.toString(10);
       const isStandard = addr0 <= activeEnd;
 
       return {
@@ -536,7 +565,9 @@ export function mapModbusToPlcDevice(rawInput) {
   let inputType = "dec"; // "dec" | "hex" | "weintek_0x" | "weintek_4x"
 
   // 1. Kiểm tra định dạng Hex: 0x1000, 1000H, H1000
-  const hexMatch = cleaned.match(/^(?:0X([0-9A-F]{1,4})|([0-9A-F]{1,4})H|H([0-9A-F]{1,4}))$/);
+  const hexMatch = cleaned.match(
+    /^(?:0X([0-9A-F]{1,4})|([0-9A-F]{1,4})H|H([0-9A-F]{1,4}))$/,
+  );
   // 2. Kiểm tra định dạng Weintek: "0X 4097" hoặc "4X 4097"
   const weintekMatch = cleaned.match(/^([04]X)\s*(\d+)$/);
   // 3. Kiểm tra số thập phân thuần túy
@@ -629,11 +660,19 @@ export function analyzeAddressInput(rawInput) {
 /**
  * Tạo danh sách ánh xạ hàng loạt (Batch Generator) phục vụ lập bảng Tag HMI / SCADA
  */
-export function generateBatchAddressTable({ prefix = "M", space = "bit", startInput = "0", count = 16 }) {
+export function generateBatchAddressTable({
+  prefix = "M",
+  space = "bit",
+  startInput = "0",
+  count = 16,
+}) {
   const table = space === "bit" ? BIT_ADDRESS_MAP : WORD_ADDRESS_MAP;
   const rule = table.find((r) => r.prefix === prefix);
   if (!rule) {
-    return { error: `Không tìm thấy thiết bị ${prefix} trong vùng nhớ ${space.toUpperCase()}.`, rows: [] };
+    return {
+      error: `Không tìm thấy thiết bị ${prefix} trong vùng nhớ ${space.toUpperCase()}.`,
+      rows: [],
+    };
   }
 
   const isOctal = rule.radix === 8;

@@ -36,7 +36,9 @@ function inferBrandFromDoc(doc) {
 
   const fileName = normalizePosix(doc.source).split("/").pop() || "";
   const baseLower = fileName.toLowerCase();
-  const tagLabels = (doc.tags || []).map((t) => String(t.label || "").toLowerCase());
+  const tagLabels = (doc.tags || []).map((t) =>
+    String(t.label || "").toLowerCase(),
+  );
   const titleLower = String(doc.title || "").toLowerCase();
 
   for (const brandKey of Object.keys(BRAND_REGISTRY)) {
@@ -214,7 +216,8 @@ function buildManualItem({
 
   allManualDocs.forEach((d) => {
     if (d.title) searchTokens.add(d.title);
-    if (d.frontMatter?.sidebar_label) searchTokens.add(d.frontMatter.sidebar_label);
+    if (d.frontMatter?.sidebar_label)
+      searchTokens.add(d.frontMatter.sidebar_label);
     if (d.description) searchTokens.add(d.description);
     (d.tags || []).forEach((t) => {
       if (t?.label) searchTokens.add(t.label);

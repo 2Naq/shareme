@@ -32,10 +32,7 @@ export default function BrandCard({ brand, activeCategory, onSelectBrand }) {
 
       {/* Khu vực khung đặt Logo (Logo Pedestal) sạch và sáng rõ trên cả Light & Dark Mode */}
       <div className="border-border/60 bg-muted/35 relative flex h-36 w-full items-center justify-center border-b px-6 dark:bg-zinc-900/65">
-        <BrandLogo
-          brand={brand}
-          imgClassName="group-hover:scale-105"
-        />
+        <BrandLogo brand={brand} imgClassName="group-hover:scale-105" />
 
         {/* Xuất xứ thương hiệu */}
         {brand.country && (

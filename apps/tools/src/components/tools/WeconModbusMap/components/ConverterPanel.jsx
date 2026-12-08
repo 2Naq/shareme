@@ -39,13 +39,18 @@ export function ConverterPanel({
           <p className="text-muted-foreground text-xs sm:text-sm">
             Nhập <strong>địa chỉ thiết bị PLC</strong> (VD:{" "}
             <code className="bg-muted rounded px-1 py-0.5 font-mono">M0</code>,{" "}
-            <code className="bg-muted rounded px-1 py-0.5 font-mono">D100</code>,{" "}
+            <code className="bg-muted rounded px-1 py-0.5 font-mono">D100</code>
+            ,{" "}
             <code className="bg-muted rounded px-1 py-0.5 font-mono">X10</code>)
             hoặc <strong>số địa chỉ Modbus / Hex</strong> (VD:{" "}
-            <code className="bg-muted rounded px-1 py-0.5 font-mono">4097</code>,{" "}
-            <code className="bg-muted rounded px-1 py-0.5 font-mono">4096</code>,{" "}
-            <code className="bg-muted rounded px-1 py-0.5 font-mono">0x1000</code>)
-            để tra cứu xuôi & ngược tức thì.
+            <code className="bg-muted rounded px-1 py-0.5 font-mono">4097</code>
+            ,{" "}
+            <code className="bg-muted rounded px-1 py-0.5 font-mono">4096</code>
+            ,{" "}
+            <code className="bg-muted rounded px-1 py-0.5 font-mono">
+              0x1000
+            </code>
+            ) để tra cứu xuôi & ngược tức thì.
           </p>
         </div>
 
@@ -112,7 +117,8 @@ export function ConverterPanel({
           Thử nhanh:
         </span>
         {QUICK_EXAMPLES.map((item) => {
-          const isActive = query.trim().toUpperCase() === item.value.toUpperCase();
+          const isActive =
+            query.trim().toUpperCase() === item.value.toUpperCase();
           return (
             <button
               key={item.value}

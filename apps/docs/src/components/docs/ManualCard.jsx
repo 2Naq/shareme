@@ -25,7 +25,8 @@ export default function ManualCard({
 }) {
   const [tocOpen, setTocOpen] = useState(false);
   const DeviceIcon = getDeviceCategoryIcon(manual.deviceCategoryId);
-  const hasChapters = Array.isArray(manual.chapters) && manual.chapters.length > 0;
+  const hasChapters =
+    Array.isArray(manual.chapters) && manual.chapters.length > 0;
 
   // Khi đang tìm kiếm, gợi ý thẳng các chương con khớp từ khóa bên trong bộ Manual lớn
   const matchedChapters = useMemo(() => {

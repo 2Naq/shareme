@@ -108,7 +108,9 @@ export default function ToolPage() {
                           ? "Tiện ích tra cứu nhanh và phân tích mã HEX, cấu trúc bit mapping truyền thông chuẩn RS485."
                           : tool.path === "/tools/wecon-modbus-map"
                             ? "Ánh xạ 2 chiều địa chỉ thiết bị PLC WECON (M, D, X, Y, S, SM, SD, R, T, C, LC, HSC) sang Modbus 0-Based & 1-Based (+1 HMI Weintek)."
-                            : "Công cụ tiện ích hỗ trợ nhanh chóng cho các dự án tự động hóa của ní."}
+                            : tool.path === "/tools/vd3e-homing-simulator"
+                              ? "Mô phỏng hoạt ảnh 2D cơ khí trục vít me & giản đồ sóng cho 30 phương pháp về gốc Homing chuẩn CiA 402 của Servo WECON VD3E."
+                              : "Công cụ tiện ích hỗ trợ nhanh chóng cho các dự án tự động hóa của ní."}
                     </CardDescription>
                   </div>
                 </Card>

@@ -22,7 +22,8 @@ export const BRAND_REGISTRY = {
     name: "OMRON Industrial Automation",
     shortName: "OMRON",
     country: "Nhật Bản",
-    tagline: "Giải pháp điều khiển Sysmac/CP Series, Biến tần 3G3 & Đồng hồ nhiệt E5CC",
+    tagline:
+      "Giải pháp điều khiển Sysmac/CP Series, Biến tần 3G3 & Đồng hồ nhiệt E5CC",
     logo: "/img/logo/omron-logo.png",
     logoDark: "/img/logo/omron-logo.png",
     logoFit: "h-8 w-auto max-w-[165px]",
@@ -34,7 +35,8 @@ export const BRAND_REGISTRY = {
     name: "WECON Technology",
     shortName: "WECON",
     country: "Trung Quốc",
-    tagline: "PLC LX6V/LX6A chuẩn PLCopen, Servo mạng EtherCAT VD3E & Biến tần VM",
+    tagline:
+      "PLC LX6V/LX6A chuẩn PLCopen, Servo mạng EtherCAT VD3E & Biến tần VM",
     logo: "/img/logo/wecon-logo-light.svg",
     logoDark: "/img/logo/wecon-logo.png",
     logoFit: "h-10 w-auto max-w-[175px]",
@@ -46,7 +48,8 @@ export const BRAND_REGISTRY = {
     name: "RKC Instrument",
     shortName: "RKC",
     country: "Nhật Bản",
-    tagline: "Thiết bị đo lường và bộ điều khiển nhiệt độ PID công nghiệp chuẩn xác cao",
+    tagline:
+      "Thiết bị đo lường và bộ điều khiển nhiệt độ PID công nghiệp chuẩn xác cao",
     logo: "/img/logo/rkc-logo.svg",
     logoDark: "/img/logo/rkc-logo.svg",
     logoFit: "h-11 w-auto max-w-[170px]",
@@ -58,7 +61,8 @@ export const BRAND_REGISTRY = {
     name: "Siemens Automation",
     shortName: "Siemens",
     country: "Đức",
-    tagline: "Hệ thống PLC SIMATIC S7-1200/1500, biến tần SINAMICS & TIA Portal",
+    tagline:
+      "Hệ thống PLC SIMATIC S7-1200/1500, biến tần SINAMICS & TIA Portal",
     logo: "/img/logo/siemens-logo.png",
     logoDark: "/img/logo/siemens-logo.png",
     logoFit: "h-7 w-auto max-w-[165px]",
@@ -70,7 +74,8 @@ export const BRAND_REGISTRY = {
     name: "Delta Electronics",
     shortName: "Delta",
     country: "Đài Loan",
-    tagline: "PLC DVP/AS Series, Biến tần VFD, Servo ASDA & Cảm biến công nghiệp",
+    tagline:
+      "PLC DVP/AS Series, Biến tần VFD, Servo ASDA & Cảm biến công nghiệp",
     logo: null,
     logoDark: null,
     accent: "#2563eb",
@@ -81,7 +86,8 @@ export const BRAND_REGISTRY = {
     name: "KEYENCE",
     shortName: "KEYENCE",
     country: "Nhật Bản",
-    tagline: "Cảm biến quang/laser chính xác cao, PLC KV Series & Hệ thống thị giác máy",
+    tagline:
+      "Cảm biến quang/laser chính xác cao, PLC KV Series & Hệ thống thị giác máy",
     logo: null,
     logoDark: null,
     accent: "#dc2626",
@@ -92,7 +98,8 @@ export const BRAND_REGISTRY = {
     name: "Yaskawa Electric",
     shortName: "Yaskawa",
     country: "Nhật Bản",
-    tagline: "Biến tần công nghiệp GA700/V1000, hệ truyền động Servo Sigma & Robot",
+    tagline:
+      "Biến tần công nghiệp GA700/V1000, hệ truyền động Servo Sigma & Robot",
     logo: null,
     logoDark: null,
     accent: "#1d4ed8",
@@ -103,7 +110,8 @@ export const BRAND_REGISTRY = {
     name: "LS Electric",
     shortName: "LS Electric",
     country: "Hàn Quốc",
-    tagline: "PLC XGT/XGB Series, Biến tần iG5A/G100 & Thiết bị đóng cắt hạ thế",
+    tagline:
+      "PLC XGT/XGB Series, Biến tần iG5A/G100 & Thiết bị đóng cắt hạ thế",
     logo: null,
     logoDark: null,
     accent: "#4f46e5",
@@ -116,49 +124,56 @@ export const DEVICE_CATEGORY_REGISTRY = {
     id: "plc",
     label: "PLC",
     fullLabel: "Bộ điều khiển PLC",
-    description: "Tập lệnh lập trình Ladder/ST, truyền thông và điều khiển chuyển động PLC",
+    description:
+      "Tập lệnh lập trình Ladder/ST, truyền thông và điều khiển chuyển động PLC",
     order: 1,
   },
   inverter: {
     id: "inverter",
     label: "Inverter",
     fullLabel: "Biến tần (AC Drive)",
-    description: "Sơ đồ đấu nối, tham số cài đặt hàm chức năng, Modbus và bảng mã lỗi biến tần",
+    description:
+      "Sơ đồ đấu nối, tham số cài đặt hàm chức năng, Modbus và bảng mã lỗi biến tần",
     order: 2,
   },
   servo: {
     id: "servo",
     label: "Servo",
     fullLabel: "Hệ truyền động Servo",
-    description: "Tài liệu vận hành bộ điều khiển Servo xung và mạng công nghiệp EtherCAT",
+    description:
+      "Tài liệu vận hành bộ điều khiển Servo xung và mạng công nghiệp EtherCAT",
     order: 3,
   },
   temperature: {
     id: "temperature",
     label: "Temperature",
     fullLabel: "Đồng hồ nhiệt độ",
-    description: "Bộ điều khiển nhiệt độ PID, tự động dò tham số và bản đồ thanh ghi RS-485",
+    description:
+      "Bộ điều khiển nhiệt độ PID, tự động dò tham số và bản đồ thanh ghi RS-485",
     order: 4,
   },
   hmi: {
     id: "hmi",
     label: "HMI / SCADA",
     fullLabel: "Màn hình HMI & SCADA",
-    description: "Thiết kế giao diện vận hành, kết nối đa giao thức và giám sát dữ liệu",
+    description:
+      "Thiết kế giao diện vận hành, kết nối đa giao thức và giám sát dữ liệu",
     order: 5,
   },
   sensor: {
     id: "sensor",
     label: "Sensor",
     fullLabel: "Cảm biến công nghiệp",
-    description: "Cảm biến laser, áp suất, tiệm cận và quy trình hiệu chuẩn tại trạm máy",
+    description:
+      "Cảm biến laser, áp suất, tiệm cận và quy trình hiệu chuẩn tại trạm máy",
     order: 6,
   },
   robot: {
     id: "robot",
     label: "Robot",
     fullLabel: "Robot công nghiệp",
-    description: "Sổ tay lập trình, hiệu chuẩn tọa độ và vận hành cánh tay Robot",
+    description:
+      "Sổ tay lập trình, hiệu chuẩn tọa độ và vận hành cánh tay Robot",
     order: 7,
   },
 };
@@ -213,7 +228,11 @@ export function resolveBrandMeta(rawBrandKey) {
 /**
  * Chuẩn hóa thông tin nhóm thiết bị (hỗ trợ tự động nhận diện thư mục mới trong docs/other/)
  */
-export function resolveDeviceCategoryMeta(rawCatKey, fallbackLabel, fallbackDesc) {
+export function resolveDeviceCategoryMeta(
+  rawCatKey,
+  fallbackLabel,
+  fallbackDesc,
+) {
   const key = String(rawCatKey || "other")
     .trim()
     .toLowerCase();

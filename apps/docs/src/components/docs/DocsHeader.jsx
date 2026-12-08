@@ -61,8 +61,10 @@ export default function DocsHeader({
         <div className="flex flex-wrap items-center justify-center gap-2">
           <span className="border-border bg-background/90 text-muted-foreground inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium shadow-2xs backdrop-blur-xs">
             <Building2 className="text-foreground size-3.5" />
-            <strong className="text-foreground">{stats.totalBrands}</strong> hãng
-            thiết bị
+            <strong className="text-foreground">
+              {stats.totalBrands}
+            </strong>{" "}
+            hãng thiết bị
           </span>
           <span className="border-border bg-background/90 text-muted-foreground inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium shadow-2xs backdrop-blur-xs">
             <BookOpenText className="text-foreground size-3.5" />
@@ -71,8 +73,8 @@ export default function DocsHeader({
           </span>
           <span className="border-border bg-background/90 text-muted-foreground inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium shadow-2xs backdrop-blur-xs">
             <FileCode2 className="text-foreground size-3.5" />
-            <strong className="text-foreground">{stats.totalDocs}</strong> chuyên
-            đề kỹ thuật
+            <strong className="text-foreground">{stats.totalDocs}</strong>{" "}
+            chuyên đề kỹ thuật
           </span>
         </div>
 
@@ -136,7 +138,7 @@ export default function DocsHeader({
               <span>Tất cả thiết bị</span>
               <span
                 className={cn(
-                  "rounded-full px-1.5 py-0.2 text-[11px]",
+                  "py-0.2 rounded-full px-1.5 text-[11px]",
                   activeCategory === "all"
                     ? "bg-primary-foreground/20 text-primary-foreground"
                     : "bg-muted text-muted-foreground",
@@ -165,7 +167,7 @@ export default function DocsHeader({
                   <span>{cat.label}</span>
                   <span
                     className={cn(
-                      "rounded-full px-1.5 py-0.2 text-[11px]",
+                      "py-0.2 rounded-full px-1.5 text-[11px]",
                       isActive
                         ? "bg-primary-foreground/20 text-primary-foreground"
                         : "bg-muted text-muted-foreground",
