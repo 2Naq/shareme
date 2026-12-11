@@ -1,4 +1,4 @@
-const CACHE_NAME = "shareme-docs-cache-1796747126292";
+const CACHE_NAME = "shareme-docs-cache-1797001861729";
 const ASSETS_TO_CACHE = [
   "/shareme/",
   "/shareme/index.html",
