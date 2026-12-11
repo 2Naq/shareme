@@ -291,39 +291,64 @@ const config = {
                       console.error('Failed to set manifest', e);
                     }
 
+                    var isLocalDev =
+                      window.location.hostname === 'localhost' ||
+                      window.location.hostname === '127.0.0.1' ||
+                      window.location.hostname === '[::1]';
+
                     if ('serviceWorker' in navigator) {
-                      window.addEventListener('load', function() {
-                        navigator.serviceWorker.register('/shareme/sw.js', { scope: '/shareme/' })
-                          .then(function(reg) {
-                            console.log('Docs SW registered:', reg.scope);
-
-                            // Tự động kiểm tra bản mới khi người dùng quay lại tab (visibilitychange)
-                            document.addEventListener('visibilitychange', function() {
-                              if (document.visibilityState === 'visible') {
-                                reg.update();
+                      if (isLocalDev) {
+                        // Gỡ SW cũ trên localhost để không kẹt cache chunk khi dev/build lại
+                        navigator.serviceWorker.getRegistrations().then(function(regs) {
+                          if (regs.length > 0) {
+                            Promise.all(regs.map(function(r) { return r.unregister(); })).then(function() {
+                              if (window.caches) {
+                                caches.keys().then(function(keys) {
+                                  keys.forEach(function(k) { caches.delete(k); });
+                                });
                               }
-                            });
-
-                            // Tự động reload lại trang khi Service Worker mới chiếm quyền kích hoạt
-                            let refreshing = false;
-                            navigator.serviceWorker.addEventListener('controllerchange', function() {
-                              if (!refreshing) {
-                                refreshing = true;
+                              if (navigator.serviceWorker.controller) {
                                 window.location.reload();
                               }
                             });
-                          })
-                          .catch(function(err) {
-                            console.error('Docs SW registration failed:', err);
-                          });
-                      });
+                          }
+                        });
+                      } else {
+                        window.addEventListener('load', function() {
+                          navigator.serviceWorker.register('/shareme/sw.js', { scope: '/shareme/' })
+                            .then(function(reg) {
+                              console.log('Docs SW registered:', reg.scope);
+
+                              // Tự động kiểm tra bản mới khi người dùng quay lại tab (visibilitychange)
+                              document.addEventListener('visibilitychange', function() {
+                                if (document.visibilityState === 'visible') {
+                                  reg.update();
+                                }
+                              });
+
+                              // Tự động reload lại trang khi Service Worker mới chiếm quyền kích hoạt
+                              let refreshing = false;
+                              navigator.serviceWorker.addEventListener('controllerchange', function() {
+                                if (!refreshing) {
+                                  refreshing = true;
+                                  window.location.reload();
+                                }
+                              });
+                            })
+                            .catch(function(err) {
+                              console.error('Docs SW registration failed:', err);
+                            });
+                        });
+                      }
                     }
 
-                    window.addEventListener('beforeinstallprompt', (e) => {
-                      e.preventDefault();
-                      window.deferredPrompt = e;
-                      window.dispatchEvent(new CustomEvent('pwa-install-prompt-ready'));
-                    });
+                    if (!isLocalDev) {
+                      window.addEventListener('beforeinstallprompt', (e) => {
+                        e.preventDefault();
+                        window.deferredPrompt = e;
+                        window.dispatchEvent(new CustomEvent('pwa-install-prompt-ready'));
+                      });
+                    }
                   })();
                 `,
               },

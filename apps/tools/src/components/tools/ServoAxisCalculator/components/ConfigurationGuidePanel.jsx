@@ -279,7 +279,7 @@ export default function ConfigurationGuidePanel() {
                       src={item.image}
                       alt={item.title}
                       loading="lazy"
-                      className="h-auto w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                      className="h-auto w-full object-contain transition-transform duration-300 group-hover:scale-102"
                     />
                     <span className="bg-background/90 text-foreground border-border absolute right-2.5 bottom-2.5 flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium shadow-sm">
                       <Maximize2 className="h-3.5 w-3.5" /> Phóng to ảnh

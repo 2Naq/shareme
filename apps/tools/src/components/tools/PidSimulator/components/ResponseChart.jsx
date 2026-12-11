@@ -108,7 +108,7 @@ export default function ResponseChart({ data, showMV = true }) {
         >
           <ChartContainer
             config={chartConfig}
-            className="aspect-auto h-[380px] w-full"
+            className="aspect-auto h-95 w-full"
           >
             <LineChart
               data={displayData}

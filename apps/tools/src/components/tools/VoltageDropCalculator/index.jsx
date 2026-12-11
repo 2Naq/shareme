@@ -1,8 +1,10 @@
 // oxlint-disable react-hooks/exhaustive-deps no-useless-escape
-import React, { useState, useMemo } from "react";
+import React, { useMemo, useCallback } from "react";
 import { Zap } from "lucide-react";
 import { SYSTEM_OPTIONS, MATERIAL_OPTIONS } from "./utils/constants";
 import { calculateVoltageDrop, evaluateStatus } from "./utils/calculations";
+import ShareLinkButton from "@/components/ShareLinkButton";
+import { useShareableState } from "@/hooks/use-shareable-state";
 
 import ConfigForm from "./components/ConfigForm";
 import ResultCard from "./components/ResultCard";
@@ -10,33 +12,88 @@ import RecommendationCard from "./components/RecommendationCard";
 import FormulaCard from "./components/FormulaCard";
 import WiringDiagram from "./components/WiringDiagram";
 
+const DEFAULT_VDROP_STATE = {
+  systemType: "1-phase",
+  voltage: 220,
+  inputMode: "I",
+  current: 16,
+  power: 3.5,
+  powerFactor: 0.85,
+  wireMaterial: "Cu",
+  tempOption: "75",
+  customRho: 0.0225,
+  wireSizeMode: "select",
+  selectedWireSize: 2.5,
+  customWireSize: 2.5,
+  length: 100,
+  includeReactance: false,
+  reactanceVal: 0.00008,
+};
+
 export default function VoltageDropCalculator() {
-  const [systemType, setSystemType] = useState("1-phase");
-  const [voltage, setVoltage] = useState(220);
-  const [inputMode, setInputMode] = useState("I"); // I: dòng điện, P: công suất
-  const [current, setCurrent] = useState(16);
-  const [power, setPower] = useState(3.5); // kW
-  const [powerFactor, setPowerFactor] = useState(0.85);
+  const {
+    state: vState,
+    setState: setVState,
+    copyShareLink,
+  } = useShareableState(DEFAULT_VDROP_STATE);
+  const {
+    systemType,
+    voltage,
+    inputMode,
+    current,
+    power,
+    powerFactor,
+    wireMaterial,
+    tempOption,
+    customRho,
+    wireSizeMode,
+    selectedWireSize,
+    customWireSize,
+    length,
+    includeReactance,
+    reactanceVal,
+  } = vState;
 
-  const [wireMaterial, setWireMaterial] = useState("Cu");
-  const [tempOption, setTempOption] = useState("75"); // 20: 20°C, 75: 75°C
-  const [customRho, setCustomRho] = useState(0.0225);
-
-  const [wireSizeMode, setWireSizeMode] = useState("select"); // select hoặc custom
-  const [selectedWireSize, setSelectedWireSize] = useState(2.5);
-  const [customWireSize, setCustomWireSize] = useState(2.5);
-
-  const [length, setLength] = useState(100); // mét
-  const [includeReactance, setIncludeReactance] = useState(false);
-  const [reactanceVal, setReactanceVal] = useState(0.00008); // X = 0.08 Ohm/km = 0.00008 Ohm/m
+  const makeSetter = useCallback(
+    (key) => (val) =>
+      setVState((prev) => ({
+        ...prev,
+        [key]: typeof val === "function" ? val(prev[key]) : val,
+      })),
+    [setVState],
+  );
+  const setVoltage = useMemo(() => makeSetter("voltage"), [makeSetter]);
+  const setInputMode = useMemo(() => makeSetter("inputMode"), [makeSetter]);
+  const setCurrent = useMemo(() => makeSetter("current"), [makeSetter]);
+  const setPower = useMemo(() => makeSetter("power"), [makeSetter]);
+  const setPowerFactor = useMemo(() => makeSetter("powerFactor"), [makeSetter]);
+  const setWireMaterial = useMemo(() => makeSetter("wireMaterial"), [makeSetter]);
+  const setTempOption = useMemo(() => makeSetter("tempOption"), [makeSetter]);
+  const setCustomRho = useMemo(() => makeSetter("customRho"), [makeSetter]);
+  const setWireSizeMode = useMemo(() => makeSetter("wireSizeMode"), [makeSetter]);
+  const setSelectedWireSize = useMemo(
+    () => makeSetter("selectedWireSize"),
+    [makeSetter],
+  );
+  const setCustomWireSize = useMemo(
+    () => makeSetter("customWireSize"),
+    [makeSetter],
+  );
+  const setLength = useMemo(() => makeSetter("length"), [makeSetter]);
+  const setIncludeReactance = useMemo(
+    () => makeSetter("includeReactance"),
+    [makeSetter],
+  );
+  const setReactanceVal = useMemo(() => makeSetter("reactanceVal"), [makeSetter]);
 
   // Đồng bộ điện áp định mức khi thay đổi hệ thống điện
   const handleSystemTypeChange = (value) => {
-    setSystemType(value);
     const selectedSystem = SYSTEM_OPTIONS.find((opt) => opt.value === value);
-    if (selectedSystem) {
-      setVoltage(selectedSystem.defaultV);
-    }
+    setVState((prev) => ({
+      ...prev,
+      systemType: value,
+      voltage: selectedSystem ? selectedSystem.defaultV : prev.voltage,
+    }));
   };
 
   // Đồng bộ điện trở suất khi chọn vật liệu/nhiệt độ
@@ -95,15 +152,18 @@ export default function VoltageDropCalculator() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <div>
-        <h1 className="text-foreground mb-2 flex items-center gap-2 text-3xl font-bold">
-          <Zap className="text-primary h-8 w-8" />
-          Tính Độ Sụt Áp & Hao Hụt Đường Dây
-        </h1>
-        <p className="text-muted-foreground">
-          Công cụ tính toán sụt điện áp cuối đường dây, điện năng hao tổn và
-          hiệu suất truyền tải nguồn điện.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-foreground mb-2 flex items-center gap-2 text-3xl font-bold">
+            <Zap className="text-primary h-8 w-8" />
+            Tính Độ Sụt Áp & Hao Hụt Đường Dây
+          </h1>
+          <p className="text-muted-foreground">
+            Công cụ tính toán sụt điện áp cuối đường dây, điện năng hao tổn và
+            hiệu suất truyền tải nguồn điện.
+          </p>
+        </div>
+        <ShareLinkButton onShare={copyShareLink} className="shrink-0 gap-1.5" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

@@ -1,4 +1,4 @@
-const CACHE_NAME = "shareme-tools-cache-v1.0.1";
+const CACHE_NAME = "shareme-tools-cache-v1.0.2";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -40,58 +40,78 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+function isDevOrUnsupportedUrl(url) {
+  if (url.protocol !== "http:" && url.protocol !== "https:") return true;
+  if (url.origin !== self.location.origin) return true;
+  return (
+    url.pathname.includes("/@vite/") ||
+    url.pathname.includes("/@react-refresh") ||
+    url.pathname.includes("/src/") ||
+    url.pathname.includes("/node_modules/") ||
+    url.pathname.endsWith("/sw.js") ||
+    url.searchParams.has("t")
+  );
+}
+
+function safeCachePut(request, response) {
+  if (!response || response.status !== 200 || response.type !== "basic") {
+    return;
+  }
+  const copy = response.clone();
+  caches
+    .open(CACHE_NAME)
+    .then((cache) => cache.put(request, copy))
+    .catch(() => {});
+}
+
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") {
     return;
   }
 
+  let url;
+  try {
+    url = new URL(event.request.url);
+  } catch {
+    return;
+  }
+
+  // Bỏ qua chrome-extension://, cross-origin và module dev của Vite
+  if (isDevOrUnsupportedUrl(url)) {
+    return;
+  }
+
+  const accept = event.request.headers.get("accept") || "";
+  const isHtml = event.request.mode === "navigate" || accept.includes("text/html");
+
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
-        // Fetch new version in background to update cache (Stale-While-Revalidate)
         fetch(event.request)
-          .then((networkResponse) => {
-            if (networkResponse.status === 200) {
-              caches
-                .open(CACHE_NAME)
-                .then((cache) => cache.put(event.request, networkResponse));
-            }
-          })
+          .then((networkResponse) => safeCachePut(event.request, networkResponse))
           .catch(() => {});
         return cachedResponse;
       }
 
       return fetch(event.request)
         .then((networkResponse) => {
-          if (!networkResponse || networkResponse.status !== 200) {
-            return networkResponse;
-          }
-
-          const responseToCache = networkResponse.clone();
-          const url = new URL(event.request.url);
           const shouldCache =
             url.pathname.match(
               /\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2|json)$/,
             ) ||
             url.search.includes("utm_source=pwa") ||
-            (event.request.headers.get("accept") &&
-              event.request.headers.get("accept").includes("text/html"));
+            isHtml;
 
           if (shouldCache) {
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
+            safeCachePut(event.request, networkResponse);
           }
-
           return networkResponse;
         })
-        .catch(() => {
-          if (
-            event.request.headers.get("accept") &&
-            event.request.headers.get("accept").includes("text/html")
-          ) {
-            return caches.match("./");
+        .catch(async () => {
+          if (isHtml) {
+            return (await caches.match("./")) || Response.error();
           }
+          return Response.error();
         });
     }),
   );

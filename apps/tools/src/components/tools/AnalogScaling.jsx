@@ -1,9 +1,19 @@
-import React, { useState } from "react";
+import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import MathRendererBlock from "../MathRenderer";
+import ShareLinkButton from "../ShareLinkButton";
+import { useShareableState } from "@/hooks/use-shareable-state";
+
+const DEFAULT_ANALOG_STATE = {
+  rawMin: 4,
+  rawMax: 20,
+  engMin: 0,
+  engMax: 100,
+  inputValue: 12,
+};
 
 const AnalogInput = ({ className, label, value, onChange }) => {
   return (
@@ -19,11 +29,17 @@ const AnalogInput = ({ className, label, value, onChange }) => {
 };
 
 export default function AnalogScaling() {
-  const [rawMin, setRawMin] = useState(4);
-  const [rawMax, setRawMax] = useState(20);
-  const [engMin, setEngMin] = useState(0);
-  const [engMax, setEngMax] = useState(100);
-  const [inputValue, setInputValue] = useState(12);
+  const { state, setState, copyShareLink } =
+    useShareableState(DEFAULT_ANALOG_STATE);
+  const { rawMin, rawMax, engMin, engMax, inputValue } = state;
+
+  const setField = (key) => (val) =>
+    setState((prev) => ({ ...prev, [key]: val }));
+  const setRawMin = setField("rawMin");
+  const setRawMax = setField("rawMax");
+  const setEngMin = setField("engMin");
+  const setEngMax = setField("engMax");
+  const setInputValue = setField("inputValue");
 
   const isValidRaw = rawMin < rawMax;
   const isValidEng = engMin < engMax;
@@ -40,6 +56,9 @@ export default function AnalogScaling() {
   return (
     <Card className="bg-card mx-auto">
       <CardContent className="space-y-6">
+        <div className="flex justify-end">
+          <ShareLinkButton onShare={copyShareLink} />
+        </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="space-y-4 sm:col-span-2">
             {/* Raw Input */}

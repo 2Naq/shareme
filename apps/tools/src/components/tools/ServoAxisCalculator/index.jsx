@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { Suspense, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -17,9 +17,14 @@ import { calculateServoSystem } from "./utils/servoCalculations";
 import ServoConfigPanel from "./components/ServoConfigPanel";
 import MechanismInteractiveSvg from "./components/MechanismInteractiveSvg";
 import ServoResultsPanel from "./components/ServoResultsPanel";
-import MotionProfileChart from "./components/MotionProfileChart";
 import ConfigurationGuidePanel from "./components/ConfigurationGuidePanel";
 import ServoGlossaryPanel from "./components/ServoGlossaryPanel";
+import ShareLinkButton from "@/components/ShareLinkButton";
+import { useShareableState } from "@/hooks/use-shareable-state";
+
+const MotionProfileChart = React.lazy(
+  () => import("./components/MotionProfileChart"),
+);
 
 const DEFAULT_CONFIG = {
   mechanism: "ball_screw",
@@ -161,7 +166,12 @@ const QUICK_SCENARIOS = [
 export default function ServoAxisCalculator() {
   const [activeTab, setActiveTab] = useState("calculator");
   const [activeScenarioId, setActiveScenarioId] = useState("screw_ethercat");
-  const [config, setConfig] = useState(DEFAULT_CONFIG);
+  // Cấu hình được đồng bộ lên URL (?s=...) để chia sẻ link
+  const {
+    state: config,
+    setState: setConfig,
+    copyShareLink,
+  } = useShareableState(DEFAULT_CONFIG);
 
   const calcResult = useMemo(() => calculateServoSystem(config), [config]);
 
@@ -188,6 +198,7 @@ export default function ServoAxisCalculator() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <ShareLinkButton onShare={copyShareLink} />
           <Link to="/tools/vd3e-homing-simulator">
             <Button variant="outline" size="sm" className="gap-1.5">
               <Crosshair className="h-4 w-4" />
@@ -273,10 +284,18 @@ export default function ServoAxisCalculator() {
                 calcResult={calcResult}
               />
               <ServoResultsPanel result={calcResult} />
-              <MotionProfileChart
-                result={calcResult}
-                curveType={config.velocityCurve}
-              />
+              <Suspense
+                fallback={
+                  <div className="bg-card border-border text-muted-foreground flex h-80 items-center justify-center rounded-2xl border text-sm">
+                    Đang tải biểu đồ động học...
+                  </div>
+                }
+              >
+                <MotionProfileChart
+                  result={calcResult}
+                  curveType={config.velocityCurve}
+                />
+              </Suspense>
             </div>
           </div>
         </TabsContent>

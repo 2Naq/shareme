@@ -25,15 +25,40 @@ import ControlAndConfigPanel from "./components/ControlAndConfigPanel";
 import MethodSelectorPanel from "./components/MethodSelectorPanel";
 import LivePhaseNarration from "./components/LivePhaseNarration";
 import MethodsReferenceTable from "./components/MethodsReferenceTable";
+import ShareLinkButton from "@/components/ShareLinkButton";
+import { useShareableState } from "@/hooks/use-shareable-state";
+
+const HOMING_DEFAULTS = {
+  methodId: 7,
+  startPos: 75,
+  highSpeed: 24,
+  lowSpeed: 7,
+  accel: 95,
+  homeOffset: 0,
+};
 
 export default function Vd3eHomingSimulator() {
   const [activeTab, setActiveTab] = useState("simulator");
-  const [methodId, setMethodId] = useState(7);
-  const [startPos, setStartPos] = useState(75);
-  const [highSpeed, setHighSpeed] = useState(24);
-  const [lowSpeed, setLowSpeed] = useState(7);
-  const [accel, setAccel] = useState(95);
-  const [homeOffset, setHomeOffset] = useState(0);
+  // Thông số được đồng bộ lên URL (?s=...) để chia sẻ link
+  const {
+    state: shared,
+    setState: setShared,
+    copyShareLink,
+  } = useShareableState(HOMING_DEFAULTS);
+  const { methodId, startPos, highSpeed, lowSpeed, accel, homeOffset } = shared;
+  const setters = useMemo(() => {
+    const make = (key) => (value) => setShared((prev) => ({ ...prev, [key]: value }));
+    return {
+      setMethodId: make("methodId"),
+      setStartPos: make("startPos"),
+      setHighSpeed: make("highSpeed"),
+      setLowSpeed: make("lowSpeed"),
+      setAccel: make("accel"),
+      setHomeOffset: make("homeOffset"),
+    };
+  }, [setShared]);
+  const { setMethodId, setStartPos, setHighSpeed, setLowSpeed, setAccel, setHomeOffset } =
+    setters;
 
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -69,26 +94,29 @@ export default function Vd3eHomingSimulator() {
     lastTickRef.current = null;
   }, []);
 
-  const handleSelectMethod = useCallback((id, autoPlay = false) => {
-    const m = HOMING_METHOD_MAP[id];
-    setMethodId(id);
-    if (m?.defaultStartPos !== undefined) {
-      setStartPos(m.defaultStartPos);
-    }
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    simTimeRef.current = 0;
-    lastTickRef.current = null;
-    setCurrentFrameIdx(0);
-    setHasStarted(autoPlay);
-    setIsPlaying(autoPlay);
-  }, []);
+  const handleSelectMethod = useCallback(
+    (id, autoPlay = false) => {
+      const m = HOMING_METHOD_MAP[id];
+      setMethodId(id);
+      if (m?.defaultStartPos !== undefined) {
+        setStartPos(m.defaultStartPos);
+      }
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      simTimeRef.current = 0;
+      lastTickRef.current = null;
+      setCurrentFrameIdx(0);
+      setHasStarted(autoPlay);
+      setIsPlaying(autoPlay);
+    },
+    [setMethodId, setStartPos],
+  );
 
   const handleStartPosChange = useCallback(
     (newPos) => {
       setStartPos(newPos);
       resetPlayback();
     },
-    [resetPlayback],
+    [resetPlayback, setStartPos],
   );
 
   // Vòng lặp animation requestAnimationFrame đồng bộ thời gian thực
@@ -217,16 +245,19 @@ export default function Vd3eHomingSimulator() {
             bi, giản đồ sóng logic thời gian thực và thanh ghi EtherCAT.
           </p>
         </div>
-        <a
-          href="/shareme/other/servo/wecon/07-operation-running"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <Button variant="outline" size="sm" className="flex shrink-0 gap-1.5">
-            <BookOpen className="h-4 w-4" />
-            Tài liệu VD3E
-          </Button>
-        </a>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <ShareLinkButton onShare={copyShareLink} />
+          <a
+            href="/shareme/other/servo/wecon/07-operation-running"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Button variant="outline" size="sm" className="flex shrink-0 gap-1.5">
+              <BookOpen className="h-4 w-4" />
+              Tài liệu VD3E
+            </Button>
+          </a>
+        </div>
       </div>
 
       <Tabs

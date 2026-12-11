@@ -8,10 +8,12 @@ import {
 import { routeConfig } from "./routes/routesConfig";
 import Page404 from "./components/page-404";
 import SvgLoading from "./components/loading";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 function App() {
   return (
-    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <ErrorBoundary>
+      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Suspense
         fallback={
           <div className="flex h-screen w-screen flex-col items-center justify-center gap-2 bg-[#e8e8e8]">
@@ -29,7 +31,8 @@ function App() {
           <Route path="*" element={<Page404 />} />
         </Routes>
       </Suspense>
-    </Router>
+      </Router>
+    </ErrorBoundary>
   );
 }
 

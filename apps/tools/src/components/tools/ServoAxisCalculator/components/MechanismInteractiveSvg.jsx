@@ -221,10 +221,10 @@ export default function MechanismInteractiveSvg({ mechanism, calcResult }) {
       </div>
 
       {/* Canvas SVG Minh họa theo từng cơ cấu */}
-      <div className="w-full overflow-x-auto bg-linear-to-b from-slate-950/[0.02] to-slate-950/[0.06] dark:from-slate-950/60 dark:to-slate-900/80">
+      <div className="w-full overflow-x-auto bg-linear-to-b from-slate-950/2 to-slate-950/6 dark:from-slate-950/60 dark:to-slate-900/80">
         <svg
           viewBox="0 0 940 288"
-          className="h-auto w-full min-w-[680px] select-none"
+          className="h-auto w-full min-w-170 select-none"
         >
           <defs>
             <linearGradient id="srvBody" x1="0" y1="0" x2="0" y2="1">

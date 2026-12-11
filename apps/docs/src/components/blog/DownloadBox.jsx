@@ -193,7 +193,7 @@ export default function DownloadBox({
                   href={item.url || "#"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group/btn bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold no-underline shadow transition-all hover:scale-[1.02] active:scale-[0.98] sm:text-sm"
+                  className="group/btn bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold no-underline shadow transition-all hover:scale-102 active:scale-98 sm:text-sm"
                 >
                   {!item.hideIcon && <DownloadActionIcon />}
                   <span>{itemBtnText}</span>

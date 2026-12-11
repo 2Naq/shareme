@@ -88,7 +88,7 @@ export default function DataConverter() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="min-w-[120px] flex-1 space-y-1">
+            <div className="min-w-30 flex-1 space-y-1">
               <Label className="text-xs">Kích cỡ (bit)</Label>
               <Select value={wordSize} onValueChange={setWordSize}>
                 <SelectTrigger className="w-full">

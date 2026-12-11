@@ -1,10 +1,12 @@
-import React, { useState, useMemo } from "react";
+import React, { useMemo, useCallback } from "react";
 import { analyzeAddressInput } from "./utils/weconAddressMapper";
 import { ConverterPanel } from "./components/ConverterPanel";
 import { ConversionResultCard } from "./components/ConversionResultCard";
 import { BatchGeneratorPanel } from "./components/BatchGeneratorPanel";
 import { AddressReferenceTable } from "./components/AddressReferenceTable";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import ShareLinkButton from "@/components/ShareLinkButton";
+import { useShareableState } from "@/hooks/use-shareable-state";
 import {
   ArrowLeftRight,
   Table as TableIcon,
@@ -12,9 +14,23 @@ import {
   Info,
 } from "lucide-react";
 
+const DEFAULT_MODBUS_STATE = {
+  query: "M0",
+  offsetPreference: "both",
+};
+
 export default function WeconModbusMap() {
-  const [query, setQuery] = useState("M0");
-  const [offsetPreference, setOffsetPreference] = useState("both");
+  const { state, setState, copyShareLink } = useShareableState(DEFAULT_MODBUS_STATE);
+  const { query, offsetPreference } = state;
+
+  const setQuery = useCallback(
+    (val) => setState((prev) => ({ ...prev, query: val })),
+    [setState],
+  );
+  const setOffsetPreference = useCallback(
+    (val) => setState((prev) => ({ ...prev, offsetPreference: val })),
+    [setState],
+  );
 
   const analysis = useMemo(() => {
     return analyzeAddressInput(query);
@@ -23,23 +39,26 @@ export default function WeconModbusMap() {
   return (
     <div className="mx-auto space-y-6">
       {/* Tiêu đề trang */}
-      <div className="space-y-1.5">
-        <h1 className="text-foreground flex items-center gap-2.5 text-2xl font-bold tracking-tight sm:text-3xl">
-          <ArrowLeftRight className="text-primary h-7 w-7 shrink-0" />
-          Chuyển Đổi & Tra Cứu Địa Chỉ Modbus PLC WECON (LX6V / LX6A / LX5V)
-        </h1>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          Công cụ ánh xạ 2 chiều giữa địa chỉ vùng nhớ thiết bị PLC WECON (
-          <code className="bg-muted rounded px-1 py-0.5 font-mono text-xs">
-            M, D, X, Y, S, SM, SD, R, T, C, LC, HSC
-          </code>
-          ) và địa chỉ trạm tớ Modbus RTU/TCP — hỗ trợ đồng thời chuẩn{" "}
-          <strong>0-Based (PLC gốc / Khung Hex)</strong> và{" "}
-          <strong>
-            1-Based (+1 Offset cho màn hình HMI Weintek / EasyBuilder Pro)
-          </strong>
-          .
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-1.5">
+          <h1 className="text-foreground flex items-center gap-2.5 text-2xl font-bold tracking-tight sm:text-3xl">
+            <ArrowLeftRight className="text-primary h-7 w-7 shrink-0" />
+            Chuyển Đổi & Tra Cứu Địa Chỉ Modbus PLC WECON (LX6V / LX6A / LX5V)
+          </h1>
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            Công cụ ánh xạ 2 chiều giữa địa chỉ vùng nhớ thiết bị PLC WECON (
+            <code className="bg-muted rounded px-1 py-0.5 font-mono text-xs">
+              M, D, X, Y, S, SM, SD, R, T, C, LC, HSC
+            </code>
+            ) và địa chỉ trạm tớ Modbus RTU/TCP — hỗ trợ đồng thời chuẩn{" "}
+            <strong>0-Based (PLC gốc / Khung Hex)</strong> và{" "}
+            <strong>
+              1-Based (+1 Offset cho màn hình HMI Weintek / EasyBuilder Pro)
+            </strong>
+            .
+          </p>
+        </div>
+        <ShareLinkButton onShare={copyShareLink} className="shrink-0 gap-1.5" />
       </div>
 
       {/* Khối nhập liệu & Chuyển đổi 2 chiều */}
