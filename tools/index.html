@@ -8,6 +8,11 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
     <script>
       (function() {
+        const isLocalDev =
+          window.location.hostname === 'localhost' ||
+          window.location.hostname === '127.0.0.1' ||
+          window.location.hostname === '[::1]';
+
         try {
           const isToolPath = window.location.pathname.startsWith('/shareme/tools');
           const manifestPath = isToolPath ? '/shareme/tools/manifest-tools.json' : '/manifest-tools.json';
@@ -21,33 +26,57 @@
           document.head.appendChild(link);
 
           if ('serviceWorker' in navigator) {
-            window.addEventListener('load', function() {
-              navigator.serviceWorker.register(swPath, { scope: swScope })
-                .then(function(reg) {
-                  console.log('Tools SW registered:', reg.scope);
-                  window.__swRegistration = reg;
-                  window.dispatchEvent(new CustomEvent('sw-registered', { detail: reg }));
-                })
-                .catch(function(err) {
-                  console.error('Tools SW registration failed:', err);
-                });
-            });
+            if (isLocalDev) {
+              // Tắt & gỡ SW cũ trên localhost để không xung đột cache dev/HMR
+              navigator.serviceWorker.getRegistrations().then(function(regs) {
+                if (regs.length > 0) {
+                  Promise.all(regs.map(function(r) { return r.unregister(); })).then(function() {
+                    if (window.caches) {
+                      caches.keys().then(function(keys) {
+                        keys.forEach(function(k) { caches.delete(k); });
+                      });
+                    }
+                    if (navigator.serviceWorker.controller) {
+                      window.location.reload();
+                    }
+                  });
+                }
+              });
+            } else {
+              window.addEventListener('load', function() {
+                navigator.serviceWorker.register(swPath, { scope: swScope })
+                  .then(function(reg) {
+                    console.log('Tools SW registered:', reg.scope);
+                    window.__swRegistration = reg;
+                    window.dispatchEvent(new CustomEvent('sw-registered', { detail: reg }));
+                  })
+                  .catch(function(err) {
+                    console.error('Tools SW registration failed:', err);
+                  });
+              });
+            }
           }
         } catch(e) {
           console.error('Failed PWA initialization', e);
         }
 
-        window.addEventListener('beforeinstallprompt', (e) => {
-          e.preventDefault();
-          window.deferredPrompt = e;
-          window.dispatchEvent(new CustomEvent('pwa-install-prompt-ready'));
-        });
+        if (!isLocalDev) {
+          window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            window.deferredPrompt = e;
+            window.dispatchEvent(new CustomEvent('pwa-install-prompt-ready'));
+          });
+        }
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>tools</title>
-    <script type="module" crossorigin src="./assets/index-DUZssuJn.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BDgwxVsc.css">
+    <script type="module" crossorigin src="./assets/index-5z7sPGrA.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-QTnfLwEv.js">
+    <link rel="modulepreload" crossorigin href="./assets/vendor-recharts-VNogE-7R.js">
+    <link rel="modulepreload" crossorigin href="./assets/vendor-react-_yaAlDUt.js">
+    <link rel="modulepreload" crossorigin href="./assets/vendor-ui-DtiG75AP.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BT97o9Ey.css">
   </head>
   <body>
     <div id="root"></div>

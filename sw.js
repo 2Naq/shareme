@@ -1,4 +1,4 @@
-const CACHE_NAME = "shareme-docs-cache-1797001861729";
+const CACHE_NAME = "shareme-docs-cache-1797005961724";
 const ASSETS_TO_CACHE = [
   "/shareme/",
   "/shareme/index.html",
@@ -38,68 +38,84 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+function safeCachePut(request, response) {
+  if (!response || response.status !== 200 || response.type !== "basic") {
+    return;
+  }
+  const copy = response.clone();
+  caches
+    .open(CACHE_NAME)
+    .then((cache) => cache.put(request, copy))
+    .catch(() => {});
+}
+
 self.addEventListener("fetch", (event) => {
-  // Only cache GET requests and requests to our own origin
+  if (event.request.method !== "GET") {
+    return;
+  }
+
+  let url;
+  try {
+    url = new URL(event.request.url);
+  } catch {
+    return;
+  }
+
+  // Only cache same-origin http(s) requests (ignores chrome-extension://, ws://, cross-origin)
   if (
-    event.request.method !== "GET" ||
-    !event.request.url.startsWith(self.location.origin)
+    (url.protocol !== "http:" && url.protocol !== "https:") ||
+    url.origin !== self.location.origin
   ) {
     return;
   }
 
-  // Do not intercept or cache tools requests in this SW (let the tools SW handle it)
-  if (event.request.url.includes("/shareme/tools/")) {
+  // Do not intercept tools, dev HMR chunks, or sw.js itself
+  if (
+    url.pathname.includes("/shareme/tools/") ||
+    url.pathname.includes("hot-update") ||
+    url.pathname.includes("__webpack_hmr") ||
+    url.pathname.endsWith("/sw.js")
+  ) {
     return;
   }
 
+  const accept = event.request.headers.get("accept") || "";
   const isHtmlRequest =
-    event.request.mode === "navigate" ||
-    (event.request.headers.get("accept") &&
-      event.request.headers.get("accept").includes("text/html"));
+    event.request.mode === "navigate" || accept.includes("text/html");
 
-  // 1. Network-First Strategy for HTML Navigation pages (Docs, Blog, Homepage)
-  // Ensures online users ALWAYS receive fresh HTML & new posts immediately without manual reload.
+  // 1. Network-First Strategy for HTML Navigation pages
   if (isHtmlRequest) {
     event.respondWith(
       fetch(event.request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
-          }
+          safeCachePut(event.request, networkResponse);
           return networkResponse;
         })
-        .catch(() => {
-          // Offline fallback
-          return caches.match(event.request).then((cachedResponse) => {
-            if (cachedResponse) {
-              return cachedResponse;
-            }
-            return caches.match("/shareme/");
-          });
+        .catch(async () => {
+          const cachedResponse = await caches.match(event.request);
+          if (cachedResponse) return cachedResponse;
+          return (await caches.match("/shareme/")) || Response.error();
         }),
     );
     return;
   }
 
-  // 2. Stale-While-Revalidate Strategy for Static Assets (JS, CSS, Images, Fonts)
+  // 2. Stale-While-Revalidate Strategy for Static Assets
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request)
+      if (cachedResponse) {
+        fetch(event.request)
+          .then((networkResponse) => safeCachePut(event.request, networkResponse))
+          .catch(() => {});
+        return cachedResponse;
+      }
+
+      return fetch(event.request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
-          }
+          safeCachePut(event.request, networkResponse);
           return networkResponse;
         })
-        .catch(() => {});
-
-      return cachedResponse || fetchPromise;
+        .catch(() => Response.error());
     }),
   );
 });
