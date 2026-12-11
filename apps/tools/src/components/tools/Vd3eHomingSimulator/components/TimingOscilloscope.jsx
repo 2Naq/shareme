@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
 
-const PLOT_LEFT = 88;
+const PLOT_LEFT = 104;
 const PLOT_RIGHT = 900;
 const PLOT_WIDTH = PLOT_RIGHT - PLOT_LEFT;
 
@@ -113,26 +113,26 @@ export default function TimingOscilloscope({
 
   return (
     <div className="bg-card border-border overflow-hidden rounded-2xl border shadow-sm">
-      <div className="border-border/70 bg-muted/40 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-xs">
+      <div className="border-border/70 bg-muted/40 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-sm">
         <div className="flex items-center gap-2">
           <span className="text-foreground font-semibold">
             Giản Đồ Xung & Vận Tốc Thời Gian Thực (Logic Oscilloscope)
           </span>
-          <span className="bg-muted text-muted-foreground rounded px-1.5 py-0.5 font-mono text-[10px]">
+          <span className="bg-muted text-muted-foreground rounded px-2 py-0.5 font-mono text-xs">
             t = {currentFrame ? currentFrame.t.toFixed(2) : "0.00"}s /{" "}
             {duration.toFixed(2)}s
           </span>
         </div>
-        <span className="text-muted-foreground text-[11px]">
+        <span className="text-muted-foreground text-xs sm:text-sm">
           Click hoặc kéo trên biểu đồ để tua đến từng khoảnh khắc chuyển cạnh
         </span>
       </div>
 
-      <div className="w-full overflow-x-auto bg-slate-950/[0.02] dark:bg-slate-950/70">
+      <div className="w-full overflow-x-auto bg-slate-950/2 dark:bg-slate-950/70">
         <svg
           ref={svgRef}
-          viewBox="0 0 920 222"
-          className="h-auto w-full min-w-[680px] cursor-crosshair select-none"
+          viewBox="0 0 920 232"
+          className="h-auto w-full min-w-170 cursor-crosshair select-none"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -149,9 +149,9 @@ export default function TimingOscilloscope({
                   <line x1={x} y1="10" x2={x} y2="202" strokeDasharray="2 3" />
                   <text
                     x={x}
-                    y="215"
+                    y="222"
                     textAnchor="middle"
-                    className="fill-muted-foreground font-mono text-[9.5px]"
+                    className="fill-muted-foreground font-mono text-[12px]"
                   >
                     {(r * duration).toFixed(2)}s
                   </text>
@@ -164,14 +164,22 @@ export default function TimingOscilloscope({
           <text
             x="12"
             y="24"
-            className="fill-foreground font-mono text-[10.5px] font-bold"
+            className="fill-foreground font-mono text-[13.5px] font-bold"
           >
             V(t)
           </text>
-          <text x="12" y="38" className="fill-emerald-500 font-mono text-[9px]">
+          <text
+            x="12"
+            y="40"
+            className="fill-emerald-500 font-mono text-[11.5px] font-medium"
+          >
             +Thuận
           </text>
-          <text x="12" y="59" className="fill-amber-500 font-mono text-[9px]">
+          <text
+            x="12"
+            y="61"
+            className="fill-amber-500 font-mono text-[11.5px] font-medium"
+          >
             -Nghịch
           </text>
           <line
@@ -206,7 +214,7 @@ export default function TimingOscilloscope({
           <text
             x="12"
             y="100"
-            className="fill-red-500 font-mono text-[10.5px] font-bold"
+            className="fill-red-500 font-mono text-[13.5px] font-bold"
           >
             NOT
           </text>
@@ -239,7 +247,7 @@ export default function TimingOscilloscope({
           <text
             x="12"
             y="132"
-            className="fill-blue-500 font-mono text-[10.5px] font-bold"
+            className="fill-blue-500 font-mono text-[13.5px] font-bold"
           >
             HW
           </text>
@@ -272,7 +280,7 @@ export default function TimingOscilloscope({
           <text
             x="12"
             y="164"
-            className="fill-orange-500 font-mono text-[10.5px] font-bold"
+            className="fill-orange-500 font-mono text-[13.5px] font-bold"
           >
             POT
           </text>
@@ -305,7 +313,7 @@ export default function TimingOscilloscope({
           <text
             x="12"
             y="196"
-            className="fill-emerald-500 font-mono text-[10.5px] font-bold"
+            className="fill-emerald-500 font-mono text-[13.5px] font-bold"
           >
             Z-Pulse
           </text>
@@ -350,19 +358,19 @@ export default function TimingOscilloscope({
                 />
                 <circle cx={latchedX} cy="190" r="4" fill="#22c55e" />
                 <rect
-                  x={latchedX - 24}
-                  y="6"
-                  width="48"
-                  height="14"
+                  x={latchedX - 28}
+                  y="4"
+                  width="56"
+                  height="18"
                   rx="3"
                   fill="#16a34a"
                 />
                 <text
                   x={latchedX}
-                  y="16"
+                  y="17"
                   textAnchor="middle"
                   fill="#fff"
-                  className="font-mono text-[8.5px] font-bold"
+                  className="font-mono text-[11px] font-bold"
                 >
                   LATCH
                 </text>

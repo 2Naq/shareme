@@ -43,19 +43,19 @@ export default function ControlAndConfigPanel({
   return (
     <Card className="border-border shadow-sm">
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Sliders className="text-primary h-4 w-4" />
+        <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+          <Sliders className="text-primary h-5 w-5" />
           Điều Khiển & Tham Số CoE Homing
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
         {/* Cụm nút Playback */}
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <div className="grid grid-cols-3 gap-2">
             <Button
               onClick={onTogglePlay}
-              className="col-span-2 gap-1.5 font-semibold"
-              size="sm"
+              className="col-span-2 gap-1.5 text-sm font-semibold"
+              size="default"
             >
               {isPlaying ? (
                 <>
@@ -70,10 +70,10 @@ export default function ControlAndConfigPanel({
             </Button>
             <Button
               variant="outline"
-              size="sm"
+              size="default"
               onClick={onStepPhase}
               title="Nhảy sang pha chuyển động kế tiếp"
-              className="gap-1"
+              className="gap-1 text-sm"
             >
               <StepForward className="h-4 w-4" />
               Bước
@@ -81,18 +81,18 @@ export default function ControlAndConfigPanel({
           </div>
 
           <div className="flex items-center justify-between gap-2 pt-1">
-            <div className="flex items-center gap-1">
-              <span className="text-muted-foreground mr-1 text-xs">
+            <div className="flex items-center gap-1.5">
+              <span className="text-muted-foreground mr-1 text-sm">
                 Tốc độ tua:
               </span>
               {[0.5, 1, 2].map((spd) => (
                 <Button
                   key={spd}
                   type="button"
-                  size="xs"
+                  size="sm"
                   variant={playbackSpeed === spd ? "default" : "outline"}
                   onClick={() => onPlaybackSpeedChange(spd)}
-                  className="h-6 px-2 font-mono text-[11px]"
+                  className="h-7 px-2.5 font-mono text-xs"
                 >
                   {spd}x
                 </Button>
@@ -100,23 +100,23 @@ export default function ControlAndConfigPanel({
             </div>
             <Button
               variant="ghost"
-              size="xs"
+              size="sm"
               onClick={onReset}
-              className="text-muted-foreground h-6 gap-1 px-2 text-xs"
+              className="text-muted-foreground h-7 gap-1 px-2.5 text-sm"
             >
-              <RotateCcw className="h-3.5 w-3.5" /> Reset
+              <RotateCcw className="h-4 w-4" /> Reset
             </Button>
           </div>
         </div>
 
         {/* Vị trí xuất phát */}
-        <div className="border-border/70 space-y-2.5 border-t pt-3.5">
+        <div className="border-border/70 space-y-3 border-t pt-4">
           <div className="flex items-center justify-between">
-            <Label className="flex items-center gap-1.5 text-xs font-semibold">
-              <MapPin className="text-primary h-3.5 w-3.5" />
+            <Label className="flex items-center gap-1.5 text-sm font-semibold">
+              <MapPin className="text-primary h-4 w-4" />
               Vị trí xuất phát bàn trượt
             </Label>
-            <span className="bg-muted rounded px-2 py-0.5 font-mono text-xs font-semibold">
+            <span className="bg-muted rounded px-2.5 py-0.5 font-mono text-sm font-semibold">
               {startPos} mm
             </span>
           </div>
@@ -138,7 +138,7 @@ export default function ControlAndConfigPanel({
                   key={preset.id}
                   type="button"
                   onClick={() => onStartPosChange(preset.pos)}
-                  className={`rounded-lg border px-2 py-1 text-[11px] font-medium transition-all ${
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-all ${
                     isSelected
                       ? "bg-primary text-primary-foreground border-primary"
                       : isRec
@@ -154,9 +154,9 @@ export default function ControlAndConfigPanel({
         </div>
 
         {/* Tham số tốc độ 6099h, 609Ah, 607Ch */}
-        <div className="border-border/70 space-y-3 border-t pt-3.5">
+        <div className="border-border/70 space-y-3.5 border-t pt-4">
           <div className="space-y-1.5">
-            <div className="flex justify-between text-xs">
+            <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">
                 Tốc độ cao H (<code className="font-mono">6099h:01</code>)
               </span>
@@ -174,7 +174,7 @@ export default function ControlAndConfigPanel({
           </div>
 
           <div className="space-y-1.5">
-            <div className="flex justify-between text-xs">
+            <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">
                 Tốc độ bò L (<code className="font-mono">6099h:02</code>)
               </span>
@@ -192,7 +192,7 @@ export default function ControlAndConfigPanel({
           </div>
 
           <div className="space-y-1.5">
-            <div className="flex justify-between text-xs">
+            <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">
                 Gia tốc Homing (<code className="font-mono">609Ah</code>)
               </span>
@@ -208,7 +208,7 @@ export default function ControlAndConfigPanel({
           </div>
 
           <div className="space-y-1.5">
-            <div className="flex justify-between text-xs">
+            <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">
                 Home Offset (<code className="font-mono">607Ch</code>)
               </span>

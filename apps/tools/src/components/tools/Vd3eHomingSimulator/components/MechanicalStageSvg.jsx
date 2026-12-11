@@ -162,25 +162,25 @@ export default function MechanicalStageSvg({
   return (
     <div className="bg-card border-border relative overflow-hidden rounded-2xl border shadow-sm">
       {/* Thanh trạng thái trên cùng của Stage */}
-      <div className="border-border/70 bg-muted/40 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs">
+      <div className="border-border/70 bg-muted/40 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 text-sm">
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-foreground font-semibold">
             Mô hình Cơ khí Trục Vít Me Bi — WECON VD3E
           </span>
-          <span className="bg-background/80 border-border inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
-            <span className="h-2 w-2 rounded-full bg-blue-500" />
+          <span className="bg-background/80 border-border inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-xs">
+            <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
             Tốc độ H (6099h:01)
           </span>
-          <span className="bg-background/80 border-border inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
-            <span className="h-2 w-2 rounded-full bg-amber-500" />
+          <span className="bg-background/80 border-border inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-xs">
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
             Tốc độ bò L (6099h:02)
           </span>
-          <span className="bg-background/80 border-border inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+          <span className="bg-background/80 border-border inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-xs">
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
             Điểm gốc chốt
           </span>
         </div>
-        <span className="text-muted-foreground text-[11px]">
+        <span className="text-muted-foreground text-xs sm:text-sm">
           {isPlaying
             ? "Đang mô phỏng quỹ đạo thời gian thực..."
             : "Mẹo: Kéo thả bàn trượt trên thanh ray để đổi vị trí xuất phát"}
@@ -191,7 +191,7 @@ export default function MechanicalStageSvg({
       <div className="w-full overflow-x-auto bg-linear-to-b from-slate-950/2 to-slate-950/6 dark:from-slate-950/60 dark:to-slate-900/80">
         <svg
           ref={svgRef}
-          viewBox="0 0 1000 355"
+          viewBox="0 0 1000 375"
           className="h-auto w-full min-w-180 select-none"
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -328,12 +328,12 @@ export default function MechanicalStageSvg({
               strokeWidth="1.5"
               strokeDasharray="3 3"
             />
-            <circle cx={startPx} cy="28" r="4.5" fill="#94a3b8" />
+            <circle cx={startPx} cy="28" r="5" fill="#94a3b8" />
             <text
               x={startPx}
               y="20"
               textAnchor="middle"
-              className="fill-slate-500 text-[10px] font-semibold dark:fill-slate-300"
+              className="fill-slate-600 text-[13px] font-semibold dark:fill-slate-200"
             >
               Start ({startPos}mm)
             </text>
@@ -379,10 +379,10 @@ export default function MechanicalStageSvg({
                   {Math.abs(x2 - x1) > 36 && (
                     <text
                       x={(x1 + x2) / 2}
-                      y={yPos - 4}
+                      y={yPos - 5}
                       textAnchor="middle"
                       fill={strokeColor}
-                      className="font-mono text-[10px] font-bold"
+                      className="font-mono text-[13px] font-bold"
                     >
                       {isHigh ? "H" : "L"}
                     </text>
@@ -427,10 +427,10 @@ export default function MechanicalStageSvg({
                   />
                 </circle>
                 <rect
-                  x={latchedPx - 36}
-                  y="14"
-                  width="72"
-                  height="16"
+                  x={latchedPx - 46}
+                  y="11"
+                  width="92"
+                  height="20"
                   rx="4"
                   fill="#16a34a"
                 />
@@ -439,7 +439,7 @@ export default function MechanicalStageSvg({
                   y="25"
                   textAnchor="middle"
                   fill="#ffffff"
-                  className="font-mono text-[10px] font-bold"
+                  className="font-mono text-[12px] font-bold"
                 >
                   MECH ZERO
                 </text>
@@ -451,7 +451,7 @@ export default function MechanicalStageSvg({
               <g>
                 <line
                   x1={originPx}
-                  y1="30"
+                  y1="32"
                   x2={originPx}
                   y2="288"
                   stroke="#06b6d4"
@@ -459,19 +459,19 @@ export default function MechanicalStageSvg({
                   strokeDasharray="2 3"
                 />
                 <rect
-                  x={originPx - 34}
-                  y="31"
-                  width="68"
-                  height="14"
-                  rx="3"
+                  x={originPx - 46}
+                  y="33"
+                  width="92"
+                  height="18"
+                  rx="4"
                   fill="#0891b2"
                 />
                 <text
                   x={originPx}
-                  y="41"
+                  y="46"
                   textAnchor="middle"
                   fill="#ffffff"
-                  className="font-mono text-[9px] font-bold"
+                  className="font-mono text-[11.5px] font-bold"
                 >
                   Origin 0 ({homeOffset > 0 ? `+${homeOffset}` : homeOffset})
                 </text>
@@ -524,15 +524,15 @@ export default function MechanicalStageSvg({
               x="12"
               y="36"
               fill="#e2e8f0"
-              className="font-sans text-[10px] font-bold tracking-wider"
+              className="font-sans text-[13px] font-bold tracking-wider"
             >
               AN
             </text>
             <text
               x="12"
-              y="48"
+              y="50"
               fill="#94a3b8"
-              className="font-mono text-[8.5px]"
+              className="font-mono text-[11px]"
             >
               Tools
             </text>
@@ -684,19 +684,19 @@ export default function MechanicalStageSvg({
 
               {/* Thân bàn trượt trên + Đai ốc bi */}
               <rect
-                x="-36"
-                y="0"
-                width="72"
-                height="24"
+                x="-44"
+                y="-2"
+                width="88"
+                height="26"
                 rx="4"
                 fill={hasError ? "url(#carriageErrGrad)" : "url(#carriageGrad)"}
                 stroke="#1e3a8a"
                 strokeWidth="1.2"
               />
               <rect
-                x="-28"
+                x="-38"
                 y="24"
-                width="56"
+                width="76"
                 height="46"
                 rx="3"
                 fill="#1e293b"
@@ -707,19 +707,19 @@ export default function MechanicalStageSvg({
               {/* Đọc tọa độ trên thân bàn trượt */}
               <text
                 x="0"
-                y="15"
+                y="16"
                 textAnchor="middle"
                 fill="#ffffff"
-                className="font-mono text-[11px] font-bold"
+                className="font-mono text-[13.5px] font-bold"
               >
                 {currentX.toFixed(1)} mm
               </text>
               <text
                 x="0"
-                y="41"
+                y="43"
                 textAnchor="middle"
-                fill="#cbd5e1"
-                className="font-mono text-[9.5px]"
+                fill="#e2e8f0"
+                className="font-mono text-[12px]"
               >
                 {frame
                   ? `${frame.v >= 0 ? "+" : ""}${frame.v.toFixed(1)} mm/s`
@@ -770,21 +770,21 @@ export default function MechanicalStageSvg({
               />
               <text
                 x="0"
-                y="37"
+                y="39"
                 textAnchor="middle"
-                className={`font-mono text-[11px] font-bold ${
+                className={`font-mono text-[13.5px] font-bold ${
                   frame?.not
                     ? "fill-red-500"
-                    : "fill-slate-500 dark:fill-slate-400"
+                    : "fill-slate-600 dark:fill-slate-300"
                 }`}
               >
                 NOT ({frame?.not ?? 0})
               </text>
               <text
                 x="0"
-                y="50"
+                y="55"
                 textAnchor="middle"
-                className="fill-muted-foreground text-[9px]"
+                className="fill-muted-foreground text-[12px]"
               >
                 0–{STAGE_CONFIG.notEnd} mm
               </text>
@@ -823,21 +823,21 @@ export default function MechanicalStageSvg({
               />
               <text
                 x="0"
-                y="37"
+                y="39"
                 textAnchor="middle"
-                className={`font-mono text-[11px] font-bold ${
+                className={`font-mono text-[13.5px] font-bold ${
                   frame?.hw
                     ? "fill-blue-500"
-                    : "fill-slate-500 dark:fill-slate-400"
+                    : "fill-slate-600 dark:fill-slate-300"
                 }`}
               >
                 HW / HOMEORG ({frame?.hw ?? 0})
               </text>
               <text
                 x="0"
-                y="50"
+                y="55"
                 textAnchor="middle"
-                className="fill-muted-foreground text-[9px]"
+                className="fill-muted-foreground text-[12px]"
               >
                 Cạnh trái {STAGE_CONFIG.hwStart}mm — Cạnh phải{" "}
                 {STAGE_CONFIG.hwEnd}mm
@@ -864,21 +864,21 @@ export default function MechanicalStageSvg({
               />
               <text
                 x="0"
-                y="37"
+                y="39"
                 textAnchor="middle"
-                className={`font-mono text-[11px] font-bold ${
+                className={`font-mono text-[13.5px] font-bold ${
                   frame?.pot
                     ? "fill-orange-500"
-                    : "fill-slate-500 dark:fill-slate-400"
+                    : "fill-slate-600 dark:fill-slate-300"
                 }`}
               >
                 POT ({frame?.pot ?? 0})
               </text>
               <text
                 x="0"
-                y="50"
+                y="55"
                 textAnchor="middle"
-                className="fill-muted-foreground text-[9px]"
+                className="fill-muted-foreground text-[12px]"
               >
                 {STAGE_CONFIG.potStart}–100 mm
               </text>
@@ -886,14 +886,14 @@ export default function MechanicalStageSvg({
           </g>
 
           {/* ==================== PHẦN 5: VẠCH XUNG Z ENCODER & THƯỚC ĐO ==================== */}
-          <g transform="translate(0, 308)">
+          <g transform="translate(0, 320)">
             <text
               x={RAIL_LEFT - 10}
-              y="13"
+              y="14"
               textAnchor="end"
-              className="fill-emerald-600 font-mono text-[10px] font-bold dark:fill-emerald-400"
+              className="fill-emerald-600 font-mono text-[12.5px] font-bold dark:fill-emerald-400"
             >
-              Xung Z (6mm/vòng)
+              Xung Z (6mm/v)
             </text>
             <line
               x1={RAIL_LEFT}
@@ -933,9 +933,9 @@ export default function MechanicalStageSvg({
                   />
                   <text
                     x="0"
-                    y="22"
+                    y="26"
                     textAnchor="middle"
-                    className={`font-mono text-[8.5px] ${
+                    className={`font-mono text-[11.5px] ${
                       isLatchedZ
                         ? "fill-emerald-600 font-bold dark:fill-emerald-400"
                         : "fill-muted-foreground"

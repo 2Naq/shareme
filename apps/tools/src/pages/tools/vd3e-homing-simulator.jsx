@@ -4,7 +4,7 @@ import ToolLayout from "@/components/ToolLayout";
 
 export default function Vd3eHomingSimulatorPage() {
   return (
-    <ToolLayout>
+    <ToolLayout maxWidth="max-w-7xl">
       <Vd3eHomingSimulator />
     </ToolLayout>
   );

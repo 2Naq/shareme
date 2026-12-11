@@ -211,7 +211,7 @@ export default function Vd3eHomingSimulator() {
             <Crosshair className="text-primary h-7 w-7 shrink-0" />
             Mô Phỏng Về Gốc Servo WECON VD3E (CiA 402 Homing)
           </h1>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-sm sm:text-base">
             Trực quan hóa toàn bộ 30 phương pháp Homing (
             <code className="font-mono">6098h = 1 ~ 35</code>) trên trục vít me
             bi, giản đồ sóng logic thời gian thực và thanh ghi EtherCAT.
@@ -241,7 +241,7 @@ export default function Vd3eHomingSimulator() {
           </TabsTrigger>
           <TabsTrigger value="reference" className="gap-1.5 text-xs sm:text-sm">
             <TableIcon className="h-4 w-4" />
-            Bảng Tra Cứu 30 Phương Pháp (6098h)
+            Bảng Tra Cứu 30+ Phương Pháp (6098h)
           </TabsTrigger>
         </TabsList>
 
@@ -259,8 +259,8 @@ export default function Vd3eHomingSimulator() {
               />
 
               {/* Thanh tua Timeline nhanh */}
-              <div className="bg-card border-border flex items-center gap-3 rounded-xl border px-4 py-2.5">
-                <span className="text-muted-foreground shrink-0 font-mono text-xs">
+              <div className="bg-card border-border flex items-center gap-3 rounded-xl border px-4 py-3">
+                <span className="text-muted-foreground shrink-0 font-mono text-sm">
                   Timeline
                 </span>
                 <Slider
@@ -275,7 +275,7 @@ export default function Vd3eHomingSimulator() {
                     }
                   }}
                 />
-                <span className="text-foreground shrink-0 font-mono text-xs font-semibold">
+                <span className="text-foreground shrink-0 font-mono text-sm font-semibold">
                   {(simulation.frames[currentFrameIdx]?.t ?? 0).toFixed(2)}s
                 </span>
               </div>
@@ -355,9 +355,9 @@ export default function Vd3eHomingSimulator() {
       </Tabs>
 
       {/* Ghi chú kỹ thuật chuẩn WECON VD3E */}
-      <div className="border-border/60 bg-muted/30 space-y-2 rounded-2xl border p-4 text-xs">
-        <div className="text-foreground flex items-center gap-2 font-semibold">
-          <Info className="text-primary h-4 w-4" />
+      <div className="border-border/60 bg-muted/30 space-y-2.5 rounded-2xl border p-5 text-sm">
+        <div className="text-foreground flex items-center gap-2 text-base font-semibold">
+          <Info className="text-primary h-5 w-5" />
           Lưu ý thực tế khi cấu hình Homing Mode (6060h = 6) trên Servo WECON
           VD3E:
         </div>

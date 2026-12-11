@@ -21,7 +21,7 @@ function LedBit({ label, active, color = "emerald", sub }) {
 
   return (
     <div
-      className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-xs transition-colors ${
+      className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs sm:text-sm transition-colors ${
         active
           ? activeMap[color]
           : "border-border/70 bg-muted/30 text-muted-foreground"
@@ -29,13 +29,13 @@ function LedBit({ label, active, color = "emerald", sub }) {
     >
       <div className="flex items-center gap-2">
         <span
-          className={`h-2 w-2 rounded-full ${
+          className={`h-2.5 w-2.5 shrink-0 rounded-full ${
             active ? dotMap[color] : "bg-muted-foreground/30"
           }`}
         />
         <span className="font-mono font-semibold">{label}</span>
       </div>
-      <span className="font-mono text-[11px]">
+      <span className="font-mono text-xs font-medium">
         {sub ? `${sub} (${active ? 1 : 0})` : active ? "1" : "0"}
       </span>
     </div>
@@ -71,11 +71,11 @@ export default function DriveTelemetryPanel({
     <Card className="border-border shadow-sm">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Cpu className="text-primary h-4 w-4" />
-            Servo Drive VD3E & EtherCAT CiA 402
+          <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+            <Cpu className="text-primary h-5 w-5" />
+            Servo Drive VD3E & EtherCAT
           </CardTitle>
-          <Badge variant="outline" className="font-mono text-[11px]">
+          <Badge variant="outline" className="font-mono text-xs">
             6098h = {simulation.method.id}
           </Badge>
         </div>
@@ -83,16 +83,16 @@ export default function DriveTelemetryPanel({
 
       <CardContent className="space-y-4">
         {/* Mặt Panel LED 5 chữ số đặc trưng của VD3E */}
-        <div className="flex items-center justify-between rounded-xl border border-slate-700 bg-slate-950 p-3 shadow-inner">
+        <div className="flex items-center justify-between rounded-xl border border-slate-700 bg-slate-950 p-3.5 shadow-inner">
           <div>
-            <div className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+            <div className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
               WECON VD3E Panel
             </div>
-            <div className="mt-0.5 text-xs text-slate-300">{ledLabel}</div>
+            <div className="mt-0.5 text-sm text-slate-200">{ledLabel}</div>
           </div>
-          <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-black px-3.5 py-1.5">
+          <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-black px-4 py-2">
             <span
-              className={`font-mono text-xl font-bold tracking-widest ${
+              className={`font-mono text-2xl font-bold tracking-widest ${
                 isError
                   ? "text-red-500 drop-shadow-[0_0_6px_rgba(239,68,68,0.8)]"
                   : isDone
@@ -106,27 +106,27 @@ export default function DriveTelemetryPanel({
         </div>
 
         {/* Tọa độ & Vận tốc tức thời */}
-        <div className="grid grid-cols-2 gap-2.5">
-          <div className="bg-muted/40 border-border/70 rounded-xl border p-2.5">
-            <div className="text-muted-foreground text-[11px]">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="bg-muted/40 border-border/70 rounded-xl border p-3">
+            <div className="text-muted-foreground text-xs sm:text-sm">
               Vị trí thực (<code className="font-mono">6064h</code>)
             </div>
-            <div className="text-foreground font-mono text-base font-bold">
+            <div className="text-foreground mt-0.5 font-mono text-lg sm:text-xl font-bold">
               {frame ? frame.logicalPos.toFixed(2) : "0.00"}{" "}
-              <span className="text-muted-foreground text-xs font-normal">
+              <span className="text-muted-foreground text-sm font-normal">
                 mm
               </span>
             </div>
           </div>
-          <div className="bg-muted/40 border-border/70 rounded-xl border p-2.5">
-            <div className="text-muted-foreground text-[11px]">
+          <div className="bg-muted/40 border-border/70 rounded-xl border p-3">
+            <div className="text-muted-foreground text-xs sm:text-sm">
               Vận tốc (<code className="font-mono">606Ch</code>)
             </div>
-            <div className="text-foreground font-mono text-base font-bold">
+            <div className="text-foreground mt-0.5 font-mono text-lg sm:text-xl font-bold">
               {frame
                 ? `${frame.v >= 0 ? "+" : ""}${frame.v.toFixed(1)}`
                 : "0.0"}{" "}
-              <span className="text-muted-foreground text-xs font-normal">
+              <span className="text-muted-foreground text-sm font-normal">
                 mm/s
               </span>
             </div>
@@ -134,12 +134,12 @@ export default function DriveTelemetryPanel({
         </div>
 
         {/* Từ trạng thái 6041h & Từ điều khiển 6040h */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground font-medium">
               Statusword <code className="font-mono">6041h</code>
             </span>
-            <code className="bg-muted rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold">
+            <code className="bg-muted rounded px-2 py-0.5 font-mono text-xs font-semibold">
               0x
               {(frame?.statusword ?? 0x0437)
                 .toString(16)
@@ -172,12 +172,12 @@ export default function DriveTelemetryPanel({
         </div>
 
         {/* Thanh ghi Ngõ vào số 60FDh (Digital Inputs) */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground font-medium">
               Digital Inputs <code className="font-mono">60FDh</code>
             </span>
-            <code className="bg-muted rounded px-1.5 py-0.5 font-mono text-[11px]">
+            <code className="bg-muted rounded px-2 py-0.5 font-mono text-xs">
               6040h: 0x
               {(frame?.controlword ?? 0x000f)
                 .toString(16)

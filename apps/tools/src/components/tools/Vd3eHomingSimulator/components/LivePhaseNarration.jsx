@@ -22,17 +22,17 @@ export default function LivePhaseNarration({
     <Card className="border-border shadow-sm">
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <ListChecks className="text-primary h-4 w-4" />
+          <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+            <ListChecks className="text-primary h-5 w-5" />
             Diễn Giải Quỹ Đạo Từng Pha — {method.title}
           </CardTitle>
           <div className="flex items-center gap-1.5">
-            <Badge variant="outline" className="font-mono text-[11px]">
+            <Badge variant="outline" className="font-mono text-xs sm:text-sm">
               Điểm dừng: {method.homeLocation}
             </Badge>
           </div>
         </div>
-        <p className="text-muted-foreground text-xs leading-relaxed">
+        <p className="text-muted-foreground text-sm leading-relaxed">
           {method.summary}
         </p>
       </CardHeader>
@@ -40,8 +40,8 @@ export default function LivePhaseNarration({
       <CardContent className="space-y-3">
         {/* Cảnh báo Overtravel nếu có */}
         {hasError && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-600 dark:text-red-400">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-500/10 p-3.5 text-sm text-red-600 dark:text-red-400">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
             <div>
               <div className="font-semibold">
                 Cảnh báo Overtravel (Chạm giới hạn hành trình)!
@@ -52,7 +52,7 @@ export default function LivePhaseNarration({
         )}
 
         {/* Danh sách các pha tuần tự — click vào từng pha để nhảy tới pha đó */}
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {phases.map((phase, idx) => {
             const isActive = idx === activePhaseIdx;
             const isPast =
@@ -65,19 +65,19 @@ export default function LivePhaseNarration({
                 key={`${phase.id}-${idx}`}
                 type="button"
                 onClick={() => onSeekTime && onSeekTime(phase.startTime)}
-                className={`flex flex-col justify-between rounded-xl border p-3 text-left transition-all ${
+                className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all ${
                   isActive
                     ? isDoneStep && !hasError
                       ? "border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500/30"
                       : "border-primary bg-primary/10 ring-primary/30 ring-1"
                     : isPast
-                      ? "border-emerald-500/30 bg-emerald-500/[0.04]"
+                      ? "border-emerald-500/30 bg-emerald-500/4"
                       : "border-border/70 bg-muted/20 hover:bg-muted/40"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                    className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-xs font-bold ${
                       isActive
                         ? "bg-primary text-primary-foreground"
                         : isPast
@@ -86,21 +86,21 @@ export default function LivePhaseNarration({
                     }`}
                   >
                     {isPast && !isActive ? (
-                      <CheckCircle2 className="h-3 w-3" />
+                      <CheckCircle2 className="h-3.5 w-3.5" />
                     ) : (
-                      <ArrowRight className="h-3 w-3" />
+                      <ArrowRight className="h-3.5 w-3.5" />
                     )}
                     Pha {idx + 1}
                   </span>
-                  <span className="text-muted-foreground font-mono text-[10px]">
+                  <span className="text-muted-foreground font-mono text-xs">
                     {phase.startTime.toFixed(2)}s → {phase.endTime.toFixed(2)}s
                   </span>
                 </div>
 
-                <div className="text-foreground mt-2 text-xs leading-snug font-semibold">
+                <div className="text-foreground mt-2 text-sm leading-snug font-semibold">
                   {phase.label}
                 </div>
-                <div className="text-muted-foreground mt-1 text-[11px] leading-relaxed">
+                <div className="text-muted-foreground mt-1.5 text-xs leading-relaxed sm:text-sm">
                   {phase.detail}
                 </div>
               </button>

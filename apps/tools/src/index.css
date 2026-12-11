@@ -206,8 +206,13 @@
   }
 }
 
-/* Lock main container scroll when Base UI Select/Dialog sets overflow:hidden on body */
-body[style*="overflow: hidden"] main {
+/* Lock main container scroll when Base UI Select/Dialog or modal overlay is open */
+html[style*="overflow: hidden"] main,
+html[style*="overflow:hidden"] main,
+body[style*="overflow: hidden"] main,
+body[style*="overflow:hidden"] main,
+body:has([data-slot="dialog-overlay"]) main,
+body:has([role="dialog"][aria-modal="true"]) main {
   overflow: hidden !important;
 }
 

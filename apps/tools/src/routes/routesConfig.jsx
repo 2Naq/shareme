@@ -15,6 +15,7 @@ import {
   Cpu,
   ArrowLeftRight,
   Crosshair,
+  Cog,
 } from "lucide-react";
 
 const ToolPage = React.lazy(() => import("@/pages/tools/index"));
@@ -58,6 +59,9 @@ const WeconModbusMapPage = React.lazy(
 );
 const Vd3eHomingSimulatorPage = React.lazy(
   () => import("@/pages/tools/vd3e-homing-simulator"),
+);
+const ServoAxisCalculatorPage = React.lazy(
+  () => import("@/pages/tools/servo-axis-calculator"),
 );
 
 // Định nghĩa các nhóm công cụ
@@ -188,6 +192,14 @@ export const routeConfig = [
     element: <PidSimulatorPage />,
     showInSidebar: true,
     icon: Gauge,
+    group: "calculation",
+  },
+  {
+    path: "/tools/servo-axis-calculator",
+    label: "Tính Toán & Cấu Hình Servo",
+    element: <ServoAxisCalculatorPage />,
+    showInSidebar: true,
+    icon: Cog,
     group: "calculation",
   },
   {
