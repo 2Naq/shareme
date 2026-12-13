@@ -71,9 +71,10 @@ function PopularPosts({ items }) {
               {index > 0 && <Separator />}
               <Link
                 to={permalink}
-                className="group/popular flex flex-col gap-1 no-underline"
+                title={title}
+                className="group/popular flex min-w-0 flex-col gap-1 no-underline"
               >
-                <span className="text-foreground group-hover/popular:text-primary line-clamp-2 text-sm font-medium transition-colors">
+                <span className="text-foreground group-hover/popular:text-primary truncate text-sm font-medium transition-colors">
                   {title}
                 </span>
                 <div className="flex items-center gap-2">
@@ -358,7 +359,7 @@ function BlogListPageContent(props) {
           </main>
 
           {/* Cột phải: Sidebar */}
-          <aside className="flex w-full shrink-0 flex-col gap-6 lg:sticky lg:top-[calc(var(--ifm-navbar-height)+2rem)] lg:w-72 lg:self-start xl:w-80">
+          <aside className="flex w-full shrink-0 flex-col gap-6 lg:sticky lg:top-[calc(var(--ifm-navbar-height)+2rem)] lg:w-64 lg:self-start xl:w-72">
             <AuthorCard author={PRIMARY_AUTHOR} />
             <PopularPosts items={items} />
             <TagCloud

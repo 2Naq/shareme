@@ -74,27 +74,67 @@ export default function NavbarWrapper(props) {
   }, [hideRight]);
 
   // Ghi đè max-width: 75% !important trong @layer của Docusaurus v4 cho cột bài viết Docs
+  // để cột giữa tự động co giãn nhận thêm không gian khi giới hạn hoặc ẩn Mục lục phải
   useEffect(() => {
     const applyDocColWidth = () => {
       const docCol = document.querySelector(
         "aside.theme-doc-sidebar-container + main .row > .col:first-child",
       );
       if (!docCol) return;
-      if (hideRight) {
+      if (window.innerWidth >= 997) {
+        docCol.style.setProperty("flex", "1 1 0%", "important");
+        docCol.style.setProperty("min-width", "0", "important");
         docCol.style.setProperty(
           "max-width",
-          hideLeft ? "72rem" : "100%",
+          hideRight && hideLeft ? "72rem" : "100%",
           "important",
         );
       } else {
+        docCol.style.removeProperty("flex");
+        docCol.style.removeProperty("min-width");
         docCol.style.removeProperty("max-width");
       }
     };
 
     applyDocColWidth();
     const timer = window.setTimeout(applyDocColWidth, 100);
-    return () => window.clearTimeout(timer);
+    window.addEventListener("resize", applyDocColWidth);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("resize", applyDocColWidth);
+    };
   }, [hideLeft, hideRight, location.pathname]);
+
+  // Tự động gắn thuộc tính title nguyên văn cho mọi liên kết bị cắt (...) ở các Sidebar & Mục lục
+  useEffect(() => {
+    if (shouldHide) return undefined;
+
+    const syncSidebarTooltips = () => {
+      const links = document.querySelectorAll(
+        ".row > aside.col.col--3 nav a, .table-of-contents__link, aside.theme-doc-sidebar-container .menu__link",
+      );
+      links.forEach((link) => {
+        const fullText = (link.textContent || "").replace(/\s+/g, " ").trim();
+        if (fullText && link.getAttribute("title") !== fullText) {
+          link.setAttribute("title", fullText);
+        }
+      });
+    };
+
+    syncSidebarTooltips();
+    const t1 = window.setTimeout(syncSidebarTooltips, 120);
+
+    const wrapper = document.querySelector(".main-wrapper") || document.body;
+    const observer = new MutationObserver(() => {
+      syncSidebarTooltips();
+    });
+    observer.observe(wrapper, { childList: true, subtree: true });
+
+    return () => {
+      window.clearTimeout(t1);
+      observer.disconnect();
+    };
+  }, [location.pathname, shouldHide]);
 
   // Tạo 1 khe gắn (portal leaf node) cố định ở cuối .navbar__items--right (cạnh nút Dark/Light)
   useEffect(() => {

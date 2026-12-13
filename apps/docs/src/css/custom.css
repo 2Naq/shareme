@@ -411,19 +411,40 @@ table {
   color: var(--ifm-color-primary);
 }
 
+/* ── Cắt gọn 1 dòng (...) cho liên kết dài trong Sidebar & Mục lục (hover xem full qua title) ── */
+.row > aside.col.col--3 nav ul li,
+.table-of-contents li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.row > aside.col.col--3 nav a,
+.table-of-contents__link,
+aside.theme-doc-sidebar-container .menu__list-item:not(:has(> .menu__list)) > .menu__link:not(.menu__link--sublist) {
+  display: block !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
 @media (min-width: 997px) {
   .navbar-layout-toggles {
     display: inline-flex;
   }
 
-  /* Tối ưu chiều rộng sidebar trái trên màn laptop để phần nội dung giữa rộng rãi */
+  /* Giới hạn kích thước gọn gàng cho cả Sidebar Trái và Sidebar/Mục lục Phải */
   :root {
-    --doc-sidebar-width: 264px !important;
+    --doc-sidebar-width: 248px !important;
+    --shareme-blog-left-width: 236px;
+    --shareme-right-toc-width: 220px;
   }
 
   @media (max-width: 1380px) {
     :root {
-      --doc-sidebar-width: 234px !important;
+      --doc-sidebar-width: 220px !important;
+      --shareme-blog-left-width: 208px;
+      --shareme-right-toc-width: 196px;
     }
   }
 
@@ -433,6 +454,33 @@ table {
     max-width: min(1480px, 100%) !important;
     padding-left: 1.25rem !important;
     padding-right: 1.25rem !important;
+  }
+
+  /* Giới hạn chiều rộng Sidebar Mục lục bên phải (Docs + Blog Post) */
+  aside.theme-doc-sidebar-container + main .row > .col.col--3,
+  main[class*="docMainContainer"] .row > .col.col--3,
+  .row > div.col.col--2 {
+    --ifm-col-width: var(--shareme-right-toc-width) !important;
+    flex: 0 0 var(--shareme-right-toc-width) !important;
+    max-width: var(--shareme-right-toc-width) !important;
+    min-width: 0 !important;
+  }
+
+  /* Giới hạn chiều rộng Sidebar Recent posts trên Blog Post */
+  .row > aside.col.col--3 {
+    --ifm-col-width: var(--shareme-blog-left-width) !important;
+    flex: 0 0 var(--shareme-blog-left-width) !important;
+    max-width: var(--shareme-blog-left-width) !important;
+    min-width: 0 !important;
+  }
+
+  /* Cột nội dung chính Blog tự động co giãn lấp đầy phần diện tích còn lại */
+  .row:has(> aside.col.col--3) > main.col,
+  .row:has(> div.col.col--2) > main.col {
+    flex: 1 1 0% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    width: auto !important;
   }
 
   /* ── 1. DOCS: Đóng/mở Sidebar Trái & Mục lục Phải ── */
@@ -451,13 +499,6 @@ table {
     display: none !important;
   }
 
-  html[data-hide-right="true"] aside.theme-doc-sidebar-container + main .row > .col:first-child,
-  html[data-hide-right="true"] main[class*="docMainContainer"] .row > .col:first-child {
-    --ifm-col-width: 100% !important;
-    flex: 0 0 100% !important;
-    max-width: 100% !important;
-  }
-
   html[data-hide-left="true"][data-hide-right="true"] main[class*="docMainContainer"] .row > .col:first-child {
     max-width: 72rem !important;
     margin-left: auto !important;
@@ -473,26 +514,7 @@ table {
     display: none !important;
   }
 
-  /* Khi chỉ ẩn Sidebar Trái trên Blog (còn TOC phải col--2) */
-  html[data-hide-left="true"]:not([data-hide-right="true"]) .row:has(> div.col.col--2) > main.col {
-    --ifm-col-width: calc(10 / 12 * 100%) !important;
-    flex: 0 0 calc(10 / 12 * 100%) !important;
-    max-width: calc(10 / 12 * 100%) !important;
-  }
-
-  /* Khi chỉ ẩn Mục lục Phải trên Blog (còn Sidebar trái col--3) */
-  html[data-hide-right="true"]:not([data-hide-left="true"]) .row:has(> aside.col.col--3) > main.col {
-    --ifm-col-width: 75% !important;
-    flex: 0 0 75% !important;
-    max-width: 75% !important;
-  }
-
-  /* Khi ẩn cả 2 bên trên Blog (hoặc bài không có TOC và ẩn trái) */
-  html[data-hide-left="true"][data-hide-right="true"] .row > main.col,
-  html[data-hide-left="true"] .row:not(:has(> div.col.col--2)) > main.col {
-    --ifm-col-width: 100% !important;
-    flex: 0 0 100% !important;
-    max-width: 100% !important;
+  html[data-hide-left="true"][data-hide-right="true"] .row > main.col {
     margin-left: 0 !important;
   }
 
