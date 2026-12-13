@@ -256,7 +256,7 @@
 
 /* You can override the default Infima variables here. */
 :root {
-  --ifm-color-primary: #0a192f;
+  --ifm-color-primary: #0072ff;
   --ifm-color-primary-dark: #09172a;
   --ifm-color-primary-darker: #081528;
   --ifm-color-primary-darkest: #071221;
@@ -366,5 +366,139 @@ table {
 @media (max-width: 480px) {
   .katex-display {
     font-size: 0.75em !important;
+  }
+}
+
+/* ── Navbar Sidebar Layout Toggles & Balanced Content Width (Docs + Blog) ── */
+.navbar-layout-toggles {
+  display: none;
+  align-items: center;
+  margin-left: 6px;
+}
+
+.navbar-layout-toggles__group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--muted) 65%, transparent);
+}
+
+.navbar-layout-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.navbar-layout-toggle-btn[data-active="true"] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.navbar-layout-toggle-btn:hover {
+  color: var(--ifm-color-primary);
+}
+
+@media (min-width: 997px) {
+  .navbar-layout-toggles {
+    display: inline-flex;
+  }
+
+  /* Tối ưu chiều rộng sidebar trái trên màn laptop để phần nội dung giữa rộng rãi */
+  :root {
+    --doc-sidebar-width: 264px !important;
+  }
+
+  @media (max-width: 1380px) {
+    :root {
+      --doc-sidebar-width: 234px !important;
+    }
+  }
+
+  /* Nới container mặc định cho cả trang Docs và trang Blog Post */
+  html.docs-wrapper main > .container,
+  html.blog-wrapper .container.margin-vert--lg {
+    max-width: min(1480px, 100%) !important;
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+  }
+
+  /* ── 1. DOCS: Đóng/mở Sidebar Trái & Mục lục Phải ── */
+  html[data-hide-left="true"] aside.theme-doc-sidebar-container {
+    display: none !important;
+  }
+
+  html[data-hide-left="true"] aside.theme-doc-sidebar-container + main,
+  html[data-hide-left="true"] main[class*="docMainContainer"] {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  html[data-hide-right="true"] aside.theme-doc-sidebar-container + main .row > .col.col--3,
+  html[data-hide-right="true"] main[class*="docMainContainer"] .row > .col.col--3 {
+    display: none !important;
+  }
+
+  html[data-hide-right="true"] aside.theme-doc-sidebar-container + main .row > .col:first-child,
+  html[data-hide-right="true"] main[class*="docMainContainer"] .row > .col:first-child {
+    --ifm-col-width: 100% !important;
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+  }
+
+  html[data-hide-left="true"][data-hide-right="true"] main[class*="docMainContainer"] .row > .col:first-child {
+    max-width: 72rem !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  /* ── 2. BLOG POST: Đóng/mở Sidebar Trái (Recent posts) & Mục lục Phải ── */
+  html[data-hide-left="true"] .row > aside.col.col--3 {
+    display: none !important;
+  }
+
+  html[data-hide-right="true"] .row > div.col.col--2 {
+    display: none !important;
+  }
+
+  /* Khi chỉ ẩn Sidebar Trái trên Blog (còn TOC phải col--2) */
+  html[data-hide-left="true"]:not([data-hide-right="true"]) .row:has(> div.col.col--2) > main.col {
+    --ifm-col-width: calc(10 / 12 * 100%) !important;
+    flex: 0 0 calc(10 / 12 * 100%) !important;
+    max-width: calc(10 / 12 * 100%) !important;
+  }
+
+  /* Khi chỉ ẩn Mục lục Phải trên Blog (còn Sidebar trái col--3) */
+  html[data-hide-right="true"]:not([data-hide-left="true"]) .row:has(> aside.col.col--3) > main.col {
+    --ifm-col-width: 75% !important;
+    flex: 0 0 75% !important;
+    max-width: 75% !important;
+  }
+
+  /* Khi ẩn cả 2 bên trên Blog (hoặc bài không có TOC và ẩn trái) */
+  html[data-hide-left="true"][data-hide-right="true"] .row > main.col,
+  html[data-hide-left="true"] .row:not(:has(> div.col.col--2)) > main.col {
+    --ifm-col-width: 100% !important;
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  html[data-hide-left="true"][data-hide-right="true"] .row > main.col > * {
+    max-width: 68rem;
+    margin-left: auto;
+    margin-right: auto;
   }
 }

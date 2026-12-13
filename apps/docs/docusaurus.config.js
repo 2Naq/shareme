@@ -370,6 +370,13 @@ const config = {
         minHeadingLevel: 2,
         maxHeadingLevel: 5,
       },
+      // Cho phép thu gọn sidebar tài liệu và tự đóng nhánh không dùng
+      docs: {
+        sidebar: {
+          hideable: true,
+          autoCollapseCategories: true,
+        },
+      },
       algolia: {
         appId: "EN380UNNOE",
         apiKey: "a21094e5e6565a08632d958eb85c8f49",
