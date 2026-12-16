@@ -411,7 +411,7 @@ table {
   color: var(--ifm-color-primary);
 }
 
-/* ── Cắt gọn 1 dòng (...) cho liên kết dài trong Sidebar & Mục lục (hover xem full qua title) ── */
+/* ── Cắt gọn tối đa 2 dòng cho liên kết dài trong Sidebar & Mục lục (hover xem full qua title) ── */
 .row > aside.col.col--3 nav ul li,
 .table-of-contents li {
   min-width: 0;
@@ -420,12 +420,169 @@ table {
 
 .row > aside.col.col--3 nav a,
 .table-of-contents__link,
-aside.theme-doc-sidebar-container .menu__list-item:not(:has(> .menu__list)) > .menu__link:not(.menu__link--sublist) {
-  display: block !important;
-  max-width: 100% !important;
+aside.theme-doc-sidebar-container .menu__link {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
-  white-space: nowrap !important;
+  white-space: normal !important;
+  word-break: break-word;
+  max-width: 100% !important;
+}
+
+/* Giữ nút mũi tên thu gọn danh mục con trên Docs căn hàng đẹp khi text wrap 2 dòng */
+aside.theme-doc-sidebar-container .menu__list-item-collapsible {
+  align-items: center;
+}
+
+aside.theme-doc-sidebar-container .menu__list-item-collapsible > .menu__link--sublist {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+/* Tinh chỉnh thanh cuộn mảnh & khoảng trống cho Sidebar + Mục lục */
+aside.theme-doc-sidebar-container nav,
+.row > aside.col.col--3 nav,
+.table-of-contents {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 30%, transparent) transparent;
+}
+
+/* ── Giao diện thân thiện cho Docs Left Sidebar ── */
+aside.theme-doc-sidebar-container {
+  background: color-mix(in oklab, var(--card) 45%, var(--background));
+  border-right: 1px solid var(--border);
+}
+
+aside.theme-doc-sidebar-container .menu {
+  padding: 0.75rem 0.65rem 1.25rem;
+  font-size: 0.875rem;
+}
+
+aside.theme-doc-sidebar-container .menu__list-item {
+  margin: 0.12rem 0;
+}
+
+aside.theme-doc-sidebar-container .menu__link {
+  padding: 0 0.65rem;
+  border-top: 0.38rem solid transparent;
+  border-bottom: 0.38rem solid transparent;
+  border-radius: 8px;
+  line-height: 1.38;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+aside.theme-doc-sidebar-container .menu__list .menu__list {
+  margin-top: 0.15rem;
+  padding-left: 0.6rem;
+  border-left: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  margin-left: 0.55rem;
+}
+
+aside.theme-doc-sidebar-container .menu__link--active:not(.menu__link--sublist) {
+  background: color-mix(in oklab, var(--ifm-color-primary) 12%, transparent);
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+
+/* ── Giao diện thân thiện cho Blog Post Left Sidebar (Recent posts) ── */
+.row > aside.col.col--3 nav {
+  position: sticky;
+  top: calc(var(--ifm-navbar-height, 60px) + 1rem);
+  background: color-mix(in oklab, var(--card) 65%, var(--background));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 0.75rem;
+  max-height: calc(100vh - 5.25rem);
+  overflow-y: auto;
+}
+
+.row > aside.col.col--3 nav > div:first-child {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+  padding: 0 0.5rem 0.6rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.row > aside.col.col--3 nav h3,
+.row > aside.col.col--3 nav [class*="sidebarItemTitle"] {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  padding: 0.25rem 0.5rem;
+  margin: 0.25rem 0;
+}
+
+.row > aside.col.col--3 nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.row > aside.col.col--3 nav ul li {
+  border-radius: 8px;
+  padding: 0.42rem 0.55rem;
+  transition: background-color 0.15s ease;
+}
+
+.row > aside.col.col--3 nav ul li:hover {
+  background: var(--accent);
+}
+
+.row > aside.col.col--3 nav ul li:has(> a[aria-current="page"]),
+.row > aside.col.col--3 nav ul li:has(> a[class*="sidebarItemLinkActive"]) {
+  background: color-mix(in oklab, var(--ifm-color-primary) 13%, transparent);
+}
+
+.row > aside.col.col--3 nav a {
+  font-size: 0.84rem;
+  line-height: 1.4;
+  padding: 0;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.row > aside.col.col--3 nav ul li:hover > a {
+  color: var(--foreground);
+}
+
+.row > aside.col.col--3 nav a[aria-current="page"],
+.row > aside.col.col--3 nav a[class*="sidebarItemLinkActive"] {
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+
+/* ── Giao diện thân thiện cho Mục lục bên phải (TOC - Docs & Blog Post) ── */
+.table-of-contents {
+  font-size: 0.8125rem;
+  line-height: 1.42;
+  padding-right: 0.65rem;
+  border-left: 1px solid var(--border);
+}
+
+.table-of-contents__link {
+  margin: 0.22rem 0;
+  padding: 0;
+  color: var(--muted-foreground);
+  transition: color 0.15s ease;
+}
+
+.table-of-contents__link:hover,
+.table-of-contents__link--active {
+  color: var(--ifm-color-primary);
+}
+
+.table-of-contents__link--active {
+  font-weight: 600;
 }
 
 @media (min-width: 997px) {
@@ -433,18 +590,18 @@ aside.theme-doc-sidebar-container .menu__list-item:not(:has(> .menu__list)) > .m
     display: inline-flex;
   }
 
-  /* Giới hạn kích thước gọn gàng cho cả Sidebar Trái và Sidebar/Mục lục Phải */
+  /* Kích thước cân đối cho cả Sidebar Trái và Sidebar/Mục lục Phải */
   :root {
-    --doc-sidebar-width: 248px !important;
-    --shareme-blog-left-width: 236px;
-    --shareme-right-toc-width: 220px;
+    --doc-sidebar-width: 268px !important;
+    --shareme-blog-left-width: 264px;
+    --shareme-right-toc-width: 248px;
   }
 
   @media (max-width: 1380px) {
     :root {
-      --doc-sidebar-width: 220px !important;
-      --shareme-blog-left-width: 208px;
-      --shareme-right-toc-width: 196px;
+      --doc-sidebar-width: 240px !important;
+      --shareme-blog-left-width: 232px;
+      --shareme-right-toc-width: 216px;
     }
   }
 

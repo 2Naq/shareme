@@ -60,7 +60,7 @@ function PopularPosts({ items }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm">🔥Các bài viết nổi bật</CardTitle>
+        <CardTitle className="text-sm">🔥 Các bài viết nổi bật</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {topPosts.map((item, index) => {
@@ -74,7 +74,7 @@ function PopularPosts({ items }) {
                 title={title}
                 className="group/popular flex min-w-0 flex-col gap-1 no-underline"
               >
-                <span className="text-foreground group-hover/popular:text-primary truncate text-sm font-medium transition-colors">
+                <span className="text-foreground group-hover/popular:text-primary line-clamp-2 text-sm leading-snug font-medium transition-colors">
                   {title}
                 </span>
                 <div className="flex items-center gap-2">

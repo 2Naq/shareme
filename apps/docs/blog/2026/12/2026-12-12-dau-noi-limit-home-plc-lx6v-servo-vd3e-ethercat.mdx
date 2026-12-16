@@ -155,7 +155,7 @@ Dưới đây là sơ đồ đấu dây chính xác cho cả hai phương pháp 
     <text x="378" y="236" textAnchor="middle" fill="#ef4444" fontSize="10" fontWeight="700">{"SS (Pin 3)"}</text>
     <rect x="44" y="248" width="380" height="62" rx="8" fill="#0f172a" stroke="#10b981" strokeWidth="2" />
     <text x="234" y="272" textAnchor="middle" fill="#f8fafc" fontSize="13" fontWeight="700">{"Servo Drive WECON VD3E (Giắc CN2 - DB15)"}</text>
-    <text x="234" y="294" textAnchor="middle" fill="#34d399" fontSize="11">{"Firmware Drive tự ngắt P-OT/N-OT tức thì & đẩy trạng thái qua 60FDh"}</text>
+    <text x="234" y="294" textAnchor="middle" fill="#34d399" fontSize="11">{"Drive tự ngắt P-OT / N-OT tức thì & gửi trạng thái qua 60FDh"}</text>
     <line x1="234" y1="310" x2="234" y2="348" stroke="#3b82f6" strokeWidth="4" />
     <text x="322" y="334" fill="#3b82f6" fontSize="11" fontWeight="700">{"1 cáp EtherCAT RJ45"}</text>
     <rect x="114" y="348" width="240" height="44" rx="8" fill="#1e293b" stroke="#3b82f6" strokeWidth="1.5" />
@@ -326,61 +326,81 @@ flowchart LR
 
 ---
 
-## 6. Sơ đồ Mặt Hàn Giắc `CN2` (DB15 Male 3 Hàng) Thực Tế & Mẹo Test Nguội Trên Màn Hình LED (`U0-17` / `U0-19`)
+## 6. Sơ Đồ Mặt Hàn Giắc CN2 (DB15 3 Hàng) & Test Nguội Cảm Biến (U0-17 / U0-19)
 
-Khi thi công tủ điện thực tế, nỗi ám ảnh lớn nhất của anh em thợ điện là cầm mỏ hàn soi từng chân li ti trên giắc **`CN2` (chuẩn High-Density DB15 Đực — 15 chân xếp 3 hàng)** đi kèm hộp Servo VD3E. Chỉ cần nhìn ngược mặt cắm với mặt hàn là đấu lộn hàng chân ngay!
+Khi thi công tủ điện thực tế, công đoạn dễ nhầm nhất là cầm mỏ hàn soi từng chân trên giắc **`CN2`** (chuẩn **High-Density DB15 Đực — 15 chân xếp 3 hàng**) đi kèm hộp Servo VD3E. Chỉ cần nhìn nhầm mặt cắm phía trước với mặt hàn phía sau là đấu ngược thứ tự chân ngay.
 
-Dưới đây là **sơ đồ nhìn từ mặt sau chén hàn dây (Solder Cup View)** — tức hướng mắt người thợ đang cầm dây đưa vào chén thiếc, trong đó **tô sáng đúng 6 chân thực tế cần hàn** theo đúng sơ đồ chân chuẩn xuất xưởng của WECON VD3E (`DI3 = POT`, `DI4 = NOT`, `DI1 = HOMEORG`, `DO1 = BRK-OFF`):
+Dưới đây là **sơ đồ nhìn trực diện từ mặt sau chén hàn dây (Solder Cup View)** — đúng hướng mắt người thợ đang đưa dây vào chén thiếc, làm nổi bật **6 chân thực tế cần hàn** cho 1 trục đầy đủ giới hạn, gốc tọa độ và phanh từ:
 
-<div className="my-6 overflow-x-auto rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/60">
-  <svg viewBox="0 0 880 315" className="mx-auto h-auto w-full min-w-170 select-none">
-    <text x="440" y="26" textAnchor="middle" fill="currentColor" fontSize="15" fontWeight="700">{"Sơ đồ Mặt Sau Chén Hàn Giắc CN2 (DB15 Male 3 Hàng — Nhìn Từ Phía Hàn Dây)"}</text>
-    <polygon points="110,56 770,56 730,248 150,248" fill="#0f172a" stroke="#64748b" strokeWidth="3" />
-    <text x="440" y="76" textAnchor="middle" fill="#94a3b8" fontSize="11.5" fontWeight="600">{"HÀNG TRÊN: Pin 5 ◄────────────────────────── Pin 1   (Mép rộng vỏ sắt DB15)"}</text>
-    {[
-      { x: 220, pin: "5", name: "DI4", sub: "N-OT (Đen -)", color: "#dc2626", text: "#ffffff" },
-      { x: 330, pin: "4", name: "DI2", sub: "A-CLR (Trống)", color: "#334155", text: "#94a3b8" },
-      { x: 440, pin: "3", name: "SS", sub: "Chung DI (+24V NPN)", color: "#2563eb", text: "#ffffff" },
-      { x: 550, pin: "2", name: "DO2+", sub: "ALM+ (Trống)", color: "#334155", text: "#94a3b8" },
-      { x: 660, pin: "1", name: "DO2-", sub: "ALM- (Trống)", color: "#334155", text: "#94a3b8" },
-    ].map((p) => (
-      <g key={`r1-${p.pin}`}>
-        <circle cx={p.x} cy="110" r="22" fill={p.color} stroke="#cbd5e1" strokeWidth="1.5" />
-        <text x={p.x} y="107" textAnchor="middle" fill={p.text} fontSize="11.5" fontWeight="700">{`Pin ${p.pin}`}</text>
-        <text x={p.x} y="121" textAnchor="middle" fill={p.text} fontSize="10" fontWeight="700">{p.name}</text>
-        <text x={p.x} y="144" textAnchor="middle" fill="#cbd5e1" fontSize="9.5">{p.sub}</text>
-      </g>
-    ))}
-    {[
-      { x: 245, pin: "10", name: "DI3", sub: "P-OT (Đen +)", color: "#dc2626", text: "#ffffff" },
-      { x: 355, pin: "9", name: "DI1", sub: "HOMEORG (Đen 0)", color: "#059669", text: "#ffffff" },
-      { x: 465, pin: "8", name: "NC", sub: "Không dùng", color: "#1e293b", text: "#64748b" },
-      { x: 575, pin: "7", name: "DO1+", sub: "BRK+ (+24V)", color: "#d97706", text: "#ffffff" },
-      { x: 685, pin: "6", name: "DO1-", sub: "BRK- (Cuộn K_BRK)", color: "#d97706", text: "#ffffff" },
-    ].map((p) => (
-      <g key={`r2-${p.pin}`}>
-        <circle cx={p.x} cy="168" r="22" fill={p.color} stroke="#cbd5e1" strokeWidth="1.5" />
-        <text x={p.x} y="165" textAnchor="middle" fill={p.text} fontSize="11.5" fontWeight="700">{`Pin ${p.pin}`}</text>
-        <text x={p.x} y="179" textAnchor="middle" fill={p.text} fontSize="10" fontWeight="700">{p.name}</text>
-        <text x={p.x} y="202" textAnchor="middle" fill="#cbd5e1" fontSize="9.5">{p.sub}</text>
-      </g>
-    ))}
-    {[
-      { x: 220, pin: "15", name: "DI5", sub: "Probe 1 (Dự phòng)", color: "#334155", text: "#94a3b8" },
-      { x: 330, pin: "14", name: "DI6", sub: "Probe 2 (Dự phòng)", color: "#334155", text: "#94a3b8" },
-      { x: 440, pin: "13", name: "NC", sub: "Không dùng", color: "#1e293b", text: "#64748b" },
-      { x: 550, pin: "12", name: "DO3+", sub: "RDY+ (Trống)", color: "#334155", text: "#94a3b8" },
-      { x: 660, pin: "11", name: "DO3-", sub: "RDY- (Trống)", color: "#334155", text: "#94a3b8" },
-    ].map((p) => (
-      <g key={`r3-${p.pin}`}>
-        <circle cx={p.x} cy="222" r="17" fill={p.color} stroke="#64748b" strokeWidth="1.2" />
-        <text x={p.x} y="220" textAnchor="middle" fill={p.text} fontSize="10.5" fontWeight="700">{`Pin ${p.pin}: ${p.name}`}</text>
-        <text x={p.x} y="232" textAnchor="middle" fill="#94a3b8" fontSize="8.5">{p.sub}</text>
-      </g>
-    ))}
-    <rect x="40" y="262" width="800" height="40" rx="8" fill="#10b981" fillOpacity="0.1" stroke="#10b981" strokeWidth="1.3" />
-    <text x="440" y="286" textAnchor="middle" fill="currentColor" fontSize="12" fontWeight="600">{"Mẹo hàn giắc sạch đẹp: Luôn đọc số in nổi siêu nhỏ trên lõi nhựa xanh của giắc DB15 • Dùng cáp 6-8 lõi 0.3mm² có lưới chống nhiễu (kẹp vỏ sắt) & lồng ống gen co nhiệt Φ2.0mm từng chân!"}</text>
-  </svg>
+<div className="my-6 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-sm dark:border-slate-700 dark:bg-slate-900/70">
+  <div className="border-b border-slate-200 bg-white/80 px-5 py-3.5 dark:border-slate-700/80 dark:bg-slate-900">
+    <div className="text-center text-sm font-bold text-slate-900 sm:text-base dark:text-slate-100">
+      Sơ Đồ Mặt Sau Chén Hàn Giắc CN2 (DB15 Male 3 Hàng — Nhìn Từ Phía Hàn Dây)
+    </div>
+    <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+      <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full bg-red-600" />Giới hạn P-OT / N-OT</span>
+      <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-600" />Cảm biến gốc HOMEORG</span>
+      <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full bg-blue-600" />Chân chung SS</span>
+      <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-600" />Mở phanh DO1</span>
+      <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full border border-slate-500 bg-slate-700" />Để trống / Dự phòng</span>
+    </div>
+  </div>
+  <div className="overflow-x-auto px-4 py-5">
+    <svg viewBox="0 0 820 322" className="mx-auto h-auto w-full min-w-160 max-w-4xl select-none">
+      <rect x="34" y="12" width="752" height="298" rx="24" fill="#1e293b" stroke="#475569" strokeWidth="2.5" />
+      <circle cx="68" cy="161" r="12" fill="#0f172a" stroke="#64748b" strokeWidth="2" />
+      <circle cx="68" cy="161" r="5" fill="#334155" />
+      <circle cx="752" cy="161" r="12" fill="#0f172a" stroke="#64748b" strokeWidth="2" />
+      <circle cx="752" cy="161" r="5" fill="#334155" />
+      <polygon points="100,26 720,26 684,296 136,296" fill="#0f172a" stroke="#64748b" strokeWidth="2.5" />
+      <text x="410" y="48" textAnchor="middle" fill="#94a3b8" fontSize="11.5" fontWeight="600">{"HÀNG 1 (MÉP RỘNG TRÊN):   Pin 5  ◄──────────────────────────────  Pin 1"}</text>
+      {[
+        { x: 180, pin: "5", name: "DI4", sub: "N-OT (Dây Đen -)", color: "#dc2626", ring: "#fca5a5", text: "#ffffff", subColor: "#fca5a5" },
+        { x: 292, pin: "4", name: "DI2", sub: "A-CLR (Để trống)", color: "#1e293b", ring: "#475569", text: "#94a3b8", subColor: "#64748b" },
+        { x: 404, pin: "3", name: "SS", sub: "Chung DI (+24V NPN)", color: "#2563eb", ring: "#93c5fd", text: "#ffffff", subColor: "#93c5fd" },
+        { x: 516, pin: "2", name: "DO2+", sub: "ALM+ (Để trống)", color: "#1e293b", ring: "#475569", text: "#94a3b8", subColor: "#64748b" },
+        { x: 628, pin: "1", name: "DO2-", sub: "ALM- (Để trống)", color: "#1e293b", ring: "#475569", text: "#94a3b8", subColor: "#64748b" },
+      ].map((p) => (
+        <g key={`r1-${p.pin}`}>
+          <circle cx={p.x} cy="84" r="22" fill={p.color} stroke={p.ring} strokeWidth="1.8" />
+          <text x={p.x} y="81" textAnchor="middle" fill={p.text} fontSize="11" fontWeight="700">{`Pin ${p.pin}`}</text>
+          <text x={p.x} y="95" textAnchor="middle" fill={p.text} fontSize="10.5" fontWeight="700">{p.name}</text>
+          <text x={p.x} y="120" textAnchor="middle" fill={p.subColor} fontSize="10" fontWeight="600">{p.sub}</text>
+        </g>
+      ))}
+      {[
+        { x: 206, pin: "10", name: "DI3", sub: "P-OT (Dây Đen +)", color: "#dc2626", ring: "#fca5a5", text: "#ffffff", subColor: "#fca5a5" },
+        { x: 318, pin: "9", name: "DI1", sub: "HOMEORG (Dây Đen 0)", color: "#059669", ring: "#6ee7b7", text: "#ffffff", subColor: "#6ee7b7" },
+        { x: 430, pin: "8", name: "NC", sub: "Không sử dụng", color: "#111827", ring: "#334155", text: "#64748b", subColor: "#475569" },
+        { x: 542, pin: "7", name: "DO1+", sub: "BRK+ (Cấp +24V)", color: "#d97706", ring: "#fde68a", text: "#ffffff", subColor: "#fcd34d" },
+        { x: 654, pin: "6", name: "DO1-", sub: "BRK- (Cuộn K_BRK)", color: "#d97706", ring: "#fde68a", text: "#ffffff", subColor: "#fcd34d" },
+      ].map((p) => (
+        <g key={`r2-${p.pin}`}>
+          <circle cx={p.x} cy="164" r="22" fill={p.color} stroke={p.ring} strokeWidth="1.8" />
+          <text x={p.x} y="161" textAnchor="middle" fill={p.text} fontSize="11" fontWeight="700">{`Pin ${p.pin}`}</text>
+          <text x={p.x} y="175" textAnchor="middle" fill={p.text} fontSize="10.5" fontWeight="700">{p.name}</text>
+          <text x={p.x} y="200" textAnchor="middle" fill={p.subColor} fontSize="10" fontWeight="600">{p.sub}</text>
+        </g>
+      ))}
+      {[
+        { x: 180, pin: "15", name: "DI5", sub: "Probe 1 (Dự phòng)", color: "#1e293b", ring: "#475569", text: "#94a3b8", subColor: "#64748b" },
+        { x: 292, pin: "14", name: "DI6", sub: "Probe 2 (Dự phòng)", color: "#1e293b", ring: "#475569", text: "#94a3b8", subColor: "#64748b" },
+        { x: 404, pin: "13", name: "NC", sub: "Không sử dụng", color: "#111827", ring: "#334155", text: "#64748b", subColor: "#475569" },
+        { x: 516, pin: "12", name: "DO3+", sub: "RDY+ (Để trống)", color: "#1e293b", ring: "#475569", text: "#94a3b8", subColor: "#64748b" },
+        { x: 628, pin: "11", name: "DO3-", sub: "RDY- (Để trống)", color: "#1e293b", ring: "#475569", text: "#94a3b8", subColor: "#64748b" },
+      ].map((p) => (
+        <g key={`r3-${p.pin}`}>
+          <circle cx={p.x} cy="244" r="22" fill={p.color} stroke={p.ring} strokeWidth="1.5" />
+          <text x={p.x} y="241" textAnchor="middle" fill={p.text} fontSize="11" fontWeight="700">{`Pin ${p.pin}`}</text>
+          <text x={p.x} y="255" textAnchor="middle" fill={p.text} fontSize="10.5" fontWeight="700">{p.name}</text>
+          <text x={p.x} y="280" textAnchor="middle" fill={p.subColor} fontSize="10" fontWeight="500">{p.sub}</text>
+        </g>
+      ))}
+    </svg>
+  </div>
+  <div className="border-t border-emerald-500/25 bg-emerald-500/8 px-5 py-3 text-center text-xs leading-relaxed text-slate-700 sm:text-sm dark:text-slate-200">
+    <strong className="text-emerald-700 dark:text-emerald-400">Mẹo hàn giắc DB15 sạch đẹp:</strong> Luôn soi kỹ số chân in nổi trên lõi nhựa xanh của giắc • Dùng cáp 6–8 lõi <code className="font-mono">0.3 mm²</code> có lưới chống nhiễu (kẹp tiếp địa vỏ sắt) và lồng ống gen co nhiệt <code className="font-mono">Φ2.0 mm</code> cho từng chén hàn.
+  </div>
 </div>
 
 ### Bảng Cheat Sheet Đấu Cầu Đấu Trung Gian Tủ Điện (Áp dụng cho Cảm biến `NPN`)
@@ -592,7 +612,7 @@ Khác hoàn toàn với *Nút nhả phanh cưỡng bức* (cắt Servo để ké
 Con người có một phản xạ sinh học rất nguy hiểm: khi thấy đầu máy sắp đâm vào đồ gá hoặc giật mình, tay thường **không buông ra được mà lại nắm chặt cứng lại**. Vì vậy công tắc Deadman chuẩn công nghiệp luôn có **3 nấc hành trình**:
 
 <div className="my-6 overflow-x-auto rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/60">
-  <svg viewBox="0 0 860 270" className="mx-auto h-auto w-full max-w-4xl select-none">
+  <svg viewBox="0 0 860 286" className="mx-auto h-auto w-full max-w-4xl select-none">
     <text x="430" y="26" textAnchor="middle" fill="currentColor" fontSize="15" fontWeight="700">{"Nguyên lý 3 Nấc của Công tắc Deadman (3-Position Enabling Switch) & Đấu nối vào PLC LX6V"}</text>
     <rect x="20" y="50" width="255" height="125" rx="10" fill="#64748b" fillOpacity="0.1" stroke="#64748b" strokeWidth="1.8" />
     <text x="147" y="74" textAnchor="middle" fill="#64748b" fontSize="13" fontWeight="700">{"NẤC 1: Thả tay tự nhiên (OFF)"}</text>
@@ -611,9 +631,10 @@ Con người có một phản xạ sinh học rất nguy hiểm: khi thấy đ�
     <text x="601" y="144" fill="#ef4444" fontSize="11.5" fontWeight="600">{"• Phải thả hẳn về Nấc 1 mới bóp lại được"}</text>
     <text x="288" y="116" textAnchor="middle" fill="#10b981" fontSize="18" fontWeight="700">{"➜"}</text>
     <text x="571" y="116" textAnchor="middle" fill="#ef4444" fontSize="18" fontWeight="700">{"➜"}</text>
-    <rect x="20" y="192" width="820" height="62" rx="10" fill="#2563eb" fillOpacity="0.08" stroke="#2563eb" strokeWidth="1.5" />
+    <rect x="20" y="192" width="820" height="78" rx="10" fill="#2563eb" fillOpacity="0.08" stroke="#2563eb" strokeWidth="1.5" />
     <text x="40" y="216" fill="#2563eb" fontSize="12.5" fontWeight="700">{"Gợi ý đấu hộp cầm tay (Handheld Teach Box) vào PLC WECON LX6V:"}</text>
-    <text x="40" y="239" fill="currentColor" fontSize="12">{"• X10: Công tắc gạt TEACH / AUTO   |   X11 (& X12 kênh đôi): Nút Deadman 3 nấc (IDEC HE2B / HE5B)   |   X13, X14: Nút nhấn giữ JOG+ / JOG-   |   EMG nối tiếp mạch cứng"}</text>
+    <text x="40" y="238" fill="currentColor" fontSize="11.5">{"• X10: Công tắc gạt TEACH / AUTO   |   X11 (& X12 kênh đôi): Nút Deadman 3 nấc (IDEC HE2B / HE5B, Omron A4EG)"}</text>
+    <text x="40" y="257" fill="currentColor" fontSize="11.5">{"• X13, X14: Nút nhấn giữ JOG+ / JOG-   |   Nút dừng khẩn EMG trên tay cầm đấu nối tiếp vào mạch cứng Contactor tổng"}</text>
   </svg>
 </div>
 
