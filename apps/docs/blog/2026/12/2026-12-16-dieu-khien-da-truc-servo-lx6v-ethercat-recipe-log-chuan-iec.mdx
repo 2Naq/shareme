@@ -1,0 +1,516 @@
+---
+slug: dieu-khien-da-truc-servo-lx6v-ethercat-recipe-log-chuan-iec
+title: "Điều Khiển Nhiều Servo WECON LX6V Qua EtherCAT: Quản Lý Tọa Độ Đa Mã Hàng (Pick & Place), Log Lỗi RTC & Tổ Chức Code Chuẩn IEC 61131-3"
+authors: [anTng]
+tags: [plc, wecon, servo, ethercat, structured-text, clean-code]
+date: 2026-12-16
+image: /img/blogs/plc-codebase-lx6v.jpg
+---
+
+Khi hệ thống máy tự động mở rộng từ 1–2 trục đơn lẻ lên **nhiều trục Servo EtherCAT** (ví dụ cụm Pick & Place 3–4 trục `X - Y - Z - R`, máy cấp phôi đa trạm), bài toán khó nhất không còn là *"làm sao cho động cơ quay"*, mà là **tổ chức codebase sạch, lưu tọa độ cho hàng chục mã hàng (Recipe) không mất khi tắt điện, tạo mã hàng mới ngay trên HMI và truy vết lịch sử lỗi có mốc thời gian thực (RTC)**.
+
+Bài viết này tổng hợp quy trình thiết kế thực chiến trên **PLC WECON LX6V (PLC Editor 2)** kết hợp **Ladder (LD) + Structured Text (ST)** theo chuẩn **IEC 61131-3** và **PLCopen Motion Control**, bám sát tài liệu chính chủ WECON LX6V.
+
+{/* truncate */}
+
+:::note[Nguyên tắc độ chính xác tài liệu]
+Mọi tên khối hàm Motion (`MC_POWER`, `MC_HOME`, `MC_MOVEABSOLUTE`, `MC_READAXISERROR`...), tên chân, kiểu dữ liệu, cờ trạng thái EtherCAT (`SM1902`) và thanh ghi đồng hồ thời gian thực (`SD100`–`SD106`, lệnh `TRD`) trong bài đều được đối chiếu trực tiếp từ bộ tài liệu chính chủ **WECON LX6V / PLC Editor 2**. Phần quy ước đặt tên và kiến trúc phân tầng áp dụng theo chuẩn quốc tế **IEC 61131-3**, **PLCopen** và **ISA-88**.
+:::
+
+---
+
+## 1. Mindset Tổ Chức Code & Quy Tắc Đặt Tên Chuẩn IEC 61131-3
+
+Một dự án điều khiển nhiều trục Servo rất dễ rơi vào trạng thái *"chắp vá"*: biến `D0, D10, M100` rải rác khắp nơi, thêm 1 mã hàng mới phải sửa tay 10 chỗ, hoặc 1 trục báo lỗi nhưng không biết lỗi xảy ra lúc mấy giờ và ở bước nào.
+
+Để tránh điều này, hãy áp dụng tư duy **3 trụ cột**:
+
+1. **Tách biệt Dữ liệu (Data) khỏi Logic (POU)**: Mọi thông số trục, tọa độ mã hàng, bản ghi lỗi đều được gom vào `STRUCT` (Custom Structure) và `ARRAY` thay vì dùng thanh ghi rời rạc.
+2. **Đúng ngôn ngữ cho đúng tầng**:
+   - **Ladder (LD)**: Dùng cho tầng **An toàn / Khóa liên động (Interlock)**, **Ánh xạ I/O vật lý**, và **gọi các Function Block trục** để kỹ sư bảo trì nhìn vào thấy ngay trạng thái tiếp điểm ON/OFF.
+   - **Structured Text (ST)**: Dùng cho **State Machine (máy trạng thái)**, **tính toán tọa độ Pick & Place**, **vòng lặp `FOR` quét mảng mã hàng (Recipe)**, và **Ring Buffer ghi lịch sử lỗi**.
+3. **Đặt tên nhất quán toàn dự án**: Nhìn tên biến/khối hàm là biết ngay **kiểu dữ liệu**, **phạm vi** và **vai trò**.
+
+### 1.1. Quy chuẩn đặt tên POU (`PRG`, `FB`, `FC`, `DUT`, `GVL`)
+
+| Thành phần (IEC 61131-3) | Tiền tố chuẩn | Vai trò & Nguyên tắc thiết kế | Ví dụ trên WECON LX6V |
+| :--- | :--- | :--- | :--- |
+| **Program (`PRG`)** | `00_..99_` hoặc `PRG_` | Chương trình chính theo thứ tự quét (Scan Order) | `00_IO_Map`, `10_Safety`, `20_ServoCtrl`, `30_AutoSeq` |
+| **Function Block (`FB`)** | `FB_` | Khối hàm **có lưu trạng thái nội bộ** (Instance). Dùng cho thiết bị, trục Servo, quản lý Recipe, ghi Log | `FB_ServoAxis`, `FB_RecipeMgr`, `FB_FaultHistoryLog` |
+| **Function (`FC`)** | `FC_` | Hàm **thuần túy (Pure Function)**, không lưu trạng thái giữa các chu kỳ quét, đầu vào giống nhau cho kết quả giống nhau | `FC_CalcTrayPos`, `FC_ClampLReal`, `FC_PackFaultCode` |
+| **Data Unit Type (`DUT`)** | `ST_` / `E_` | Cấu trúc dữ liệu (`STRUCT`) hoặc kiểu liệt kê (`ENUM`) | `ST_AxisCmd`, `ST_ProductRecipe`, `ST_FaultLogEntry` |
+| **Global Variable (`GVL`)** | `g_` | Biến toàn cục dùng chung giữa các POU (hạn chế tối đa, chỉ dùng cho giao tiếp HMI / Bus / Recipe đang chạy) | `g_stActiveRecipe`, `g_aFaultLogs` |
+
+### 1.2. Quy chuẩn đặt tên biến (Hungarian Prefix theo IEC 61131-3)
+
+| Tiền tố | Kiểu dữ liệu | Ý nghĩa & Ví dụ thực tế |
+| :--- | :--- | :--- |
+| `b` | `BOOL` | Tín hiệu logic Đúng/Sai: `bEnable`, `bServoReady`, `bHomeDone` |
+| `w` | `WORD` | Thanh ghi 16-bit không dấu / mã trục: `wAxisID`, `wStatusWord` |
+| `dw` | `DWORD` | Thanh ghi 32-bit không dấu / mã lỗi Motion: `dwErrorID`, `dwAxisErrorID` |
+| `i` / `di` | `INT` / `DINT` | Số nguyên có dấu 16-bit / 32-bit: `iLoopIdx`, `diPulseCount` |
+| `u16` | `UINT` / `WORD` | Số nguyên không dấu 16-bit (Bước, chỉ số): `u16StepNo`, `u16RecipeIdx` |
+| `lr` | `LREAL` | Số thực độ chính xác kép (tọa độ, tốc độ Servo trên LX6V): `lrTargetPos`, `lrVelocity` |
+| `s` | `STRING` | Chuỗi ký tự: `sProductCode` |
+| `st` | `STRUCT` | Biến kiểu cấu trúc: `stActiveRecipe`, `stAxisX_Status` |
+| `a` | `ARRAY` | Mảng dữ liệu: `aRecipes`, `aAxes`, `aFaultLogs` |
+| `fb` | `FB Instance` | Thực thể của Function Block: `fbAxisX`, `fbMcPower`, `fbFaultLog` |
+
+:::tip[Điểm chính]
+Khi khai báo biến giao tiếp với khối Motion trên WECON LX6V, cần khớp đúng kiểu dữ liệu tài liệu hãng quy định: **`Axis` là `WORD`**, **`Position / Velocity / Acceleration / Deceleration / Jerk` là `LREAL`**, và **`ErrorID / AxisErrorID` là `DWORD`**. Khớp đúng kiểu ngay từ đầu giúp tránh lỗi ép kiểu hoặc tràn số khi chạy tốc độ cao.
+:::
+
+---
+
+## 2. Điều Khiển Nhiều Servo Trong WECON LX6V Qua Mạng EtherCAT
+
+### 2.1. Kiến trúc tổng thể đa trục (Multi-Axis Architecture)
+
+Trên PLC WECON LX6V, các Servo Drive EtherCAT (như WECON VD3E) được cấu hình trong mục **EtherCAT** của `PLC Editor 2`, ánh xạ mỗi Slave thành một **Axis ID (`WORD`: 0, 1, 2...)** với các PDO bắt buộc gồm **Control Word**, **Status Word**, **Target Position**, **Actual Position**.
+
+Thay vì viết rời rạc 4 bộ code copy-paste cho 4 trục `X, Y, Z, R`, ta đóng gói toàn bộ logic chuẩn **PLCopen** vào một khối **`FB_ServoAxis`** duy nhất, sau đó khởi tạo thành mảng **`aAxes[0..3]`** hoặc 4 instance `fbAxisX`, `fbAxisY`, `fbAxisZ`, `fbAxisR`.
+
+```mermaid
+flowchart LR
+    ECAT["EtherCAT Bus (SM1902 = ON)"] --> SAFE["10_Safety_Interlock (Ladder)"]
+    SAFE -->|"bAllSafe = TRUE"| WRAP["FB_ServoAxis (PLCopen Wrapper)"]
+    WRAP -->|"MC_POWER / MC_HOME / MC_MOVEABSOLUTE"| DRIVE["Servo Drives (Axis 0..N)"]
+    DRIVE -->|"MC_READACTUALPOSITION / MC_READAXISERROR"| WRAP
+    WRAP -->|"AxisErrorID (DWORD)"| LOG["FB_FaultHistoryLog (RTC SD100..SD105)"]
+```
+
+### 2.2. Cấu trúc dữ liệu giao tiếp trục (`ST_AxisCmd` & `ST_AxisStatus`)
+
+Trong `PLC Editor 2`, tạo **Custom Structure** (`DUT`) để chuẩn hóa giao tiếp giữa tầng trình tự (Auto Sequence) và tầng điều khiển trục:
+
+```pascal
+TYPE ST_AxisCmd :
+STRUCT
+    bEnable       : BOOL;   // Lệnh Servo ON (vào MC_POWER.Enable)
+    bHomeReq      : BOOL;   // Yêu cầu về gốc (cạnh lên vào MC_HOME.Execute)
+    bMoveAbsReq   : BOOL;   // Yêu cầu chạy tuyệt đối (cạnh lên)
+    bMoveRelReq   : BOOL;   // Yêu cầu chạy tương đối (cạnh lên)
+    bHaltReq      : BOOL;   // Tạm dừng giữ vị trí (MC_HALT)
+    bStopReq      : BOOL;   // Dừng khẩn cấp mức trục (MC_STOP)
+    bResetReq     : BOOL;   // Xóa lỗi trục (MC_RESET)
+    lrPosition    : LREAL;  // Vị trí đích (mm hoặc đơn vị người dùng)
+    lrVelocity    : LREAL;  // Vận tốc (user unit/s)
+    lrAcc         : LREAL;  // Gia tốc tăng tốc
+    lrDec         : LREAL;  // Gia tốc giảm tốc
+    lrJerk        : LREAL;  // Độ giật làm mượt đường cong S (0 nếu không dùng)
+END_STRUCT
+END_TYPE
+
+TYPE ST_AxisStatus :
+STRUCT
+    bPowered      : BOOL;   // MC_POWER.Status
+    bHomed        : BOOL;   // Đã hoàn thành MC_HOME
+    bBusy         : BOOL;   // Trục đang thực thi lệnh chuyển động
+    bMoveDone     : BOOL;   // Hoàn thành lệnh di chuyển
+    bError        : BOOL;   // Có lỗi từ khối hàm hoặc từ Drive
+    dwErrorID     : DWORD;  // Mã lỗi từ FB Motion (ErrorID)
+    dwAxisErrorID : DWORD;  // Mã lỗi chi tiết của trục (MC_READAXISERROR.AxisErrorID)
+    lrActualPos   : LREAL;  // Vị trí thực tế (MC_READACTUALPOSITION.Position)
+END_STRUCT
+END_TYPE
+```
+
+### 2.3. Kết hợp Ladder & ST để điều phối nhiều trục
+
+**Tầng Ladder (`20_Servo_Interlock`)**: Dùng Ladder cho các điều kiện phần cứng tối quan trọng mà kỹ sư bảo trì cần quan sát trực tiếp:
+- Kiểm tra `SM1902` (EtherCAT đã vào trạng thái `OP`) AND `X0_EStop_OK` AND `X1_SafetyDoor_OK` -> xuất cuộn `M10_SystemSafe`.
+- Cấp `bEnable` vào từng trục khi `M10_SystemSafe = TRUE`.
+
+**Tầng ST (`FB_ServoAxis`)**: Gọi các khối hàm Motion chính chủ WECON LX6V (`MC_POWER`, `MC_HOME`, `MC_MOVEABSOLUTE`, `MC_MOVERELATIVE`, `MC_HALT`, `MC_STOP`, `MC_RESET`, `MC_READAXISERROR`, `MC_READACTUALPOSITION`):
+
+```pascal
+FUNCTION_BLOCK FB_ServoAxis
+VAR_INPUT
+    wAxisID : WORD;
+    bSafeOK : BOOL;
+    stCmd   : ST_AxisCmd;
+END_VAR
+VAR_OUTPUT
+    stSts   : ST_AxisStatus;
+END_VAR
+VAR
+    fbPower   : MC_POWER;
+    fbHome    : MC_HOME;
+    fbMoveAbs : MC_MOVEABSOLUTE;
+    fbMoveRel : MC_MOVERELATIVE;
+    fbHalt    : MC_HALT;
+    fbStop    : MC_STOP;
+    fbReset   : MC_RESET;
+    fbReadPos : MC_READACTUALPOSITION;
+    fbReadErr : MC_READAXISERROR;
+END_VAR
+
+// 1. Cấp nguồn Servo ON (chỉ cho phép khi bSafeOK = TRUE)
+fbPower(
+    Enable         := stCmd.bEnable AND bSafeOK,
+    EnablePositive := bSafeOK,
+    EnableNegative := bSafeOK,
+    Axis           := wAxisID
+);
+stSts.bPowered := fbPower.Status;
+
+// 2. Đọc vị trí thực tế liên tục khi trục hợp lệ
+fbReadPos(Enable := fbPower.Valid, Axis := wAxisID);
+IF fbReadPos.Valid THEN
+    stSts.lrActualPos := fbReadPos.Position;
+END_IF;
+
+// 3. Về gốc (Homing)
+fbHome(
+    Execute := stCmd.bHomeReq AND stSts.bPowered,
+    Axis    := wAxisID
+);
+IF fbHome.Done THEN
+    stSts.bHomed := TRUE;
+END_IF;
+
+// 4. Chạy vị trí tuyệt đối (BufferMode := 0: Aborting)
+fbMoveAbs(
+    Execute          := stCmd.bMoveAbsReq AND stSts.bPowered AND NOT stCmd.bStopReq,
+    ContinuousUpdate := FALSE,
+    Position         := stCmd.lrPosition,
+    Velocity         := stCmd.lrVelocity,
+    Acceleration     := stCmd.lrAcc,
+    Deceleration     := stCmd.lrDec,
+    Jerk             := stCmd.lrJerk,
+    BufferMode       := 0,
+    Axis             := wAxisID
+);
+
+// 5. Tạm dừng / Dừng trục / Reset lỗi
+fbHalt(
+    Execute      := stCmd.bHaltReq,
+    Deceleration := stCmd.lrDec,
+    Jerk         := stCmd.lrJerk,
+    BufferMode   := 0,
+    Axis         := wAxisID
+);
+
+fbStop(
+    Execute      := stCmd.bStopReq OR NOT bSafeOK,
+    Deceleration := stCmd.lrDec * 2.0,
+    Jerk         := stCmd.lrJerk,
+    Axis         := wAxisID
+);
+
+fbReset(
+    Execute := stCmd.bResetReq,
+    Axis    := wAxisID
+);
+
+// 6. Đọc mã lỗi trục (AxisErrorID)
+fbReadErr(
+    Enable := fbPower.Error OR fbMoveAbs.Error OR fbHome.Error,
+    Axis   := wAxisID
+);
+
+stSts.bBusy     := fbMoveAbs.Busy OR fbHome.Busy OR fbHalt.Busy;
+stSts.bMoveDone := fbMoveAbs.Done;
+stSts.bError    := fbPower.Error OR fbMoveAbs.Error OR fbHome.Error OR fbReadErr.Error;
+
+IF fbReadErr.Valid AND (fbReadErr.AxisErrorID <> 0) THEN
+    stSts.dwAxisErrorID := fbReadErr.AxisErrorID;
+ELSIF fbMoveAbs.Error THEN
+    stSts.dwErrorID := fbMoveAbs.ErrorID;
+ELSIF fbPower.Error THEN
+    stSts.dwErrorID := fbPower.ErrorID;
+ELSE
+    stSts.dwAxisErrorID := 0;
+    stSts.dwErrorID     := 0;
+END_IF;
+```
+
+:::note[Lưu ý khi điều khiển đồng bộ nhóm trục]
+Nếu bài toán yêu cầu chạy **nội suy tuyến tính/cung tròn (Interpolation)** đồng thời nhiều trục theo một quỹ đạo chung, WECON LX6V cung cấp bộ khối hàm nhóm trục (`MC_GROUPENABLE`, `MC_GROUPSTOP`, `MC_GROUPRESET`, `MC_GROUPREADERROR`...). Với máy Pick & Place tiêu chuẩn (chạy từng trục độc lập hoặc chồng lấn theo bước `Z lên -> X/Y chạy -> Z xuống`), chỉ cần dùng mảng `FB_ServoAxis` đơn trục như trên là gọn nhẹ, dễ debug và an toàn nhất.
+:::
+
+---
+
+## 3. Lưu Tọa Độ Đa Mã Hàng (Multi-Recipe) & Tạo Mới Mã Hàng Pick & Place
+
+### 3.1. Cơ chế lưu giữ khi mất điện (`RETAIN` vs `PERSISTENT` vs `Device Latch`)
+
+Theo tài liệu **WECON LX6V / PLC Editor 2**, PLC hỗ trợ 3 cơ chế lưu giữ dữ liệu khi mất nguồn:
+
+1. **`RETAIN`**: Biến được giữ lại giá trị khi mất điện; nếu có khai báo giá trị khởi tạo (Initial Value), thao tác khởi tạo sẽ chạy theo quy tắc khởi động lại của PLC.
+2. **`PERSISTENT`**: Cũng được giữ lại sau khi tắt nguồn, nhưng không chạy lại thao tác gán giá trị khởi tạo (chỉ bị xóa khi xóa bộ nhớ PLC).
+3. **`Device Latch` (Chốt giữ thiết bị)**: Cấu hình dải thanh ghi `D`, `M`, `R` lưu giữ khi mất điện trong *Quản lý dự án → Tham số → Tham số PLC → Chốt giữ thiết bị (Device Latch)*.
+
+:::warning[Cảnh báo kỹ thuật]
+- Dung lượng bộ nhớ `RETAIN` / `PERSISTENT` phụ thuộc vào từng model CPU LX6V cụ thể. Hãy kiểm tra dung lượng thực tế trong `PLC Editor 2` khi khai báo mảng Recipe lớn (ví dụ 50–100 mã hàng).
+- **Tuyệt đối không** cho HMI sửa trực tiếp vào biến đang chạy (`g_stActiveRecipe`) khi máy đang ở chế độ `AUTO`. Luôn tách làm 2 vùng: **Kho Recipe (`aRecipes`)** để chỉnh sửa/tạo mới và **Bản sao đang chạy (`g_stActiveRecipe`)** chỉ nạp khi máy đang `IDLE` hoặc `STOP`.
+:::
+
+### 3.2. Thiết kế `STRUCT` cho tọa độ Pick & Place nhiều mã hàng
+
+```pascal
+TYPE ST_PickPlacePos :
+STRUCT
+    lrPickX    : LREAL;  // Tọa độ gốc X điểm gắp (ô số 1)
+    lrPickY    : LREAL;  // Tọa độ gốc Y điểm gắp (ô số 1)
+    lrPickZ    : LREAL;  // Độ sâu Z khi gắp
+    lrPlaceX   : LREAL;  // Tọa độ gốc X điểm đặt (ô số 1)
+    lrPlaceY   : LREAL;  // Tọa độ gốc Y điểm đặt (ô số 1)
+    lrPlaceZ   : LREAL;  // Độ sâu Z khi đặt
+    lrSafeZ    : LREAL;  // Cao độ Z an toàn khi di chuyển X/Y
+    lrVelXY    : LREAL;  // Tốc độ trục X/Y (user unit/s)
+    lrVelZ     : LREAL;  // Tốc độ trục Z (user unit/s)
+END_STRUCT
+END_TYPE
+
+TYPE ST_ProductRecipe :
+STRUCT
+    bUsed       : BOOL;          // TRUE = Đã tạo mã hàng, FALSE = Slot trống
+    sCode       : STRING[24];    // Tên / Mã hàng (VD: 'SP-2026-A01')
+    u16Rows     : UINT;          // Số hàng trên khay (>= 1)
+    u16Cols     : UINT;          // Số cột trên khay (>= 1)
+    lrPitchX    : LREAL;         // Bước dịch chuyển X giữa 2 cột (mm)
+    lrPitchY    : LREAL;         // Bước dịch chuyển Y giữa 2 hàng (mm)
+    stPos       : ST_PickPlacePos;
+END_STRUCT
+END_TYPE
+```
+
+Khai báo trong vùng biến toàn cục **`VAR_GLOBAL RETAIN`**:
+
+```pascal
+VAR_GLOBAL RETAIN
+    aRecipes          : ARRAY[1..50] OF ST_ProductRecipe; // Tối đa 50 mã hàng
+    u16SelectedSlot   : UINT := 1;                        // Slot mã hàng đang chọn
+END_VAR
+
+VAR_GLOBAL
+    g_stActiveRecipe  : ST_ProductRecipe;                 // Bản sao đang chạy Auto
+END_VAR
+```
+
+### 3.3. Tính tọa độ ô khay tự động bằng `FC` (Pure Function)
+
+Thay vì lưu cứng tọa độ của 50 ô khay, chỉ cần lưu **tọa độ gốc ô `(1, 1)`** + **`lrPitchX, lrPitchY`** và dùng một **Function (`FC_CalcTrayPos`)** tính ra tọa độ bất kỳ ô thứ `u16Index`:
+
+```pascal
+FUNCTION FC_CalcTrayPos : BOOL
+VAR_INPUT
+    lrOriginX : LREAL;
+    lrOriginY : LREAL;
+    lrPitchX  : LREAL;
+    lrPitchY  : LREAL;
+    u16Cols   : UINT;
+    u16Index  : UINT;   // Chỉ số sản phẩm (0 .. Rows*Cols - 1)
+END_VAR
+VAR_OUTPUT
+    lrOutX    : LREAL;
+    lrOutY    : LREAL;
+END_VAR
+VAR
+    u16Row : UINT;
+    u16Col : UINT;
+END_VAR
+
+IF u16Cols = 0 THEN
+    FC_CalcTrayPos := FALSE;
+    RETURN;
+END_IF;
+
+u16Row := u16Index / u16Cols;
+u16Col := u16Index MOD u16Cols;
+
+lrOutX := lrOriginX + UINT_TO_LREAL(u16Col) * lrPitchX;
+lrOutY := lrOriginY + UINT_TO_LREAL(u16Row) * lrPitchY;
+FC_CalcTrayPos := TRUE;
+```
+
+### 3.4. Tạo mới mã hàng & Teach vị trí Pick/Place (Ladder + ST)
+
+Quy trình thân thiện cho kỹ thuật viên vận hành ngay trên màn hình HMI:
+1. Nhấn **Nút "Tạo mã mới"** (`bBtn_NewRecipe`): PLC quét mảng `aRecipes[1..50]` tìm slot đầu tiên có `bUsed = FALSE`, gán mã `sNewCode` (kiểm tra không trùng mã đã có), điền sẵn thông số an toàn mặc định (`lrSafeZ := 10.0`, `lrVelXY := 100.0`, `u16Rows := 1`, `u16Cols := 1`).
+2. Chuyển máy sang chế độ **Teach / JOG**: Di chuyển tay 3 trục `X, Y, Z` tới vị trí gắp, nhấn **"Lưu vị trí Gắp (Teach Pick)"** (`bBtn_TeachPick`).
+3. Di chuyển tới vị trí đặt, nhấn **"Lưu vị trí Đặt (Teach Place)"** (`bBtn_TeachPlace`).
+
+**Phần Ladder (`30_Recipe_HMI_Trigger`)**: Bắt cạnh lên an toàn (chỉ cho Teach khi máy đang `MANUAL` và Servo đang `bPowered`) để tránh nhấn đúp hoặc nhấn nhầm khi máy đang chạy Auto:
+
+```text
+|---[ M20_ModeManual ]---[ M21_AxesPowered ]---[ X10_HMI_TeachPick (↑) ]---( M30_TrigTeachPick )---|
+|---[ M20_ModeManual ]---[ M21_AxesPowered ]---[ X11_HMI_TeachPlace(↑) ]---( M31_TrigTeachPlace)---|
+|---[ NOT M22_ModeAuto ]-----------------------[ X12_HMI_NewRecipe (↑) ]---( M32_TrigNewRecipe )---|
+|---[ NOT M22_ModeAuto ]-----------------------[ X13_HMI_LoadRecipe(↑) ]---( M33_TrigLoadRecipe)---|
+```
+
+**Phần ST (`FB_RecipeMgr`)**: Xử lý tạo mới, chống trùng mã, Teach vị trí trực tiếp từ `lrActualPos` và nạp `g_stActiveRecipe`:
+
+```pascal
+// 1. Tạo mới mã hàng vào slot trống đầu tiên
+IF bTrigNewRecipe AND (sInputCode <> '') THEN
+    bDuplicate := FALSE;
+    u16FreeSlot := 0;
+
+    FOR i := 1 TO 50 DO
+        IF aRecipes[i].bUsed AND (aRecipes[i].sCode = sInputCode) THEN
+            bDuplicate := TRUE;
+        ELSIF (NOT aRecipes[i].bUsed) AND (u16FreeSlot = 0) THEN
+            u16FreeSlot := INT_TO_UINT(i);
+        END_IF;
+    END_FOR;
+
+    IF (NOT bDuplicate) AND (u16FreeSlot > 0) THEN
+        aRecipes[u16FreeSlot].bUsed          := TRUE;
+        aRecipes[u16FreeSlot].sCode          := sInputCode;
+        aRecipes[u16FreeSlot].u16Rows        := 1;
+        aRecipes[u16FreeSlot].u16Cols        := 1;
+        aRecipes[u16FreeSlot].lrPitchX       := 20.0;
+        aRecipes[u16FreeSlot].lrPitchY       := 20.0;
+        aRecipes[u16FreeSlot].stPos.lrSafeZ  := 10.0;
+        aRecipes[u16FreeSlot].stPos.lrVelXY  := 100.0;
+        aRecipes[u16FreeSlot].stPos.lrVelZ   := 50.0;
+        u16SelectedSlot := u16FreeSlot;
+        wRecipeMsg := 0; // 0 = Tạo thành công
+    ELSIF bDuplicate THEN
+        wRecipeMsg := 1; // 1 = Trùng mã hàng
+    ELSE
+        wRecipeMsg := 2; // 2 = Bộ nhớ 50 mã đã đầy
+    END_IF;
+END_IF;
+
+// 2. Teach tọa độ trực tiếp từ Encoder Servo (ActualPos) vào slot đang chọn
+IF (u16SelectedSlot >= 1) AND (u16SelectedSlot <= 50) AND aRecipes[u16SelectedSlot].bUsed THEN
+    IF bTrigTeachPick THEN
+        aRecipes[u16SelectedSlot].stPos.lrPickX := stAxisX.lrActualPos;
+        aRecipes[u16SelectedSlot].stPos.lrPickY := stAxisY.lrActualPos;
+        aRecipes[u16SelectedSlot].stPos.lrPickZ := stAxisZ.lrActualPos;
+    END_IF;
+
+    IF bTrigTeachPlace THEN
+        aRecipes[u16SelectedSlot].stPos.lrPlaceX := stAxisX.lrActualPos;
+        aRecipes[u16SelectedSlot].stPos.lrPlaceY := stAxisY.lrActualPos;
+        aRecipes[u16SelectedSlot].stPos.lrPlaceZ := stAxisZ.lrActualPos;
+    END_IF;
+
+    // 3. Nạp bản sao ra chạy Auto (chỉ cho phép khi không chạy Auto)
+    IF bTrigLoadRecipe AND NOT bMachineAuto THEN
+        g_stActiveRecipe := aRecipes[u16SelectedSlot];
+    END_IF;
+END_IF;
+```
+
+---
+
+## 4. Quản Lý Lỗi & Log History Lỗi Với Đồng Hồ Thời Gian Thực (RTC)
+
+Khi máy dừng đột ngột ở ca đêm, câu hỏi đầu tiên luôn là: **"Trục nào lỗi, mã lỗi bao nhiêu, xảy ra lúc mấy giờ và ở bước nào?"**.
+
+### 4.1. Đọc thời gian thực (RTC) chính chủ trên WECON LX6V
+
+Theo bảng thanh ghi đặc biệt `SD` trong tài liệu WECON LX6V, PLC tích hợp sẵn đồng hồ thời gian thực (cập nhật ở pha `END` của mỗi chu kỳ quét) tại các thanh ghi **Read-Only (`SD100`–`SD106`)**:
+
+| Thanh ghi | Nội dung | Dải giá trị (BIN) |
+| :--- | :--- | :--- |
+| `SD100` | Giây | `0 ~ 59` |
+| `SD101` | Phút | `0 ~ 59` |
+| `SD102` | Giờ | `0 ~ 23` |
+| `SD103` | Ngày | `1 ~ 31` |
+| `SD104` | Tháng | `1 ~ 12` |
+| `SD105` | Năm dương lịch | `2000 ~ 2099` |
+| `SD106` | Thứ trong tuần | `0` (Chủ Nhật) ~ `6` (Thứ Bảy) |
+
+*(Ngoài ra trong Ladder có thể dùng lệnh `TRD` để đọc đồng bộ cụm RTC ra một dải thanh ghi `D` liên tiếp.)*
+
+### 4.2. Thiết kế Ring Buffer (FIFO Vòng) 50 Bản Ghi Lỗi (`RETAIN`)
+
+Cấu trúc mỗi bản ghi lỗi (`ST_FaultLogEntry`) lưu đủ 4 thông tin cốt lõi: **Khi nào (`RTC`)**, **Ở đâu (`wAxisID`, `u16StepNo`)**, **Lỗi gì (`dwErrorID`)**, và **Mức độ (`u16Severity`)**:
+
+```pascal
+TYPE ST_FaultLogEntry :
+STRUCT
+    u16Year     : UINT;
+    u16Month    : UINT;
+    u16Day      : UINT;
+    u16Hour     : UINT;
+    u16Min      : UINT;
+    u16Sec      : UINT;
+    wAxisID     : WORD;   // 0..N = Trục Servo; 16#FFFF = Lỗi hệ thống / An toàn
+    dwErrorID   : DWORD;  // Mã lỗi từ MC_READAXISERROR.AxisErrorID hoặc mã lỗi quy ước
+    u16StepNo   : UINT;   // Bước State Machine tại thời điểm phát sinh lỗi
+    u16Severity : UINT;   // 1 = Cảnh báo (Warning), 2 = Dừng khẩn (Critical)
+END_STRUCT
+END_TYPE
+```
+
+Khối hàm **`FB_FaultHistoryLog`** dùng thuật toán **Ring Buffer** (khi đầy 50 bản ghi sẽ tự động ghi đè lên bản ghi cũ nhất, đồng thời đẩy bản ghi mới nhất lên vị trí chỉ mục dễ truy xuất cho HMI):
+
+```pascal
+FUNCTION_BLOCK FB_FaultHistoryLog
+VAR_INPUT
+    bFaultTrig   : BOOL;   // Cạnh lên khi có lỗi mới (First-Out Fault)
+    wAxisID      : WORD;
+    dwErrorID    : DWORD;
+    u16StepNo    : UINT;
+    u16Severity  : UINT;
+    bClearLogs   : BOOL;   // Nút xóa toàn bộ lịch sử (quyền Admin)
+END_VAR
+VAR_IN_OUT
+    aLogs        : ARRAY[0..49] OF ST_FaultLogEntry; // Truyền biến RETAIN từ GVL
+    u16HeadIdx   : UINT;   // Con trỏ ghi hiện tại (RETAIN)
+    u16TotalCnt  : UINT;   // Tổng số lỗi đã ghi tích lũy (RETAIN)
+END_VAR
+VAR
+    bPrevTrig    : BOOL;
+    bRisingEdge  : BOOL;
+    i            : INT;
+END_VAR
+
+// Xóa lịch sử khi có xác nhận từ Admin
+IF bClearLogs THEN
+    FOR i := 0 TO 49 DO
+        aLogs[i].dwErrorID := 0;
+        aLogs[i].u16Year   := 0;
+    END_FOR;
+    u16HeadIdx  := 0;
+    u16TotalCnt := 0;
+    RETURN;
+END_IF;
+
+// Bắt cạnh lên thủ công để tránh ghi trùng lặp trong các vòng quét liên tiếp
+bRisingEdge := bFaultTrig AND NOT bPrevTrig;
+bPrevTrig   := bFaultTrig;
+
+IF bRisingEdge AND (dwErrorID <> 0) THEN
+    aLogs[u16HeadIdx].u16Year     := INT_TO_UINT(SD105);
+    aLogs[u16HeadIdx].u16Month    := INT_TO_UINT(SD104);
+    aLogs[u16HeadIdx].u16Day      := INT_TO_UINT(SD103);
+    aLogs[u16HeadIdx].u16Hour     := INT_TO_UINT(SD102);
+    aLogs[u16HeadIdx].u16Min      := INT_TO_UINT(SD101);
+    aLogs[u16HeadIdx].u16Sec      := INT_TO_UINT(SD100);
+    aLogs[u16HeadIdx].wAxisID     := wAxisID;
+    aLogs[u16HeadIdx].dwErrorID   := dwErrorID;
+    aLogs[u16HeadIdx].u16StepNo   := u16StepNo;
+    aLogs[u16HeadIdx].u16Severity := u16Severity;
+
+    u16HeadIdx  := (u16HeadIdx + 1) MOD 50;
+    u16TotalCnt := u16TotalCnt + 1;
+END_IF;
+```
+
+### 4.3. Kỹ thuật "Chốt Lỗi Đầu Tiên" (First-Out) tránh rác Log
+
+Khi trục Z bị lỗi quá tải hoặc chạm Limit, kéo theo trục X/Y bị `MC_STOP` báo `CommandAborted` hoặc `AxisStateViolation` (`0x00300000`..`0x00300003` trong bảng lỗi Motion LX6V). Nếu không khóa lại, Ring Buffer sẽ ghi liền 3–4 dòng lỗi hệ quả làm mờ mất nguyên nhân gốc!
+
+Cách xử lý chuẩn:
+- Dùng cờ **`bFaultLatched`**: Khi hệ thống chuyển sang trạng thái lỗi (`STEP_FAULT`), chỉ kích hoạt `bFaultTrig := TRUE` **đúng 1 lần** cho lỗi đầu tiên xuất hiện, giữ nguyên `bFaultLatched := TRUE` cho đến khi người vận hành nhấn nút **Reset Lỗi** (`bCmdReset`).
+- Trên HMI, hiển thị song song:
+  1. **Banner lỗi hiện tại** (mã `dwErrorID` + hướng dẫn xử lý nhanh).
+  2. **Bảng History 50 lỗi gần nhất** đọc từ `aLogs[]` (lưu `RETAIN`, tắt nguồn bật lại vẫn còn nguyên).
+
+---
+
+## 5. Checklist Kiểm Tra Nhanh Trước Khi Nạp Xuống Tủ Điện
+
+- [ ] **Đồng bộ kiểu dữ liệu**: Toàn bộ chân `Axis` của khối `MC_*` dùng `WORD`; tọa độ & vận tốc dùng `LREAL`; mã lỗi dùng `DWORD`.
+- [ ] **Bảo vệ `SM1902`**: Chỉ cho phép `MC_POWER.Enable` khi cờ EtherCAT `SM1902 = ON` và vòng an toàn phần cứng đóng.
+- [ ] **Tách `aRecipes` và `g_stActiveRecipe`**: Không cho phép nút `Teach` / `Tạo mã mới` ghi đè khi máy đang `AUTO`.
+- [ ] **Kiểm tra vùng nhớ `RETAIN`**: Đảm bảo `aRecipes` và `aFaultLogs` nằm trong vùng `RETAIN` (hoặc `Device Latch`) và kiểm tra đủ dung lượng RAM chốt giữ của CPU LX6V đang dùng.
+- [ ] **Chốt lỗi First-Out**: Không để lỗi hệ quả ghi đè vào lịch sử lỗi gốc trong `FB_FaultHistoryLog`.
