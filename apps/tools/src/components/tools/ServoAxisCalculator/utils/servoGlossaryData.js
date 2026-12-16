@@ -146,7 +146,7 @@ export const SERVO_GLOSSARY = [
     explanation:
       "Ở chế độ Incremental (không lắp pin nuôi Encoder), mỗi lần mất điện bật lại Servo sẽ coi vị trí đứng hiện tại là 0 → Bắt buộc phải chạy Homing về gốc. Ở chế độ Absolute multi-turn (có pin 3.6V trên cáp Encoder), Servo vẫn nhớ chính xác số vòng quay và góc trục ngay cả khi cúp điện.",
     mistake:
-      "Chọn Absolute mode nhưng không lắp hộp pin trên cáp Encoder dẫn đến báo cảnh báo mất nguồn pin (Battery undervoltage).",
+      "Chọn Absolute mode nhưng không lắp hộp pin 3.6V trên cáp Encoder dẫn đến báo lỗi mất nguồn pin (Er.40 / cảnh báo pin yếu A-92 trên WECON VD3E — xóa bằng P10-06 = 3 hoặc che lỗi pin bằng P00-30 = 1).",
   },
   {
     category: "Cơ khí & Tỷ số truyền",
@@ -181,14 +181,14 @@ export const SERVO_GLOSSARY = [
     enTerm: "Following error threshold (6065h)",
     analogy: "Khoảng cách dây xích tối đa cho phép giữa người dắt (Lệnh PLC) và chú chó chạy theo sau (Vị trí thực tế động cơ).",
     explanation:
-      "Trong mỗi mili-giây động cơ đang quay, luôn có một độ trễ nhỏ giữa Vị trí lệnh PLC yêu cầu và Vị trí phản hồi Encoder thực tế. Nếu bàn máy va phải vật cản cứng bị kẹt lại, sai số này vọt lên vượt ngưỡng Following Error → Drive lập tức ngắt lực báo lỗi Er.11 để cứu động cơ và khung cơ khí.",
+      "Trong mỗi mili-giây động cơ đang quay, luôn có một độ trễ nhỏ giữa Vị trí lệnh PLC yêu cầu và Vị trí phản hồi Encoder thực tế. Nếu bàn máy va phải vật cản cứng bị kẹt lại, sai số này vọt lên vượt ngưỡng Following Error (6065h) → Drive lập tức ngắt lực báo lỗi Er.36 (trên WECON VD3E) để cứu động cơ và khung cơ khí.",
     mistake:
       "Đặt ngưỡng quá nhỏ (sát 0) khiến vừa bấm chạy nhanh máy đã báo lỗi ảo, hoặc tắt luôn giám sát (đặt quá lớn) khiến kẹt trục cháy cơ khí mà máy vẫn gồng.",
   },
   {
     category: "Bảo vệ & Giới hạn",
     term: "Giới hạn Mô-men xoắn 0.1% (3000 = 300.0%)",
-    enTerm: "Max positive / negative torque (60E0h / 60E1h)",
+    enTerm: "Max positive / negative torque (P01-15/16 • 60E0h/60E1h)",
     analogy: "Van xả áp lực tối đa cho phép cơ bắp động cơ gồng lên khi tăng tốc hoặc gặp vật cản.",
     explanation:
       "Servo AC hiện đại có khả năng sinh mô-men đỉnh gấp 3 lần định mức (300% = 3000 đơn vị 0.1%) trong vài trăm mili-giây để bứt tốc cực nhanh. Trong các ứng dụng ép nắp hoặc chống gãy kim gắp, kỹ sư thường giới hạn giá trị này xuống 800~1500 (80%~150%).",

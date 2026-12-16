@@ -1,13 +1,13 @@
 ---
 sidebar_position: 8
 title: "08. Object Dictionary"
-description: "Chi tiết toàn bộ Từ điển đối tượng (Object Dictionary) của Servo EtherCAT WECON VD3E Series: Vùng giao tiếp CoE 1000h, vùng tham số nhà sản xuất 2000h (P00~P13, U0~U2) và vùng chuẩn CiA 402 6000h."
+description: "Chi tiết toàn bộ Từ điển đối tượng (Object Dictionary) chuẩn hãng WECON Servo EtherCAT VD3E Series: Vùng giao thức truyền thông CoE 1000h, vùng tham số nhà sản xuất 2000h (P00~P06, P10, P13, U0~U2) và vùng chuẩn CiA 402 6000h."
 tags: [wecon, servo, vd3e, object-dictionary, cia-402, coe, ethercat, parameters]
 ---
 
 # 08. Từ điển đối tượng (Object Dictionary)
 
-Chương này mô tả chi tiết cấu trúc, chức năng, dải cài đặt, đơn vị và quy tắc ánh xạ PDO của từng đối tượng dữ liệu (Object) trong **Từ điển đối tượng (Object Dictionary)** trên bộ điều khiển Servo EtherCAT **WECON VD3E Series**.
+Chương này mô tả chi tiết cấu trúc phân vùng, thuộc tính truy cập, dải cài đặt, giá trị mặc định, đơn vị và quy tắc ánh xạ PDO của toàn bộ đối tượng dữ liệu (Object) trong **Từ điển đối tượng (Object Dictionary)** trên bộ điều khiển Servo EtherCAT **WECON VD3E Series**.
 
 ---
 
@@ -15,27 +15,45 @@ Chương này mô tả chi tiết cấu trúc, chức năng, dải cài đặt, 
 
 ### 1. Phân vùng địa chỉ Từ điển đối tượng
 
-Từ điển đối tượng của Servo VD3E tuân thủ tiêu chuẩn CANopen over EtherCAT (CoE) và được chia thành 3 vùng địa chỉ chính:
+Từ điển đối tượng CANopen over EtherCAT (CoE) theo chuẩn CiA 402 trên dòng Servo WECON VD3E được phân bổ thành các vùng địa chỉ sau:
 
-| Phân vùng Index (Hex) | Tên phân vùng | Mô tả chức năng |
+| Phân vùng Index (Hex) | Tên phân vùng | Mô tả nội dung |
 | :--- | :--- | :--- |
-| **`1000h ~ 1FFFh`** | Vùng giao thức truyền thông (Communication Sub-protocol Area) | Chứa thông tin định danh thiết bị, cấu hình hòm thư SDO, bảng ánh xạ RPDO (`1600h~1705h`), bảng ánh xạ TPDO (`1A00h~1B04h`) và tham số đồng bộ Sync Manager (`1C00h~1C33h`). |
-| **`2000h ~ 2FFFh`** | Vùng tùy chỉnh của nhà sản xuất (Vendor Customized Area) | Chứa toàn bộ hệ thống tham số cài đặt (`P00 ~ P13`) và tham số giám sát (`U0 ~ U2`) đặc thù của Servo WECON. Quy tắc quy đổi: **`Index = 2000h + Số nhóm tham số (Hex)`**, **`Sub-index = Thứ tự tham số trong nhóm (Hex)`**. Ví dụ: Tham số `P05-12` có địa chỉ CoE là `2005h-0Ch`. |
-| **`6000h ~ 6FFFh`** | Vùng giao thức thiết bị tiêu chuẩn (Standard Device Sub-protocol Area - CiA 402) | Chứa các thanh ghi điều khiển và phản hồi chuyển động theo chuẩn quốc tế IEC 61800-7 (CiA 402): Controlword (`6040h`), Statusword (`6041h`), Modes of operation (`6060h`), Target position (`607Ah`), Target velocity (`60FFh`), Target torque (`6071h`), Homing (`6098h`), Touch Probe (`60B8h~60BDh`)... |
+| **`0000h ~ 0FFFh`** | Vùng định nghĩa kiểu dữ liệu (Data Type Region) | Định nghĩa các kiểu dữ liệu cơ sở của giao thức CoE. |
+| **`1000h ~ 1FFFh`** | Vùng giao thức truyền thông (Communication Sub-protocol Area) | Chứa thông tin định danh thiết bị (`1000h ~ 1018h`), cấu hình ánh xạ `RxPDO` (`1600h`, `1701h ~ 1705h`), `TxPDO` (`1A00h`, `1B01h ~ 1B04h`) và tham số quản lý đồng bộ Sync Manager (`1C12h ~ 1C33h`). |
+| **`2000h ~ 5FFFh`** | Vùng tùy chỉnh của nhà sản xuất (Vendor Customized Area) | Trên VD3E sử dụng vùng **`2000h ~ 2020h`** cho toàn bộ hệ thống tham số cài đặt (`P00 ~ P06`, `P10`, `P13`) và biến giám sát (`U0 ~ U2`). Quy tắc quy đổi địa chỉ CoE: **`Index = 2000h + Số nhóm (Hex)`**, **`Sub-index = Thứ tự tham số trong nhóm (Hex)`**. Ví dụ: `P06-08` có địa chỉ `2006-08h`, `P06-26` có địa chỉ `2006-1Ah`, `P10-06` có địa chỉ `200A-06h`. |
+| **`6000h ~ 9FFFh`** | Vùng giao thức thiết bị tiêu chuẩn (Standard Device Sub-protocol Area) | Trên VD3E sử dụng vùng **`603Fh ~ 6502h`** cho các thanh ghi điều khiển và phản hồi chuyển động theo chuẩn quốc tế CiA 402: `603Fh` (Error code), `6040h` (Controlword), `6041h` (Statusword), `6060h` (Modes of operation), `607Ah` (Target position), `60FFh` (Target velocity), `6071h` (Target torque), `6098h` (Homing method), `60B8h ~ 60BDh` (Touch probe), `60FDh` (Digital inputs), `60FEh` (Digital outputs)... |
+| **`A000h ~ FFFFh`** | Vùng dự phòng (Reserved) | Dự phòng cho mở rộng trong tương lai. |
 
 ### 2. Giải thích các thuộc tính của tham số
 
 | Thuộc tính | Ký hiệu / Giá trị | Giải thích ý nghĩa kỹ thuật |
 | :--- | :--- | :--- |
-| **Phương thức cài đặt (Setting method)** | `Operation setting` (Cài khi đang chạy) | Có thể thay đổi giá trị bất kỳ lúc nào (cả khi Servo đang chạy hoặc đang dừng). |
-| | `Shutdown setting` (Cài khi dừng) | Chỉ cho phép thay đổi giá trị khi động cơ ở trạng thái dừng (`S-RDY` / Servo OFF). Không thể sửa khi đang `S-RUN`. |
-| | `Read only` / `RO` (Chỉ đọc) | Chỉ dùng để đọc trạng thái/giám sát, không thể ghi giá trị mới vào. |
-| **Thời điểm có hiệu lực (Valid time)** | `Valid immediately` (Hiệu lực ngay) | Giá trị mới có tác dụng ngay lập tức sau khi ghi thành công. |
-| | `Re-power on` (Khởi động lại nguồn) | Sau khi thay đổi giá trị, bắt buộc phải **tắt nguồn điều khiển của Servo và bật lại** thì cài đặt mới có hiệu lực. |
-| | `Stop to take effect` (Hiệu lực khi dừng) | Cho phép ghi giá trị khi đang chạy, nhưng giá trị mới chỉ bắt đầu được áp dụng sau khi động cơ dừng hẳn. |
-| **Ánh xạ dữ liệu (Data mapping)** | `RPDO` | Cho phép ánh xạ vào kênh **Receive PDO** (Master ghi lệnh tuần hoàn xuống Slave mỗi chu kỳ truyền thông). |
-| | `TPDO` | Cho phép ánh xạ vào kênh **Transmit PDO** (Slave gửi dữ liệu phản hồi tuần hoàn lên Master mỗi chu kỳ truyền thông). |
-| | `NO` / `-` | Không hỗ trợ ánh xạ PDO; chỉ có thể đọc/ghi phi tuần hoàn qua kênh hòm thư **SDO**. |
+| **Quyền truy cập (Accessibility)** | `RW` | Cho phép cả Đọc và Ghi (Read and Write). |
+| | `RO` | Chỉ đọc (Read Only), không thể ghi giá trị mới. |
+| | `WR_PREOP` | Chỉ cho phép ghi khi máy trạng thái EtherCAT (ESM) đang ở chế độ `Pre-Operational` (`Pre-OP`). |
+| **Ánh xạ PDO (Data mapping)** | `NO` / `-` | Không hỗ trợ ánh xạ vào PDO; chỉ đọc/ghi phi tuần hoàn qua kênh hòm thư **SDO**. |
+| | `RPDO` | Có thể ánh xạ vào **Receive PDO (`RxPDO`)** — Trạm chủ (Master) gửi lệnh tuần hoàn xuống Slave. |
+| | `TPDO` | Có thể ánh xạ vào **Transmit PDO (`TxPDO`)** — Trạm tớ (Slave) phản hồi trạng thái tuần hoàn lên Master. |
+| **Điều kiện & Thời điểm hiệu lực** | `Operation setting` (Cài khi chạy) | Có thể thay đổi giá trị ở bất kỳ trạng thái vận hành nào. |
+| | `Shutdown setting` (Cài khi dừng) | Chỉ cho phép thay đổi khi Servo đang dừng / ngắt kích hoạt (`Servo OFF`). |
+| | `Valid immediately` (Hiệu lực ngay) | Giá trị mới có tác dụng ngay lập tức sau khi ghi/nạp xuống Drive. |
+| | `Power-on again` (Cấp nguồn lại) | Sau khi sửa tham số (màn hình báo `A-84`), bắt buộc phải **tắt hẳn nguồn Servo Drive và cấp nguồn lại** thì giá trị mới mới có hiệu lực. |
+| **Chế độ liên quan (Related modes)** | `ALL` | Tham số áp dụng cho tất cả các chế độ điều khiển. |
+| | `CSP` / `CSV` / `CST` / `PP` / `PV` / `PT` / `HM` | Tham số chỉ có hiệu lực trong các chế độ điều khiển được liệt kê tương ứng. |
+| | `-` | Tham số độc lập, không phụ thuộc vào chế độ điều khiển chuyển động. |
+
+### 3. Bảng kiểu dữ liệu chuẩn CoE
+
+| Kiểu dữ liệu | Mô tả độ rộng bit | Dải giá trị số |
+| :---: | :--- | :--- |
+| `SINT` | Số nguyên có dấu 8-bit (`Signed 8-bit`) | `-128 ~ 127` |
+| `USINT` | Số nguyên không dấu 8-bit (`Unsigned 8-bit`) | `0 ~ 255` |
+| `INT` | Số nguyên có dấu 16-bit (`Signed 16-bit`) | `-32,768 ~ 32,767` |
+| `UINT` | Số nguyên không dấu 16-bit (`Unsigned 16-bit`) | `0 ~ 65,535` |
+| `DINT` | Số nguyên có dấu 32-bit (`Signed 32-bit`) | `-2,147,483,648 ~ 2,147,483,647` |
+| `UDINT` | Số nguyên không dấu 32-bit (`Unsigned 32-bit`) | `0 ~ 4,294,967,295` |
+| `STRING` | Chuỗi ký tự | Bảng mã ASCII |
 
 ---
 
@@ -43,429 +61,459 @@ Từ điển đối tượng của Servo VD3E tuân thủ tiêu chuẩn CANopen 
 
 ### 1. Thông tin định danh thiết bị (`1000h ~ 1018h`)
 
-| Index | Sub-index | Tên đối tượng (Object Name) | Truy cập | Kiểu dữ liệu | Đơn vị | Mặc định | Mô tả chi tiết |
+| Index | Sub-index | Tên đối tượng (Object Name) | Truy cập | Ánh xạ PDO | Kiểu dữ liệu | Mặc định | Mô tả chi tiết |
 | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`1000h`** | `00h` | **Device type** (Loại thiết bị) | RO | 32-bit | - | `0x00020192` | Mã định danh hồ sơ thiết bị chuẩn CiA 402 (`0192h` = 402 thập phân; `0002h` = Servo Drive). |
-| **`1001h`** | `00h` | **Error register** (Thanh ghi lỗi) | RO | 8-bit | - | `0` | Thanh ghi báo lỗi chung của giao thức CoE. |
-| **`1008h`** | `00h` | **Manufacturer device name** | RO | String | - | `VD3E` | Tên dòng thiết bị của nhà sản xuất (`VD3E`). |
-| **`1009h`** | `00h` | **Manufacturer hardware version** | RO | String | - | - | Phiên bản phần cứng của bộ Servo Drive. |
-| **`100Ah`** | `00h` | **Manufacturer software version** | RO | String | - | - | Phiên bản phần mềm (Firmware) của bộ Servo Drive. |
-| **`1018h`** | `00h` | **Identity object** — Number of entries | RO | 8-bit | - | `4` | Số lượng mục định danh trong đối tượng `1018h`. |
-| | `01h` | **Vendor ID** (Mã nhà sản xuất WECON) | RO | 32-bit | - | `0x00116800` | Mã định danh nhà sản xuất WECON được cấp bởi hiệp hội ETG. |
-| | `02h` | **Product code** (Mã sản phẩm) | RO | 32-bit | - | `0x00000102` | Mã sản phẩm Servo EtherCAT dòng VD3E. |
-| | `03h` | **Revision number** (Số phiên bản) | RO | 32-bit | - | `0x00010002` | Số phiên bản ESI / thiết bị. |
-| | `04h` | **Serial number** (Số sê-ri) | RO | 32-bit | - | `0` | Số sê-ri sản xuất của thiết bị. |
+| **`1000h`** | `00h` | **Device Type** (Loại thiết bị) | RO | Không | `UDINT` | `0x00020192` | Mã định danh giao thức con thiết bị CoE chuẩn CiA 402 (`0192h` = `402` thập phân; `0002h` = Servo Drive). |
+| **`1001h`** | `00h` | **Error register** (Thanh ghi lỗi) | RO | Không | `USINT` | `0x00` | Thanh ghi mô tả bản ghi lỗi chung của giao thức CoE. |
+| **`1008h`** | `00h` | **Device name** (Tên thiết bị) | RO | Không | `STRING` | - | Chuỗi tên thiết bị của nhà sản xuất. |
+| **`1009h`** | `00h` | **Manufacturer hardware version** | RO | Không | `STRING` | - | Phiên bản phần cứng của bộ điều khiển Servo. |
+| **`100Ah`** | `00h` | **Manufacturer software version** | RO | Không | `STRING` | - | Phiên bản phần mềm (Firmware) của bộ điều khiển Servo. |
+| **`1018h`** | `01h` | **Vendor ID** (Mã định danh nhà sản xuất) | RO | Không | `UDINT` | **`0x00000EFF`** | Mã định danh chính thức của hãng **WECON** được đăng ký trong tệp ESI. |
+| | `02h` | **Product Code** (Mã sản phẩm) | RO | Không | `UDINT` | **`0x10003101`** | Mã định danh sản phẩm bên trong bộ điều khiển Servo dòng WECON VD3E. |
+| | `03h` | **Revision Number** (Số phiên bản sửa đổi) | RO | Không | `UDINT` | `0x00000001` | Mã số phiên bản nâng cấp của bộ điều khiển Servo. |
+| | `04h` | **Serial Number** (Số sê-ri) | RO | Không | `UDINT` | `0x00001419` | Mã số sê-ri định danh thiết bị. |
 
-### 2. Đối tượng cấu hình ánh xạ RPDO (`1600h`, `1701h ~ 1705h`)
+### 2. Đối tượng cấu hình ánh xạ RxPDO (`1600h`, `1701h ~ 1705h`)
 
-* **`1600h` (RPDO 1 — Có thể cấu hình tự do)**: Cho phép Master cấu hình tối đa 10 đối tượng nhận (`Sub-index 01h ~ 0Ah`). Mỗi mục 32-bit có cấu trúc:
-  * **Bit 16 ~ 31**: Địa chỉ `Index` của đối tượng cần ánh xạ (Hex).
-  * **Bit 8 ~ 15**: Địa chỉ `Sub-index` của đối tượng (Hex).
-  * **Bit 0 ~ 7**: Độ dài dữ liệu tính theo bit (`08h` = 8-bit, `10h` = 16-bit, `20h` = 32-bit).
-* **`1701h ~ 1705h` (Bộ cấu hình RPDO cố định dựng sẵn)**: Chỉ đọc (`RO`), giúp chọn nhanh cấu hình RPDO chuẩn thông qua thanh ghi gán `1C12h`:
+Mỗi mục ánh xạ PDO (`32-bit UDINT`) gồm 3 trường ghép nối theo định dạng `0xIIIISSLL`:
+- **Bit `16 ~ 31` (`IIII`)**: Địa chỉ `Index` của đối tượng được ánh xạ (Hex).
+- **Bit `8 ~ 15` (`SS`)**: Địa chỉ `Sub-index` của đối tượng (Hex).
+- **Bit `0 ~ 7` (`LL`)**: Độ dài dữ liệu tính theo bit (`08h` = 8-bit, `10h` = 16-bit, `20h` = 32-bit). Ví dụ: `0x60400010` ánh xạ `6040h:00` (Controlword, 16-bit).
 
-| Đối tượng RPDO | Số lượng mục (`00h`) | Danh sách các đối tượng được ánh xạ sẵn (Sub-index `01h` trở đi) |
-| :---: | :---: | :--- |
-| **`1600h`** (Mặc định) | `0 ~ 10` (Mặc định `6`) | `01h`: `6040h-00` (Controlword, 16-bit)<br/>`02h`: `607Ah-00` (Target position, 32-bit)<br/>`03h`: `60FFh-00` (Target velocity, 32-bit)<br/>`04h`: `6071h-00` (Target torque, 16-bit)<br/>`05h`: `6060h-00` (Modes of operation, 8-bit)<br/>`06h`: `60B8h-00` (Touch probe function, 16-bit) |
-| **`1701h`** (Chuyên dụng CSP) | `4` | `6040h` (16-bit), `607Ah` (32-bit), `60B8h` (16-bit), `60FEh-01` (Physical outputs, 32-bit) |
-| **`1702h`** (CSP + CSV + CST) | `7` | `6040h` (16-bit), `607Ah` (32-bit), `60FFh` (32-bit), `6071h` (16-bit), `6060h` (8-bit), `60B8h` (16-bit), `607Fh` (Max profile velocity, 32-bit) |
-| **`1703h`** (CSP + Torque Limit) | `7` | `6040h` (16-bit), `607Ah` (32-bit), `60B8h` (16-bit), `60FEh-01` (32-bit), `6071h` (16-bit), `60E0h` (Positive torque limit, 16-bit), `60E1h` (Negative torque limit, 16-bit) |
-| **`1704h`** (Full + Velocity Offset) | `9` | `6040h` (16-bit), `607Ah` (32-bit), `60FFh` (32-bit), `6071h` (16-bit), `6060h` (8-bit), `60B8h` (16-bit), `607Fh` (32-bit), `60FEh-01` (32-bit), `60B1h` (Velocity offset, 32-bit) |
-| **`1705h`** (Full + Vel/Toq Offset + Limit) | `11` | `6040h` (16-bit), `607Ah` (32-bit), `60FFh` (32-bit), `6071h` (16-bit), `6060h` (8-bit), `60B8h` (16-bit), `607Fh` (32-bit), `60FEh-01` (32-bit), `60B1h` (32-bit), `60B2h` (Torque offset, 16-bit), `60E0h` (16-bit), `60E1h` (16-bit) |
+| Index | Sub-index | Tên đối tượng ánh xạ | Truy cập | Ánh xạ | Kiểu | Giá trị mặc định | Đối tượng CiA 402 tương ứng |
+| :---: | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **`1600h`**<br/>*(RxPDO biến đổi)* | `01h` | `RxPDO_SI1` | RW | RPDO | `UDINT` | `0x60400010` | `6040h:00` — Controlword (16-bit) |
+| | `02h` | `RxPDO_SI2` | RW | RPDO | `UDINT` | `0x607A0020` | `607Ah:00` — Target position (32-bit) |
+| | `03h` | `RxPDO_SI3` | RW | RPDO | `UDINT` | `0x60B80010` | `60B8h:00` — Touch probe function (16-bit) |
+| | `04h` | `RxPDO_SI4` | RW | RPDO | `UDINT` | `0x60600008` | `6060h:00` — Modes of operation (8-bit) |
+| **`1701h`**<br/>*(RxPDO cố định 1)* | `01h` | `RxPDO_SI1` | RW/RO | RPDO | `UDINT` | `0x60400010` | `6040h:00` — Controlword (16-bit) |
+| | `02h` | `RxPDO_SI2` | RW/RO | RPDO | `UDINT` | `0x607A0020` | `607Ah:00` — Target position (32-bit) |
+| | `03h` | `RxPDO_SI3` | RW/RO | RPDO | `UDINT` | `0x60B80010` | `60B8h:00` — Touch probe function (16-bit) |
+| | `04h` | `RxPDO_SI4` | RW/RO | RPDO | `UDINT` | `0x60600008` | `6060h:00` — Modes of operation (8-bit) |
+| **`1702h`**<br/>*(RxPDO cố định 2)* | `01h` | `RxPDO_SI1` | RW/RO | RPDO | `UDINT` | `0x60400010` | `6040h:00` — Controlword (16-bit) |
+| | `02h` | `RxPDO_SI2` | RW/RO | RPDO | `UDINT` | `0x607A0020` | `607Ah:00` — Target position (32-bit) |
+| | `03h` | `RxPDO_SI3` | RW/RO | RPDO | `UDINT` | `0x60FF0020` | `60FFh:00` — Target velocity (32-bit) |
+| | `04h` | `RxPDO_SI4` | RW/RO | RPDO | `UDINT` | `0x60710010` | `6071h:00` — Target torque (16-bit) |
+| | `05h` | `RxPDO_SI5` | RW/RO | RPDO | `UDINT` | `0x60600008` | `6060h:00` — Modes of operation (8-bit) |
+| | `06h` | `RxPDO_SI6` | RW/RO | RPDO | `UDINT` | `0x60B80010` | `60B8h:00` — Touch probe function (16-bit) |
+| | `07h` | `RxPDO_SI7` | RW/RO | RPDO | `UDINT` | `0x607F0020` | `607Fh:00` — Max profile velocity (32-bit) |
 
-### 3. Đối tượng cấu hình ánh xạ TPDO (`1A00h`, `1B01h ~ 1B04h`)
+:::note[Lưu ý kỹ thuật về ánh xạ PDO]
+- Ngoài `1600h` (ánh xạ biến đổi, cho phép thêm tối đa **10 đối tượng**), bộ điều khiển hỗ trợ các bộ ánh xạ `RxPDO` cố định từ `1701h ~ 1705h` được chọn thông qua thanh ghi gán `1C12h:01`.
+- Cấu hình PDO chỉ được phép thay đổi khi trạng thái truyền thông EtherCAT đang ở **`Pre-Operation` (`Pre-OP`, chữ số thứ 2 trên màn hình LED hiển thị `2`)** và không lưu vào EEPROM nên Master sẽ tự động nạp lại cấu hình PDO mỗi lần khởi tạo mạng.
+:::
 
-* **`1A00h` (TPDO 1 — Có thể cấu hình tự do)**: Cho phép Master cấu hình tối đa 10 đối tượng phản hồi (`Sub-index 01h ~ 0Ah`).
-* **`1B01h ~ 1B04h` (Bộ cấu hình TPDO cố định dựng sẵn)**: Chỉ đọc (`RO`), chọn thông qua thanh ghi gán `1C13h`:
+### 3. Đối tượng cấu hình ánh xạ TxPDO (`1A00h`, `1B01h ~ 1B04h`)
 
-| Đối tượng TPDO | Số lượng mục (`00h`) | Danh sách các đối tượng được ánh xạ sẵn (Sub-index `01h` trở đi) |
-| :---: | :---: | :--- |
-| **`1A00h`** (Mặc định) | `0 ~ 10` (Mặc định `10`) | `01h`: `603Fh` (Error code, 16-bit)<br/>`02h`: `6041h` (Statusword, 16-bit)<br/>`03h`: `6064h` (Position actual value, 32-bit)<br/>`04h`: `6077h` (Torque actual value, 16-bit)<br/>`05h`: `6061h` (Modes of operation display, 8-bit)<br/>`06h`: `60B9h` (Touch probe status, 16-bit)<br/>`07h`: `60BAh` (Touch probe 1 pos value, 32-bit)<br/>`08h`: `60BCh` (Touch probe 2 pos value, 32-bit)<br/>`09h`: `60FDh` (Digital inputs, 32-bit)<br/>`0Ah`: `606Ch` (Velocity actual value, 32-bit) |
-| **`1B01h`** | `9` | `6041h` (16-bit), `6064h` (32-bit), `6077h` (16-bit), `60F4h` (Following error actual value, 32-bit), `60B9h` (16-bit), `60BAh` (32-bit), `60BCh` (32-bit), `60FDh` (32-bit), `603Fh` (16-bit) |
-| **`1B02h`** | `10` | `6041h` (16-bit), `6064h` (32-bit), `606Ch` (32-bit), `6077h` (16-bit), `60F4h` (32-bit), `6061h` (8-bit), `60B9h` (16-bit), `60BAh` (32-bit), `60BCh` (32-bit), `603Fh` (16-bit) |
-| **`1B03h`** | `10` | `6041h` (16-bit), `6064h` (32-bit), `6077h` (16-bit), `60F4h` (32-bit), `60B9h` (16-bit), `60BAh` (32-bit), `60BBh` (Touch probe 1 neg edge, 32-bit), `60BCh` (32-bit), `60BDh` (Touch probe 2 neg edge, 32-bit), `60FDh` (32-bit) |
-| **`1B04h`** | `11` | `6041h` (16-bit), `6064h` (32-bit), `606Ch` (32-bit), `6077h` (16-bit), `60F4h` (32-bit), `6061h` (8-bit), `60B9h` (16-bit), `60BAh` (32-bit), `60BCh` (32-bit), `60FDh` (32-bit), `603Fh` (16-bit) |
+| Index | Sub-index | Tên đối tượng ánh xạ | Truy cập | Ánh xạ | Kiểu | Giá trị mặc định | Đối tượng CiA 402 tương ứng |
+| :---: | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **`1A00h`**<br/>*(TxPDO biến đổi)* | `01h` | `TxPDO_SI1` | RW | TPDO | `UDINT` | `0x60410010` | `6041h:00` — Statusword (16-bit) |
+| | `02h` | `TxPDO_SI2` | RW | TPDO | `UDINT` | `0x60640020` | `6064h:00` — Position actual value (32-bit) |
+| | `03h` | `TxPDO_SI3` | RW | TPDO | `UDINT` | `0x60B90010` | `60B9h:00` — Touch probe status (16-bit) |
+| | `04h` | `TxPDO_SI4` | RW | TPDO | `UDINT` | `0x60BA0020` | `60BAh:00` — Touch probe 1 positive edge (32-bit) |
+| | `05h` | `TxPDO_SI5` | RW | TPDO | `UDINT` | `0x60BC0020` | `60BCh:00` — Touch probe 2 positive edge (32-bit) |
+| | `06h` | `TxPDO_SI6` | RW | TPDO | `UDINT` | `0x603F0010` | `603Fh:00` — Error code (16-bit) |
+| | `07h` | `TxPDO_SI7` | RW | TPDO | `UDINT` | `0x60610008` | `6061h:00` — Modes of operation display (8-bit) |
+| **`1B01h`**<br/>*(TxPDO cố định 1)* | `01h` | `TxPDO_SI1` | RO | TPDO | `UDINT` | `0x603F0010` | `603Fh:00` — Error code (16-bit) |
+| | `02h` | `TxPDO_SI2` | RO | TPDO | `UDINT` | `0x60410010` | `6041h:00` — Statusword (16-bit) |
+| | `03h` | `TxPDO_SI3` | RO | TPDO | `UDINT` | `0x60640020` | `6064h:00` — Position actual value (32-bit) |
+| | `04h` | `TxPDO_SI4` | RO | TPDO | `UDINT` | `0x60770010` | `6077h:00` — Torque actual value (16-bit) |
+| | `05h` | `TxPDO_SI5` | RO | TPDO | `UDINT` | `0x60F40020` | `60F4h:00` — Following error actual value (32-bit) |
+| | `06h` | `TxPDO_SI6` | RO | TPDO | `UDINT` | `0x60610008` | `6061h:00` — Modes of operation display (8-bit) |
 
-### 4. Đối tượng quản lý đồng bộ Sync Manager (`1C00h ~ 1C33h`)
+### 4. Đối tượng quản lý đồng bộ Sync Manager (`1C12h ~ 1C33h`)
 
 | Index | Sub-index | Tên đối tượng | Truy cập | Kiểu | Mặc định | Mô tả chi tiết |
 | :---: | :---: | :--- | :---: | :---: | :---: | :--- |
-| **`1C00h`** | `01h ~ 04h` | **Sync manager communication type** | RO | 8-bit | `1, 2, 3, 4` | Loại kênh SM0 (`1`: Mailbox nhận), SM1 (`2`: Mailbox gửi), SM2 (`3`: RPDO), SM3 (`4`: TPDO). |
-| **`1C12h`** | `00h` | **Sync Manager 2 PDO Assignment** (Số lượng RPDO) | RW | 8-bit | `1` | Số bộ RPDO kích hoạt trên SM2 (`0` hoặc `1`). Chỉ ghi được ở trạng thái `Pre-Op`. |
-| | `01h` | **RPDO Assignment Object** | RW | 16-bit | `0x1600` | Chọn bộ ánh xạ RPDO cho SM2 (`1600h`, `1701h ~ 1705h`). |
-| **`1C13h`** | `00h` | **Sync Manager 3 PDO Assignment** (Số lượng TPDO) | RW | 8-bit | `1` | Số bộ TPDO kích hoạt trên SM3 (`0` hoặc `1`). Chỉ ghi được ở trạng thái `Pre-Op`. |
-| | `01h` | **TPDO Assignment Object** | RW | 16-bit | `0x1A00` | Chọn bộ ánh xạ TPDO cho SM3 (`1A00h`, `1B01h ~ 1B04h`). |
-| **`1C32h`** | `01h ~ 0Ch` | **SM2 (Output) Synchronization Parameters** | RW/RO | 16/32-bit | - | Cấu hình chế độ đồng bộ của SM2: `01h` = chế độ đồng bộ (`00h`: FreeRun, `02h`: DC SYNC0), `02h` = Chu kỳ truyền thông `Cycle time` (ns), `0Ch` = Cờ báo lỗi chu kỳ `Cycle time Too Small`. |
-| **`1C33h`** | `01h ~ 0Ch` | **SM3 (Input) Synchronization Parameters** | RW/RO | 16/32-bit | - | Cấu hình chế độ đồng bộ của SM3 (tương ứng và đồng bộ theo SM2). |
+| **`1C12h`** | `01h` | **RxPDO Assign (`RPDO Index`)** | RW | `ARR` | `0x1701` | Chọn chỉ số đối tượng ánh xạ gán cho kênh nhận SM2 (`0x1600` hoặc `0x1701 ~ 0x1705`). |
+| **`1C13h`** | `01h` | **TxPDO Assign (`TPDO Index`)** | RW | `ARR` | `0x0001` / `0x1A00` | Chọn chỉ số đối tượng ánh xạ gán cho kênh truyền SM3 (`0x1A00` hoặc `0x1B01 ~ 0x1B04`). |
+| **`1C32h`** | `01h` | **SM2 Synchronization Type** | RW | `UINT` | `0x0001` / `0x0002` | Thiết lập kiểu đồng bộ dữ liệu ngõ ra SM2 (VD3E yêu cầu chế độ đồng bộ đồng hồ phân tán DC). |
+| | `04h` | **SM2 Synchronization Types Support** | RO | `UDINT` | `0x8007` | Hiển thị các kiểu đồng bộ đồng hồ phân tán được hỗ trợ. |
+| | `05h` | **SM2 Minimum Cycle Time** | RO | `UINT` | `0x0001E848` | Chu kỳ đồng bộ tối thiểu mà trạm tớ hỗ trợ tính bằng nano-giây (`125,000 ns` = `125 µs`). |
+| **`1C33h`** | `01h` | **SM3 Synchronization Type** | RW | `UINT` | `0x0022` / `0x0002` | Thiết lập kiểu đồng bộ dữ liệu ngõ vào SM3. |
+| | `04h` | **SM3 Synchronization Types Support** | RO | `UDINT` | `0x8007` | Hiển thị các kiểu đồng bộ đồng hồ phân tán được hỗ trợ. |
+| | `05h` | **SM3 Minimum Cycle Time** | RO | `UINT` | `0x0001E848` | Chu kỳ đồng bộ tối thiểu của kênh SM3 (`125,000 ns` = `125 µs`). |
 
 ---
 
 ## 8.3 Vùng tham số tùy chỉnh của nhà sản xuất (`2000h ~ 2FFFh`)
 
-### 1. Nhóm `2000h` (`P00-xx`): Tham số cơ bản của động cơ & Encoder
+### 1. Nhóm `2000h` (`P00-xx`): Cài đặt cơ bản (Basic Settings)
 
-| Mã bàn phím / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định | Dải cài đặt | Đơn vị | Mô tả chi tiết & Cấu hình giá trị |
+| Mã tham số / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định | Dải cài đặt | Đơn vị | Mô tả chi tiết & Ý nghĩa giá trị |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`P00-01`**<br/>`2000h-01h` | **Motor Code**<br/>(Mã động cơ) | Khi dừng<br/>Khởi động lại | `140` | `0 ~ 65535` | - | Mã định danh model động cơ Servo kết nối với Drive. Với động cơ Encoder 17-bit/23-bit chuẩn WECON, Drive tự động nhận diện mã động cơ và báo lỗi `Er.33` nếu không tương thích. |
-| **`P00-08`**<br/>`2000h-08h` | **Encoder specification**<br/>(Loại Encoder) | Khi dừng<br/>Khởi động lại | `19` | `0 ~ 500` | - | Chọn loại Encoder và giao thức truyền thông:<br/>• `0`: Tương đối 2500 xung (Incremental)<br/>• `18`: Tamagawa tuyệt đối 1 vòng 17-bit (`131,072` xung)<br/>• `19`: Tamagawa tuyệt đối đa vòng 17-bit (`131,072` xung)<br/>• `20`: Tuyệt đối 1 vòng 23-bit (`8,388,608` xung)<br/>• `21`: Tuyệt đối đa vòng 23-bit (`8,388,608` xung)<br/>• `35`: Nikon tuyệt đối 1 vòng 24-bit<br/>• `36`: Nikon tuyệt đối đa vòng 24-bit |
-| **`P00-18`**<br/>`2000h-12h` | **Multi-turn absolute encoder operation mode**<br/>(Chế độ Encoder tuyệt đối đa vòng) | Khi dừng<br/>Khởi động lại | `0` | `0 ~ 2` | - | Chỉ có hiệu lực khi dùng Encoder tuyệt đối đa vòng (`P00-08 = 19` hoặc `21`):<br/>• **`0` (Single-turn absolute mode)**: Chế độ tuyệt đối 1 vòng — không giám sát lỗi hết pin hay tràn đa vòng.<br/>• **`1` (Multi-turn absolute mode)**: Chế độ tuyệt đối đa vòng — ghi nhớ vị trí đa vòng khi mất nguồn nhờ hộp pin trên cáp Encoder; tự động cảnh báo khi pin yếu/mất nguồn pin.<br/>• **`2` (Linear mode)**: Chế độ tuyến tính không dùng pin ngoài — tự động lưu tọa độ vào EEPROM khi tắt nguồn (lưu ý: không được quay trục động cơ quá nửa vòng khi đã tắt nguồn Drive). |
+| **`P00-04`**<br/>`2000-04h` | **Rotate direction** (`RotationDir`)<br/>Chiều quay thuận động cơ | Khi dừng<br/>Hiệu lực ngay | `0` | `0 ~ 1` | - | Quy định chiều quay dương của động cơ khi nhìn thẳng từ đầu trục động cơ vào mặt bích:<br/>• **`0`**: Lấy chiều **thuận kim đồng hồ (`CW`)** làm chiều quay dương.<br/>• **`1`**: Lấy chiều **ngược kim đồng hồ (`CCW`)** làm chiều quay dương. |
+| **`P00-05`**<br/>`2000-05h` | **Servo OFF shutdown mode**<br/>Chế độ dừng khi ngắt `S-ON` | Khi dừng<br/>Hiệu lực ngay | `0` | `0 ~ 1` | - | Phương thức dừng khi tắt kích hoạt Servo (`S-ON` chuyển sang OFF):<br/>• **`0`**: Dừng tự do (Free stop), sau khi dừng trục ở trạng thái thả tự do.<br/>• **`1`**: Hãm nhanh về tốc độ `0` (Zero-speed stop), sau khi dừng hẳn trục chuyển sang trạng thái thả tự do. |
+| **`P00-09`**<br/>`2000-09h` | **Braking resistance setting** (`ExtResSel`)<br/>Cài đặt chọn điện trở xả | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 3` | - | Chọn phương thức hấp thụ và tiêu tán năng lượng hãm tái sinh:<br/>• **`0`**: Sử dụng điện trở xả tích hợp sẵn bên trong Drive.<br/>• **`1`**: Sử dụng điện trở xả lắp ngoài và làm mát tự nhiên.<br/>• **`2`**: Sử dụng điện trở xả lắp ngoài và làm mát cưỡng bức bằng quạt *(chưa hỗ trợ cài đặt)*.<br/>• **`3`**: Không sử dụng điện trở xả, hấp thụ hoàn toàn bằng tụ DC Bus. |
+| **`P00-10`**<br/>`2000-0Ah` | **External braking resistor resistance** (`ExtResVal`)<br/>Giá trị điện trở xả ngoài | Khi chạy<br/>Hiệu lực ngay | `50` | `0 ~ 65535` | Ω | Giá trị điện trở (`Ω`) của điện trở xả ngoài. Khi đấu điện trở xả ngoài, **bắt buộc tháo thanh cầu nối tắt giữa hai chân `C` và `D`**, sau đó đấu điện trở xả ngoài vào giữa **`P+` và `C`**. Nếu đặt giá trị quá lớn sẽ gây lỗi `Er.25` hoặc quá áp nguồn chính `Er.22`. |
+| **`P00-11`**<br/>`2000-0Bh` | **External braking resistor power** (`ExtResPwr`)<br/>Công suất điện trở xả ngoài | Khi chạy<br/>Hiệu lực ngay | `100` | `0 ~ 65535` | W | Công suất định mức (`W`) của điện trở xả lắp ngoài. Giá trị `P00-11` không được phép nhỏ hơn công suất xả tính toán thực tế của hệ thống. |
+| **`P00-23`**<br/>`2000-17h` | **Z pulse output OZ polarity** (`PulseOutPcPolarity`)<br/>Cực tính ngõ ra xung Z | Khi chạy<br/>Cấp nguồn lại | `0` | `0 ~ 1` | - | Chọn mức logic tích cực của ngõ ra chia xung Z:<br/>• **`0`**: Xung Z tích cực mức cao (`Active High`).<br/>• **`1`**: Xung Z tích cực mức thấp (`Active Low`). |
+| **`P00-24`**<br/>`2000-18h` | **Z pulse output width** (`PulseOutZWidth`)<br/>Độ rộng xung Z ngõ ra | Khi chạy<br/>Cấp nguồn lại | `3` | `1 ~ 200` | ms | Thiết lập độ rộng thời gian của xung Z xuất ra (`1 ms ~ 200 ms`). |
+| **`P00-30`**<br/>`2000-1Eh` | **Shield multi-turn absolute encoder battery fault** (`EncBatErrMask`) | Khi chạy<br/>Cấp nguồn lại | `0` | `0 ~ 1` | - | Chức năng che (bỏ qua) lỗi/cảnh báo pin của Encoder tuyệt đối đa vòng:<br/>• **`0` (Unshielded)**: Giám sát bình thường, báo lỗi `Er.40` / cảnh báo `A-92` khi pin mất áp hoặc yếu áp.<br/>• **`1` (Shield)**: Bỏ qua lỗi và cảnh báo thấp áp pin Encoder đa vòng *(dùng khi vận hành động cơ đa vòng như loại 1 vòng không gắn hộp pin)*. |
+| **`P00-31`**<br/>`2000-1Fh` | **Encoder read-write verification exception threshold** (`EncCommWarmThreshold`) | Khi chạy<br/>Hiệu lực ngay | `20` | `0 ~ 100` | - | Ngưỡng số lần lỗi kiểm tra đọc/ghi truyền thông Encoder. Đặt `0`: không cảnh báo; khác `0`: khi số lỗi vượt ngưỡng này sẽ báo cảnh báo `A-93`. |
+| **`P00-32`**<br/>`2000-20h` | **ECAT PDO TimeOut**<br/>Ngưỡng dung sai mất khung PDO EtherCAT | Khi chạy<br/>Hiệu lực ngay | `2` | `2 ~ 14` | Chu kỳ | Ngưỡng số chu kỳ mất sự kiện nhận dữ liệu PDO liên tiếp cho phép khi trao đổi dữ liệu tuần hoàn với Master. Vượt quá ngưỡng cài đặt sẽ báo lỗi `Er.09`. |
+
+![Quy ước chiều quay thuận CW và CCW nhìn từ đầu trục động cơ Servo WECON VD3E](https://docs.we-con.com.cn/bin/download/Servo/Manual/03%20VD3E%20Series/08%20Object%20Dictionary/WebHome/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_16879245721919.png?rev=1.1)
 
 ---
 
-### 2. Nhóm `2001h` (`P01-xx`): Tham số điều khiển cơ bản
+### 2. Nhóm `2001h` (`P01-xx`): Tham số điều khiển, Giới hạn bảo vệ & Phanh từ (Control Parameters)
 
-| Mã bàn phím / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định | Dải cài đặt | Đơn vị | Mô tả chi tiết & Cấu hình giá trị |
+| Mã tham số / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định | Dải cài đặt | Đơn vị | Mô tả chi tiết & Ý nghĩa giá trị |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`P01-02`**<br/>`2001h-02h` | **Rotation direction selection**<br/>(Chọn chiều quay dương) | Khi dừng<br/>Khởi động lại | `0` | `0 ~ 1` | - | Quy định chiều quay thuận khi cấp lệnh dương (nhìn từ phía đầu trục động cơ):<br/>• **`0`**: Quay ngược chiều kim đồng hồ (**CCW**) là chiều dương.<br/>• **`1`**: Quay cùng chiều kim đồng hồ (**CW**) là chiều dương. |
-| **`P01-03`**<br/>`2001h-03h` | **Stop mode at Servo OFF (S-ON OFF)** | Khi dừng<br/>Hiệu lực ngay | `0` | `0 ~ 1` | - | Phương thức dừng khi ngắt kích hoạt Servo (`S-ON` OFF):<br/>• **`0`**: Dừng tự do (Free stop), giữ trạng thái thả trôi.<br/>• **`1`**: Phanh gấp về tốc độ 0 (Emergency zero-speed stop), sau khi dừng thì chuyển sang trạng thái thả trôi. |
-| **`P01-04`**<br/>`2001h-04h` | **Stop mode at Overtravel**<br/>(Chế độ dừng khi chạm cữ giới hạn hành trình) | Khi dừng<br/>Hiệu lực ngay | `1` | `0 ~ 2` | - | Phương thức dừng khi tác động công tắc hành trình `P-OT` hoặc `N-OT`:<br/>• **`0`**: Dừng tự do, giữ trạng thái thả trôi.<br/>• **`1`**: Dừng giảm tốc về tốc độ 0, sau đó khóa trục vị trí (Position lock).<br/>• **`2`**: Dừng giảm tốc về tốc độ 0, sau đó thả trôi trục. |
-| **`P01-05`**<br/>`2001h-05h` | **Stop mode at Fault No. 2**<br/>(Chế độ dừng khi gặp lỗi loại 2) | Khi dừng<br/>Hiệu lực ngay | `0` | `0 ~ 1` | - | Phương thức dừng khi xảy ra lỗi có thể xóa loại 2:<br/>• **`0`**: Dừng tự do (Free stop).<br/>• **`1`**: Dừng khẩn cấp bằng mô-men giới hạn `P01-17`, sau khi dừng thì thả trôi. |
-| **`P01-06`**<br/>`2001h-06h` | **Brake output ON-OFF delay**<br/>(Trễ nhả phanh từ sau khi Servo ON) | Khi dừng<br/>Hiệu lực ngay | `250` | `0 ~ 500` | ms | Thời gian chờ từ lúc tín hiệu mở phanh `BRK-OFF` kích hoạt cho đến khi Drive cho phép nhận lệnh chạy (mặc định `250 ms`). |
-| **`P01-07`**<br/>`2001h-07h` | **Delay from brake output OFF to command stop in static state** (`t_b0`) | Khi dừng<br/>Hiệu lực ngay | `150` | `10 ~ 1000` | ms | Khi trục đang đứng yên và nhận lệnh tắt Servo: Drive vẫn giữ khóa dòng kích từ thêm một khoảng thời gian `P01-07` (`150 ms`) sau khi ngắt `BRK-OFF` để má phanh cơ khí kịp kẹp chặt trục, chống tụt tải trục đứng Z. |
-| **`P01-08`**<br/>`2001h-08h` | **Speed threshold for brake output OFF in rotating state** (`v_b`) | Khi dừng<br/>Hiệu lực ngay | `30` | `0 ~ 3000` | rpm | Ngưỡng tốc độ cho phép đóng phanh cơ khí khi tắt Servo lúc động cơ đang quay. |
-| **`P01-09`**<br/>`2001h-09h` | **Waiting time from S-ON OFF to brake output OFF in rotating state** (`t_b1`) | Khi dừng<br/>Hiệu lực ngay | `500` | `10 ~ 1000` | ms | Thời gian chờ tối đa khi tắt Servo lúc đang quay: Phanh sẽ đóng lại ngay khi tốc độ giảm xuống dưới `P01-08` hoặc khi hết thời gian `P01-09` (tùy điều kiện nào đến trước). |
-| **`P01-11`**<br/>`2001h-0Bh` | **Maximum motor speed threshold** | Khi dừng<br/>Hiệu lực ngay | `3600` | `0 ~ 10000` | rpm | Ngưỡng bảo vệ quá tốc độ tối đa của động cơ. Nếu tốc độ vượt quá giá trị này, Drive lập tức báo lỗi quá tốc độ `Er.10`. |
-| **`P01-12`**<br/>`2001h-0Ch` | **Forward speed limit** | Khi chạy<br/>Hiệu lực ngay | `3000` | `0 ~ 10000` | rpm | Giới hạn tốc độ quay tối đa theo chiều thuận. |
-| **`P01-13`**<br/>`2001h-0Dh` | **Reverse speed limit** | Khi chạy<br/>Hiệu lực ngay | `3000` | `0 ~ 10000` | rpm | Giới hạn tốc độ quay tối đa theo chiều nghịch. |
-| **`P01-14`**<br/>`2001h-0Eh` | **Torque limit source**<br/>(Nguồn giới hạn mô-men) | Khi dừng<br/>Hiệu lực ngay | `2` | `0 ~ 2` | - | Chọn nguồn áp dụng giới hạn mô-men:<br/>• **`0`**: Giới hạn nội bộ theo `P01-15` và `P01-16`.<br/>• **`1`**: Chuyển đổi giới hạn mô-men qua chân DI (`TL-SEL`).<br/>• **`2`**: Giới hạn bởi giá trị nhỏ hơn giữa tham số nội bộ (`P01-15/16`) và đối tượng CiA 402 (`60E0h`/`60E1h`). |
-| **`P01-15`**<br/>`2001h-0Fh` | **Internal forward torque limit** | Khi chạy<br/>Hiệu lực ngay | `300` | `0 ~ 300` | % | Giới hạn mô-men cực đại nội bộ chiều thuận (% so với mô-men định mức). |
-| **`P01-16`**<br/>`2001h-10h` | **Internal reverse torque limit** | Khi chạy<br/>Hiệu lực ngay | `300` | `0 ~ 300` | % | Giới hạn mô-men cực đại nội bộ chiều nghịch (% so với mô-men định mức). |
-| **`P01-17`**<br/>`2001h-11h` | **Emergency stop torque** | Khi chạy<br/>Hiệu lực ngay | `100` | `0 ~ 300` | % | Mức mô-men hãm tối đa dùng khi dừng khẩn cấp. |
-| **`P01-18`**<br/>`2001h-12h` | **External forward torque limit** | Khi chạy<br/>Hiệu lực ngay | `100` | `0 ~ 300` | % | Giới hạn mô-men chiều thuận khi chân DI `TL-SEL` kích hoạt. |
-| **`P01-19`**<br/>`2001h-13h` | **External reverse torque limit** | Khi chạy<br/>Hiệu lực ngay | `100` | `0 ~ 300` | % | Giới hạn mô-men chiều nghịch khi chân DI `TL-SEL` kích hoạt. |
-| **`P01-20`**<br/>`2001h-14h` | **Positioning completed condition**<br/>(Điều kiện xuất tín hiệu COIN) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 2` | - | Điều kiện bật ngõ ra hoàn tất định vị `COIN`:<br/>• **`0`**: Sai lệch vị trí nhỏ hơn ngưỡng `P01-21`.<br/>• **`1`**: Sai lệch vị trí nhỏ hơn `P01-21` **và** lệnh vị trí đã phát xong (`= 0`).<br/>• **`2`**: Sai lệch vị trí nhỏ hơn `P01-21`, lệnh vị trí đã phát xong và duy trì liên tục trong thời gian lọc `P01-23`. |
-| **`P01-21`**<br/>`2001h-15h` | **Positioning completion threshold** | Khi chạy<br/>Hiệu lực ngay | `7` | `1 ~ 65535` | Đơn vị lệnh | Biên độ sai lệch vị trí để xác nhận hoàn tất định vị (`COIN` ON). |
-| **`P01-22`**<br/>`2001h-16h` | **Positioning approach threshold** | Khi chạy<br/>Hiệu lực ngay | `100` | `1 ~ 65535` | Đơn vị lệnh | Biên độ sai lệch vị trí để xác nhận sắp tới đích (`NEAR` ON). |
-| **`P01-23`**<br/>`2001h-17h` | **Positioning detection time window** | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 30000` | ms | Thời gian cửa sổ lọc kiểm tra hoàn tất định vị. |
-| **`P01-24`**<br/>`2001h-18h` | **Positioning completion hold mode** | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | - | Chế độ giữ tín hiệu hoàn tất định vị (`0`: Luôn kiểm tra thực tế; `1`: Giữ tới khi có lệnh vị trí mới). |
-| **`P01-25`**<br/>`2001h-19h` | **Brake resistor setting**<br/>(Chọn điện trở xả tái sinh) | Khi dừng<br/>Hiệu lực ngay | `0` | `0 ~ 3` | - | Cấu hình điện trở xả:<br/>• **`0`**: Sử dụng điện trở xả tích hợp sẵn bên trong Drive.<br/>• **`1`**: Sử dụng điện trở xả lắp ngoài và làm mát tự nhiên.<br/>• **`2`**: Sử dụng điện trở xả lắp ngoài và làm mát cưỡng bức bằng quạt.<br/>• **`3`**: Không dùng điện trở xả (chỉ hấp thụ bằng tụ DC Bus). |
-| **`P01-26`**<br/>`2001h-1Ah` | **External braking resistor power** | Khi dừng<br/>Hiệu lực ngay | *Theo máy* | `1 ~ 65535` | W | Công suất định mức của điện trở xả lắp ngoài (`W`). |
-| **`P01-27`**<br/>`2001h-1Bh` | **External braking resistor resistance** | Khi dừng<br/>Hiệu lực ngay | *Theo máy* | `1 ~ 1000` | Ω | Giá trị điện trở của điện trở xả lắp ngoài (`Ω`). Không được chọn nhỏ hơn giá trị điện trở tối thiểu cho phép của từng model Drive. |
-| **`P01-28`**<br/>`2001h-1Ch` | **Internal braking resistor resistance** | Chỉ đọc | *Theo máy* | `1 ~ 1000` | Ω | Giá trị điện trở xả tích hợp sẵn của Drive (tham khảo). |
-| **`P01-29`**<br/>`2001h-1Dh` | **Internal braking resistor power** | Chỉ đọc | *Theo máy* | `1 ~ 65535` | W | Công suất điện trở xả tích hợp sẵn của Drive (tham khảo). |
-| **`P01-30`**<br/>`2001h-1Eh` | **Resistor heat dissipation coefficient** | Khi dừng<br/>Hiệu lực ngay | `10` | `10 ~ 100` | % | Hệ số tản nhiệt của điện trở xả (`10~30%` cho làm mát tự nhiên, `30~50%` cho làm mát bằng quạt). |
-| **`P01-32`**<br/>`2001h-20h` | **Motor overload protection time factor** | Khi dừng<br/>Khởi động lại | `100` | `50 ~ 300` | % | Hệ số thời gian bảo vệ quá tải động cơ (`Er.13`). |
-| **`P01-33`**<br/>`2001h-21h` | **Warning detection selection**<br/>(Cấu hình bỏ qua một số lỗi/cảnh báo) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 16` | - | Bitmask cho phép che (bỏ qua) một số cảnh báo đặc thù khi cần thiết. |
+| **`P01-09`**<br/>`2001-09h` | **Torque Mode Speed Source**<br/>Nguồn giới hạn tốc độ ở chế độ mô-men | Khi dừng<br/>Hiệu lực ngay | `0` | `0 ~ 2` | - | Chọn nguồn giới hạn tốc độ tối đa khi chạy chế độ điều khiển mô-men:<br/>• **`0`**: Giới hạn nội bộ theo chiều thuận `P01-17` và chiều nghịch `P01-18`.<br/>• **`1`**: Ngõ vào tương tự `AI_2` *(chưa hỗ trợ)*.<br/>• **`2`**: Giới hạn qua đối tượng EtherCAT `607Fh`. |
+| **`P01-10`**<br/>`2001-0Ah` | **Maximum speed threshold** (`MaxSpeedLimit`)<br/>Ngưỡng bảo vệ quá tốc độ tối đa | Khi chạy<br/>Hiệu lực ngay | `3600` | `0 ~ 8000` | rpm | Giới hạn tốc độ tối đa tuyệt đối của động cơ. Nếu tốc độ thực tế vượt quá giá trị này, Drive lập tức ngắt bảo vệ và báo lỗi **`Er.32`** (Vượt quá tốc độ tối đa). |
+| **`P01-11`**<br/>`2001-0Bh` | **Warning speed threshold** (`WarmSpeedTh`)<br/>Ngưỡng cảnh báo quá tốc độ | Khi chạy<br/>Hiệu lực ngay | `3300` | `0 ~ 8000` | rpm | Nếu tốc độ thực tế của động cơ vượt quá ngưỡng này, Drive xuất mã cảnh báo **`A-81`** (Overspeed warning). |
+| **`P01-12`**<br/>`2001-0Ch` | **Forward speed threshold** (`PosSpeedTh`)<br/>Giới hạn tốc độ chiều thuận | Khi chạy<br/>Hiệu lực ngay | `3000` | `0 ~ 6000` | rpm | Giá trị kẹp giới hạn tốc độ quay theo chiều thuận. |
+| **`P01-13`**<br/>`2001-0Dh` | **Backward speed threshold** (`NegSpeedTh`)<br/>Giới hạn tốc độ chiều nghịch | Khi chạy<br/>Hiệu lực ngay | `3000` | `0 ~ 6000` | rpm | Giá trị kẹp giới hạn tốc độ quay theo chiều nghịch. |
+| **`P01-14`**<br/>`2001-0Eh` | **Torque limit source** (`ToqLimitSrc`)<br/>Nguồn giới hạn mô-men | Khi dừng<br/>Hiệu lực ngay | `0` | `0 ~ 2` | - | Chọn nguồn áp dụng giới hạn mô-men xoắn:<br/>• **`0` (Internal)**: Giới hạn mô-men nội bộ theo `P01-15` (chiều thuận) và `P01-16` (chiều nghịch).<br/>• **`1`**: Dự phòng.<br/>• **`2` (EtherCAT)**: Giới hạn mô-men bên ngoài điều khiển qua các đối tượng CoE **`6072h`**, **`60E0h`** và **`60E1h`**. |
+| **`P01-15`**<br/>`2001-0Fh` | **Forward torque limit** (`FToqLim`)<br/>Giới hạn mô-men chiều thuận | Khi chạy<br/>Hiệu lực ngay | `3000` | `0 ~ 3000` | 0.1% | Giới hạn mô-men cực đại nội bộ chiều thuận khi `P01-14 = 0` (`3000` tương ứng `300.0%` mô-men định mức). Đặt quá thấp sẽ khiến động cơ thiếu lực khi tăng/giảm tốc. |
+| **`P01-16`**<br/>`2001-10h` | **Reverse torque limit** (`RToqLim`)<br/>Giới hạn mô-men chiều nghịch | Khi chạy<br/>Hiệu lực ngay | `3000` | `0 ~ 3000` | 0.1% | Giới hạn mô-men cực đại nội bộ chiều nghịch khi `P01-14 = 0` (`3000` = `300.0%` mô-men định mức). |
+| **`P01-17`**<br/>`2001-11h` | **Torque Mode PSpd Limit**<br/>Giới hạn tốc độ thuận ở chế độ mô-men | Khi chạy<br/>Hiệu lực ngay | `3000` | `0 ~ 6000` | rpm | Giới hạn tốc độ tối đa chiều thuận trong chế độ mô-men khi `P01-09 = 0`. |
+| **`P01-18`**<br/>`2001-12h` | **Torque Mode NSpd Limit**<br/>Giới hạn tốc độ nghịch ở chế độ mô-men | Khi chạy<br/>Hiệu lực ngay | `3000` | `0 ~ 6000` | rpm | Giới hạn tốc độ tối đa chiều nghịch trong chế độ mô-men khi `P01-09 = 0`. |
+| **`P01-19`**<br/>`2001-13h` | **Torque Limit Time** (`ToqLimTime`)<br/>Thời gian phát hiện bão hòa mô-men | Khi chạy<br/>Hiệu lực ngay | `1000` | `0 ~ 65535` | ms | Khi mô-men bị kẹp chạm ngưỡng giới hạn `P01-15` / `P01-16` liên tục vượt quá thời gian này, Drive báo lỗi **`Er.37`** (Bão hòa mô-men bất thường — kẹt cơ khí). Khi đặt `= 0`, chức năng phát hiện quá thời gian bão hòa mô-men bị tắt. |
+| **`P01-20`**<br/>`2001-14h` | **Software overcurrent detection** (`SoftOverCurrentDt`) | Khi chạy<br/>Hiệu lực ngay | `8` | `0 ~ 65535` | ms | Cửa sổ thời gian phát hiện quá dòng phần mềm (`Er.19`). Đặt `= 0` để vô hiệu hóa cảnh báo quá dòng phần mềm. |
+| **`P01-30`**<br/>`2001-1Eh` | **Delay from brake output ON to instruction reception** (`BK_ONtoCmdEnaDelay`) | Khi chạy<br/>Hiệu lực ngay | `250` | `0 ~ 500` | ms | Thời gian trễ từ lúc ngõ ra mở phanh `BRK-OFF` bật ON cho tới khi Drive bắt đầu cho phép nhận lệnh chuyển động (đảm bảo má phanh cơ khí đã nhả hoàn toàn). Chỉ có tác dụng khi đã gán một chân DO làm `141: BRK-OFF`. |
+| **`P01-31`**<br/>`2001-1Fh` | **Static state delay from brake output OFF to motor de-energized** (`BK_OFFtoPwmOFFDelay`) | Khi chạy<br/>Hiệu lực ngay | `150` | `1 ~ 1000` | ms | Khi trục đang đứng yên (`< 20 rpm`) và tắt `Servo OFF`: thời gian Drive tiếp tục duy trì dòng khóa cứng động cơ sau khi ngắt `BRK-OFF` OFF để chờ má phanh cơ khí kẹp chặt trục, chống tụt tải trục đứng Z. |
+| **`P01-32`**<br/>`2001-20h` | **Rotating state speed threshold for brake output OFF** (`BK_OFFSpdTh`) | Khi chạy<br/>Hiệu lực ngay | `30` | `0 ~ 3000` | rpm | Khi tắt `Servo OFF` lúc động cơ đang quay (`>= 20 rpm`): ngưỡng tốc độ cho phép ngắt `BRK-OFF` để đóng phanh cơ khí. |
+| **`P01-33`**<br/>`2001-21h` | **Rotating state delay from S-ON OFF to brake output OFF** (`BK_OFFSinceSofDelay`) | Khi chạy<br/>Hiệu lực ngay | `500` | `1 ~ 1000` | ms | Khi tắt `Servo OFF` lúc động cơ đang quay: thời gian chờ tối đa từ lúc ngắt `S-ON` đến lúc đóng phanh `BRK-OFF` (phanh sẽ đóng ngay khi tốc độ hạ xuống dưới `P01-32` hoặc khi hết thời gian `P01-33`, tùy điều kiện nào đến trước). |
+| **`P01-37`**<br/>`2001-25h` | **JOG acceleration time** (`SpdRefJOGAccTime`) | Khi chạy<br/>Hiệu lực ngay | `500` | `1 ~ 5000` | ms | Thời gian tăng tốc chạy thử JOG để đạt từ `0` lên `1000 rpm`. |
+| **`P01-38`**<br/>`2001-26h` | **JOG deceleration time** (`SpdRefJOGDecTime`) | Khi chạy<br/>Hiệu lực ngay | `500` | `1 ~ 5000` | ms | Thời gian giảm tốc chạy thử JOG để dừng từ `1000 rpm` về `0`. |
 
 ---
 
-### 3. Nhóm `2002h` (`P02-xx`): Tham số điều chỉnh độ lợi (Gain Control)
+### 3. Nhóm `2002h` (`P02-xx`): Điều chỉnh độ lợi, Truyền thẳng & Bám mô hình (Gain Adjustment)
 
-| Mã bàn phím / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định | Dải cài đặt | Đơn vị | Mô tả chi tiết & Cấu hình giá trị |
+| Mã tham số / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định | Dải cài đặt | Đơn vị | Mô tả chi tiết & Ý nghĩa giá trị |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`P02-01`**<br/>`2002h-01h` | **First position loop gain** (`PosLoop1stGain`) | Khi chạy / Ngay | `480` | `0 ~ 6200` | 0.1 Hz | Độ lợi vòng vị trí thứ 1 ($K_{p1}$). Giá trị càng lớn thì đáp ứng vị trí càng nhanh và sai lệch bám càng nhỏ, nhưng quá lớn dễ gây rung cơ khí. |
-| **`P02-02`**<br/>`2002h-02h` | **First speed loop gain** (`SpdLoop1stGain`) | Khi chạy / Ngay | `270` | `0 ~ 35000` | 0.1 Hz | Độ lợi tỷ lệ vòng tốc độ thứ 1 ($K_{v1}$). Quyết định băng thông đáp ứng của mạch vòng tốc độ. |
-| **`P02-03`**<br/>`2002h-03h` | **First speed loop integral time** (`SpdLoop1stIntgTime`) | Khi chạy / Ngay | `210` | `10 ~ 65535` | 0.1 ms | Hằng số thời gian tích phân vòng tốc độ thứ 1 ($T_{i1}$). Giá trị càng nhỏ thì tác dụng tích phân càng mạnh (khử nhanh sai lệch tĩnh). Khi đặt `65535`, khâu tích phân bị vô hiệu hóa. |
-| **`P02-04`**<br/>`2002h-04h` | **Second position loop gain** (`PosLoop2stGain`) | Khi chạy / Ngay | `570` | `0 ~ 6200` | 0.1 Hz | Độ lợi vòng vị trí thứ 2 ($K_{p2}$). |
-| **`P02-05`**<br/>`2002h-05h` | **Second speed loop gain** (`SpdLoop2stGain`) | Khi chạy / Ngay | `320` | `0 ~ 35000` | 0.1 Hz | Độ lợi tỷ lệ vòng tốc độ thứ 2 ($K_{v2}$). |
-| **`P02-06`**<br/>`2002h-06h` | **Second speed loop integral time** (`SpdLoop2stIntgTime`) | Khi chạy / Ngay | `1000` | `10 ~ 65535` | 0.1 ms | Hằng số thời gian tích phân vòng tốc độ thứ 2 ($T_{i2}$). |
-| **`P02-07`**<br/>`2002h-07h` | **Second gain switch mode** | Khi chạy / Ngay | `1` | `0 ~ 1` | - | Chế độ chuyển đổi độ lợi:<br/>• **`0`**: Cố định bộ độ lợi thứ 1, dùng chân DI `GAIN-SEL` (mã `10`) để chuyển vòng tốc độ từ điều khiển **PI** sang điều khiển **P**.<br/>• **`1`**: Cho phép chuyển đổi giữa Bộ độ lợi 1 (`P02-01~03`) và Bộ độ lợi 2 (`P02-04~06`) theo điều kiện đặt tại `P02-08`. |
-| **`P02-08`**<br/>`2002h-08h` | **Second gain switching condition** (`Second Gain Fun Select`) | Khi chạy / Ngay | `0` | `0 ~ 10` | - | Chọn điều kiện kích hoạt chuyển từ Bộ độ lợi 1 sang Bộ độ lợi 2 (khi `P02-07 = 1`):<br/>• **`0`**: Cố định Bộ độ lợi 1.<br/>• **`1`**: Chuyển đổi bằng tín hiệu ngõ vào số DI (`GAIN-SEL`).<br/>• **`2`**: Khi độ lớn lệnh mô-men vượt ngưỡng (`Level + Hysteresis`).<br/>• **`3`**: Khi mô-men thực tế lớn.<br/>• **`4`**: Khi độ lớn lệnh tốc độ vượt ngưỡng.<br/>• **`5`**: Khi tốc độ thực tế vượt ngưỡng.<br/>• **`6`**: Khi tốc độ biến thiên lệnh tốc độ lớn.<br/>• **`7`**: Khi sai lệch vị trí vượt ngưỡng.<br/>• **`8`**: Khi có lệnh xung vị trí (`≠ 0`).<br/>• **`9`**: Khi chưa hoàn tất định vị (`COIN` OFF).<br/>• **`10`**: Kết hợp có lệnh vị trí + tốc độ thực tế. |
-| **`P02-09`**<br/>`2002h-09h` | **Speed feedforward gain** (`SpdFeedForwardGain`) | Khi chạy / Ngay | `0` | `0 ~ 1000` | 0.1% | Độ lợi truyền thẳng tốc độ (`0.0% ~ 100.0%`). Tăng thông số này giúp giảm đáng kể độ trễ bám vị trí khi chạy tốc độ đều. |
-| **`P02-10`**<br/>`2002h-0Ah` | **Speed feedforward filter time** (`SpdFeedForwardFilter`) | Khi chạy / Ngay | `50` | `0 ~ 10000` | 0.01 ms | Hằng số thời gian lọc thông thấp bậc 1 của tín hiệu truyền thẳng tốc độ (`0.50 ms`). |
-| **`P02-11`**<br/>`2002h-0Bh` | **Torque feedforward gain** (`ToqFeedForwardGain`) | Khi chạy / Ngay | `0` | `0 ~ 2000` | 0.1% | Độ lợi truyền thẳng mô-men (`0.0% ~ 200.0%`). Giúp cải thiện độ bám vị trí trong giai đoạn tăng tốc và giảm tốc. |
-| **`P02-12`**<br/>`2002h-0Ch` | **Torque feedforward filter time** (`ToqFeedForwardFilter`) | Khi chạy / Ngay | `50` | `0 ~ 10000` | 0.01 ms | Hằng số thời gian lọc thông thấp của tín hiệu truyền thẳng mô-men (`0.50 ms`). |
-| **`P02-13`**<br/>`2002h-0Dh` | **Gain switch delay time** | Khi chạy / Ngay | `50` | `0 ~ 10000` | 0.1 ms | Thời gian trễ xác nhận khi chuyển ngược từ Bộ độ lợi 2 về lại Bộ độ lợi 1. |
-| **`P02-14`**<br/>`2002h-0Eh` | **Gain switch level** | Khi chạy / Ngay | `50` | `0 ~ 20000` | *Theo điều kiện* | Mức ngưỡng kích hoạt (`Level`) của điều kiện chuyển đổi độ lợi `P02-08`. |
-| **`P02-15`**<br/>`2002h-0Fh` | **Gain switch hysteresis** | Khi chạy / Ngay | `30` | `0 ~ 20000` | *Theo điều kiện* | Độ trễ vùng trễ (`Hysteresis`) của điều kiện chuyển đổi độ lợi để chống dao động qua lại giữa 2 bộ Gain. |
-| **`P02-16`**<br/>`2002h-10h` | **Position gain switching time** | Khi chạy / Ngay | `30` | `0 ~ 10000` | 0.1 ms | Thời gian chuyển tiếp tuyến tính (ramp) khi đổi từ độ lợi vị trí 1 (`P02-01`) sang độ lợi vị trí 2 (`P02-04`), giúp tránh giật cơ khí. |
-| **`P02-20`**<br/>`2002h-14h` | **PDFF control factor** | Khi chạy / Ngay | `1000` | `0 ~ 1000` | 0.1% | Hệ số cấu trúc điều khiển giả vi phân truyền thẳng vòng tốc độ (`100.0%` = PI tiêu chuẩn). |
-| **`P02-21`**<br/>`2002h-15h` | **Torque command boost time** | Khi chạy / Ngay | `0` | `0 ~ 10000` | 0.1 ms | Thời gian bù mô-men khởi động. |
-| **`P02-22`**<br/>`2002h-16h` | **Speed feedback filter selection** | Khi dừng / Ngay | `0` | `0 ~ 4` | - | Cấp lọc trung bình tín hiệu phản hồi tốc độ. |
-| **`P02-23`**<br/>`2002h-17h` | **Cutoff frequency of speed feedback low-pass filter** | Khi chạy / Ngay | `4000` | `100 ~ 4000` | Hz | Tần số cắt của bộ lọc thông thấp phản hồi tốc độ. |
-| **`P02-24`**<br/>`2002h-18h` | **Disturbance observer gain** | Khi chạy / Ngay | `0` | `0 ~ 100` | % | Độ lợi bộ quan sát nhiễu tải (Disturbance Observer). |
-| **`P02-25`**<br/>`2002h-19h` | **Disturbance observer cutoff frequency** | Khi chạy / Ngay | `60` | `10 ~ 1000` | Hz | Tần số cắt của bộ lọc quan sát nhiễu tải. |
+| **`P02-01`**<br/>`2002-01h` | **1st position loop gain** (`PosLoop1stGain`) | Khi chạy / Ngay | `400` | `0 ~ 6200` | 0.1 Hz | Độ lợi tỷ lệ vòng vị trí thứ 1 ($K_{p1}$), quyết định tốc độ đáp ứng của mạch vòng điều khiển vị trí. |
+| **`P02-02`**<br/>`2002-02h` | **1st speed loop gain** (`SpdLoop1stGain`) | Khi chạy / Ngay | `65` | `0 ~ 35000` | 0.1 Hz | Độ lợi tỷ lệ vòng vận tốc thứ 1 ($K_{v1}$). |
+| **`P02-03`**<br/>`2002-03h` | **1st speed loop integral time** (`SpdLoop1stIntgTime`) | Khi chạy / Ngay | `1000` | `100 ~ 65535` | 0.1 ms | Hằng số thời gian tích phân vòng vận tốc thứ 1 ($T_{i1}$). Giá trị càng nhỏ tác dụng tích phân càng mạnh. |
+| **`P02-04`**<br/>`2002-04h` | **2nd position loop gain** (`PosLoop2stGain`) | Khi chạy / Ngay | `300` | `0 ~ 6200` | 0.1 Hz | Độ lợi tỷ lệ vòng vị trí thứ 2 ($K_{p2}$). |
+| **`P02-05`**<br/>`2002-05h` | **2nd speed loop gain** (`SpdLoop2stGain`) | Khi chạy / Ngay | `160` | `0 ~ 35000` | 0.1 Hz | Độ lợi tỷ lệ vòng vận tốc thứ 2 ($K_{v2}$). |
+| **`P02-06`**<br/>`2002-06h` | **2nd speed loop integral time** (`SpdLoop2stIntgTime`) | Khi chạy / Ngay | `350` | `10 ~ 65535` | 0.1 ms | Hằng số thời gian tích phân vòng vận tốc thứ 2 ($T_{i2}$). |
+| **`P02-07`**<br/>`2002-07h` | **Second gain switch mode** | Khi chạy / Ngay | `0` | `0 ~ 1` | - | Chọn chế độ chuyển đổi độ lợi:<br/>• **`0`**: Cố định Bộ Gain 1; dùng chân DI gán mã `10` (`GAIN-SEL`) để chuyển đổi vòng vận tốc giữa điều khiển **PI** (DI OFF) và điều khiển **P** (DI ON).<br/>• **`1`**: Chuyển đổi giữa Bộ Gain 1 (`P02-01 ~ 03`) và Bộ Gain 2 (`P02-04 ~ 06`) theo điều kiện tại `P02-08`. |
+| **`P02-08`**<br/>`2002-08h` | **Second Gain Fun Select**<br/>Điều kiện chuyển đổi Gain 1 / Gain 2 | Khi chạy / Ngay | `0` | `0 ~ 10` | - | Điều kiện chuyển sang Bộ Gain 2 (khi `P02-07 = 1`):<br/>• `0`: Cố định Bộ Gain 1<br/>• `1`: Chuyển bằng chân DI `10: GAIN-SEL`<br/>• `2`: Lệnh mô-men lớn<br/>• `3`: Mô-men thực tế lớn<br/>• `4`: Lệnh tốc độ lớn<br/>• `5`: Tốc độ thực tế lớn<br/>• `6`: Độ dốc biến thiên lệnh tốc độ lớn<br/>• `7`: Sai lệch vị trí lớn<br/>• `8`: Có lệnh vị trí (`!= 0`)<br/>• `9`: Chưa hoàn tất định vị<br/>• `10`: Kết hợp lệnh vị trí + tốc độ thực tế. |
+| **`P02-09`**<br/>`2002-09h` | **Speed feedforward gain** (`SpdFeedForwardGain`) | Khi chạy / Ngay | `0` | `0 ~ 1000` | 0.1% | Độ lợi bù truyền thẳng vận tốc (`0.0% ~ 100.0%`), giúp giảm sai lệch bám vị trí khi chạy tốc độ đều. |
+| **`P02-10`**<br/>`2002-0Ah` | **Speed feedforward filter** (`SpdFeedForwardFilter`) | Khi chạy / Ngay | `50` | `0 ~ 10000` | 0.01 ms | Hằng số thời gian lọc bậc 1 của tín hiệu truyền thẳng vận tốc (`50` = `0.50 ms`). |
+| **`P02-11`**<br/>`2002-0Bh` | **Torque feedforward gain** (`ToqFeedForwardGain`) | Khi chạy / Ngay | `0` | `0 ~ 2000` | 0.1% | Độ lợi bù truyền thẳng mô-men (`0.0% ~ 200.0%`), giúp giảm sai lệch bám trong giai đoạn tăng/giảm tốc. |
+| **`P02-12`**<br/>`2002-0Ch` | **Torque feedforward filter** (`ToqFeedForwardFilter`) | Khi chạy / Ngay | `50` | `0 ~ 10000` | 0.01 ms | Hằng số thời gian lọc bậc 1 của tín hiệu truyền thẳng mô-men (`50` = `0.50 ms`). |
+| **`P02-13`**<br/>`2002-0Dh` | **Gain switching delay time** | Khi chạy / Ngay | `50` | `0 ~ 10000` | 0.1 ms | Thời gian duy trì điều kiện cần thiết trước khi chuyển ngược từ Bộ Gain 2 quay về Bộ Gain 1. |
+| **`P02-14`**<br/>`2002-0Eh` | **Gain switching level** | Khi chạy / Ngay | `50` | `0 ~ 20000` | Theo điều kiện | Ngưỡng mức trung tâm (`Level`) kích hoạt điều kiện chuyển đổi độ lợi `P02-08`. |
+| **`P02-15`**<br/>`2002-0Fh` | **Gain switching hysteresis** | Khi chạy / Ngay | `50` | `0 ~ 20000` | Theo điều kiện | Vùng trễ vi sai (`Hysteresis`) quanh mức `Level` để chống dao động bật/tắt liên tục giữa hai bộ Gain. |
+| **`P02-16`**<br/>`2002-10h` | **Position gain switching time** | Khi chạy / Ngay | `50` | `0 ~ 10000` | 0.1 ms | Thời gian tăng tuyến tính khi chuyển tiếp từ độ lợi vị trí 1 (`P02-01`) lên độ lợi vị trí 2 (`P02-04`). |
+| **`P02-20`**<br/>`2002-14h` | **Model tracking control enable** | Khi dừng / Ngay | `0` | `0 ~ 1` | - | Đặt `= 1` để bật chức năng Điều khiển bám mô hình (Model Tracking Control — xem chi tiết tại Chương 09). |
+| **`P02-21`**<br/>`2002-15h` | **Model tracking control gain** | Khi dừng / Ngay | `1000` | `200 ~ 20000` | 0.1/s | Độ lợi đáp ứng của vòng điều khiển bám mô hình. |
+| **`P02-22`**<br/>`2002-16h` | **Model tracking control gain compensation** | Khi dừng / Ngay | `1000` | `500 ~ 2000` | 0.1% | Hệ số bù tắt dần (Damping) của vòng điều khiển bám mô hình. |
+| **`P02-23`**<br/>`2002-17h` | **Model tracking forward torque compensation** | Khi chạy / Ngay | `1000` | `0 ~ 10000` | 0.1% | Bù truyền thẳng mô-men theo chiều quay thuận trong chế độ bám mô hình. |
+| **`P02-24`**<br/>`2002-18h` | **Model tracking reverse torque compensation** | Khi chạy / Ngay | `1000` | `0 ~ 10000` | 0.1% | Bù truyền thẳng mô-men theo chiều quay nghịch trong chế độ bám mô hình. |
+| **`P02-25`**<br/>`2002-19h` | **Model tracking speed feedforward compensation** | Khi chạy / Ngay | `1000` | `0 ~ 10000` | 0.1% | Bù truyền thẳng vận tốc trong chế độ bám mô hình. |
 
-![Giản đồ thời gian trễ, mức ngưỡng Level và vùng trễ Hysteresis khi chuyển đổi Gain 1 / Gain 2](https://docs.we-con.com.cn/bin/download/Servo/Manual/03%20VD3E%20Series/08%20Object%20Dictionary/WebHome/1728457241581-115.png?rev=1.1)
+![Giản đồ thời gian trễ chuyển đổi độ lợi từ Gain 2 về Gain 1](https://docs.we-con.com.cn/bin/download/Servo/Manual/03%20VD3E%20Series/08%20Object%20Dictionary/WebHome/1728457241581-115.png?rev=1.1)
 
 ---
 
-### 4. Nhóm `2003h` (`P03-xx`): Tham số tự động chỉnh định (Self-adjusting Parameters)
+### 4. Nhóm `2003h` (`P03-xx`): Tự động chỉnh định & Nhận dạng quán tính (Self-adjusting Parameters)
 
-| Mã bàn phím / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định | Dải cài đặt | Đơn vị | Mô tả chi tiết & Cấu hình giá trị |
+| Mã tham số / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định | Dải cài đặt | Đơn vị | Mô tả chi tiết & Ý nghĩa giá trị |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`P03-01`**<br/>`2003h-01h` | **Load inertia ratio** (`LoadInerRatio`) | Khi chạy / Ngay | `300` | `0 ~ 10000` | 0.01 | Tỷ số momen quán tính của tải so với rô-to động cơ ($J_L / J_M$). Giá trị `300` tương ứng gấp `3.00` lần quán tính động cơ. |
-| **`P03-02`**<br/>`2003h-02h` | **Load rigidity selection** (`RigiditySel`) | Khi chạy / Ngay | `14` | `0 ~ 31` | Cấp | Cấp độ cứng vững hệ thống từ `0` (mềm nhất) đến `31` (cứng nhất). Khi ở chế độ tự động chỉnh định (`P03-03 = 0`), việc thay đổi `P03-02` sẽ tự động cập nhật bộ thông số `P02-01 ~ P02-06` và `P04-01 ~ P04-02`. |
-| **`P03-03`**<br/>`2003h-03h` | **Self-adjusting mode selection** (`SelfAdjustMode`) | Khi chạy / Ngay | `0` | `0 ~ 2` | - | Chọn phương thức chỉnh định độ lợi:<br/>• **`0`**: Tự động nội suy độ lợi theo bảng cấp độ cứng vững `P03-02`.<br/>• **`1`**: Chỉnh định thủ công từng thông số `P02-xx`.<br/>• **`2`**: Tự động chỉnh định trực tuyến (Dự phòng). |
-| **`P03-04`**<br/>`2003h-04h` | **Online inertia identification sensitivity** | Khi chạy / Ngay | `0` | `0 ~ 2` | - | Tốc độ hội tụ khi nhận dạng quán tính trực tuyến. |
-| **`P03-05`**<br/>`2003h-05h` | **Number of cycles of inertia identification** (`InerIdCircle`) | Khi dừng / Ngay | `2` | `1 ~ 20` | Vòng | Số vòng quay của động cơ trong chu trình nhận dạng quán tính tải ngoại tuyến (`P10-03`). |
-| **`P03-06`**<br/>`2003h-06h` | **Maximum speed of inertia identification** (`InerIdMaxSpd`) | Khi dừng / Ngay | `1000` | `300 ~ 2000` | rpm | Tốc độ quay tối đa trong quá trình nhận dạng quán tính ngoại tuyến (`1000 rpm`). Tốc độ càng cao kết quả đo quán tính càng chính xác. |
-| **`P03-07`**<br/>`2003h-07h` | **Parameter identification rotation direction** (`InerIdRollMode`) | Khi dừng / Ngay | `0` | `0 ~ 2` | - | Chiều quay khi nhận dạng quán tính tải:<br/>• **`0`**: Quay đảo chiều qua lại Thuận - Nghịch.<br/>• **`1`**: Chỉ quay một chiều Thuận.<br/>• **`2`**: Chỉ quay một chiều Nghịch. |
-| **`P03-08`**<br/>`2003h-08h` | **Interval time of single inertia identification** | Khi dừng / Ngay | `50` | `30 ~ 1000` | ms | Thời gian nghỉ giữa 2 lần đảo chiều khi nhận dạng quán tính. |
-| **`P03-09`**<br/>`2003h-09h` | **Model tracking control selection** (`ModTrkCtrl`) | Khi dừng / Ngay | `0` | `0 ~ 1` | - | Bật (`1`) hoặc tắt (`0`) thuật toán **Điều khiển bám mô hình (Model Tracking Control - MTC)** giúp rút ngắn tối đa thời gian ổn định vị trí. |
-| **`P03-10`**<br/>`2003h-0Ah` | **Model tracking control gain** (`ModTrkGain`) | Khi chạy / Ngay | `500` | `10 ~ 2000` | 0.1 Hz | Độ lợi của bộ điều khiển bám mô hình MTC (tự động cập nhật khi `P03-03 = 0`). |
-| **`P03-11`**<br/>`2003h-0Bh` | **Model tracking control修正 coefficient** | Khi chạy / Ngay | `1000` | `500 ~ 1500` | 0.1% | Hệ số hiệu chỉnh quán tính của mô hình bám MTC (`100.0%`). |
+| **`P03-01`**<br/>`2003-01h` | **Load inertia ratio** (`LoadInerRatio`) | Khi chạy / Ngay | `300` | `100 ~ 10000` | 0.01 lần | Tỷ số quán tính tải so với rô-to động cơ (`1.00 ~ 100.00` lần; mặc định `300` = `3.00` lần). |
+| **`P03-02`**<br/>`2003-02h` | **Load rigidity selection** (`RigiditySel`) | Khi chạy / Ngay | `14` | `0 ~ 31` | Cấp | Cấp độ cứng vững của hệ thống (`0 ~ 31`). Khi `P03-03 = 0`, thay đổi cấp cứng vững sẽ tự động cập nhật bộ thông số độ lợi `P02-01 ~ P02-03` và lọc mô-men `P04-04`. |
+| **`P03-03`**<br/>`2003-03h` | **Self-adjusting mode selection** (`SelfAdjustMode`) | Khi chạy / Ngay | `0` | `0 ~ 2` | - | Chế độ điều chỉnh độ lợi:<br/>• **`0`**: Tự động nội suy độ lợi theo bảng cấp độ cứng vững `P03-02`.<br/>• **`1`**: Cài đặt thủ công từng thông số `P02-01 ~ P02-03` và `P04-04`.<br/>• **`2`**: Tự động chỉnh định trực tuyến *(chưa hiện thực)*. |
+| **`P03-04`**<br/>`2003-04h` | **Online inertia identification sensitivity** (`InerIdOnline`) | Khi chạy / Ngay | `0` | `0 ~ 2` | - | Độ nhạy nhận dạng quán tính trực tuyến *(chưa hiện thực)*. |
+| **`P03-05`**<br/>`2003-05h` | **Number of cycles of inertia identification** (`InerIdCircle`) | Khi dừng / Ngay | `2` | `1 ~ 20` | Vòng | Số vòng quay của động cơ trong mỗi chu kỳ nhận dạng quán tính ngoại tuyến. |
+| **`P03-06`**<br/>`2003-06h` | **Maximum speed of inertia identification** (`InerIdMaxSpd`) | Khi dừng / Ngay | `1000` | `300 ~ 2000` | rpm | Tốc độ quay tối đa khi nhận dạng quán tính ngoại tuyến. Tốc độ càng cao kết quả nhận dạng càng chính xác. |
+| **`P03-07`**<br/>`2003-07h` | **Parameter identification rotation direction** (`InerIdRollMode`) | Khi dừng / Ngay | `0` | `0 ~ 2` | - | Chiều quay khi nhận dạng quán tính:<br/>• **`0`**: Quay đảo chiều qua lại Thuận & Nghịch.<br/>• **`1`**: Chỉ quay một chiều Thuận.<br/>• **`2`**: Chỉ quay một chiều Nghịch. |
+| **`P03-08`**<br/>`2003-08h` | **Parameter identification waiting time** (`InerIdWaitTime`) | Khi dừng / Ngay | `1000` | `300 ~ 10000` | ms | Khoảng thời gian chờ nghỉ giữa hai lệnh tốc độ liên tiếp trong quá trình nhận dạng quán tính ngoại tuyến. |
 
 ---
 
-### 5. Nhóm `2004h` (`P04-xx`): Tham số triệt tiêu rung động & Bộ lọc Notch (Vibration Suppression)
+### 5. Nhóm `2004h` (`P04-xx`): Lọc lệnh vị trí & Triệt tiêu rung động (Vibration Suppression)
 
-| Mã bàn phím / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định | Dải cài đặt | Đơn vị | Mô tả chi tiết & Cấu hình giá trị |
+| Mã tham số / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định | Dải cài đặt | Đơn vị | Mô tả chi tiết & Ý nghĩa giá trị |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`P04-01`**<br/>`2004h-01h` | **1st torque filter time constant** (`ToqFilterTime1`) | Khi chạy / Ngay | `53` | `0 ~ 2500` | 0.01 ms | Hằng số thời gian lọc thông thấp lệnh mô-men 1 (áp dụng khi dùng Bộ độ lợi 1). |
-| **`P04-02`**<br/>`2004h-02h` | **2nd torque filter time constant** (`ToqFilterTime2`) | Khi chạy / Ngay | `44` | `0 ~ 2500` | 0.01 ms | Hằng số thời gian lọc thông thấp lệnh mô-men 2 (áp dụng khi dùng Bộ độ lợi 2). |
-| **`P04-03`**<br/>`2004h-03h` | **Notch filter 1 mode** (`NotchFilter1Mode`) | Khi chạy / Ngay | `0` | `0 ~ 2` | - | Chế độ bộ lọc triệt tần (Notch Filter) số 1:<br/>• `0`: Tắt; `1`: Chỉnh thủ công; `2`: Tự động thích nghi. |
-| **`P04-04`**<br/>`2004h-04h` | **Notch filter 1 frequency** (`NotchFilter1Freq`) | Khi chạy / Ngay | `5000` | `50 ~ 5000` | Hz | Tần số trung tâm của bộ lọc Notch 1 (`5000 Hz` = không suy hao). |
-| **`P04-05`**<br/>`2004h-05h` | **Notch filter 1 width level** (`NotchFilter1Width`) | Khi chạy / Ngay | `2` | `0 ~ 20` | - | Cấp độ rộng băng tần cắt của bộ lọc Notch 1. |
-| **`P04-06`**<br/>`2004h-06h` | **Notch filter 1 depth level** (`NotchFilter1Depth`) | Khi chạy / Ngay | `0` | `0 ~ 99` | - | Độ sâu suy hao của bộ lọc Notch 1 (`0`: Cắt hoàn toàn; `99`: Không cắt). |
-| **`P04-07`**<br/>`2004h-07h` | **Notch filter 2 mode** (`NotchFilter2Mode`) | Khi chạy / Ngay | `0` | `0 ~ 2` | - | Chế độ bộ lọc Notch 2 (`0`: Tắt; `1`: Thủ công; `2`: Tự động). |
-| **`P04-08`**<br/>`2004h-08h` | **Notch filter 2 frequency** (`NotchFilter2Freq`) | Khi chạy / Ngay | `5000` | `50 ~ 5000` | Hz | Tần số trung tâm của bộ lọc Notch 2. |
-| **`P04-09`**<br/>`2004h-09h` | **Notch filter 2 width level** (`NotchFilter2Width`) | Khi chạy / Ngay | `2` | `0 ~ 20` | - | Cấp độ rộng băng tần của bộ lọc Notch 2. |
-| **`P04-10`**<br/>`2004h-0Ah` | **Notch filter 2 depth level** (`NotchFilter2Depth`) | Khi chạy / Ngay | `0` | `0 ~ 99` | - | Độ sâu suy hao của bộ lọc Notch 2. |
-| **`P04-11 ~ P04-13`**<br/>`2004h-0Bh~0Dh` | **Notch filter 3** (Frequency / Width / Depth) | Khi chạy / Ngay | `5000 / 2 / 0` | `50~5000 / 0~20 / 0~99` | Hz / - / - | Tần số trung tâm (`P04-11`), độ rộng (`P04-12`) và độ sâu (`P04-13`) của bộ lọc Notch thủ công số 3. |
-| **`P04-14 ~ P04-16`**<br/>`2004h-0Eh~10h` | **Notch filter 4** (Frequency / Width / Depth) | Khi chạy / Ngay | `5000 / 2 / 0` | `50~5000 / 0~20 / 0~99` | Hz / - / - | Tần số trung tâm (`P04-14`), độ rộng (`P04-15`) và độ sâu (`P04-16`) của bộ lọc Notch thủ công số 4. |
-| **`P04-17 ~ P04-19`**<br/>`2004h-11h~13h` | **Notch filter 5** (Frequency / Width / Depth) | Khi chạy / Ngay | `5000 / 2 / 0` | `50~5000 / 0~20 / 0~99` | Hz / - / - | Tần số trung tâm (`P04-17`), độ rộng (`P04-18`) và độ sâu (`P04-19`) của bộ lọc Notch thủ công số 5. |
-| **`P04-21`**<br/>`2004h-15h` | **Resonance detection sensitivity** | Khi chạy / Ngay | `50` | `1 ~ 500` | - | Độ nhạy phát hiện tần số cộng hưởng cơ khí tự động. |
-| **`P04-27`**<br/>`2004h-1Bh` | **Low-frequency vibration suppression mode** | Khi dừng / Ngay | `0` | `0 ~ 1` | - | Chế độ triệt tiêu rung động tần số thấp đầu cần máy (`0`: Tắt; `1`: Bật). |
-| **`P04-28`**<br/>`2004h-1Ch` | **Low-frequency vibration frequency** | Khi chạy / Ngay | `1000` | `10 ~ 1000` | 0.1 Hz | Tần số dao động thấp ở đầu tải (`1.0 ~ 100.0 Hz`). |
-| **`P04-29`**<br/>`2004h-1Dh` | **Low-frequency vibration suppression setting** | Khi chạy / Ngay | `2` | `0 ~ 10` | - | Hệ số dập dao động tần số thấp. |
+| **`P04-01`**<br/>`2004-01h` | **Pulse instruction filtering method** (`PulseFilterType`) | Khi dừng / Ngay | `0` | `0 ~ 1` | - | Chọn thuật toán làm mượt lệnh vị trí:<br/>• **`0`**: Lọc thông thấp bậc 1 (`First-order low-pass filter`).<br/>• **`1`**: Lọc trung bình trượt (`Mean / Averaging filter`). |
+| **`P04-02`**<br/>`2004-02h` | **Position command 1st-order low-pass filter time** (`LowpassFilterTime`) | Khi dừng / Ngay | `0` | `0 ~ 1000` | ms | Hằng số thời gian của bộ lọc thông thấp bậc 1 cho lệnh vị trí (khi `P04-01 = 0`). |
+| **`P04-03`**<br/>`2004-03h` | **Position command average filter time** (`AveragingFilterTime`) | Khi dừng / Ngay | `0` | `0 ~ 128` | ms | Hằng số thời gian của bộ lọc trung bình lệnh vị trí (khi `P04-01 = 1`). |
+| **`P04-04`**<br/>`2004-04h` | **Torque filter time constant** (`ToqFilterTime`) | Khi chạy / Ngay | `50` | `10 ~ 2500` | 0.01 ms | Hằng số thời gian lọc thông thấp lệnh mô-men (`50` = `0.50 ms`). Tự động cập nhật theo `P03-02` khi `P03-03 = 0`. |
+| **`P04-05`**<br/>`2004-05h` | **1st notch filter frequency** (`NotchFilter1_Freq`) | Khi chạy / Ngay | `300` | `250 ~ 5000` | Hz | Tần số trung tâm của bộ lọc chắn dải cộng hưởng Notch 1. Khi đặt bằng **`5000`**, bộ lọc Notch 1 không có tác dụng. |
+| **`P04-06`**<br/>`2004-06h` | **1st notch filter depth** (`NotchFilter1_Deep`) | Khi chạy / Ngay | `100` | `0 ~ 100` | - | Cấp độ sâu suy giảm tại tần số tâm của bộ lọc Notch 1 (`0`: Chặn triệt để nhất; `100`: Cho đi qua hoàn toàn / tắt lọc). |
+| **`P04-07`**<br/>`2004-07h` | **1st notch filter width** (`NotchFilter1_Band`) | Khi chạy / Ngay | `4` | `0 ~ 12` | - | Cấp bề rộng dải tần cắt của bộ lọc Notch 1. |
+| **`P04-08`**<br/>`2004-08h` | **2nd notch filter frequency** (`NotchFilter2_Freq`) | Khi chạy / Ngay | `500` | `250 ~ 5000` | Hz | Tần số trung tâm của bộ lọc chắn dải cộng hưởng Notch 2. Khi đặt bằng **`5000`**, bộ lọc Notch 2 không có tác dụng. |
+| **`P04-09`**<br/>`2004-09h` | **2nd notch filter depth** (`NotchFilter2_Deep`) | Khi chạy / Ngay | `100` | `0 ~ 100` | - | Cấp độ sâu suy giảm tại tần số tâm của bộ lọc Notch 2 (`0 ~ 100`). |
+| **`P04-10`**<br/>`2004-0Ah` | **2nd notch filter width** (`NotchFilter2_Band`) | Khi chạy / Ngay | `4` | `0 ~ 12` | - | Cấp bề rộng dải tần cắt của bộ lọc Notch 2 (`0 ~ 12`). |
+| **`P04-18`**<br/>`2004-12h` | **Speed feedback filter time** (`SpdFdbFilterTime`) | Khi chạy / Ngay | `10` | `1 ~ 1000` | 0.01 ms | Hằng số thời gian lọc tín hiệu phản hồi tốc độ từ Encoder (`10` = `0.10 ms`). |
 
 ---
 
-### 6. Nhóm `2005h` (`P05-xx`): Tham số cấu hình ngõ vào/ra số DI/DO
+### 6. Nhóm `2005h` (`P05-xx`): Ngưỡng tín hiệu tốc độ & Bộ lọc đầu dò Touch Probe (Signal Input and Output)
 
-| Mã bàn phím / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định | Dải cài đặt | Đơn vị | Mô tả chi tiết & Cấu hình giá trị |
+| Mã tham số / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định | Dải cài đặt | Đơn vị | Mô tả chi tiết & Ý nghĩa giá trị |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`P05-01`**<br/>`2005h-01h` | **DI1 channel function selection** | Khi dừng / Ngay | `14` (`P-OT`) | `0 ~ 39` | - | Chọn mã chức năng gán cho chân vật lý `DI1` (Mặc định `14`: Giới hạn hành trình thuận `P-OT`). |
-| **`P05-02`**<br/>`2005h-02h` | **DI1 logic selection** | Khi dừng / Ngay | `0` | `0 ~ 1` | - | Mức logic kích hoạt của `DI1` (`0`: Thường hở NO — kích hoạt khi dẫn dòng; `1`: Thường đóng NC — kích hoạt khi ngắt dòng). |
-| **`P05-03`**<br/>`2005h-03h` | **DI2 channel function selection** | Khi dừng / Ngay | `15` (`N-OT`) | `0 ~ 39` | - | Chọn mã chức năng cho chân `DI2` (Mặc định `15`: Giới hạn hành trình nghịch `N-OT`). |
-| **`P05-04`**<br/>`2005h-04h` | **DI2 logic selection** | Khi dừng / Ngay | `0` | `0 ~ 1` | - | Mức logic kích hoạt của `DI2` (`0`: NO, `1`: NC). |
-| **`P05-05`**<br/>`2005h-05h` | **DI3 channel function selection** | Khi dừng / Ngay | `31` (`HOME`) | `0 ~ 39` | - | Chọn mã chức năng cho chân `DI3` (Mặc định `31`: Công tắc gốc tọa độ `HOME` và Probe 1). |
-| **`P05-06`**<br/>`2005h-06h` | **DI3 logic selection** | Khi dừng / Ngay | `0` | `0 ~ 1` | - | Mức logic kích hoạt của `DI3` (`0`: NO, `1`: NC). |
-| **`P05-07`**<br/>`2005h-07h` | **DI4 channel function selection** | Khi dừng / Ngay | `38` (`TOUCH2`) | `0 ~ 39` | - | Chọn mã chức năng cho chân `DI4` (Mặc định `38`: Đầu dò vị trí nhanh Touch Probe 2). |
-| **`P05-08`**<br/>`2005h-08h` | **DI4 logic selection** | Khi dừng / Ngay | `0` | `0 ~ 1` | - | Mức logic kích hoạt của `DI4` (`0`: NO, `1`: NC). |
-| **`P05-23`**<br/>`2005h-17h` | **DO1 channel function selection** | Khi dừng / Ngay | `9` (`BRK-OFF`) | `0 ~ 21` | - | Chọn mã chức năng cho ngõ ra số `DO1` (Mặc định `9`: Điều khiển mở phanh điện từ `BRK-OFF`). |
-| **`P05-24`**<br/>`2005h-18h` | **DO1 logic selection** | Khi dừng / Ngay | `0` | `0 ~ 1` | - | Logic xuất tín hiệu của `DO1` (`0`: Xuất dẫn dòng khi ON; `1`: Đảo logic — ngắt dòng khi ON). |
-| **`P05-25`**<br/>`2005h-19h` | **DO2 channel function selection** | Khi dừng / Ngay | `1` (`S-RDY`) | `0 ~ 21` | - | Chọn mã chức năng cho ngõ ra số `DO2` (Mặc định `1`: Báo Servo sẵn sàng `S-RDY`). |
-| **`P05-26`**<br/>`2005h-1Ah` | **DO2 logic selection** | Khi dừng / Ngay | `0` | `0 ~ 1` | - | Logic xuất tín hiệu của `DO2` (`0` hoặc `1`). |
-| **`P05-27`**<br/>`2005h-1Bh` | **DO3 channel function selection** | Khi dừng / Ngay | `19` (`ALM`) | `0 ~ 21` | - | Chọn mã chức năng cho ngõ ra số `DO3` (Mặc định `19`: Báo lỗi Servo `ALM`). |
-| **`P05-28`**<br/>`2005h-1Ch` | **DO3 logic selection** | Khi dừng / Ngay | `0` | `0 ~ 1` | - | Logic xuất tín hiệu của `DO3` (`0` hoặc `1`). |
-| **`P05-35`**<br/>`2005h-23h` | **DI8 (Virtual DI) function selection** | Khi dừng / Ngay | `0` | `0 ~ 39` | - | Chọn chức năng cho kênh DI ảo số 8. |
-| **`P05-36`**<br/>`2005h-24h` | **DI9 (Virtual DI) function selection** | Khi dừng / Ngay | `0` | `0 ~ 39` | - | Chọn chức năng cho kênh DI ảo số 9. |
-| **`P05-37`**<br/>`2005h-25h` | **DI filter time** (`DI1 ~ DI4`) | Khi dừng / Ngay | `80` | `0 ~ 5000` | 2.5 ms | Thời gian lọc chống dội (debounce) của các ngõ vào số thông thường. |
+| **`P05-16`**<br/>`2005-10h` | **Rotation detection speed threshold** (`RotateSpdDtTh`) | Khi chạy / Ngay | `20` | `0 ~ 1000` | rpm | Ngưỡng tốc độ kích hoạt tín hiệu phát hiện động cơ đang quay **`TGON`** (mã DO `132`). |
+| **`P05-19`**<br/>`2005-13h` | **Zero speed output signal threshold** (`SpdZeroOutTh`) | Khi chạy / Ngay | `10` | `0 ~ 6000` | rpm | Ngưỡng tốc độ kích hoạt tín hiệu tốc độ bằng 0 **`ZSP`** (mã DO `133`), báo tốc độ thực tế của động cơ gần như đứng yên. |
+| **`P05-23`**<br/>`2005-17h` | **Probe filter 1 time** (`TouchprobeFilter1Time`) | Khi chạy / Ngay | `200` | `0 ~ 500` | 10 ns | Thời gian lọc chống nhiễu phần cứng của đầu dò nhanh **Touch Probe 1** (chân `DI5`; `200` = `2.0 µs`, dải `0 ~ 5.0 µs`). |
+| **`P05-24`**<br/>`2005-18h` | **Probe filter 2 time** (`TouchprobeFilter2Time`) | Khi chạy / Ngay | `200` | `0 ~ 500` | 10 ns | Thời gian lọc chống nhiễu phần cứng của đầu dò nhanh **Touch Probe 2** (chân `DI6`; `200` = `2.0 µs`, dải `0 ~ 5.0 µs`). |
+| **`P05-25`**<br/>`2005-19h` | **TouchprobeDiOn CompensationTime** | Khi chạy / Ngay | `500` | `-10000 ~ 10000` | 10 ns | Thời gian bù trễ tác động khi tín hiệu đầu dò bật ON (giá trị dương bù theo chiều chuyển động hiện tại). |
+| **`P05-26`**<br/>`2005-1Ah` | **TouchprobeDiOff CompensationTime** | Khi chạy / Ngay | `500` | `-10000 ~ 10000` | 10 ns | Thời gian bù trễ tác động khi tín hiệu đầu dò ngắt OFF (giá trị dương bù theo chiều chuyển động hiện tại). |
 
-:::tip Bảng tra mã chức năng DI / DO
-Xem bảng danh sách đầy đủ các mã chức năng `DI` (`0 ~ 39`) và `DO` (`0 ~ 21`) tại [Chương 11. Phụ lục — Mục 11.2](./11-appendix.mdx#112-bảng-mã-chức-năng-ngõ-vàora-số-dido).
+---
+
+### 7. Nhóm `2006h` (`P06-xx`): Cấu hình kênh ngõ vào/ra số DI/DO (DIDO Configuration)
+
+#### a) Bảng tham số cấu hình 6 kênh `DI1 ~ DI6` và 3 kênh `DO1 ~ DO3` trên giắc `CN2`
+
+| Mã tham số / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định xuất xưởng | Dải cài đặt | Mô tả chi tiết & Chân vật lý `CN2` tương ứng |
+| :---: | :--- | :---: | :---: | :---: | :--- |
+| **`P06-02`**<br/>`2006-02h` | **DI_1 channel function selection** (`Di1FunSel`) | Khi chạy<br/>**Cấp nguồn lại** | **`0`** *(OFF)* | `0 ~ 32` | Chọn mã chức năng cho chân **`DI1` (`CN2 - Pin 9`)**. |
+| **`P06-03`**<br/>`2006-03h` | **DI_1 channel logic selection** (`Di1LogSel`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Chọn mức logic hiệu lực của `DI1`:<br/>• **`0`**: Thường mở (`NO`) — Tích cực mức thấp (kích hoạt khi tiếp điểm đóng dẫn dòng).<br/>• **`1`**: Thường đóng (`NC`) — Tích cực mức cao (kích hoạt khi tiếp điểm hở ngắt dòng). |
+| **`P06-04`**<br/>`2006-04h` | **DI_1 input source selection** (`Di1SrcSel`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Chọn nguồn tín hiệu cho `DI1` (`0`: Chân phần cứng `DI1`; `1`: Ngõ vào ảo `VDI_1` tại `P13-01`). |
+| **`P06-05`**<br/>`2006-05h` | **DI_2 channel function selection** (`Di2FunSel`) | Khi chạy<br/>**Cấp nguồn lại** | **`2`** (`A-CLR`) | `0 ~ 32` | Chọn mã chức năng cho chân **`DI2` (`CN2 - Pin 4`)** — Mặc định là Xóa lỗi & cảnh báo (`A-CLR`). |
+| **`P06-06`**<br/>`2006-06h` | **DI_2 channel logic selection** (`Di2LogSel`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Chọn mức logic hiệu lực của `DI2` (`0`: Thường mở `NO`; `1`: Thường đóng `NC`). |
+| **`P06-07`**<br/>`2006-07h` | **DI_2 input source selection** (`Di2SrcSel`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Chọn nguồn tín hiệu `DI2` (`0`: Phần cứng `DI2`; `1`: Ngõ vào ảo `VDI_2` tại `P13-02`). |
+| **`P06-08`**<br/>`2006-08h` | **DI_3 channel function selection** (`Di3FunSel`) | Khi chạy<br/>**Cấp nguồn lại** | **`3`** (`POT`) | `0 ~ 32` | Chọn mã chức năng cho chân **`DI3` (`CN2 - Pin 10`)** — Mặc định là Giới hạn hành trình thuận (`POT`). |
+| **`P06-09`**<br/>`2006-09h` | **DI_3 channel logic selection** (`Di3LogSel`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Chọn mức logic hiệu lực của `DI3` (`0`: Thường mở `NO`; `1`: Thường đóng `NC`). |
+| **`P06-10`**<br/>`2006-0Ah` | **DI_3 input source selection** (`Di3SrcSel`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Chọn nguồn tín hiệu `DI3` (`0`: Phần cứng `DI3`; `1`: Ngõ vào ảo `VDI_3` tại `P13-03`). |
+| **`P06-11`**<br/>`2006-0Bh` | **DI_4 channel function selection** (`Di4FunSel`) | Khi chạy<br/>**Cấp nguồn lại** | **`4`** (`NOT`) | `0 ~ 32` | Chọn mã chức năng cho chân **`DI4` (`CN2 - Pin 5`)** — Mặc định là Giới hạn hành trình nghịch (`NOT`). |
+| **`P06-12`**<br/>`2006-0Ch` | **DI_4 channel logic selection** (`Di4LogSel`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Chọn mức logic hiệu lực của `DI4` (`0`: Thường mở `NO`; `1`: Thường đóng `NC`). |
+| **`P06-13`**<br/>`2006-0Dh` | **DI_4 input source selection** (`Di4SrcSel`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Chọn nguồn tín hiệu `DI4` (`0`: Phần cứng `DI4`; `1`: Ngõ vào ảo `VDI_4` tại `P13-04`). |
+| **`P06-14`**<br/>`2006-0Eh` | **DI_5 channel function selection** (`Di5FunSel`) | Khi chạy<br/>**Cấp nguồn lại** | **`0`** *(OFF)* | `0 ~ 32` | Chọn mã chức năng cho chân **`DI5` (`CN2 - Pin 15`)** *(chân phần cứng hỗ trợ thêm Touch Probe 1)*. |
+| **`P06-15`**<br/>`2006-0Fh` | **DI_5 channel logic selection** (`Di5LogSel`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Chọn mức logic hiệu lực của `DI5` (`0`: `NO`; `1`: `NC`). |
+| **`P06-16`**<br/>`2006-10h` | **DI_5 input source selection** (`Di5SrcSel`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Chọn nguồn tín hiệu `DI5` (`0`: Phần cứng `DI5`; `1`: Ngõ vào ảo `VDI_5` tại `P13-05`). |
+| **`P06-17`**<br/>`2006-11h` | **DI_6 channel function selection** (`Di6FunSel`) | Khi chạy<br/>**Cấp nguồn lại** | **`0`** *(OFF)* | `0 ~ 32` | Chọn mã chức năng cho chân **`DI6` (`CN2 - Pin 14`)** *(chân phần cứng hỗ trợ thêm Touch Probe 2)*. |
+| **`P06-18`**<br/>`2006-12h` | **DI_6 channel logic selection** (`Di6LogSel`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Chọn mức logic hiệu lực của `DI6` (`0`: `NO`; `1`: `NC`). |
+| **`P06-19`**<br/>`2006-13h` | **DI_6 input source selection** (`Di6SrcSel`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Chọn nguồn tín hiệu `DI6` (`0`: Phần cứng `DI6`; `1`: Ngõ vào ảo `VDI_6` tại `P13-06`). |
+| **`P06-26`**<br/>`2006-1Ah` | **DO_1 channel function selection** (`Do1FunSel`) | Khi chạy<br/>Hiệu lực ngay *(BRK-OFF cần cấp nguồn lại)* | **`132`** (`TGON`) | `128 ~ 148` | Chọn mã chức năng cho cặp chân **`DO1+ / DO1-` (`CN2 - Pin 7 / Pin 6`)**. Khi dùng phanh từ giữ trục Z, đặt **`P06-26 = 141` (`BRK-OFF`)** và cấp nguồn lại. |
+| **`P06-27`**<br/>`2006-1Bh` | **DO_1 channel logic selection** (`Do1LogSel`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Chọn logic xuất `DO1` (`0`: Transistor dẫn ON khi tín hiệu tích cực; `1`: Transistor ngắt OFF khi tín hiệu tích cực). |
+| **`P06-28`**<br/>`2006-1Ch` | **DO_2 channel function selection** (`Do2FunSel`) | Khi chạy<br/>Hiệu lực ngay | **`130`** (`ALM`) | `128 ~ 148` | Chọn mã chức năng cho cặp chân **`DO2+ / DO2-` (`CN2 - Pin 2 / Pin 1`)** — Mặc định báo lỗi `ALM`. |
+| **`P06-29`**<br/>`2006-1Dh` | **DO_2 channel logic selection** (`Do2LogSel`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Chọn logic xuất `DO2` (`0` hoặc `1`). |
+| **`P06-30`**<br/>`2006-1Eh` | **DO_3 channel function selection** (`Do3FunSel`) | Khi chạy<br/>Hiệu lực ngay | **`129`** (`RDY`) | `128 ~ 148` | Chọn mã chức năng cho cặp chân **`DO3+ / DO3-` (`CN2 - Pin 12 / Pin 11`)** — Mặc định báo sẵn sàng `RDY`. |
+| **`P06-31`**<br/>`2006-1Fh` | **DO_3 channel logic selection** (`Do3LogSel`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Chọn logic xuất `DO3` (`0` hoặc `1`). |
+| **`P06-34`**<br/>`2006-20h` | **ECAT forces DO output state** (`CompDoOutputStatu`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | Xử lý trạng thái DO cưỡng bức qua `60FEh` khi Master chuyển từ Online sang Offline (`0`: Giữ nguyên trạng thái hiện tại; `1`: Đưa về trạng thái khởi tạo ban đầu). |
+
+#### b) Bảng mã chức năng gán cho kênh `DI` (`P06-02/05/08/11/14/17`) & kênh `DO` (`P06-26/28/30`)
+
+| Mã `DI` | Ký hiệu & Chức năng ngõ vào `DI` | Mã `DO` | Ký hiệu & Chức năng ngõ ra `DO` |
+| :---: | :--- | :---: | :--- |
+| **`0`** | `OFF` — Không sử dụng | **`128`** | `OFF` — Không sử dụng |
+| **`1`** | `S-ON` — Kích hoạt Servo (`Servo enabled`) | **`129`** | `RDY` — Servo sẵn sàng (`Servo ready`) |
+| **`2`** | `A-CLR` — Xóa lỗi và cảnh báo (`Fault and warning clear`) | **`130`** | `ALM` — Tín hiệu báo lỗi dừng máy (`Fault signal`) |
+| **`3`** | `POT` — Cấm chạy chiều thuận (`Forward drive prohibition`) | **`131`** | `WARN` — Tín hiệu cảnh báo (`Warning signal`) |
+| **`4`** | `NOT` — Cấm chạy chiều nghịch (`Reverse drive prohibition`) | **`132`** | `TGON` — Phát hiện động cơ đang quay (`>= P05-16`) |
+| **`6`** | `CL` — Xóa bộ đếm sai lệch vị trí (`Clear deviation counter`) | **`133`** | `ZSP` — Tín hiệu tốc độ bằng 0 (`<= P05-19`) |
+| **`8`** | `E-STOP` — Dừng khẩn cấp (`Emergency stop` -> báo `Er.39`) | **`134`** | `P-COIN` — Hoàn tất định vị (`6067h` & `6068h`) |
+| **`10`** | `GAIN-SEL` — Chuyển đổi độ lợi (`Gain switching` — `P02-07/08`) | **`137` ~ `140`** | `137`: `V-NEAR` · `138`: `T-COIN` · `139`: `T-LIMIT` · `140`: `V-LIMIT` |
+| **`26`** | **`HOMEORG`** — Tín hiệu cảm biến điểm gốc (`Origin signal`) | **`141`** | **`BRK-OFF`** — Tín hiệu mở phanh điện từ *(cần cấp nguồn lại)* |
+| *Khác* | Dự phòng / Không sử dụng | **`142` / `145~147`** | `142`: `SRV-ST` (Đang `Servo ON`) · `145~147`: `COM_VDO1~3` |
+
+:::warning[Cảnh báo trùng lặp cấu hình DI/DO]
+- Không được phép gán cùng một mã chức năng (khác `0` đối với DI và khác `128` đối với DO) cho nhiều chân vật lý cùng lúc; nếu trùng lặp, Servo Drive sẽ báo cảnh báo **`A-89`** (trùng kênh DI) hoặc **`A-90`** (trùng kênh DO).
+- Xem thêm sơ đồ mạch giao tiếp tại [Chương 04. Đấu nối phần cứng](./04-wiring.mdx) và bảng tra tổng hợp tại [Chương 11. Phụ lục](./11-appendix.mdx#bảng-định-nghĩa-mã-chức-năng-kênh-ngõ-vào--ngõ-ra-di--do).
 :::
 
 ---
 
-### 7. Nhóm `2006h` (`P06-xx`): Tham số truyền thông & Chức năng mở rộng
+### 8. Nhóm `200Ah` (`P10-xx`: Chức năng phụ trợ) & Nhóm `200Dh` (`P13-xx`: Ngõ vào/ra ảo VDI/VDO)
 
-| Mã bàn phím / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định | Dải cài đặt | Đơn vị | Mô tả chi tiết & Cấu hình giá trị |
+| Mã tham số / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định | Dải cài đặt | Đơn vị | Mô tả chi tiết & Ý nghĩa giá trị |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`P06-05`**<br/>`2006h-05h` | **Zero-speed output signal (ZSPD) threshold** | Khi chạy / Ngay | `10` | `0 ~ 6000` | rpm | Ngưỡng tốc độ để xuất tín hiệu báo tốc độ 0 (`ZSPD`). |
-| **`P06-06`**<br/>`2006h-06h` | **Speed arrival signal (V-ARR) threshold** | Khi chạy / Ngay | `1000` | `10 ~ 6000` | rpm | Ngưỡng tốc độ để xuất tín hiệu đạt tốc độ (`V-ARR`). |
-| **`P06-07`**<br/>`2006h-07h` | **Rotation detection (TGON) threshold** | Khi chạy / Ngay | `20` | `1 ~ 1000` | rpm | Ngưỡng tốc độ xác nhận trục động cơ đang quay (`TGON`). |
-| **`P06-08`**<br/>`2006h-08h` | **Speed一致 (V-CMP) threshold** | Khi chạy / Ngay | `10` | `1 ~ 100` | rpm | Ngưỡng sai số giữa tốc độ thực tế và tốc độ lệnh để bật tín hiệu đồng tốc `V-CMP`. |
-| **`P06-15`**<br/>`2006h-0Fh` | **Homing timeout time** | Khi chạy / Ngay | `50000` | `0 ~ 65535` | ms | Thời gian giới hạn tối đa thực hiện chu trình về gốc Homing (`50,000 ms = 50 s`). Quá thời gian này chưa tìm thấy gốc sẽ báo lỗi `Er.44`. |
-| **`P06-21`**<br/>`2006h-15h` | **Communication axis address** (`Node ID`) | Khi dừng<br/>Khởi động lại | `1` | `0 ~ 65535` | - | Địa chỉ trạm cấu hình (Configured Station Alias) trên mạng EtherCAT hoặc Modbus. |
-| **`P06-44`**<br/>`2006h-2Ch` | **Maximum synchronization cycle tolerance** | Khi dừng / Ngay | `3` | `1 ~ 20` | Chu kỳ | Số chu kỳ lỗi đồng bộ liên tiếp tối đa trước khi báo lỗi đồng bộ EtherCAT `Er.57` / `Er.61`. |
-| **`P06-53`**<br/>`2006h-35h` | **Touch probe 1 filter time** | Khi chạy / Ngay | `2` | `0 ~ 255` | 2 µs | Thời gian lọc chống nhiễu phần cứng của chân đầu dò nhanh Touch Probe 1 (`DI3`) và Touch Probe 2 (`DI4`). |
+| **`P10-01`**<br/>`200A-01h` | **JOG speed** (`SpdRefJOG`) | Khi chạy<br/>Hiệu lực ngay | `100` | `0 ~ 3000` | rpm | Tốc độ quay khi chạy thử JOG trên mặt bàn phím LED. |
+| **`P10-02`**<br/>`200A-02h` | **Factory value resetting** (`RstFuncFac`) | Khi dừng<br/>Hiệu lực ngay | `0` | `0 ~ 1` | - | Khôi phục các tham số cài đặt về giá trị mặc định xuất xưởng (`0`: Không thao tác; **`1`**: Khôi phục mặc định xuất xưởng). |
+| **`P10-03`**<br/>`200A-03h` | **Fault clearing** (`ServoErrClear`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | - | Xóa lỗi bằng tham số (`0`: Không thao tác; **`1`**: Xóa các mã lỗi có thể xóa sau khi đã khắc phục nguyên nhân). |
+| **`P10-04`**<br/>`200A-04h` | **Motor overload protection time factor** (`MotOLProtect_Coef`) | Khi chạy<br/>Hiệu lực ngay | `100` | `0 ~ 800` | % | Hệ số thời gian bảo vệ quá tải động cơ (áp dụng cho cảnh báo `A-82` và lỗi **`Er.34`**). Ví dụ `50%` rút ngắn một nửa thời gian cắt; `300%` kéo dài gấp 3 lần. Đặt `= 0` sẽ tắt bảo vệ quá tải *(cần hết sức thận trọng!)*. |
+| **`P10-05`**<br/>`200A-05h` | **Motor model** (`MotoTypeSel`) | Khi chạy<br/>Cấp nguồn lại | `0` | `0 ~ 65535` | - | Mã model động cơ nhập thủ công (chỉ có tác dụng khi `P10-07 = 1`; khi `P10-07 = 0`, mã động cơ thực tế xem tại `U0-53`). |
+| **`P10-06`**<br/>`200A-06h` | **Multi-turn absolute encoder reset** (`AbsEncRst`) | Khi dừng<br/>Hiệu lực ngay | `0` | `0 ~ 65535` | - | Đặt lại dữ liệu hoặc xóa lỗi của Encoder tuyệt đối đa vòng:<br/>• **`0`**: Không thao tác.<br/>• **`1`**: Xóa số vòng đa vòng (`U0-55`), xóa vị trí hiện tại (`U0-56`) **và** xóa các lỗi/cảnh báo Encoder *(tọa độ tuyệt đối sẽ thay đổi đột ngột, bắt buộc thực hiện Homing lại gốc cơ khí!)*.<br/>• **`2`**: Dự phòng.<br/>• **`3`**: Chỉ xóa lỗi/cảnh báo của Encoder tuyệt đối đa vòng (như `Er.40`, `A-92`) mà không xóa số vòng. |
+| **`P10-07`**<br/>`200A-07h` | **Manual setting motor code** (`ManualSetMotoCode`) | Khi chạy<br/>Cấp nguồn lại | `0` | `0 ~ 1` | - | Chọn nguồn đọc mã động cơ (`0`: Tự động nhận diện từ ROM Encoder động cơ; `1`: Đọc từ `P10-05` — không tự ý thay đổi để tránh hỏng động cơ). |
+| **`P10-11`**<br/>`200A-0Bh` | **Motor stall over-temperature enable** | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | - | Cấu hình bảo vệ quá nhiệt khi kẹt cứng trục động cơ:<br/>• **`0`**: Bật phát hiện — khi kẹt trục sẽ ngắt và báo lỗi **`Er.45`**.<br/>• **`1`**: Che lỗi `Er.45` (khi phát hiện kẹt trục, mô-men tự động giảm xuống `70.7%` định mức). |
+| **`P13-01 ~ P13-06`**<br/>`200D-01h ~ 06h` | **Virtual VDI_1 ~ VDI_6 input value** (`CommVdi_1 ~ 6`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | - | Điều khiển mức logic ngõ vào số ảo `VDI_1 ~ VDI_6` qua truyền thông (`0`: Mức thấp; `1`: Mức cao) khi tham số chọn nguồn tương ứng `P06-04/07/10/13/16/19 = 1`. |
+| **`P13-11 ~ P13-13`**<br/>`200D-0Bh ~ 0Dh` | **Virtual VDO_1 ~ VDO_3 output value** (`CommVdo_1 ~ 3`) | Khi chạy<br/>Hiệu lực ngay | `0` | `0 ~ 1` | - | Điều khiển mức logic ngõ ra ảo `VDO_1 ~ VDO_3` (`0`: Mức thấp; `1`: Mức cao) khi chân DO vật lý được gán mã `145 ~ 147`. |
+
+:::caution[Lưu ý an toàn khi xóa lỗi qua `P10-03` hoặc reset Encoder qua `P10-06`]
+- Nếu tín hiệu kích hoạt `S-ON` vẫn đang tích cực, ngay khi ghi `P10-03 = 1` để xóa lỗi, Servo sẽ chuyển thẳng vào trạng thái chạy (`Run`). Luôn ngắt lệnh điều khiển chuyển động trước khi xóa lỗi để đảm bảo an toàn.
+- Luôn kết nối cáp động cơ & cáp Encoder hoàn tất trước khi cấp nguồn cho Drive, nếu không Drive sẽ báo lỗi **`Er.27`** (Mất kết nối Encoder).
+:::
 
 ---
 
-### 8. Nhóm `200Ah` (`P10-xx`) & `200Dh` (`P13-xx`): Tham số phụ trợ & Hiển thị
+### 9. Nhóm `201Eh` (`U0-xx`): Biến giám sát vận hành chung (Universal Monitoring)
 
-| Mã bàn phím / CoE Index | Tên tham số | Cài đặt & Hiệu lực | Mặc định | Dải cài đặt | Đơn vị | Mô tả chi tiết & Cấu hình giá trị |
-| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`P10-01`**<br/>`200Ah-01h` | **JOG trial run speed** | Khi chạy / Ngay | `100` | `0 ~ 3000` | rpm | Tốc độ chạy thử JOG từ bàn phím mặt máy (`100 rpm`). |
-| **`P10-02`**<br/>`200Ah-02h` | **Parameter initialization & Fault reset** | Khi dừng / Ngay | `0` | `0 ~ 2` | - | Khôi phục cài đặt và xóa lỗi:<br/>• **`1`**: Xóa các lỗi và cảnh báo hiện tại có thể reset được.<br/>• **`2`**: Khôi phục toàn bộ tham số cài đặt (ngoại trừ nhóm `P00`) về mặc định xuất xưởng (cần khởi động lại nguồn sau khi thực hiện). |
-| **`P10-03`**<br/>`200Ah-03h` | **Offline inertia identification entry** | Khi dừng / Ngay | `0` | `0 ~ 65535` | - | Truy cập chế độ nhận dạng tỷ số quán tính tải ngoại tuyến trên bàn phím LED. |
-| **`P10-04`**<br/>`200Ah-04h` | **JOG Accel/Decel time** | Khi chạy / Ngay | `100` | `2 ~ 10000` | ms | Thời gian tăng/giảm tốc khi chạy thử JOG (`100 ms`). |
-| **`P10-08`**<br/>`200Ah-08h` | **Multi-turn absolute encoder reset** | Khi dừng<br/>Khởi động lại | `0` | `0 ~ 2` | - | Đặt lại dữ liệu Encoder tuyệt đối đa vòng:<br/>• **`1`**: Xóa các lỗi liên quan đến Encoder đa vòng (như `Er.21`, `A-92`).<br/>• **`2`**: Xóa lỗi **và** reset số vòng đa vòng (`U0-55`) về `0`, thiết lập vị trí hiện tại làm gốc `0`. |
-| **`P13-01`**<br/>`200Dh-01h` | **Default monitoring code on panel** | Khi chạy / Ngay | `0` | `0 ~ 55` | - | Chọn mã tham số `U0-xx` sẽ tự động hiển thị trên màn hình LED 5 số sau khi bật nguồn (`0` = hiển thị trạng thái chuẩn, `1` = hiển thị tốc độ `U0-01`...). |
-| **`P13-06`**<br/>`200Dh-06h` | **DSP main firmware version** | Chỉ đọc | - | - | - | Phiên bản phần mềm vi điều khiển DSP chính (ví dụ `100` = `V1.00`). |
-| **`P13-08`**<br/>`200Dh-08h` | **FPGA firmware version** | Chỉ đọc | - | - | - | Phiên bản phần mềm chip xử lý FPGA. |
-| **`P13-11`**<br/>`200Dh-0Bh` | **Product series code** | Chỉ đọc | - | - | - | Mã định danh dòng công suất của bộ Servo Drive. |
-
----
-
-### 9. Nhóm `201Eh` (`U0-xx`): Tham số giám sát vận hành chung (Universal Monitoring)
-
-Tất cả các đối tượng trong nhóm `201Eh` đều có thuộc tính **Chỉ đọc (`RO`)** và hỗ trợ ánh xạ vào **TPDO** để PLC Master giám sát theo thời gian thực:
-
-| Mã bàn phím / CoE Index | Tên thông số giám sát | Kiểu dữ liệu | Đơn vị | Hiển thị LED | Mô tả chi tiết & Ví dụ hiển thị trên màn hình 5 LED 7 đoạn |
+| Mã hiển thị / CoE Index | Tên biến giám sát | Kiểu dữ liệu | Đơn vị | Hiển thị LED | Mô tả chi tiết |
 | :---: | :--- | :---: | :---: | :---: | :--- |
-| **`U0-01`**<br/>`201Eh-01h` | **Motor speed** (`MotorSpeed`) | 16-bit | rpm | Số thập phân | Hiển thị tốc độ quay thực tế của động cơ (độ phân giải `1 rpm`).<br/>• Nếu quay thuận `+1000 rpm`, màn hình hiển thị `1000`.<br/>• Nếu quay nghịch `-1000 rpm`, màn hình hiển thị `-1000`.<br/>![Hiển thị tốc độ thuận và nghịch trên màn hình LED](https://docs.we-con.com.cn/bin/download/Servo/Manual/03%20VD3E%20Series/08%20Object%20Dictionary/WebHome/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_1688087236480.png?rev=1.1) ![Hiển thị tốc độ âm](https://docs.we-con.com.cn/bin/download/Servo/Manual/03%20VD3E%20Series/08%20Object%20Dictionary/WebHome/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_16880872484419.png?rev=1.1) |
-| **`U0-02`**<br/>`201Eh-02h` | **Speed instruction** (`SpdRef`) | 16-bit | rpm | Số thập phân | Hiển thị giá trị lệnh tốc độ đầu vào của vòng điều khiển tốc độ (`rpm`). |
-| **`U0-03`**<br/>`201Eh-03h` | **Speed deviation** (`SpdErr`) | 16-bit | rpm | Số thập phân | Sai lệch tốc độ (`Lệnh tốc độ - Tốc độ thực tế`). |
-| **`U0-04`**<br/>`201Eh-04h` | **Torque instruction** (`ToqRef`) | 16-bit | 0.1% | Số thập phân | Phần trăm lệnh mô-men đầu ra hiện tại so với mô-men định mức của động cơ (`100.0%` = mô-men định mức).<br/>![Hiển thị mô-men thuận và nghịch](https://docs.we-con.com.cn/bin/download/Servo/Manual/03%20VD3E%20Series/08%20Object%20Dictionary/WebHome/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_16880873361724.png?rev=1.1) ![Mô-men âm](https://docs.we-con.com.cn/bin/download/Servo/Manual/03%20VD3E%20Series/08%20Object%20Dictionary/WebHome/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_1688087346964.png?rev=1.1) |
-| **`U0-05`**<br/>`201Eh-05h` | **Phase current effective value** (`CurrentAll`) | 16-bit | 0.01 A | Số thập phân | Giá trị hiệu dụng (RMS) dòng điện pha của động cơ Servo (`A`). Ví dụ `12.60 A`:<br/>![Hiển thị dòng điện hiệu dụng U0-05](https://docs.we-con.com.cn/bin/download/Servo/Manual/03%20VD3E%20Series/08%20Object%20Dictionary/WebHome/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_16880874212902.png?rev=1.1) |
-| **`U0-07`**<br/>`201Eh-07h` | **Position deviation counter (Low 32-bit)** | 32-bit | Đơn vị Encoder | Số thập phân | Giá trị bộ đếm sai lệch vị trí tính theo xung Encoder (32-bit thấp, kết hợp với `U0-08`). |
-| **`U0-08`**<br/>`201Eh-08h` | **Position deviation counter (High 32-bit)** | 32-bit | Đơn vị Encoder | Số thập phân | Giá trị bộ đếm sai lệch vị trí tính theo xung Encoder (32-bit cao). |
-| **`U0-09`**<br/>`201Eh-09h` | **Input position instruction counter (Low 32-bit)** | 32-bit | Đơn vị lệnh | Số thập phân | Tổng số xung lệnh vị trí đã nhận từ Master (32-bit thấp, kết hợp với `U0-10`). |
-| **`U0-10`**<br/>`201Eh-0Ah` | **Input position instruction counter (High 32-bit)** | 32-bit | Đơn vị lệnh | Số thập phân | Tổng số xung lệnh vị trí đã nhận từ Master (32-bit cao). |
-| **`U0-11`**<br/>`201Eh-0Bh` | **Encoder position feedback counter (Low 32-bit)** | 32-bit | Đơn vị lệnh | Số thập phân | Tổng số xung vị trí phản hồi từ Encoder quy đổi sang đơn vị lệnh (32-bit thấp, kết hợp với `U0-12`). |
-| **`U0-12`**<br/>`201Eh-0Ch` | **Encoder position feedback counter (High 32-bit)** | 32-bit | Đơn vị lệnh | Số thập phân | Tổng số xung vị trí phản hồi từ Encoder quy đổi sang đơn vị lệnh (32-bit cao). |
-| **`U0-13`**<br/>`201Eh-0Dh` | **Single-turn position (Encoder unit)** | 32-bit | Đơn vị Encoder | Số thập phân | Tọa độ góc trong 1 vòng quay của trục động cơ tính theo xung Encoder. |
-| **`U0-14`**<br/>`201Eh-0Eh` | **Position deviation (Instruction unit)** | 32-bit | Đơn vị lệnh | Số thập phân | Sai lệch bám vị trí tính theo đơn vị lệnh người dùng. |
-| **`U0-15`**<br/>`201Eh-0Fh` | **Input command pulse frequency** (`InputPulseFreq`) | 32-bit | 0.1 kHz | Số thập phân | Tần số xung lệnh vị trí đầu vào tương đương (`kHz`). |
-| **`U0-16`**<br/>`201Eh-10h` | **Input pulse frequency corresponding speed** | 16-bit | rpm | Số thập phân | Tốc độ quay quy đổi tương ứng với tần số xung lệnh vị trí đầu vào (`rpm`). |
-| **`U0-17`**<br/>`201Eh-11h` | **DI input pin status** (`InputStatus`) | 16-bit | - | LED đoạn | Trạng thái vật lý của các chân `DI1 ~ DI9`. Đoạn LED phía trên sáng ứng với mức cao (`1`), đoạn LED phía dưới sáng ứng với mức thấp (`0`):<br/>![Hiển thị trạng thái chân DI trên LED 7 đoạn](https://docs.we-con.com.cn/bin/download/Servo/Manual/03%20VD3E%20Series/08%20Object%20Dictionary/WebHome/1728458732425-777.png?rev=1.1) |
-| **`U0-18`**<br/>`201Eh-12h` | **DO output pin status** (`OutputStatus`) | 16-bit | - | LED đoạn | Trạng thái kích hoạt của các chân `DO1 ~ DO3`. Đoạn LED phía trên sáng khi DO đóng (`1`), đoạn phía dưới sáng khi DO ngắt (`0`):<br/>![Hiển thị trạng thái chân DO trên LED 7 đoạn](https://docs.we-con.com.cn/bin/download/Servo/Manual/03%20VD3E%20Series/08%20Object%20Dictionary/WebHome/1728458805570-136.png?rev=1.1) |
-| **`U0-20`**<br/>`201Eh-14h` | **Real-time load inertia ratio** (`InerRatioReal`) | 16-bit | % | Số thập phân | Tỷ số quán tính tải thực tế hiện tại (`300` = gấp 3 lần quán tính động cơ). |
-| **`U0-23`**<br/>`201Eh-17h` | **Vibration frequency** (`DisVibFreq`) | 16-bit | Hz | Số thập phân | Tần số cộng hưởng/rung động cơ khí phát hiện được (`Hz`). |
-| **`U0-24`**<br/>`201Eh-18h` | **Vibration amplitude** (`DisVibMag`) | 16-bit | rpm | Số thập phân | Biên độ dao động tốc độ tại tần số cộng hưởng (`rpm`). |
-| **`U0-25`**<br/>`201Eh-19h` | **Forward torque limit value** (`PToqLimitDis`) | 16-bit | % | Số thập phân | Giá trị giới hạn mô-men thuận hiện hành (`0 ~ 300%`). |
-| **`U0-26`**<br/>`201Eh-1Ah` | **Reverse torque limit value** (`NToqLimitDis`) | 16-bit | % | Số thập phân | Giá trị giới hạn mô-men nghịch hiện hành (`-300 ~ 0%`). |
-| **`U0-27`**<br/>`201Eh-1Bh` | **Forward speed limit value** (`PSpdLimitDis`) | 16-bit | rpm | Số thập phân | Giá trị giới hạn tốc độ thuận hiện hành (`0 ~ 6000 rpm`). |
-| **`U0-28`**<br/>`201Eh-1Ch` | **Reverse speed limit value** (`NSpdLimitDis`) | 16-bit | rpm | Số thập phân | Giá trị giới hạn tốc độ nghịch hiện hành (`-6000 ~ 0 rpm`). |
-| **`U0-29`**<br/>`201Eh-1Dh` | **Mechanical angle** (`MachineAngle`) | 16-bit | ° | Số thập phân | Góc cơ khí hiện tại của trục động cơ (`0° ~ 359°`). |
-| **`U0-30`**<br/>`201Eh-1Eh` | **Electrical angle** (`ElecAngle`) | 16-bit | ° | Số thập phân | Góc điện hiện tại của từ trường rô-to (`0° ~ 359°`). |
-| **`U0-31`**<br/>`201Eh-1Fh` | **DC Bus voltage** (`DcBusVoltDisp`) | 16-bit | 0.1 V | Số thập phân | Điện áp một chiều DC Bus sau chỉnh lưu (ví dụ nguồn 220VAC hiển thị khoảng `310.9 V`):<br/>![Hiển thị điện áp DC Bus U0-31](https://docs.we-con.com.cn/bin/download/Servo/Manual/03%20VD3E%20Series/08%20Object%20Dictionary/WebHome/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_16880882222242.png?rev=1.1) |
-| **`U0-32`**<br/>`201Eh-20h` | **Radiator / IPM temperature** (`Temperature_IPM`) | 16-bit | °C | Số thập phân | Nhiệt độ khối công suất IGBT / đế tản nhiệt của Drive (`°C`). |
-| **`U0-33`**<br/>`201Eh-21h` | **Instantaneous output power** (`OutputPowerInst`) | 16-bit | W | Số thập phân | Công suất đầu ra tức thời của động cơ (`W`). |
-| **`U0-34`**<br/>`201Eh-22h` | **Average output power** (`OutputPowerAverage`) | 16-bit | W | Số thập phân | Công suất đầu ra trung bình của động cơ (`W`). |
-| **`U0-35 ~ U0-38`**<br/>`201Eh-23h~26h` | **Total operation time** (Hour / Minute / Second) | 16-bit | h / min / s | Số thập phân | Tổng thời gian vận hành tích lũy của Drive từ khi xuất xưởng (`U0-35`: Giờ, `U0-37`: Phút, `U0-38`: Giây). |
-| **`U0-39`**<br/>`201Eh-27h` | **Load torque percentage** (`ToqOutRate`) | 16-bit | 0.1% | Số thập phân | Tỷ lệ tải trung bình so với mô-men định mức (`%`). |
-| **`U0-40 ~ U0-43`**<br/>`201Eh-28h~2Bh` | **Current operation time** (Hour / Minute / Second) | 16-bit | h / min / s | Số thập phân | Thời gian vận hành tính từ lần bật nguồn gần nhất (`U0-40`: Giờ, `U0-42`: Phút, `U0-43`: Giây). |
-| **`U0-44`**<br/>`201Eh-2Ch` | **Instantaneous braking resistor power** (`DisPwrInst`) | 16-bit | W | Số thập phân | Công suất tiêu tán tức thời trên điện trở xả tái sinh (`W`). |
-| **`U0-46`**<br/>`201Eh-2Eh` | **Average braking resistor power** (`DisPwrAvg`) | 16-bit | W | Số thập phân | Công suất tiêu tán trung bình trên điện trở xả tái sinh (`W`). |
-| **`U0-48`**<br/>`201Eh-30h` | **Power-on count** (`PwrUpCount`) | 16-bit | Lần | Số thập phân | Tổng số lần cấp nguồn cho bộ Servo Drive. |
-| **`U0-50 ~ U0-51`**<br/>`201Eh-32h~33h` | **Motor cumulative revolutions** (Low / High 32-bit) | 32-bit | Vòng | Số thập phân | Tổng số vòng quay tích lũy của trục động cơ (`U0-50`: 32-bit thấp, `U0-51`: 32-bit cao). |
-| **`U0-52`**<br/>`201Eh-34h` | **Encoder resolution bits** (`EncoderBit`) | 16-bit | Bit | Số thập phân | Số bit độ phân giải của Encoder đang kết nối (`17` hoặc `23` bit). |
-| **`U0-53`**<br/>`201Eh-35h` | **Connected motor model code** (`MotoModel`) | 16-bit | Hex | Hệ Hex | Mã định danh động cơ đọc trực tiếp từ bộ nhớ ROM của Encoder (ví dụ `A026`). |
-| **`U0-54`**<br/>`201Eh-36h` | **Absolute encoder single-turn position** (`AbsEncIn1Cycle`) | 32-bit | Đơn vị Encoder | Số thập phân | Tọa độ tuyệt đối trong 1 vòng quay của Encoder tuyệt đối (`0 ~ 2^17-1` hoặc `0 ~ 2^23-1`). |
-| **`U0-55`**<br/>`201Eh-37h` | **Absolute encoder multi-turn count** (`AbsEncMultiTurn`) | 32-bit | Vòng | Số thập phân | Số vòng quay đa vòng lưu trong Encoder tuyệt đối đa vòng (`0 ~ 65535`). |
-| **`U0-56 ~ U0-57`**<br/>`201Eh-38h~39h` | **Multi-turn absolute position (Instruction unit)** (Low / High 32-bit) | 32-bit | Đơn vị lệnh | Số thập phân | Tọa độ vị trí tuyệt đối đa vòng tổng hợp quy đổi ra đơn vị lệnh người dùng (`U0-56`: 32-bit thấp, `U0-57`: 32-bit cao). |
+| **`U0-01`**<br/>`201E-01h` | **Servo status** (`SrvStatus`) | 16-bit | - | Thập phân | Trạng thái hiện tại của Servo Drive (`0 ~ 8`):<br/>• `0`: Cấp nguồn (`Power-on`) · `1`: Khởi tạo (`Init`) · `2`: Không có lỗi (`nF`)<br/>• `3`: Sẵn sàng (`ry`) · `4`: Chờ bật kích hoạt Servo · `5`: Đang chạy (`rn`)<br/>• `6`: Đang dừng nhanh (`Qs`) · `7`: Đang dừng do lỗi · `8`: Báo lỗi (`Fault`). |
+| **`U0-02`**<br/>`201E-02h` | **Servo motor speed** (`SpeedDis`) | 16-bit | rpm | Thập phân | Tốc độ quay thực tế của động cơ Servo (`-6000 ~ 6000 rpm`, độ chính xác `1 rpm`). |
+| **`U0-03`**<br/>`201E-03h` | **Input speed instruction** (`SpdCmd`) | 16-bit | rpm | Thập phân | Giá trị lệnh tốc độ đầu vào (`-6000 ~ 6000 rpm`). |
+| **`U0-04`**<br/>`201E-04h` | **Corresponding speed of position command** (`PosCmdToSpd`) | 16-bit | rpm | Thập phân | Tốc độ quy đổi tương ứng với lệnh vị trí hiện tại trong chế độ vị trí (`-5000 ~ 5000 rpm`). |
+| **`U0-05`**<br/>`201E-05h` | **Pulse deviation** (`PulsErr`) | 32-bit | Xung tương đương | Thập phân | Độ sai lệch bám vị trí hiện tại (`-2^31 ~ 2^31 - 1`). |
+| **`U0-09`**<br/>`201E-09h` | **Input instruction pulse number** (`PulsTotal`) | 32-bit | Đơn vị lệnh | Thập phân | Tổng số xung lệnh vị trí đã đưa vào bộ điều khiển Servo. |
+| **`U0-13`**<br/>`201E-0Dh` | **Encoder cumulative position (Low 32-bit)** (`EncTotal_LowWord`) | 32-bit | Đơn vị Encoder | Thập phân | Vị trí tích lũy của Encoder (32-bit thấp, kết hợp cùng `U0-15`). |
+| **`U0-15`**<br/>`201E-0Fh` | **Encoder cumulative position (High 32-bit)** (`EncTotal_HighWord`) | 32-bit | Đơn vị Encoder | Thập phân | Vị trí tích lũy của Encoder (32-bit cao, kết hợp cùng `U0-13`). |
+| **`U0-17`**<br/>`201E-11h` | **DI input signal status** (`DiData1`) | 16-bit | - | Nhị phân / LED đoạn | Trạng thái mức tín hiệu hiện tại của **6 chân `DI1 ~ DI6`** (từ phải sang trái trên màn hình LED: vạch đứng nửa trên sáng = mức cao `1`, vạch đứng nửa dưới sáng = mức thấp `0`).<br/>![Hiển thị trạng thái 6 chân DI tại U0-17](https://docs.we-con.com.cn/bin/download/Servo/Manual/03%20VD3E%20Series/08%20Object%20Dictionary/WebHome/1688087916774-227.png?rev=1.1) |
+| **`U0-19`**<br/>`201E-13h` | **DO output signal status** (`DoData1`) | 16-bit | - | Nhị phân / LED đoạn | Trạng thái mức tín hiệu hiện tại của **3 chân `DO1 ~ DO3`** (vạch đứng nửa trên sáng = mức cao `1`, nửa dưới sáng = mức thấp `0`).<br/>![Hiển thị trạng thái 3 chân DO tại U0-19](https://docs.we-con.com.cn/bin/download/Servo/Manual/03%20VD3E%20Series/08%20Object%20Dictionary/WebHome/1688087930056-302.png?rev=1.1) |
+| **`U0-20`**<br/>`201E-14h` | **Real-time load inertia ratio** (`InerRatioReal`) | 16-bit | % | Thập phân | Tỷ số quán tính tải thời gian thực (`300` = gấp `3` lần quán tính rô-to). |
+| **`U0-23`**<br/>`201E-17h` | **Vibration frequency** (`DisVibFreq`) | 16-bit | Hz | Thập phân | Tần số rung chấn cơ khí phát hiện được. |
+| **`U0-24`**<br/>`201E-18h` | **Vibration amplitude** (`DisVibMag`) | 16-bit | rpm | Thập phân | Biên độ dao động tốc độ tại tần số rung chấn. |
+| **`U0-25`**<br/>`201E-19h` | **Forward torque limit value** (`PToqLimitDis`) | 16-bit | % | Thập phân | Giá trị giới hạn mô-men thuận hiện hành (`0 ~ 300%`). |
+| **`U0-26`**<br/>`201E-1Ah` | **Reverse torque limit value** (`NToqLimitDis`) | 16-bit | % | Thập phân | Giá trị giới hạn mô-men nghịch hiện hành (`-300 ~ 0%`). |
+| **`U0-27`**<br/>`201E-1Bh` | **Forward speed limit value** (`PSpdLimitDis`) | 16-bit | rpm | Thập phân | Giá trị giới hạn tốc độ thuận hiện hành (`0 ~ 6000 rpm`). |
+| **`U0-28`**<br/>`201E-1Ch` | **Reverse speed limit value** (`NSpdLimitDis`) | 16-bit | rpm | Thập phân | Giá trị giới hạn tốc độ nghịch hiện hành (`-6000 ~ 0 rpm`). |
+| **`U0-29`**<br/>`201E-1Dh` | **Mechanical angle** (`MachineAngle`) | 16-bit | ° | Thập phân | Góc cơ học hiện tại của trục động cơ (`0° ~ 359°`). |
+| **`U0-30`**<br/>`201E-1Eh` | **Electrical angle** (`ElecAngle`) | 16-bit | ° | Thập phân | Góc điện hiện tại của động cơ (`0° ~ 359°`). |
+| **`U0-31`**<br/>`201E-1Fh` | **Bus voltage** (`DcBusVoltDisp`) | 16-bit | V | Thập phân | Điện áp thanh cái một chiều DC Bus sau chỉnh lưu (ví dụ `310.9 V` với nguồn 220V AC). |
+| **`U0-32`**<br/>`201E-20h` | **Radiator temperature** (`Temperature_IPM`) | 16-bit | °C | Thập phân | Nhiệt độ tản nhiệt / mô-đun công suất IPM (`°C`). |
+| **`U0-33`**<br/>`201E-21h` | **Instantaneous output power** (`OutputPowerInst`) | 16-bit | W | Thập phân | Công suất ngõ ra tức thời (`W`). |
+| **`U0-34`**<br/>`201E-22h` | **Average output power** (`OutputPowerAverage`) | 16-bit | W | Thập phân | Công suất ngõ ra trung bình (`W`). |
+| **`U0-35 / 37 / 38`**<br/>`201E-23h/25h/26h` | **Total operation time** (`Hour / Min / SecTotalRun`) | 16-bit | h / min / s | Thập phân | Tổng thời gian vận hành tích lũy của thiết bị (`U0-35`: Giờ, `U0-37`: Phút, `U0-38`: Giây). |
+| **`U0-39`**<br/>`201E-27h` | **Load torque percentage** (`ToqOutRate`) | 16-bit | % | Thập phân | Phần trăm mô-men tải thực tế so với định mức (ví dụ `10.3%`). |
+| **`U0-40 / 42 / 43`**<br/>`201E-28h/2Ah/2Bh` | **Current operation time** (`Hour / Min / SecCurrentRun`) | 16-bit | h / min / s | Thập phân | Thời gian vận hành trong lần cấp nguồn hiện tại (`U0-40`: Giờ, `U0-42`: Phút, `U0-43`: Giây). |
+| **`U0-44 / U0-46`**<br/>`201E-2Ch / 2Eh` | **Braking resistor power** (`DisPwrInst / DisPwrAvg`) | 16-bit | W | Thập phân | Công suất tiêu tán tức thời (`U0-44`) và trung bình (`U0-46`) trên điện trở xả. |
+| **`U0-48`**<br/>`201E-30h` | **Power-on times** (`PwrUpCount`) | 16-bit | Lần | Thập phân | Tổng số lần cấp nguồn cho bộ điều khiển Servo. |
+| **`U0-50 / U0-51`**<br/>`201E-32h / 33h` | **Motor cumulative circles** (`MotoTotal_LowWord / HighWord`) | 32-bit | Vòng | Thập phân | Tổng số vòng quay tích lũy của động cơ (32-bit thấp / 32-bit cao). |
+| **`U0-52`**<br/>`201E-34h` | **Encoder bits** (`EncoderBit`) | 16-bit | Bit | Thập phân | Số bit độ phân giải của Encoder đang kết nối (`17 ~ 23` bit). |
+| **`U0-53`**<br/>`201E-35h` | **Motor model code** (`MotoModel`) | 16-bit | - | Hệ Hex | Mã model của động cơ đang kết nối với Drive (ví dụ `A026` cho `WD80M-07530S-A1F`). |
+| **`U0-54`**<br/>`201E-36h` | **Absolute encoder position in 1 lap** (`AbsEncIn1Cycle`) | 32-bit | Đơn vị Encoder | Thập phân | Vị trí phản hồi trong 1 vòng đơn của Encoder tuyệt đối. |
+| **`U0-55`**<br/>`201E-37h` | **Absolute encoder number of circles** (`AbsEncMultiTurn`) | 32-bit | Vòng | Thập phân | Số vòng quay đa vòng của Encoder tuyệt đối (`0 ~ 65535`). |
+| **`U0-56 / U0-57`**<br/>`201E-38h / 39h` | **Multi-turn absolute encoder current position** (`Low / High 32-bit`) | 32-bit | Đơn vị lệnh | Thập phân | Vị trí tuyệt đối hiện tại quy đổi theo đơn vị lệnh người dùng (64-bit gồm `U0-56` thấp và `U0-57` cao; chỉ hiệu lực với động cơ Encoder tuyệt đối đa vòng). |
 
 ---
 
-### 10. Nhóm `201Fh` (`U1-xx`): Tham số giám sát lỗi & Lịch sử sự cố (Warning & Fault Monitoring)
+### 10. Nhóm `201Fh` (`U1-xx`): Giám sát lỗi, Cảnh báo & Lịch sử sự cố (Warning Monitoring)
 
-| Mã bàn phím / CoE Index | Tên thông số giám sát | Kiểu dữ liệu | Đơn vị | Mô tả chi tiết |
+| Mã hiển thị / CoE Index | Tên biến giám sát | Kiểu dữ liệu | Đơn vị | Mô tả chi tiết |
 | :---: | :--- | :---: | :---: | :--- |
-| **`U1-01`**<br/>`201Fh-01h` | **Current fault code** (`NowErrorCode`) | 16-bit | - | Mã lỗi hiện tại của Servo Drive (ví dụ `Er.20`). Nếu không có lỗi, màn hình hiển thị `-----`.<br/>![Hiển thị mã lỗi hiện tại U1-01](https://docs.we-con.com.cn/bin/download/Servo/Manual/03%20VD3E%20Series/08%20Object%20Dictionary/WebHome/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_16880883122352.png?rev=1.1) ![Không có lỗi](https://docs.we-con.com.cn/bin/download/Servo/Manual/03%20VD3E%20Series/08%20Object%20Dictionary/WebHome/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_1688088324927.png?rev=1.1) |
-| **`U1-02`**<br/>`201Fh-02h` | **Current warning code** (`NowWarmCode`) | 16-bit | - | Mã cảnh báo hiện tại của Servo Drive (ví dụ `A-80`). Nếu không có cảnh báo, màn hình hiển thị `-----`. |
-| **`U1-03`**<br/>`201Fh-03h` | **U-phase current at fault** (`IuWarmOccur`) | 16-bit | 0.01 A | Dòng điện tức thời pha U tại thời điểm xảy ra lỗi gần nhất. |
-| **`U1-04`**<br/>`201Fh-04h` | **V-phase current at fault** (`IvWarmOccur`) | 16-bit | 0.01 A | Dòng điện tức thời pha V tại thời điểm xảy ra lỗi gần nhất. |
-| **`U1-05`**<br/>`201Fh-05h` | **DC Bus voltage at fault** (`UdcWarmOccur`) | 16-bit | 0.1 V | Điện áp DC Bus tại thời điểm xảy ra lỗi gần nhất. |
-| **`U1-06`**<br/>`201Fh-06h` | **IGBT temperature at fault** (`T_IPMWarmOccur`) | 16-bit | °C | Nhiệt độ khối công suất IGBT tại thời điểm xảy ra lỗi gần nhất. |
-| **`U1-07`**<br/>`201Fh-07h` | **Torque current component at fault** (`IqWarmOccur`) | 16-bit | 0.1% | Thành phần dòng sinh mô-men ($I_q$) tại thời điểm xảy ra lỗi. |
-| **`U1-08`**<br/>`201Fh-08h` | **Excitation current component at fault** (`IdWarmOccur`) | 16-bit | 0.1% | Thành phần dòng từ hóa ($I_d$) tại thời điểm xảy ra lỗi. |
-| **`U1-09`**<br/>`201Fh-09h` | **Position deviation at fault** (`PosErrWarmOccur`) | 32-bit | Đơn vị Encoder | Sai lệch vị trí tại thời điểm xảy ra lỗi. |
-| **`U1-10`**<br/>`201Fh-0Ah` | **Motor speed at fault** (`SpdWarmOccur`) | 16-bit | rpm | Tốc độ động cơ tại thời điểm xảy ra lỗi. |
-| **`U1-11 ~ U1-13`**<br/>`201Fh-0Bh~0Dh` | **Time of latest fault** (Hour / Minute / Second) | 16-bit | h / min / s | Thời điểm vận hành xảy ra lỗi gần nhất (Lần 1). |
-| **`U1-14 ~ U1-29`**<br/>`201Fh-0Eh~1Dh` | **Historical fault records 1 ~ 4** (Code + Hour + Minute + Second) | 16-bit | - | Lưu trữ mã lỗi và dấu thời gian của 4 sự cố lịch sử trước đó (`U1-14`: Mã lỗi lần 1, `U1-18`: Mã lỗi lần 2, `U1-22`: Mã lỗi lần 3, `U1-26`: Mã lỗi lần 4). |
-| **`U1-30 ~ U1-39`**<br/>`201Fh-1Eh~27h` | **Historical warning records 1 ~ 5** | 16-bit | - | Lưu trữ mã cảnh báo và thời điểm của 5 cảnh báo gần nhất. |
+| **`U1-01`**<br/>`201F-01h` | **Current error code** (`NowErrorCode`) | 16-bit | - | Mã lỗi hiện tại của Servo Drive (ví dụ `Er.27`). Khi không có lỗi, màn hình hiển thị `---`. |
+| **`U1-02`**<br/>`201F-02h` | **Current warning code** (`NowWarmCode`) | 16-bit | - | Mã cảnh báo hiện tại của Servo Drive (ví dụ `A-89`). Khi không có cảnh báo, màn hình hiển thị `---`. |
+| **`U1-03`**<br/>`201F-03h` | **U phase current when fault occurs** (`IuWarmOccur`) | 16-bit | A | Dòng điện pha U tại thời điểm xảy ra lỗi. |
+| **`U1-04`**<br/>`201F-04h` | **V phase current when fault occurs** (`IvWarmOccur`) | 16-bit | A | Dòng điện pha V tại thời điểm xảy ra lỗi. |
+| **`U1-05`**<br/>`201F-05h` | **Bus voltage when fault occurs** (`UdcWarmOccur`) | 16-bit | V | Điện áp DC Bus tại thời điểm xảy ra lỗi. |
+| **`U1-06`**<br/>`201F-06h` | **IGBT temperature when fault occurs** (`T_IPMWarmOccur`) | 16-bit | °C | Nhiệt độ khối IGBT (IPM) tại thời điểm xảy ra lỗi. |
+| **`U1-07`**<br/>`201F-07h` | **Torque component when fault occurs** (`IqWarmOccur`) | 16-bit | % | Thành phần dòng mô-men ($I_q$) tại thời điểm xảy ra lỗi. |
+| **`U1-08`**<br/>`201F-08h` | **Excitation component when fault occurs** (`IdWarmOccur`) | 16-bit | % | Thành phần dòng kích từ ($I_d$) tại thời điểm xảy ra lỗi. |
+| **`U1-09`**<br/>`201F-09h` | **Position deviation when fault occurs** (`PosErrWarmOccur`) | 32-bit | Đơn vị Encoder | Độ sai lệch vị trí tại thời điểm xảy ra lỗi. |
+| **`U1-10`**<br/>`201F-0Ah` | **Speed value when fault occurs** (`SpdWarmOccur`) | 16-bit | rpm | Tốc độ động cơ tại thời điểm xảy ra lỗi. |
+| **`U1-11`**<br/>`201F-0Bh` | **Time when fault occurred** (`Time1WarmOccur`) | 16-bit | s | Dấu thời gian tại thời điểm xảy ra sự cố. |
+| **`U1-12`**<br/>`201F-0Ch` | **Faults during current operation** (`ErrCntCurRun`) | 16-bit | Lần | Số lần xảy ra lỗi trong lần cấp nguồn vận hành hiện tại. |
+| **`U1-13`**<br/>`201F-0Dh` | **Warnings during current operation** (`WarmCntCurRun`) | 16-bit | Lần | Số lần xảy ra cảnh báo trong lần cấp nguồn vận hành hiện tại. |
+| **`U1-14`**<br/>`201F-0Eh` | **Total historical faults** (`ErrorTotalCnt`) | 16-bit | Lần | Tổng số lỗi lịch sử tích lũy. |
+| **`U1-15`**<br/>`201F-0Fh` | **Total historical warnings** (`WarmTotalCnt`) | 16-bit | Lần | Tổng số cảnh báo lịch sử tích lũy. |
+| **`U1-16 ~ U1-20`**<br/>`201F-10h ~ 14h` | **Latest 1st ~ 5th fault code** (`ErrCodeLast1st ~ 5th`) | 16-bit | - | Lưu mã của **5 lỗi gần nhất** (`U1-16`: Lỗi gần nhất lần 1 ... `U1-20`: Lỗi gần nhất lần 5). |
+| **`U1-21 ~ U1-25`**<br/>`201F-15h ~ 19h` | **Latest 1st ~ 5th warning code** (`WarmCodeLast1st ~ 5th`) | 16-bit | - | Lưu mã của **5 cảnh báo gần nhất** (`U1-21`: Cảnh báo gần nhất lần 1 ... `U1-25`: Cảnh báo gần nhất lần 5). |
 
 ---
 
-### 11. Nhóm `2020h` (`U2-xx`): Tham số chẩn đoán giao tiếp EtherCAT
+### 11. Nhóm `2020h` (`U2-xx`): Giám sát thông tin phần cứng & Firmware thiết bị (Device Monitoring)
 
-| Mã bàn phím / CoE Index | Tên thông số giám sát | Kiểu dữ liệu | Đơn vị | Mô tả chi tiết |
-| :---: | :--- | :---: | :---: | :--- |
-| **`U2-01`**<br/>`2020h-01h` | **ESM Status** (`ESMStatus`) | 16-bit | - | Trạng thái hiện tại của Máy trạng thái EtherCAT (ESM):<br/>• `1`: **Init** (Khởi tạo)<br/>• `2`: **Pre-Operational** (Tiền vận hành)<br/>• `4`: **Safe-Operational** (Vận hành an toàn)<br/>• `8`: **Operational** (Vận hành thời gian thực) |
-| **`U2-02`**<br/>`2020h-02h` | **Allocated Station Alias** (`StationAdd`) | 16-bit | - | Địa chỉ trạm EtherCAT được Master cấp phát. |
-| **`U2-03`**<br/>`2020h-03h` | **Configured Station Alias** (`ConfigAdd`) | 16-bit | - | Địa chỉ bí danh trạm lưu trong EEPROM/tham số. |
-| **`U2-04`**<br/>`2020h-04h` | **Network port connection status** (`ConStatus`) | 16-bit | - | Trạng thái kết nối vật lý của cổng mạng EtherCAT:<br/>• `0`: Cả hai cổng IN/OUT đều chưa kết nối<br/>• `1`: Chỉ kết nối cổng IN (`CN5`)<br/>• `2`: Chỉ kết nối cổng OUT (`CN6`)<br/>• `3`: Cả hai cổng IN và OUT đều đã kết nối thông suốt |
-| **`U2-05 ~ U2-08`**<br/>`2020h-05h~08h` | **Port 0 / Port 1 Invalid Frame & RX Error Counter** | 16-bit | Khung | Bộ đếm số khung tin lỗi (Invalid frame) và lỗi tầng vật lý RX trên cổng 0 (IN) và cổng 1 (OUT). Dùng để chẩn đoán nhiễu cáp mạng EtherCAT. |
-| **`U2-09`**<br/>`2020h-09h` | **Forwarded RX Error Counter** | 16-bit | Khung | Bộ đếm lỗi chuyển tiếp gói tin từ các trạm phía trước. |
-| **`U2-10`**<br/>`2020h-0Ah` | **EtherCAT Processing Unit Error Counter** | 16-bit | Lần | Bộ đếm lỗi đơn vị xử lý dữ liệu ESC. |
-| **`U2-11 ~ U2-12`**<br/>`2020h-0Bh~0Ch` | **Port 0 / Port 1 Link Lost Counter** | 16-bit | Lần | Số lần bị rớt kết nối vật lý (Link Lost) trên cổng IN (`U2-11`) và cổng OUT (`U2-12`). |
-| **`U2-13`**<br/>`2020h-0Dh` | **AL Status Code** (`ALStatusCode`) | 16-bit | Hex | Mã trạng thái tầng ứng dụng EtherCAT (Application Layer Status Code) giúp tra cứu nguyên nhân khi Slave không chuyển được sang trạng thái `OP`. |
-| **`U2-14`**<br/>`2020h-0Eh` | **Sync Mode** (`SyncMode`) | 16-bit | - | Chế độ đồng bộ hiện hành (`0`: FreeRun, `2`: DC SYNC0). |
-| **`U2-15`**<br/>`2020h-0Fh` | **Synchronization Period** (`SyncT`) | 16-bit | µs | Chu kỳ đồng bộ truyền thông EtherCAT hiện hành tính theo micro-giây (ví dụ `1000` = `1 ms`). |
-| **`U2-16`**<br/>`2020h-10h` | **Control Mode Display** (`ControlMode`) | 16-bit | - | Chế độ vận hành CiA 402 đang hoạt động. |
+| Mã hiển thị / CoE Index | Tên biến giám sát | Kiểu dữ liệu | Hiển thị LED | Đơn vị | Mô tả chi tiết |
+| :---: | :--- | :---: | :---: | :---: | :--- |
+| **`U2-01`**<br/>`2020-01h` | **Product series** (`ProductSer`) | 16-bit | Hệ Hex | - | Mã dòng sản phẩm của bộ điều khiển Servo. Với dòng VD3E, mã hiển thị là **`0x3345`** (ký tự ASCII `"3E"`). |
+| **`U2-02`**<br/>`2020-02h` | **Model 1** (`Model1`) | 16-bit | Hệ Hex | - | Mã định danh công suất/model bộ điều khiển Servo (ví dụ `VD3E-003SA1G` ~ `VD3E-030SA1G`, `VD3E-016TA1G` ~ `VD3E-021TA1G`). |
+| **`U2-03`**<br/>`2020-03h` | **Model 2** (`Model2`) | 16-bit | Hệ Hex | - | Mã model mở rộng thứ 2 của bộ điều khiển. |
+| **`U2-04`**<br/>`2020-04h` | **Firmware version** (`FirewareVer`) | 16-bit | Thập phân | - | Phiên bản Firmware điều khiển chính (định dạng `X.YY`, ví dụ `1.02`). |
+| **`U2-05`**<br/>`2020-05h` | **Hardware version** (`HardwareVer`) | 16-bit | Thập phân | - | Phiên bản phần cứng / chương trình chip FPGA (định dạng `X.YY`, ví dụ `1.00`). |
+| **`U2-06 ~ U2-08`**<br/>`2020-06h ~ 08h` | **Firmware Date** (`ExFactoryYear / Month / Day`) | 16-bit | Thập phân | Năm / Tháng / Ngày | Ngày phát hành Firmware xuất xưởng (`U2-06`: Năm, `U2-07`: Tháng, `U2-08`: Ngày). |
+| **`U2-09 ~ U2-11`**<br/>`2020-09h ~ 0Bh` | **Device serial number 1 ~ 3** (`DeviceSerNum1 ~ 3`) | 16-bit | Thập phân | - | Chuỗi số sê-ri xuất xưởng của thiết bị (từ 1 đến 3). |
+| **`U2-12`**<br/>`2020-0Ch` | **EtherCAT XML Version number** | 16-bit | Thập phân | - | Số phiên bản tệp cấu hình XML (ESI) đang nạp trong EEPROM EtherCAT của Drive. |
+| **`U2-13 / U2-14`**<br/>`2020-0Dh / 0Eh` | **Chip model** (`High byte / Low byte`) | 16-bit | Thập phân | - | Mã hiệu vi điều khiển trung tâm (Byte cao / Byte thấp). |
+| **`U2-15 / U2-16`**<br/>`2020-0Fh / 10h` | **CPU ID** (`High byte / Low byte`) | 16-bit | Thập phân | - | Mã định danh duy nhất của CPU (Byte cao / Byte thấp). |
+
+:::tip[Điểm chính — Cách xem trạng thái mạng EtherCAT trực tiếp trên màn hình LED]
+Trạng thái Máy trạng thái EtherCAT (**ESM**) của VD3E hiển thị trực tiếp ngay tại **chữ số LED thứ 2 tính từ trái sang** trên màn hình chính (không nằm ở nhóm `U2-xx`): **`1` = Init**, **`2` = Pre-OP**, **`4` = Safe-OP**, **`8` = OP (Operational)**; chữ số thứ 1 bên trái cùng hiển thị trạng thái cắm cáp vật lý của cổng `CN6 OUT` (gạch ngang trên) và `CN5 IN` (gạch ngang dưới). Xem chi tiết tại [Chương 06. Cấu hình mạng EtherCAT](./06-communication-network-configuration.mdx).
+:::
 
 ---
 
 ## 8.4 Vùng giao thức thiết bị tiêu chuẩn CiA 402 (`6000h ~ 6FFFh`)
 
-### 1. Bảng tổng hợp các đối tượng điều khiển & Giám sát CiA 402
+### 1. Bảng tổng hợp các đối tượng điều khiển & Phản hồi chuẩn CiA 402
 
-| Index | Sub-index | Tên đối tượng (Object Name) | Truy cập & PDO | Kiểu dữ liệu | Đơn vị | Mặc định | Chế độ liên quan | Mô tả kỹ thuật chi tiết |
+| Index | Sub-index | Tên đối tượng (Object Name) | Truy cập & PDO | Kiểu | Đơn vị | Mặc định | Chế độ liên quan | Mô tả kỹ thuật chi tiết |
 | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`603Fh`** | `00h` | **Error code** | RO / TPDO | 16-bit | Hex | `0x0000` | Tất cả | Mã lỗi/cảnh báo hiện tại. Khi có lỗi `Er.xx`, thanh ghi trả về `0xFF00 | 0x(xx)` (ví dụ `Er.20` -> `0xFF20`). |
-| **`6040h`** | `00h` | **Controlword** | RW / RPDO | 16-bit | Bitmask | `0x0000` | Tất cả | Từ điều khiển trạng thái máy CiA 402 (`0x06` -> `0x07` -> `0x0F`, Bit 4 kích chạy PP/HM, Bit 7 Reset lỗi, Bit 8 Halt). |
-| **`6041h`** | `00h` | **Statusword** | RO / TPDO | 16-bit | Bitmask | `0x0000` | Tất cả | Từ phản hồi trạng thái máy CiA 402 (Bit 0~3 trạng thái nguồn, Bit 10 Target reached, Bit 12/13 trạng thái theo từng chế độ). |
-| **`605Ah`** | `00h` | **Quick stop option code** | RW / NO | 16-bit | - | `2` | Tất cả | Phương thức dừng khi nhận lệnh **Quick Stop**:<br/>• `0`: Dừng tự do (chuyển về `Switch on disabled`).<br/>• `1`: Giảm tốc theo `6084h` rồi chuyển về `Switch on disabled`.<br/>• `2`: Giảm tốc theo `6085h` (Quick stop deceleration) rồi chuyển về `Switch on disabled`.<br/>• `5`: Giảm tốc theo `6084h` và giữ ở trạng thái `Quick stop active`.<br/>• `6`: Giảm tốc theo `6085h` và giữ ở trạng thái `Quick stop active`. |
-| **`605Bh`** | `00h` | **Shutdown option code** | RW / NO | 16-bit | - | `0` | Tất cả | Phương thức dừng khi chuyển từ `Operation enabled` về `Ready to switch on` (`0`: Dừng tự do; `1`: Dừng giảm tốc về 0 rồi ngắt kích từ). |
-| **`605Ch`** | `00h` | **Disable operation option code** | RW / NO | 16-bit | - | `0` | Tất cả | Phương thức dừng khi chuyển từ `Operation enabled` về `Switched on` (`0`: Dừng tự do; `1`: Dừng giảm tốc về 0 rồi ngắt kích từ). |
-| **`605Dh`** | `00h` | **Halt option code** | RW / NO | 16-bit | - | `1` | PP, PV, PT, HM | Phương thức tạm dừng khi Bit 8 (`Halt`) của `6040h` bằng `1`:<br/>• `1`: Giảm tốc về 0 theo gia tốc giảm `6084h` và giữ khóa trục.<br/>• `2`: Giảm tốc về 0 theo gia tốc dừng khẩn `6085h` và giữ khóa trục. |
-| **`605Eh`** | `00h` | **Fault reaction option code** | RW / NO | 16-bit | - | `0` | Tất cả | Phương thức dừng khi xảy ra lỗi (`0`: Dừng tự do theo `P01-05`). |
-| **`6060h`** | `00h` | **Modes of operation** | RW / RPDO | 8-bit | - | `0` | Tất cả | Chọn chế độ điều khiển vận hành:<br/>• `1`: **PP** (Profile Position)<br/>• `3`: **PV** (Profile Velocity)<br/>• `4`: **PT** (Profile Torque)<br/>• `6`: **HM** (Homing)<br/>• `8`: **CSP** (Cyclic Synchronous Position)<br/>• `9`: **CSV** (Cyclic Synchronous Velocity)<br/>• `10`: **CST** (Cyclic Synchronous Torque) |
-| **`6061h`** | `00h` | **Modes of operation display** | RO / TPDO | 8-bit | - | `0` | Tất cả | Hiển thị chế độ điều khiển thực tế đang có hiệu lực bên trong Servo Drive. |
-| **`6062h`** | `00h` | **Position demand value** | RO / TPDO | 32-bit | Đơn vị lệnh | `0` | PP, HM, CSP | Giá trị lệnh vị trí nội bộ hiện tại tính theo đơn vị lệnh người dùng. |
-| **`6063h`** | `00h` | **Position actual internal value** | RO / TPDO | 32-bit | Đơn vị Encoder | `0` | Tất cả | Vị trí phản hồi thực tế của động cơ tính theo đơn vị xung gốc của Encoder. |
-| **`6064h`** | `00h` | **Position actual value** | RO / TPDO | 32-bit | Đơn vị lệnh | `0` | Tất cả | Vị trí phản hồi thực tế của động cơ tính theo đơn vị lệnh người dùng (`6064h = 6063h / Tỷ số bánh răng điện tử 6091h`). |
-| **`6065h`** | `00h` | **Following error window** | RW / RPDO | 32-bit | Đơn vị lệnh | `393216` | PP, HM, CSP | Ngưỡng cửa sổ báo lỗi sai lệch bám vị trí quá lớn (`Er.11`). Mặc định `393,216` xung (tương đương 3 vòng quay với Encoder 17-bit). |
-| **`6066h`** | `00h` | **Following error time out** | RW / RPDO | 16-bit | ms | `0` | PP, HM, CSP | Thời gian duy trì vượt ngưỡng `6065h` trước khi kích hoạt lỗi `Er.11`. |
-| **`6067h`** | `00h` | **Position window** | RW / RPDO | 32-bit | Đơn vị lệnh | `7` | PP, CSP | Ngưỡng cửa sổ xác nhận đã tới vị trí đích (bật Bit 10 `Target reached` của `6041h`). |
-| **`6068h`** | `00h` | **Position window time** | RW / RPDO | 16-bit | ms | `0` | PP, CSP | Thời gian duy trì trong vùng `6067h` để bật Bit 10 của `6041h`. |
-| **`606Bh`** | `00h` | **Velocity demand value** | RO / TPDO | 32-bit | Đơn vị lệnh/s | `0` | PV, CSV | Giá trị lệnh tốc độ đầu vào của bộ điều khiển tốc độ. |
-| **`606Ch`** | `00h` | **Velocity actual value** | RO / TPDO | 32-bit | Đơn vị lệnh/s | `0` | Tất cả | Tốc độ quay thực tế của động cơ tính theo đơn vị lệnh/giây. |
-| **`606Dh`** | `00h` | **Velocity window** | RW / RPDO | 16-bit | rpm | `10` | PV, CSV | Biên độ cửa sổ xác nhận đã đạt tốc độ đích (`V-ARR` / Bit 10 `6041h`). |
-| **`606Eh`** | `00h` | **Velocity window time** | RW / RPDO | 16-bit | ms | `0` | PV, CSV | Thời gian duy trì trong vùng `606Dh` để xác nhận đạt tốc độ đích. |
-| **`606Fh`** | `00h` | **Velocity threshold** | RW / RPDO | 16-bit | rpm | `10` | PV, CSV | Ngưỡng tốc độ xác nhận động cơ đang đứng yên (Zero speed). |
-| **`6071h`** | `00h` | **Target torque** | RW / RPDO | 16-bit | 0.1% | `0` | PT, CST | Giá trị lệnh mô-men đích (`-3000 ~ +3000`, đơn vị `0.1%` mô-men định mức; `1000` = `100.0%`). |
-| **`6072h`** | `00h` | **Max torque** | RW / RPDO | 16-bit | 0.1% | `3000` | Tất cả | Giới hạn mô-men tối đa cho cả hai chiều thuận và nghịch (`300.0%`). |
-| **`6074h`** | `00h` | **Torque demand** | RO / TPDO | 16-bit | 0.1% | `0` | Tất cả | Giá trị lệnh mô-men nội bộ hiện hành (`0.1%`). |
-| **`6077h`** | `00h` | **Torque actual value** | RO / TPDO | 16-bit | 0.1% | `0` | Tất cả | Mô-men đầu ra thực tế hiện tại của động cơ (`0.1%`). |
-| **`607Ah`** | `00h` | **Target position** | RW / RPDO | 32-bit | Đơn vị lệnh | `0` | PP, CSP | Tọa độ vị trí đích gửi từ Master xuống Slave trong chế độ `PP` và `CSP`. |
-| **`607Ch`** | `00h` | **Home offset** | RW / RPDO | 32-bit | Đơn vị lệnh | `0` | HM | Độ lệch tọa độ điểm gốc. Khi tìm thấy điểm chuẩn cơ khí trong chu trình Homing, tọa độ hiện tại sẽ được gán bằng `-607Ch` (điểm gốc `0` dịch đi một đoạn `607Ch` so với điểm chuẩn cơ khí). |
-| **`607Dh`** | `01h` | **Min position limit** | RW / RPDO | 32-bit | Đơn vị lệnh | `-2147483648` | PP, CSP | Giới hạn hành trình mềm theo chiều âm (Software Negative Limit). |
-| | `02h` | **Max position limit** | RW / RPDO | 32-bit | Đơn vị lệnh | `2147483647` | PP, CSP | Giới hạn hành trình mềm theo chiều dương (Software Positive Limit). |
-| **`607Eh`** | `00h` | **Polarity** | RW / RPDO | 8-bit | Bitmask | `0` | Tất cả | Đảo cực tính lệnh vị trí (Bit 7), lệnh tốc độ (Bit 6) hoặc lệnh mô-men (Bit 5). |
-| **`607Fh`** | `00h` | **Max profile velocity** | RW / RPDO | 32-bit | Đơn vị lệnh/s | `104857600` | Tất cả | Giới hạn tốc độ tối đa trong các chế độ chuyển động. |
-| **`6081h`** | `00h` | **Profile velocity** | RW / RPDO | 32-bit | Đơn vị lệnh/s | `2184533` | PP | Tốc độ chạy tối đa của biên dạng hình thang trong chế độ `PP`. |
-| **`6083h`** | `00h` | **Profile acceleration** | RW / RPDO | 32-bit | Đơn vị lệnh/s² | `13107200` | PP, PV | Gia tốc tăng tốc trong chế độ `PP` và `PV`. |
-| **`6084h`** | `00h` | **Profile deceleration** | RW / RPDO | 32-bit | Đơn vị lệnh/s² | `13107200` | PP, PV, CSP, CSV | Gia tốc giảm tốc trong chế độ `PP`, `PV` và khi dừng theo mã `605Ah = 1/5` hoặc `605Dh = 1`. |
-| **`6085h`** | `00h` | **Quick stop deceleration** | RW / RPDO | 32-bit | Đơn vị lệnh/s² | `13107200` | PP, PV, HM, CSP, CSV | Gia tốc giảm tốc khi dừng khẩn cấp **Quick Stop** (`605Ah = 2/6` hoặc `605Dh = 2`). |
-| **`6086h`** | `00h` | **Motion profile type** | RW / RPDO | 16-bit | - | `0` | PP, PV | Kiểu đường cong gia tốc (`0`: Tuyến tính hình thang). |
-| **`6087h`** | `00h` | **Torque slope** | RW / RPDO | 32-bit | 0.1%/s | `1000` | PT, CST | Độ dốc biến thiên mô-men trên mỗi giây trong chế độ mô-men `PT`. |
-| **`6091h`** | `01h` | **Gear ratio — Motor revolutions** | RW / RPDO | 32-bit | - | `1` | Tất cả | Tử số tỷ số bánh răng điện tử (Số xung Encoder động cơ). |
-| | `02h` | **Gear ratio — Shaft revolutions** | RW / RPDO | 32-bit | - | `1` | Tất cả | Mẫu số tỷ số bánh răng điện tử (Số đơn vị lệnh người dùng trên trục tải). Nếu tỷ số nằm ngoài dải cho phép, Drive báo lỗi `Er.35`. |
-| **`6098h`** | `00h` | **Homing method** | RW / RPDO | 8-bit | - | `1` | HM | Chọn phương pháp dò gốc tọa độ Homing (`1 ~ 35`). Xem chi tiết 30 giản đồ tại [Chương 07 — Mục 7.4.6](./07-operation-running.mdx#746-chế-độ-về-gốc-tọa-độ-homing-mode--hm-6060h--6). |
-| **`6099h`** | `01h` | **Speed during search for switch** | RW / RPDO | 32-bit | Đơn vị lệnh/s | `432537` | HM | Tốc độ cao trong giai đoạn 1 tìm công tắc giảm tốc / công tắc gốc. |
-| | `02h` | **Speed during search for zero** | RW / RPDO | 32-bit | Đơn vị lệnh/s | `218453` | HM | Tốc độ thấp trong giai đoạn 2 bò tìm sườn chính xác của điểm gốc / xung Z. |
-| **`609Ah`** | `00h` | **Homing acceleration** | RW / NO | 32-bit | Đơn vị lệnh/s² | `655360` | HM | Gia tốc tăng/giảm tốc trong quá trình về gốc Homing (chỉ cài qua SDO). |
-| **`60B0h`** | `00h` | **Position offset** | RW / RPDO | 32-bit | Đơn vị lệnh | `0` | CSP | Lượng bù vị trí trực tiếp trong chế độ `CSP` (`Vị trí đích tổng = 607Ah + 60B0h`). |
-| **`60B1h`** | `00h` | **Velocity offset** | RW / RPDO | 32-bit | Đơn vị lệnh/s | `0` | CSP, CSV | Tín hiệu truyền thẳng tốc độ từ Master trong chế độ `CSP`, hoặc lượng bù tốc độ trong chế độ `CSV` (`Tốc độ đích tổng = 60FFh + 60B1h`). |
-| **`60B2h`** | `00h` | **Torque offset** | RW / RPDO | 16-bit | 0.1% | `0` | CSP, CSV, CST | Tín hiệu truyền thẳng mô-men trong chế độ `CSP`/`CSV`, hoặc lượng bù mô-men trong chế độ `CST` (`Mô-men đích tổng = 6071h + 60B2h`). |
-| **`60B8h`** | `00h` | **Touch probe function** | RW / RPDO | 16-bit | Bitmask | `0x0000` | Tất cả | Từ cấu hình chức năng chốt vị trí nhanh cho Touch Probe 1 (`DI3`) và Touch Probe 2 (`DI4`). |
-| **`60B9h`** | `00h` | **Touch probe status** | RO / TPDO | 16-bit | Bitmask | `0x0000` | Tất cả | Từ trạng thái phản hồi của Touch Probe 1 và Touch Probe 2. |
-| **`60BAh`** | `00h` | **Touch probe 1 positive edge** | RO / TPDO | 32-bit | Đơn vị lệnh | `0` | Tất cả | Tọa độ vị trí chốt được tại sườn lên của tín hiệu Probe 1 (`DI3`). |
-| **`60BBh`** | `00h` | **Touch probe 1 negative edge** | RO / TPDO | 32-bit | Đơn vị lệnh | `0` | Tất cả | Tọa độ vị trí chốt được tại sườn xuống của tín hiệu Probe 1 (`DI3`). |
-| **`60BCh`** | `00h` | **Touch probe 2 positive edge** | RO / TPDO | 32-bit | Đơn vị lệnh | `0` | Tất cả | Tọa độ vị trí chốt được tại sườn lên của tín hiệu Probe 2 (`DI4`). |
-| **`60BDh`** | `00h` | **Touch probe 2 negative edge** | RO / TPDO | 32-bit | Đơn vị lệnh | `0` | Tất cả | Tọa độ vị trí chốt được tại sườn xuống của tín hiệu Probe 2 (`DI4`). |
-| **`60C5h`** | `00h` | **Max acceleration** | RW / RPDO | 32-bit | Đơn vị lệnh/s² | `0` | Tất cả | Giới hạn gia tốc tăng tốc tối đa. |
-| **`60C6h`** | `00h` | **Max deceleration** | RW / RPDO | 32-bit | Đơn vị lệnh/s² | `0` | Tất cả | Giới hạn gia tốc giảm tốc tối đa. |
-| **`60E0h`** | `00h` | **Positive torque limit value** | RW / RPDO | 16-bit | 0.1% | `3000` | Tất cả | Giới hạn mô-men cực đại chiều dương qua mạng EtherCAT (có hiệu lực khi `P01-14 = 2`). |
-| **`60E1h`** | `00h` | **Negative torque limit value** | RW / RPDO | 16-bit | 0.1% | `3000` | Tất cả | Giới hạn mô-men cực đại chiều âm qua mạng EtherCAT (có hiệu lực khi `P01-14 = 2`). |
-| **`60F4h`** | `00h` | **Following error actual value** | RO / TPDO | 32-bit | Đơn vị lệnh | `0` | PP, HM, CSP | Sai lệch bám vị trí thực tế hiện tại tính theo đơn vị lệnh người dùng. |
-| **`60FCh`** | `00h` | **Position demand internal value** | RO / TPDO | 32-bit | Đơn vị Encoder | `0` | PP, HM, CSP | Giá trị lệnh vị trí nội bộ tính theo xung gốc Encoder (`60FCh = 6062h * 6091h`). |
-| **`60FDh`** | `00h` | **Digital inputs** | RO / TPDO | 32-bit | Bitmask | `0` | Tất cả | Thanh ghi phản hồi trạng thái logic của các ngõ vào số DI (xem bảng bit bên dưới). |
-| **`60FEh`** | `01h` | **Physical outputs** | RW / RPDO | 32-bit | Bitmask | `0` | Tất cả | Thanh ghi cưỡng bức kích hoạt ngõ ra số vật lý `DO1 ~ DO3` từ Master qua mạng EtherCAT (cần bật bit mask cho phép tương ứng tại `60FEh-02h`). |
-| | `02h` | **Bit mask** | RW / RPDO | 32-bit | Bitmask | `0` | Tất cả | Mặt nạ cho phép cưỡng bức ngõ ra số từ `60FEh-01h` (Bit 16: `DO1`, Bit 17: `DO2`, Bit 18: `DO3`). |
-| **`60FFh`** | `00h` | **Target velocity** | RW / RPDO | 32-bit | Đơn vị lệnh/s | `0` | PV, CSV | Tốc độ đích gửi từ Master xuống Slave trong chế độ `PV` và `CSV`. |
-| **`6502h`** | `00h` | **Supported drive modes** | RO / TPDO | 32-bit | Bitmask | `0x000003AD` | Tất cả | Thanh ghi báo các chế độ CiA 402 mà Servo VD3E hỗ trợ (Bit 0: `PP=1`, Bit 2: `PV=1`, Bit 3: `PT=1`, Bit 5: `HM=1`, Bit 7: `CSP=1`, Bit 8: `CSV=1`, Bit 9: `CST=1`). |
+| **`603Fh`** | `00h` | **Error code** | RO / TPDO | 16-bit | - | `0` | `ALL` | Phản hồi trực tiếp **mã số nguyên thập phân** của lỗi nội bộ `Er.xx` khi Drive báo lỗi. Ví dụ: khi xảy ra lỗi mất kết nối Encoder (`Er.27`), giá trị đọc về của `603Fh` là **`27`** (thập phân, tương đương `0x001B`). |
+| **`6040h`** | `00h` | **Control word** | RW / RPDO | 16-bit | Bitmask | `0` | `ALL` | Từ điều khiển máy trạng thái CiA 402 (`0x0006` -> `0x0007` -> `0x000F`; Bit 4 kích hoạt lệnh chế độ PP/HM; cạnh lên Bit 7 `0x0080` xóa lỗi; Bit 8 tạm dừng `Halt` theo `605Dh`). |
+| **`6041h`** | `00h` | **Status word** | RO / TPDO | 16-bit | Bitmask | `0` | `ALL` | Từ phản hồi trạng thái CiA 402 (Bit 0: Servo ready, Bit 1: Operation enable, Bit 2: Servo operation, Bit 3: Fault, Bit 4: Main circuit ON, Bit 5: Quick stop, Bit 6: Switch on disabled, Bit 7: Warning, Bit 9: Remote, Bit 10: Target reached, Bit 15: Homing completed). |
+| **`605Ah`** | `00h` | **Quick stop option code** | RW / NO | 16-bit | - | `2` | `ALL` | Chọn phương thức dừng nhanh (**Quick Stop**):<br/>• `0`: Dừng tự do (Coast to stop), trục thả tự do.<br/>• `1`: Giảm tốc theo `6084h` (`609Ah` ở HM) rồi thả tự do.<br/>• `2`: Giảm tốc theo `6085h` rồi thả tự do.<br/>• `3`: Dừng bằng mô-men khẩn cấp rồi thả tự do.<br/>• `5`: Giảm tốc theo `6084h` (`609Ah` ở HM) và giữ khóa cứng trục.<br/>• `6`: Giảm tốc theo `6085h` và giữ khóa cứng trục.<br/>• `7`: Dừng bằng mô-men khẩn cấp và giữ khóa cứng trục. |
+| **`605Bh`** | `00h` | **Shutdown option code** | RW / NO | 16-bit | - | `0` | `ALL` | Phương thức dừng khi chuyển về `Ready to switch on` (`0`: Dừng tự do; `1`: Giảm tốc theo `6084h` rồi thả tự do). |
+| **`605Ch`** | `00h` | **Disable operation option code** | RW / NO | 16-bit | - | `0` | `ALL` | Phương thức dừng khi tắt kích hoạt vận hành (`0`: Dừng tự do; `1`: Giảm tốc theo `6084h` rồi thả tự do). |
+| **`605Dh`** | `00h` | **Halt option code** | RW / NO | 16-bit | - | `1` | `ALL` | Phương thức tạm dừng khi Bit 8 (`Pause/Halt`) của `6040h` bằng `1` (sau khi dừng vẫn giữ khóa cứng trục):<br/>• `1`: Giảm tốc theo `6084h` (`609Ah` ở HM, `6087h` ở CST/PT).<br/>• `2`: Giảm tốc theo `6085h`.<br/>• `3`: Giảm tốc bằng mô-men khẩn cấp. |
+| **`605Eh`** | `00h` | **Fault reaction option code** | RW / NO | 16-bit | - | `0` | `ALL` | Phương thức dừng khi xảy ra lỗi (`0`: Dừng tự do; `1`: Giảm tốc theo `6084h`; `2`: Giảm tốc theo `6085h`; `3`: Dừng bằng mô-men khẩn cấp — sau khi dừng trục ở trạng thái tự do). |
+| **`6060h`** | `00h` | **Modes of operation** | RW / RPDO | 8-bit | - | `0` | `ALL` | Chọn chế độ vận hành của Servo Drive:<br/>• `1`: **PP** (Profile Position) · `3`: **PV** (Profile Velocity)<br/>• `4`: **PT** (Profile Torque) · `6`: **HM** (Homing)<br/>• `7`: **IP** *(Không hỗ trợ trên `6502h`)* · `8`: **CSP** (Cyclic Synchronous Position)<br/>• `9`: **CSV** (Cyclic Synchronous Velocity) · `10`: **CST** (Cyclic Synchronous Torque). |
+| **`6061h`** | `00h` | **Modes of operation display** | RO / TPDO | 8-bit | - | `0` | `ALL` | Hiển thị chế độ vận hành thực tế đang hoạt động của Servo Drive. |
+| **`6062h`** | `00h` | **Position demand value** | RO / TPDO | 32-bit | Đơn vị lệnh | `0` | `CSP, HM, PP` | Lệnh vị trí nội bộ đã nạp vào vòng điều khiển khi Servo đang kích hoạt. |
+| **`6063h`** | `00h` | **Position actual internal value** | RO / TPDO | 32-bit | Đơn vị Encoder | `0` | `ALL` | Vị trí thực tế tuyệt đối của động cơ tính theo xung Encoder gốc. |
+| **`6064h`** | `00h` | **Position actual value** | RO / TPDO | 32-bit | Đơn vị lệnh | `0` | `ALL` | Vị trí thực tế theo đơn vị lệnh người dùng (`6064h * Tỷ số bánh răng 6091h = 6063h`). |
+| **`6065h`** | `00h` | **Following error window** | RW / RPDO | 32-bit | Đơn vị lệnh | `524288` *(17-bit)*<br/>`25165824` *(23-bit)* | `CSP, HM, PP` | Ngưỡng cửa sổ sai lệch bám vị trí tối đa. Khi sai lệch vị trí vượt quá giá trị `6065h` quá thời gian `6066h`, Drive báo lỗi **`Er.36`** (Sai lệch bám vị trí quá lớn). |
+| **`6066h`** | `00h` | **Following error time out** | RW / RPDO | 32-bit | ms | `0` | `CSP, HM, PP` | Thời gian duy trì vượt ngưỡng `6065h` trước khi kích hoạt lỗi **`Er.36`**. |
+| **`6067h`** | `00h` | **Position window** | RW / RPDO | 32-bit | Đơn vị lệnh | `1000` | `CSP, HM, PP` | Ngưỡng cửa sổ xác nhận hoàn tất định vị (`±6067h`). Khi sai lệch nằm trong cửa sổ này suốt thời gian `6068h`, Bit 10 (`Target reached`) của `6041h` lên `1` và ngõ ra `P-COIN` tích cực. |
+| **`6068h`** | `00h` | **Position window time** | RW / RPDO | 16-bit | ms | `100` | `PP, IP, CSP` | Thời gian xác nhận ổn định trong cửa sổ định vị `6067h`. |
+| **`606Ch`** | `00h` | **Velocity actual value** | RO / TPDO | 32-bit | Đơn vị lệnh/s | - | `ALL` | Vận tốc quay thực tế hiện tại của Servo Drive. |
+| **`606Dh`** | `00h` | **Velocity window** | RW / RPDO | 16-bit | Đơn vị lệnh/s | `30` | `PV` | Ngưỡng cửa sổ xác nhận đạt vận tốc đích trong chế độ vận tốc. |
+| **`606Eh`** | `00h` | **Velocity window time** | RW / RPDO | 16-bit | ms | `100` | `PV` | Thời gian xác nhận duy trì trong cửa sổ vận tốc `606Dh`. |
+| **`6071h`** | `00h` | **Target torque** | RW / RPDO | 16-bit | 0.1% | `0` | `PT, CST` | Lệnh mô-men đích (`-3000 ~ 3000`; `1000` = `100.0%` mô-men định mức của động cơ). |
+| **`6072h`** | `00h` | **Max. torque** | RW / RPDO | 16-bit | 0.1% | `3000` | `ALL` | Giới hạn mô-men tối đa (`0 ~ 3000`, tương ứng `0 ~ 300.0%`). |
+| **`6074h`** | `00h` | **Torque demand** | RO / TPDO | 16-bit | 0.1% | `0` | `ALL` | Giá trị lệnh mô-men nội bộ đang cấp khi Servo kích hoạt (`-3000 ~ 3000`). |
+| **`6077h`** | `00h` | **Torque actual value** | RO / TPDO | 16-bit | 0.1% | `0` | `PT, CST, ALL` | Giá trị mô-men xoắn thực tế hiện tại của động cơ (`-3000 ~ 3000`). |
+| **`607Ah`** | `00h` | **Target position** | RW / RPDO | 32-bit | Đơn vị lệnh | `0` | `CSP, HM, PP` | Tọa độ vị trí đích trong chế độ `CSP` và `PP` (`-2^31 ~ 2^31 - 1`). |
+| **`607Ch`** | `00h` | **Home offset** | RW / RPDO | 32-bit | Đơn vị lệnh | `0` | `HM` | Độ lệch tọa độ điểm gốc trong chế độ Homing (có hiệu lực sau khi hoàn tất về gốc và `6041h` có `Bit 15 = 1`). |
+| **`607Dh`** | `01h / 02h` | **Software position limit** (`Min / Max`) | RW / RPDO | 32-bit | Đơn vị lệnh | `-2^31` / `2^31-1` | `CSP, PP` | Giới hạn vị trí phần mềm tối thiểu (`01h`) và tối đa (`02h`). |
+| **`607Eh`** | `00h` | **Command polarity** | RW / RPDO | 8-bit | - | `0` | `ALL` | Đảo cực tính lệnh điều khiển (`0 ~ 255`). |
+| **`607Fh`** | `00h` | **Max profile velocity** | RW / RPDO | 32-bit | Đơn vị lệnh/s | `13107200` | `ALL` | Tốc độ vận hành tối đa cho phép của người dùng. |
+| **`6081h`** | `00h` | **Profile velocity** | RW / RPDO | 32-bit | Đơn vị lệnh/s | `218453` | `PP` | Vận tốc chạy đều của biên dạng dịch chuyển trong chế độ `PP`. |
+| **`6083h`** | `00h` | **Profile acceleration** | RW / RPDO | 32-bit | Đơn vị lệnh/s² | `13107200` | `PP, PV` | Gia tốc tăng tốc trong chế độ `PP` và `PV`. |
+| **`6084h`** | `00h` | **Profile deceleration** | RW / RPDO | 32-bit | Đơn vị lệnh/s² | `13107200` | `PP, PV, CSP, CSV` | Gia tốc giảm tốc trong chế độ `PP`, `PV` và khi dừng dốc theo `605Ah = 1/5`, `605Dh = 1` hoặc `605Eh = 1`. |
+| **`6085h`** | `00h` | **Quick stop deceleration** | RW / RPDO | 32-bit | Đơn vị lệnh/s² | `100` | `PP, PV, HM, CSP, CSV` | Gia tốc giảm tốc dừng nhanh khi `605Ah = 2/6`, `605Dh = 2` hoặc `605Eh = 2`. |
+| **`6086h`** | `00h` | **Motion profile type** | RW / RPDO | 16-bit | - | `0` | - | Kiểu đường cong biên dạng chuyển động (`0`: Tuyến tính / Hình thang — hiện chỉ hỗ trợ `0`). |
+| **`6087h`** | `00h` | **Torque slope** | RW / RPDO | 32-bit | 0.1%/s | `1000` | `PT, CST` | Độ dốc tăng/giảm lệnh mô-men trên mỗi giây trong chế độ `PT`. |
+| **`6091h`** | `01h` | **Gear Ratio — Motor shaft revolutions** | RW / RPDO | 32-bit | - | `1` | `CSP, HM, PP, PV, CSV` | Tử số bánh răng điện tử (Độ phân giải phía trục động cơ). |
+| | `02h` | **Gear Ratio — Driving shaft revolutions** | RW / RPDO | 32-bit | - | `1` | `CSP, HM, PP, PV, CSV` | Mẫu số bánh răng điện tử (Độ phân giải phía trục tải). Dải tỷ số hợp lệ: `[0.001 * Độ phân giải Encoder / 10000, 4000 * Độ phân giải Encoder / 10000]`; vượt ngoài dải này Drive báo lỗi **`Er.35`**. |
+| **`6098h`** | `00h` | **Homing method** | RW / RPDO | 8-bit | - | `1` | `HM` | Chọn phương pháp về gốc (`1 ~ 14`, `17 ~ 30`, `33 ~ 35`). Xem đủ 30 giản đồ quỹ đạo tại [Chương 07 — Chế độ Về gốc Tọa độ](./07-operation-running.mdx#5-chế-độ-về-gốc-tọa-độ-homing-mode---hm-6060h--6). |
+| **`6099h`** | `01h` | **Speed during search for switch** | RW / RPDO | 32-bit | Đơn vị lệnh/s | `432537` | `HM` | Tốc độ cao tìm công tắc điểm giảm tốc (khuyến nghị đặt đủ nhanh để tránh lỗi quá thời gian về gốc **`Er.44`**). |
+| | `02h` | **Speed during search for zero** | RW / RPDO | 32-bit | Đơn vị lệnh/s | `218453` | `HM` | Tốc độ thấp bò tìm chính xác sườn tín hiệu điểm gốc / xung Z (khuyến nghị đặt thấp để tránh vọt lố khi dừng). |
+| **`609Ah`** | `00h` | **Home acceleration** | RW / NO | 32-bit | Đơn vị lệnh/s² | `655360` | `HM` | Gia tốc trong chế độ về gốc Homing *(Lưu ý: chỉ hỗ trợ SDO, không hỗ trợ ánh xạ PDO)*. |
+| **`60B0h`** | `00h` | **Position offset** | RW / RPDO | 32-bit | Đơn vị lệnh | `0` | `CSP` | Lượng bù vị trí trong chế độ vị trí đồng bộ chu kỳ `CSP`. |
+| **`60B1h`** | `00h` | **Velocity offset** | RW / RPDO | 32-bit | Đơn vị lệnh/s | `0` | `CSP, CSV` | Tín hiệu bù truyền thẳng tốc độ từ Master trong `CSP`, hoặc lượng bù lệnh tốc độ trong `CSV` (`60FFh + 60B1h`). |
+| **`60B2h`** | `00h` | **Torque offset** | RW / RPDO | 16-bit | 0.1% | `0` | `CSP, CST` | Tín hiệu bù truyền thẳng mô-men trong `CSP`, hoặc lượng bù mô-men đích trong `CST` (`6071h + 60B2h`, `-3000 ~ 3000`). |
+| **`60B8h`** | `00h` | **Touch probe function** | RW / RPDO | 16-bit | Bitmask | `0` | - | Từ điều khiển kích hoạt chức năng chốt vị trí nhanh của **Probe 1 (`DI5`)** và **Probe 2 (`DI6`)**. |
+| **`60B9h`** | `00h` | **Touch probe status** | RO / TPDO | 16-bit | Bitmask | `0` | - | Từ trạng thái phản hồi của Probe 1 và Probe 2. |
+| **`60BAh`** | `00h` | **Touch probe 1 positive edge** | RO / TPDO | 32-bit | Đơn vị lệnh | `0` | - | Giá trị vị trí chốt tại cạnh lên của tín hiệu Probe 1 (`DI5` hoặc xung Z). |
+| **`60BBh`** | `00h` | **Touch probe 1 negative edge** | RO / TPDO | 32-bit | Đơn vị lệnh | `0` | - | Giá trị vị trí chốt tại cạnh xuống của tín hiệu Probe 1 (`DI5`). |
+| **`60BCh`** | `00h` | **Touch probe 2 positive edge** | RO / TPDO | 32-bit | Đơn vị lệnh | `0` | - | Giá trị vị trí chốt tại cạnh lên của tín hiệu Probe 2 (`DI6` hoặc xung Z). |
+| **`60BDh`** | `00h` | **Touch probe 2 negative edge** | RO / TPDO | 32-bit | Đơn vị lệnh | `0` | - | Giá trị vị trí chốt tại cạnh xuống của tín hiệu Probe 2 (`DI6`). |
+| **`60C5h`** | `00h` | **Max acceleration** | RW / RPDO | 32-bit | Đơn vị lệnh/s² | `0` | - | Giới hạn gia tốc tăng tốc tối đa. |
+| **`60C6h`** | `00h` | **Max deceleration** | RW / RPDO | 32-bit | Đơn vị lệnh/s² | `0` | - | Giới hạn gia tốc giảm tốc tối đa. |
+| **`60E0h`** | `00h` | **Positive torque limit value** | RW / RPDO | 16-bit | 0.1% | `3000` | `ALL` | Giới hạn mô-men tối đa chiều thuận qua EtherCAT (`0 ~ 3000`; **chỉ có hiệu lực khi `P01-14 = 2`**). |
+| **`60E1h`** | `00h` | **Negative torque limit value** | RW / RPDO | 16-bit | 0.1% | `3000` | `ALL` | Giới hạn mô-men tối đa chiều nghịch qua EtherCAT (`0 ~ 3000`; **chỉ có hiệu lực khi `P01-14 = 2`**). |
+| **`60F4h`** | `00h` | **Following error actual value** | RO / TPDO | 32-bit | Đơn vị lệnh | - | `PP, HM, CSP` | Giá trị sai lệch bám vị trí thực tế hiện tại theo đơn vị lệnh. |
+| **`60FCh`** | `00h` | **Position demand internal value** | RO / TPDO | 32-bit | Đơn vị Encoder | - | `PP, HM, CSP` | Giá trị lệnh vị trí tính theo đơn vị Encoder (`60FCh = 6062h * 6091h`). |
+| **`60FDh`** | `00h` | **Digital inputs** | RO / TPDO | 32-bit | Bitmask | - | `ALL` | Thanh ghi phản hồi trạng thái logic các tín hiệu ngõ vào số DI của Drive (xem chi tiết từng bit bên dưới). |
+| **`60FEh`** | `01h / 02h` | **Digital outputs** (`Physical outputs / Bit mask`) | RW / RPDO | 32-bit | Bitmask | `0` | `ALL` | Cưỡng bức điều khiển trạng thái các ngõ ra vật lý `DO1 ~ DO3` từ Master qua EtherCAT (`01h`: Trạng thái xuất, `02h`: Mặt nạ cho phép cưỡng bức). |
+| **`60FFh`** | `00h` | **Target velocity** | RW / RPDO | 32-bit | Đơn vị lệnh/s | `0` | `PV, CSV` | Lệnh vận tốc đích trong chế độ `PV` và `CSV` (`-2^31 ~ 2^31 - 1`). |
+| **`6502h`** | `00h` | **Supported drive modes** | RO / TPDO | 32-bit | Bitmask | `0x000003AD` | - | Mặt nạ bit báo các chế độ vận hành mà VD3E hỗ trợ: Bit 0 (`PP = 1`), Bit 2 (`PV = 1`), Bit 3 (`PT = 1`), Bit 5 (`HM = 1`), Bit 7 (`CSP = 1`), Bit 8 (`CSV = 1`), Bit 9 (`CST = 1`); Bit 1, 4, 6 (`IP`) = `0`. |
 
 ---
 
-### 2. Bảng định nghĩa từng Bit của Thanh ghi Ngõ vào số `60FDh` (Digital Inputs) & Ngõ ra số `60FEh` (Digital Outputs)
+### 2. Bảng định nghĩa từng Bit của Thanh ghi Ngõ vào số `60FDh` & Ngõ ra số `60FEh`
 
-#### a) Thanh ghi `60FDh` (Digital Inputs — 32-bit, RO, TPDO)
+#### a) Thanh ghi `60FDh` (`Digital inputs` — `32-bit UDINT`, `RO`, `TPDO`)
 
-| Vị trí Bit | Tên tín hiệu | Giá trị & Ý nghĩa logic |
-| :---: | :--- | :--- |
-| **Bit 0** | **Reverse overrun switch (`N-OT`)** | `0`: Không tác động; `1`: Công tắc giới hạn hành trình nghịch đang tác động |
-| **Bit 1** | **Forward overrun switch (`P-OT`)** | `0`: Không tác động; `1`: Công tắc giới hạn hành trình thuận đang tác động |
-| **Bit 2** | **Homing switch (`HOME`)** | `0`: Không tác động; `1`: Công tắc gốc tọa độ đang tác động |
-| **Bit 3 ~ 15** | *Reserved* | Dự phòng (`0`) |
-| **Bit 16** | **Chân vật lý `DI1`** | `0`: Logic OFF; `1`: Logic ON |
-| **Bit 17** | **Chân vật lý `DI2`** | `0`: Logic OFF; `1`: Logic ON |
-| **Bit 18** | **Chân vật lý `DI3`** | `0`: Logic OFF; `1`: Logic ON |
-| **Bit 19** | **Chân vật lý `DI4`** | `0`: Logic OFF; `1`: Logic ON |
-| **Bit 20 ~ 31** | *Reserved* | Dự phòng (`0`) |
+Phản hồi trạng thái logic sau khi đã xét cực tính `P06-03/06/09/12/15/18` (`0`: Không tích cực / Invalid; `1`: Đang tích cực / Valid):
 
-#### b) Thanh ghi `60FEh` (Digital Outputs — `01h`: Physical outputs, `02h`: Bit mask)
+| Vị trí Bit | Mặt nạ Hex (`Bitmask`) | Tên tín hiệu chuẩn hãng | Ý nghĩa trạng thái logic |
+| :---: | :---: | :--- | :--- |
+| **Bit 0** | `16#0000_0001` | **Reverse overrun switch (`NOT`)** | `0`: Bình thường · `1`: Công tắc giới hạn hành trình nghịch (`NOT`) đang tác động |
+| **Bit 1** | `16#0000_0002` | **Forward overrun switch (`POT`)** | `0`: Bình thường · `1`: Công tắc giới hạn hành trình thuận (`POT`) đang tác động |
+| **Bit 2** | `16#0000_0004` | **Homing Switch (`HOMEORG`)** | `0`: Bình thường · `1`: Cảm biến điểm gốc (`HOMEORG`) đang tác động |
+| **Bit 3 ~ 15** | - | `N/A` (Dự phòng) | Không sử dụng |
+| **Bit 16** | `16#0001_0000` | **Kênh `DI1` (`CN2 - Pin 9`)** | `0`: Logic không tích cực · `1`: Logic tích cực |
+| **Bit 17** | `16#0002_0000` | **Kênh `DI2` (`CN2 - Pin 4`)** | `0`: Logic không tích cực · `1`: Logic tích cực |
+| **Bit 18** | `16#0004_0000` | **Kênh `DI3` (`CN2 - Pin 10`)** | `0`: Logic không tích cực · `1`: Logic tích cực |
+| **Bit 19** | `16#0008_0000` | **Kênh `DI4` (`CN2 - Pin 5`)** | `0`: Logic không tích cực · `1`: Logic tích cực |
+| **Bit 20 ~ 31** | - | `N/A` (Dự phòng) | Dự phòng |
 
-| Vị trí Bit | Tên kênh DO | Định nghĩa trong `60FEh-01h` (Physical Outputs) | Định nghĩa trong `60FEh-02h` (Bit Mask) |
+#### b) Thanh ghi `60FEh` (`Digital outputs` — `01h`: Trạng thái cưỡng bức, `02h`: Mặt nạ cho phép)
+
+| Vị trí Bit | Tên kênh DO | Định nghĩa trong `60FEh:01h` (Trạng thái xuất) | Định nghĩa trong `60FEh:02h` (Cho phép cưỡng bức) |
 | :---: | :--- | :--- | :--- |
-| **Bit 0 ~ 15** | *Reserved* | Dự phòng | Dự phòng |
-| **Bit 16** | **Kênh `DO1`** | `0`: Cưỡng bức ngắt `DO1` OFF<br/>`1`: Cưỡng bức đóng `DO1` ON | `0`: Vô hiệu hóa cưỡng bức qua mạng<br/>`1`: Cho phép cưỡng bức `DO1` từ `60FEh-01h` (khi `P05-23 = 0`) |
-| **Bit 17** | **Kênh `DO2`** | `0`: Cưỡng bức ngắt `DO2` OFF<br/>`1`: Cưỡng bức đóng `DO2` ON | `0`: Vô hiệu hóa cưỡng bức qua mạng<br/>`1`: Cho phép cưỡng bức `DO2` từ `60FEh-01h` (khi `P05-25 = 0`) |
-| **Bit 18** | **Kênh `DO3`** | `0`: Cưỡng bức ngắt `DO3` OFF<br/>`1`: Cưỡng bức đóng `DO3` ON | `0`: Vô hiệu hóa cưỡng bức qua mạng<br/>`1`: Cho phép cưỡng bức `DO3` từ `60FEh-01h` (khi `P05-27 = 0`) |
-| **Bit 19 ~ 31** | *Reserved* | Dự phòng | Dự phòng |
+| **Bit 0 ~ 15** | Dự phòng | Không sử dụng | Không sử dụng |
+| **Bit 16** | **`DO_1` (`CN2 - Pin 7/6`)** | `0`: Cưỡng bức xuất OFF · `1`: Cưỡng bức xuất ON | `0`: Tắt cưỡng bức · `1`: Bật cho phép cưỡng bức `DO_1` qua `60FEh:01h` |
+| **Bit 17** | **`DO_2` (`CN2 - Pin 2/1`)** | `0`: Cưỡng bức xuất OFF · `1`: Cưỡng bức xuất ON | `0`: Tắt cưỡng bức · `1`: Bật cho phép cưỡng bức `DO_2` qua `60FEh:01h` |
+| **Bit 18** | **`DO_3` (`CN2 - Pin 12/11`)** | `0`: Cưỡng bức xuất OFF · `1`: Cưỡng bức xuất ON | `0`: Tắt cưỡng bức · `1`: Bật cho phép cưỡng bức `DO_3` qua `60FEh:01h` |
+| **Bit 19 ~ 31** | Dự phòng | Không sử dụng | Không sử dụng |

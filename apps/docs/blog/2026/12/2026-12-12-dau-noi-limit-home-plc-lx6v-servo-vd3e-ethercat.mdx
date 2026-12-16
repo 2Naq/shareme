@@ -17,9 +17,9 @@ Bài viết này được biên soạn theo **đúng trình tự 12 bước th�
 
 :::tip[Lộ trình thực hành A → Z cho người mới (Làm đúng thứ tự này 100% lên máy mượt!)]
 1. **Giai đoạn 1 — Phần cứng Tủ điện (Mục 1 → 6):** Đấu nguồn động lực `220V`, cầu trở xả `C–D`, Encoder `CN1`, cắm chuỗi cáp mạng `EtherCAT` (`IN → OUT`), đấu cảm biến `P-OT / N-OT / HOME`, phanh trục Z và hàn giắc `CN2`.
-2. **Giai đoạn 2 — Ghép đôi Phần mềm (Mục 7 → 8):** Nạp file `ESI (.xml)`, quét tự động `Scan Device`, bật đồng bộ `DC-Synchron`, nạp tham số `P05-xx` và ánh xạ PDO `60FDh` + `603Fh`.
+2. **Giai đoạn 2 — Ghép đôi Phần mềm (Mục 7 → 8):** Nạp file `ESI (.xml)`, quét tự động `Scan Device`, bật đồng bộ `DC-Synchron`, nạp tham số nhóm `P06-xx` và ánh xạ PDO `60FDh` + `603Fh`.
 3. **Giai đoạn 3 — Chạy thử An toàn & Dạy điểm (Mục 9 → 10):** Test JOG lần đầu bằng `Online Debugging` (đảo chiều không cần tráo dây `U-V-W`), làm nút `Servo Free` và tay cầm `Deadman 3 nấc`.
-4. **Giai đoạn 4 — Code Tự động & Bắt bệnh (Mục 11 → 12):** Nạp khối hàm `FB_MachineHome_XZ`, chương trình `MAIN` chạy điểm `MC_MoveAbsolute` và tra bảng xử lý 8 sự cố thực chiến.
+4. **Giai đoạn 4 — Code Tự động, Khôi phục Sự cố & Bắt bệnh (Mục 11 → 13):** Nạp khối hàm `FB_MachineHome_XZ`, chương trình `MAIN` chạy điểm `MC_MoveAbsolute`, quy trình `Pause / Safe Retract` và tra bảng xử lý 8 sự cố thực chiến.
 :::
 
 ---
@@ -94,12 +94,12 @@ Trước khi đụng tới dây cảm biến hay viết bất kỳ dòng code n�
    - **Mẹo thiết kế mạch `E-Stop` chuyên nghiệp:** Dùng tiếp điểm thường đóng `NC` của nút `E-Stop` cắt cuộn hút **Contactor tổng `KM_MAIN`** cấp vào `L1 – L3` (ngắt động lực motor), nhưng **vẫn duy trì nguồn `24V` cho PLC/HMI và nguồn điều khiển `L1C – L2C`** để khi dừng khẩn màn hình không bị tắt tối om — kỹ sư vẫn đọc được mã lỗi `Er.xx` và không mất vị trí tọa độ!
 3. **Cầu đấu điện trở xả (`P+`, `C`, `D`) — Nhầm 1 sợi là nổ IGBT:**
    - Khi xuất xưởng, hãng đã bắt sẵn một thanh nối tắt giữa **`C` và `D`** để dùng điện trở xả nội bên trong Drive (đủ cho trục ngang `X` tải nhẹ).
-   - Nếu trục đứng `Z` tải nặng hoặc dừng gấp liên tục cần lắp **điện trở xả nhôm bên ngoài**: **BẮT BUỘC tháo bỏ cầu nối tắt `C – D`**, sau đó đấu hai đầu điện trở xả ngoài vào **`P+` và `C`** (rồi chỉnh `P01-25 = 1`).
+   - Nếu trục đứng `Z` tải nặng hoặc dừng gấp liên tục cần lắp **điện trở xả nhôm bên ngoài**: **BẮT BUỘC tháo bỏ cầu nối tắt `C – D`**, sau đó đấu hai đầu điện trở xả ngoài vào **`P+` và `C`** (rồi chỉnh **`P00-09 = 1`**, nhập giá trị điện trở Ω vào **`P00-10`** và công suất W vào **`P00-11`**).
 4. **Cáp động lực Motor (`U, V, W, PE`) — Tuyệt đối không tráo pha để đảo chiều!**
    - Đấu đúng từng màu dây chuẩn cáp hãng: **Đỏ → `U`**, **Trắng → `V`**, **Đen → `W`**, **Vàng-Xanh lá → `PE` (Tiếp địa vỏ tủ)**.
-   - Khác với động cơ 3 pha không đồng bộ chạy biến tần, **tuyệt đối không được tráo 2 dây `U – V` để đảo chiều quay Servo!** Tráo dây pha làm ngược chiều từ trường so với đĩa Encoder khiến trục giật lồng lên và báo lỗi `Er.11` / `Er.16` ngay lập tức (muốn đảo chiều chỉ cần tích 1 cú click trong phần mềm ở Mục 9).
+   - Khác với động cơ 3 pha không đồng bộ chạy biến tần, **tuyệt đối không được tráo 2 dây `U – V` để đảo chiều quay Servo!** Tráo dây pha làm ngược chiều từ trường so với đĩa Encoder khiến trục giật lồng lên và báo lỗi quá dòng **`Er.20`**, quá tải **`Er.34`** hoặc sai lệch vị trí quá lớn **`Er.36`** ngay lập tức (muốn đảo chiều chỉ cần tích 1 cú click trong phần mềm ở Mục 9 hoặc chỉnh **`P00-04`** trên Drive).
 5. **Cáp Encoder (`CN1`) & Hộp Pin `3.6V`:**
-   - Cắm giắc `CN1` chắc chắn giữa Drive và đuôi Motor. Nếu bạn dùng động cơ **Encoder tuyệt đối đa vòng (23-bit Multi-turn)** và muốn tắt điện tủ máy qua đêm không cần về Home lại (`Homing Mode 35`), nhớ gắn hộp pin **`3.6V`** lên dây cáp Encoder (nếu lần đầu cắm pin màn hình báo `Er.21` / `A-92` thì vào **`P10-08 = 1`** để xóa cảnh báo pin yếu ban đầu).
+   - Cắm giắc `CN1` chắc chắn giữa Drive và đuôi Motor. Nếu bạn dùng động cơ **Encoder tuyệt đối đa vòng (17-bit / 23-bit Multi-turn)** và muốn tắt điện tủ máy qua đêm không cần về Home lại (`Homing Mode 35`), nhớ gắn hộp pin **`3.6V`** lên dây cáp Encoder (nếu lần đầu cắm pin màn hình báo lỗi mất nguồn pin **`Er.40`** hoặc cảnh báo pin yếu **`A-92`** thì vào **`P10-06 = 3`** để xóa lỗi pin, hoặc **`P10-06 = 1`** để xóa lỗi kèm reset số vòng đa vòng về `0`; còn nếu cố tình dùng động cơ đa vòng mà không gắn pin thì đặt **`P00-30 = 1`** rồi cấp nguồn lại để che lỗi pin).
 
 ---
 
@@ -137,9 +137,9 @@ Dưới đây là sơ đồ đấu dây chính xác cho cả hai phương pháp 
     <line x1="42" y1="130" x2="425" y2="130" stroke="#3b82f6" strokeWidth="2.5" />
     <text x="44" y="124" fill="#3b82f6" fontSize="11.5" fontWeight="700">{"0V DC (Xanh dương)"}</text>
     {[
-      { x: 60, label: "P-OT (+)", pin: "DI1 / Pin 9" },
-      { x: 165, label: "N-OT (-)", pin: "DI2 / Pin 4" },
-      { x: 270, label: "HOME (0)", pin: "DI3 / Pin 10" },
+      { x: 60, label: "P-OT (+)", pin: "DI3 / Pin 10" },
+      { x: 165, label: "N-OT (-)", pin: "DI4 / Pin 5" },
+      { x: 270, label: "HOME (0)", pin: "DI1 / Pin 9" },
     ].map((s) => (
       <g key={s.label}>
         <rect x={s.x} y="156" width="76" height="44" rx="6" fill="#1e293b" stroke="#64748b" />
@@ -203,7 +203,7 @@ Dưới đây là sơ đồ đấu dây chính xác cho cả hai phương pháp 
 ### So sánh nhanh 3 phương pháp ngoài thực tế
 
 1. **Cách 1 (Phổ thông & Chuẩn CiA 402 — Đấu vào `CN2` Drive VD3E):**
-   - Gán qua tham số `P05-xx` (`2005h`) trên VD3E: `P-OT` (`14`), `N-OT` (`15`), `HOME` (`31`) tại [08. Từ điển Đối tượng VD3E](/other/servo/wecon/object-dictionary#6-nhóm-2005h-p05-xx-tham-số-cấu-hình-ngõ-vàora-số-dido) và sơ đồ chân [04. Sơ đồ Đấu nối VD3E](/other/servo/wecon/04-wiring#đấu-nối-giắc-tín-hiệu-điều-khiển-ngõ-vào--ngõ-ra-cn2).
+   - Tận dụng luôn cấu hình mặc định xuất xưởng nhóm **`P06-xx` (`2006h`)** trên VD3E: **`DI3` (`Pin 10`)** mặc định đã là **`POT` (mã `3`)**, **`DI4` (`Pin 5`)** mặc định đã là **`NOT` (mã `4`)**, chỉ cần gán thêm **`DI1` (`Pin 9`)** làm **`HOMEORG` (mã `26`, `P06-02 = 26`)** rồi cấp nguồn lại — tra cứu đầy đủ tại [08. Từ điển Đối tượng VD3E](/other/servo/wecon/object-dictionary#7-nhóm-2006h-p06-xx-cấu-hình-kênh-ngõ-vàora-số-dido-dido-configuration) và sơ đồ chân [04. Sơ đồ Đấu nối VD3E](/other/servo/wecon/04-wiring#đấu-nối-giắc-tín-hiệu-điều-khiển-ngõ-vào--ngõ-ra-cn2).
    - **Ưu điểm:** Drive tự cắt giới hạn tức thì ở phần cứng (kể cả khi PLC đang `STOP`), Homing chuẩn CiA 402 chính xác đến từng xung Encoder, tiết kiệm chân `X` trên PLC.
    - **Nhược điểm:** Phải hàn giắc DB15 (`CN2`) cho từng Servo Drive.
 2. **Cách 2 (Đấu về ngõ vào `X` của PLC LX6V):**
@@ -224,7 +224,7 @@ Với các trục thẳng đứng (như **trục `Z`** lên–xuống), bắt bu
     <text x="440" y="24" textAnchor="middle" fill="currentColor" fontSize="15" fontWeight="700">{"Mạch Điều khiển Phanh điện từ Trục Z (DO1 BRK-OFF qua Rơ-le trung gian & Nút Nhả phanh)"}</text>
     <rect x="30" y="65" width="215" height="145" rx="10" fill="#0f172a" stroke="#3b82f6" strokeWidth="2" />
     <text x="137" y="92" textAnchor="middle" fill="#f8fafc" fontSize="13" fontWeight="700">{"Servo VD3E (Giắc CN2)"}</text>
-    <text x="137" y="112" textAnchor="middle" fill="#60a5fa" fontSize="11">{"P05-23 = 9 (BRK-OFF)"}</text>
+    <text x="137" y="112" textAnchor="middle" fill="#60a5fa" fontSize="11">{"P06-26 = 141 (BRK-OFF)"}</text>
     <rect x="175" y="128" width="60" height="24" rx="4" fill="#1e293b" stroke="#64748b" />
     <text x="205" y="144" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="700">{"DO1+ (7)"}</text>
     <rect x="175" y="164" width="60" height="24" rx="4" fill="#1e293b" stroke="#64748b" />
@@ -326,11 +326,11 @@ flowchart LR
 
 ---
 
-## 6. Sơ đồ Mặt Hàn Giắc `CN2` (DB15 Male 3 Hàng) Thực Tế & Mẹo Test Nguội Trên Màn Hình LED (`U0-17` / `U0-18`)
+## 6. Sơ đồ Mặt Hàn Giắc `CN2` (DB15 Male 3 Hàng) Thực Tế & Mẹo Test Nguội Trên Màn Hình LED (`U0-17` / `U0-19`)
 
 Khi thi công tủ điện thực tế, nỗi ám ảnh lớn nhất của anh em thợ điện là cầm mỏ hàn soi từng chân li ti trên giắc **`CN2` (chuẩn High-Density DB15 Đực — 15 chân xếp 3 hàng)** đi kèm hộp Servo VD3E. Chỉ cần nhìn ngược mặt cắm với mặt hàn là đấu lộn hàng chân ngay!
 
-Dưới đây là **sơ đồ nhìn từ mặt sau chén hàn dây (Solder Cup View)** — tức hướng mắt người thợ đang cầm dây đưa vào chén thiếc, trong đó **tô sáng đúng 6 chân thực tế cần hàn** cho 1 trục full chức năng (`P-OT` + `N-OT` + `HOME` + `Phanh BRK-OFF`):
+Dưới đây là **sơ đồ nhìn từ mặt sau chén hàn dây (Solder Cup View)** — tức hướng mắt người thợ đang cầm dây đưa vào chén thiếc, trong đó **tô sáng đúng 6 chân thực tế cần hàn** theo đúng sơ đồ chân chuẩn xuất xưởng của WECON VD3E (`DI3 = POT`, `DI4 = NOT`, `DI1 = HOMEORG`, `DO1 = BRK-OFF`):
 
 <div className="my-6 overflow-x-auto rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/60">
   <svg viewBox="0 0 880 315" className="mx-auto h-auto w-full min-w-170 select-none">
@@ -338,11 +338,11 @@ Dưới đây là **sơ đồ nhìn từ mặt sau chén hàn dây (Solder Cup V
     <polygon points="110,56 770,56 730,248 150,248" fill="#0f172a" stroke="#64748b" strokeWidth="3" />
     <text x="440" y="76" textAnchor="middle" fill="#94a3b8" fontSize="11.5" fontWeight="600">{"HÀNG TRÊN: Pin 5 ◄────────────────────────── Pin 1   (Mép rộng vỏ sắt DB15)"}</text>
     {[
-      { x: 220, pin: "5", name: "DI4", sub: "Touch2 (Trống)", color: "#334155", text: "#94a3b8" },
-      { x: 330, pin: "4", name: "DI2", sub: "N-OT (Đen -)", color: "#dc2626", text: "#ffffff" },
+      { x: 220, pin: "5", name: "DI4", sub: "N-OT (Đen -)", color: "#dc2626", text: "#ffffff" },
+      { x: 330, pin: "4", name: "DI2", sub: "A-CLR (Trống)", color: "#334155", text: "#94a3b8" },
       { x: 440, pin: "3", name: "SS", sub: "Chung DI (+24V NPN)", color: "#2563eb", text: "#ffffff" },
-      { x: 550, pin: "2", name: "DO2+", sub: "S-RDY (Trống)", color: "#334155", text: "#94a3b8" },
-      { x: 660, pin: "1", name: "DO2-", sub: "S-RDY (Trống)", color: "#334155", text: "#94a3b8" },
+      { x: 550, pin: "2", name: "DO2+", sub: "ALM+ (Trống)", color: "#334155", text: "#94a3b8" },
+      { x: 660, pin: "1", name: "DO2-", sub: "ALM- (Trống)", color: "#334155", text: "#94a3b8" },
     ].map((p) => (
       <g key={`r1-${p.pin}`}>
         <circle cx={p.x} cy="110" r="22" fill={p.color} stroke="#cbd5e1" strokeWidth="1.5" />
@@ -352,8 +352,8 @@ Dưới đây là **sơ đồ nhìn từ mặt sau chén hàn dây (Solder Cup V
       </g>
     ))}
     {[
-      { x: 245, pin: "10", name: "DI3", sub: "HOME (Đen 0)", color: "#059669", text: "#ffffff" },
-      { x: 355, pin: "9", name: "DI1", sub: "P-OT (Đen +)", color: "#dc2626", text: "#ffffff" },
+      { x: 245, pin: "10", name: "DI3", sub: "P-OT (Đen +)", color: "#dc2626", text: "#ffffff" },
+      { x: 355, pin: "9", name: "DI1", sub: "HOMEORG (Đen 0)", color: "#059669", text: "#ffffff" },
       { x: 465, pin: "8", name: "NC", sub: "Không dùng", color: "#1e293b", text: "#64748b" },
       { x: 575, pin: "7", name: "DO1+", sub: "BRK+ (+24V)", color: "#d97706", text: "#ffffff" },
       { x: 685, pin: "6", name: "DO1-", sub: "BRK- (Cuộn K_BRK)", color: "#d97706", text: "#ffffff" },
@@ -366,11 +366,11 @@ Dưới đây là **sơ đồ nhìn từ mặt sau chén hàn dây (Solder Cup V
       </g>
     ))}
     {[
-      { x: 220, pin: "15", name: "DI5", sub: "Dự phòng", color: "#334155", text: "#94a3b8" },
-      { x: 330, pin: "14", name: "DI6", sub: "Dự phòng", color: "#334155", text: "#94a3b8" },
+      { x: 220, pin: "15", name: "DI5", sub: "Probe 1 (Dự phòng)", color: "#334155", text: "#94a3b8" },
+      { x: 330, pin: "14", name: "DI6", sub: "Probe 2 (Dự phòng)", color: "#334155", text: "#94a3b8" },
       { x: 440, pin: "13", name: "NC", sub: "Không dùng", color: "#1e293b", text: "#64748b" },
-      { x: 550, pin: "12", name: "DO3+", sub: "ALM+ (Trống)", color: "#334155", text: "#94a3b8" },
-      { x: 660, pin: "11", name: "DO3-", sub: "ALM- (Trống)", color: "#334155", text: "#94a3b8" },
+      { x: 550, pin: "12", name: "DO3+", sub: "RDY+ (Trống)", color: "#334155", text: "#94a3b8" },
+      { x: 660, pin: "11", name: "DO3-", sub: "RDY- (Trống)", color: "#334155", text: "#94a3b8" },
     ].map((p) => (
       <g key={`r3-${p.pin}`}>
         <circle cx={p.x} cy="222" r="17" fill={p.color} stroke="#64748b" strokeWidth="1.2" />
@@ -390,24 +390,24 @@ Thay vì kéo thẳng dây cảm biến ngoài máy hàn chết vào giắc `CN2
 | Chân `CN2` | Ký hiệu | Nhãn ống lồng đề xuất | Đấu đi đâu trên Cầu đấu Tủ điện (Chuẩn cảm biến `NPN`) | Trục `X` (Không phanh) | Trục `Z` (Có phanh) |
 | :---: | :---: | :--- | :--- | :---: | :---: |
 | **`Pin 3`** | `SS` | `X_CN2_SS` / `Z_CN2_SS` | Cầu chung vào thanh nguồn **`+24V DC`** điều khiển *(nếu dùng cảm biến PNP thì đấu vào `0V`)* | Bắt buộc | Bắt buộc |
-| **`Pin 9`** | `DI1` | `X_POT` / `Z_POT` | Dây **Đen (Signal)** của cảm biến giới hạn dương **`P-OT`** *(khuyên dùng loại `NC`)* | Bắt buộc | Bắt buộc |
-| **`Pin 4`** | `DI2` | `X_NOT` / `Z_NOT` | Dây **Đen (Signal)** của cảm biến giới hạn âm **`N-OT`** *(khuyên dùng loại `NC`)* | Bắt buộc | Bắt buộc |
-| **`Pin 10`** | `DI3` | `X_HOME` / `Z_HOME` | Dây **Đen (Signal)** của cảm biến gốc **`HOME`** *(loại `NO`, đồng thời hỗ trợ chốt nhanh Probe 1)* | Khuyên dùng | Khuyên dùng |
-| **`Pin 7`** | `DO1+` | `Z_BRK_24V` | Đấu vào **`+24V DC`** mạch điều khiển (cấp dương cho Optocoupler `DO1`) | Bỏ trống | **Bắt buộc** |
+| **`Pin 10`** | `DI3` | `X_POT` / `Z_POT` | Dây **Đen (Signal)** của cảm biến giới hạn dương **`P-OT`** *(mặc định hãng `P06-08 = 3`, khuyên dùng loại `NC`)* | Bắt buộc | Bắt buộc |
+| **`Pin 5`** | `DI4` | `X_NOT` / `Z_NOT` | Dây **Đen (Signal)** của cảm biến giới hạn âm **`N-OT`** *(mặc định hãng `P06-11 = 4`, khuyên dùng loại `NC`)* | Bắt buộc | Bắt buộc |
+| **`Pin 9`** | `DI1` | `X_HOME` / `Z_HOME` | Dây **Đen (Signal)** của cảm biến gốc **`HOME`** *(loại `NO`, cài `P06-02 = 26: HOMEORG` rồi cấp nguồn lại)* | Khuyên dùng | Khuyên dùng |
+| **`Pin 7`** | `DO1+` | `Z_BRK_24V` | Đấu vào **`+24V DC`** mạch điều khiển (cấp dương cho Optocoupler `DO1`, cài **`P06-26 = 141: BRK-OFF`**) | Bỏ trống | **Bắt buộc** |
 | **`Pin 6`** | `DO1-` | `Z_BRK_CMD` | Đấu vào chân **`A1 (+)`** cuộn hút Rơ-le phanh **`K_BRK`** (chân `A2 (-)` nối `0V`; có Diode `1N4007` ngược chiều) | Bỏ trống | **Bắt buộc** |
 | **Vỏ sắt** | `FG` | `SHIELD` | Kẹp chặt lớp lưới đồng chống nhiễu của cáp tín hiệu vào ngàm giữ cáp vỏ kim loại giắc DB15 | Bắt buộc | Bắt buộc |
 
 :::tip[Tuyệt chiêu Test Sống Cảm biến & Phanh ngay trên mặt LED Servo VD3E (Chưa cần cắm PLC!)]
 Sau khi hàn giắc `CN2` và cấp nguồn `220V` cho Drive VD3E, bạn **đừng vội cho chạy motor ngay**, mà hãy bấm phím `MODE` trên mặt Drive chuyển sang nhóm giám sát **`U0-xx`**:
-1. Chọn **`U0-17` (`DI input pin status`)**: Màn hình 5 LED 7 đoạn sẽ hiển thị các vạch đứng tương ứng từ phải qua trái là `DI1`, `DI2`, `DI3`, `DI4`... Lấy tua-vít kim loại quệt thử vào đầu từng cảm biến `P-OT`, `N-OT`, `HOME` ngoài máy — nếu vạch LED nhảy từ **nửa dưới lên nửa trên** đúng thứ tự `DI1 → DI2 → DI3` nghĩa là bạn đã hàn giắc `CN2` và đấu chân `SS` chuẩn 100%!
-2. Chọn **`U0-18` (`DO output pin status`)**: Quan sát vạch số 1 (`DO1 - BRK-OFF`) để xác nhận trạng thái xuất lệnh mở rơ-le phanh `K_BRK`.
+1. Chọn **`U0-17` (`DI input signal status`)**: Màn hình 5 LED 7 đoạn hiển thị 6 vạch đứng tương ứng từ phải qua trái là `DI1`, `DI2`, `DI3`, `DI4`, `DI5`, `DI6`. Lấy tua-vít kim loại quệt thử vào đầu từng cảm biến `HOME` (`DI1`), `P-OT` (`DI3`), `N-OT` (`DI4`) ngoài máy — nếu vạch LED nhảy từ **nửa dưới lên nửa trên** đúng vị trí chân tương ứng nghĩa là bạn đã hàn giắc `CN2` và đấu chân `SS` chuẩn 100%!
+2. Chọn **`U0-19` (`DO output signal status`)**: Quan sát vạch đứng ngoài cùng bên phải (`DO1 - BRK-OFF`) để xác nhận trạng thái xuất lệnh mở rơ-le phanh `K_BRK`.
 :::
 
 ---
 
 ## 7. Cầm Tay Chỉ Việc Lần Đầu Trên `PLC Editor 2`: Nạp File `ESI (.xml)`, Quét `Scan Device`, Đồng Bộ `DC-Synchron` & Tạo Trục
 
-Sau khi đã kiểm tra phần cứng và test nguội `U0-17` / `U0-18` đạt 100%, đây là **6 bước khởi tạo dự án trên phần mềm `WECON PLC Editor 2`** để một người mới tinh cũng có thể kết nối PLC LX6V với 2 bộ Servo VD3E trong chưa đầy 5 phút *(tham khảo thêm tài liệu hãng tại [Chương 07 - Mạng EtherCAT LX6V](/plc/wecon/07-ethercat))*:
+Sau khi đã kiểm tra phần cứng và test nguội `U0-17` / `U0-19` đạt 100%, đây là **6 bước khởi tạo dự án trên phần mềm `WECON PLC Editor 2`** để một người mới tinh cũng có thể kết nối PLC LX6V với 2 bộ Servo VD3E trong chưa đầy 5 phút *(tham khảo thêm tài liệu hãng tại [Chương 07 - Mạng EtherCAT LX6V](/plc/wecon/07-ethercat))*:
 
 1. **Tạo Project & Kết nối máy tính với PLC:**
    - Mở **WECON PLC Editor 2** → `File` → `New Project` → Chọn dòng **`LX6V`** (ngôn ngữ `Ladder` hoặc `ST` tùy ý, vì dự án hỗ trợ gọi song song cả hai).
@@ -429,31 +429,30 @@ Sau khi đã kiểm tra phần cứng và test nguội `U0-17` / `U0-18` đạt 
    - Bấm `Compile` → `Download` chương trình xuống PLC và bật PLC sang chế độ **`RUN`**.
    - **Dấu hiệu kết nối EtherCAT thành công 100%:**
      - Trên PLC LX6V: Mở bảng giám sát biến, cờ hệ thống **`SM1902`** chuyển sang **`ON (TRUE)`**.
-     - Trên mặt màn hình LED của cả 2 bộ Servo VD3E: Đèn `RUN` EtherCAT sáng xanh đứng (không nhấp nháy), vào tham số **`U2-01`** hiển thị số **`8`** (`8 = Operational` — xem bảng `1: Init`, `2: Pre-OP`, `4: Safe-OP`, `8: OP`).
+     - Trên mặt màn hình LED 5 chữ số của cả 2 bộ Servo VD3E: **Chữ số thứ 2 tính từ trái sang** trên màn hình chính hiển thị số **`8`** (`1: Init`, `2: Pre-OP`, `4: Safe-OP`, **`8: OP`**), chữ số thứ 3 hiển thị **`8`** (chế độ `CSP`) và 2 chữ số bên phải hiển thị **`ry`** (Servo Ready — xem giải mã tại [Chương 06 - Hiển thị trạng thái VD3E](/other/servo/wecon/06-communication-network-configuration)).
 
 ---
 
-## 8. Cấu Hình Tham Số `P05-xx` Bằng `SCTool` & Ánh Xạ `60FDh` + `603Fh` Trong PDO Của `PLC Editor 2`
+## 8. Cấu Hình Tham Số Nhóm `P06-xx` Bằng `SCTool` & Ánh Xạ `60FDh` + `603Fh` Trong PDO Của `PLC Editor 2`
 
 ### Bước 1: Kiểm tra & nạp bộ tham số I/O chuẩn trên Servo VD3E (Qua `SCTool` hoặc Bàn phím)
 
-Kết nối cáp USB từ máy tính vào cổng cấu hình mặt trước của VD3E, mở phần mềm **WECON SCTool** (hoặc chỉnh trực tiếp trên phím cứng Drive) và đối chiếu đúng bảng tham số chuẩn dưới đây:
+Kết nối cáp USB từ máy tính vào cổng cấu hình mặt trước của VD3E, mở phần mềm **WECON SCTool** (hoặc chỉnh trực tiếp trên phím cứng Drive) và đối chiếu đúng bảng tham số chuẩn hãng dưới đây:
 
-| Tham số | CoE Index | Tên chức năng | Giá trị chuẩn đề xuất | Giải thích thực tế |
+| Tham số | CoE Index | Tên chức năng | Giá trị chuẩn đề xuất | Giải thích thực tế & Lưu ý cấp nguồn lại |
 | :---: | :---: | :--- | :---: | :--- |
-| **`P05-01`** | `2005h-01h` | Chức năng chân `DI1` (`Pin 9`) | **`14`** (`P-OT`) | Gán cố định chân `DI1` làm giới hạn dương `P-OT`. |
-| **`P05-02`** | `2005h-02h` | Mức logic chân `DI1` | **`1`** *(nếu cảm biến `NC`)*<br/>`0` *(nếu cảm biến `NO`)* | Chọn `1` cho cảm biến thường đóng `NC`: bình thường có dòng dẫn = an toàn; chạm sắt hoặc đứt dây mất dòng = cắt giới hạn ngay. |
-| **`P05-03`** | `2005h-03h` | Chức năng chân `DI2` (`Pin 4`) | **`15`** (`N-OT`) | Gán cố định chân `DI2` làm giới hạn âm `N-OT`. |
-| **`P05-04`** | `2005h-04h` | Mức logic chân `DI2` | **`1`** *(nếu cảm biến `NC`)*<br/>`0` *(nếu cảm biến `NO`)* | Đồng bộ logic an toàn chống đứt dây giống `DI1`. |
-| **`P05-05`** | `2005h-05h` | Chức năng chân `DI3` (`Pin 10`) | **`31`** (`HOME`) | Chân gốc tọa độ `HOME` (tích hợp mạch chốt nhanh phần cứng Touch Probe 1). |
-| **`P05-06`** | `2005h-06h` | Mức logic chân `DI3` | **`0`** (`NO`) | Cảm biến `HOME` thường dùng loại Thường Mở (`NO` — chạm vấu sắt mới sáng đèn). |
-| **`P05-23`** | `2005h-17h` | Chức năng chân `DO1` (`Pin 7/6`) | **`9`** (`BRK-OFF`) | Xuất tín hiệu kích rơ-le mở phanh điện từ trục `Z`. |
-| **`P05-37`** | `2005h-25h` | Thời gian lọc chống dội `DI1~DI4` | **`80`** *(Mặc định)* | Tăng nhẹ nếu môi trường nhiều biến tần/hàn cao tần gây nhiễu xung gai lên dây cảm biến. |
-| **`P01-03`** | `2001h-03h` | Chế độ dừng khi ngắt `S-ON` | **`1`** *(Trục Z)* | Hãm điện khẩn về tốc độ `0 rpm` trước khi thả kích từ (rất quan trọng khi dùng tay cầm Deadman). |
-| **`P01-06` / `07`** | `2001h-06h/07h` | Trễ mở phanh / Trễ cắt dòng giữ | **`250 ms` / `150 ms`** | Giữ mặc định hãng để trục Z mở hết bố thắng mới quay và kẹp chặt bố thắng rồi mới cắt dòng giữ. |
-| **`P06-15`** | `2006h-0Fh` | Giới hạn thời gian Homing tối đa | **`50000`** (`50 s`) | Quá thời gian này chưa tìm thấy cảm biến `HOME` thì Drive tự ngắt và báo lỗi **`Er.44`**. |
+| **`P06-08`** | `2006-08h` | Chức năng chân `DI3` (`Pin 10`) | **`3`** (`POT` — *Mặc định*) | Chân giới hạn hành trình thuận `P-OT` đã được hãng gán sẵn mặc định ở `DI3`. |
+| **`P06-09`** | `2006-09h` | Mức logic chân `DI3` | **`1`** *(nếu cảm biến `NC`)*<br/>`0` *(nếu cảm biến `NO`)* | Chọn `1` cho cảm biến thường đóng `NC` (có hiệu lực ngay): bình thường dẫn dòng = an toàn; chạm sắt hoặc đứt dây mất dòng = cắt giới hạn ngay. |
+| **`P06-11`** | `2006-0Bh` | Chức năng chân `DI4` (`Pin 5`) | **`4`** (`NOT` — *Mặc định*) | Chân giới hạn hành trình nghịch `N-OT` đã được hãng gán sẵn mặc định ở `DI4`. |
+| **`P06-12`** | `2006-0Ch` | Mức logic chân `DI4` | **`1`** *(nếu cảm biến `NC`)*<br/>`0` *(nếu cảm biến `NO`)* | Đồng bộ logic an toàn chống đứt dây giống `DI3` (`P06-09`). |
+| **`P06-02`** | `2006-02h` | Chức năng chân `DI1` (`Pin 9`) | **`26`** (`HOMEORG`) | Đổi từ mặc định `0` sang mã **`26`** để làm tín hiệu cảm biến gốc `HOMEORG` *(báo `A-84` -> cần tắt/bật lại nguồn Drive!)*. |
+| **`P06-03`** | `2006-03h` | Mức logic chân `DI1` | **`0`** (`NO`) | Cảm biến `HOME` thường dùng loại Thường Mở (`NO` — chạm vấu sắt mới kích hoạt). |
+| **`P06-26`** | `2006-1Ah` | Chức năng chân `DO1` (`Pin 7/6`) | **`141`** (`BRK-OFF`) | **Bắt buộc cài trên Trục Z có phanh:** đổi từ mặc định `132` (`TGON`) sang **`141` (`BRK-OFF`)** rồi tắt/bật lại nguồn Drive để kích rơ-le phanh `K_BRK`. |
+| **`P00-05`** | `2000-05h` | Chế độ dừng khi ngắt `S-ON` | **`1`** *(Trục Z)* | Hãm điện nhanh về tốc độ `0 rpm` trước khi thả kích từ (rất hữu ích khi dùng tay cầm Deadman). |
+| **`P01-30` / `31`** | `2001-1Eh/1Fh` | Trễ mở phanh / Trễ cắt dòng giữ tĩnh | **`250 ms` / `150 ms`** | Giữ mặc định hãng (`P01-30 = 250 ms`, `P01-31 = 150 ms`, `P01-32 = 30 rpm`, `P01-33 = 500 ms`) để trục Z mở hết bố thắng mới quay và kẹp chặt bố thắng rồi mới cắt dòng giữ. |
+| **`6099h:01`** | `6099-01h` | Tốc độ tìm cảm biến giảm tốc Homing | **`25 ~ 40 mm/s`** | Không đặt quá chậm trên hành trình dài để tránh vượt ngưỡng thời gian chờ về gốc gây lỗi **`Er.44`**. |
 
-> Ghi nhớ: Sau khi sửa tham số nhóm `P05-xx`, hãy bấm **Write to EEPROM** trên `SCTool` (hoặc giữ phím `SET` để lưu) để không bị mất cấu hình khi cúp điện tủ máy!
+> Ghi nhớ: Mọi thay đổi mã chức năng chân `DI` (`P06-02/05/08/11/14/17`) và chức năng phanh `141: BRK-OFF` trên `P06-26` sẽ làm màn hình Drive nháy cảnh báo **`A-84`** — hãy lưu EEPROM rồi **tắt hẳn nguồn Servo Drive chờ tắt đèn LED và bật lại** để cấu hình chân mới bắt đầu có hiệu lực!
 
 ---
 
@@ -479,7 +478,7 @@ Theo chuẩn CiA 402, Servo VD3E đã gom toàn bộ trạng thái cảm biến 
    - Trong cây dự án bên trái, nhấp đúp vào `EtherCAT` → Chọn trạm `StationID:0 VD3E (Trục X)` và `StationID:1 VD3E (Trục Z)` (nhớ tích `Enable expert parameters` để cho phép sửa PDO).
    - Chuyển sang tab **`Process Data (PDO Mapping)`** → Ở bảng **Inputs (`TxPDO 1A00h`)**, kiểm tra và bấm **`Add`** chèn thêm 2 thanh ghi cực kỳ hữu ích:
      - **`0x60FD:00 - Digital inputs (UDINT)`**: Đọc toàn bộ trạng thái cảm biến `N-OT`, `P-OT`, `HOME`, `DI1..DI4`.
-     - **`0x603F:00 - Error code (UINT)`**: Đọc mã lỗi trực tiếp của Servo Drive (ví dụ khi Drive báo `Er.16`, thanh ghi trả về `16#FF16` → chỉ cần lấy `wErr603F AND 16#00FF` là hiển thị được ngay chữ `"Lỗi Servo Er.16"` lên màn hình HMI!).
+     - **`0x603F:00 - Error code (UINT)`**: Trên WECON VD3E, thanh ghi này trả về **trực tiếp mã số nguyên thập phân** của lỗi nội bộ `Er.xx` (ví dụ khi mất kết nối Encoder `Er.27` thì `603Fh = 27`, hoặc khi quá tải động cơ `Er.34` thì `603Fh = 34` → đưa thẳng biến `UINT` này lên ô số thập phân của HMI là hiển thị được ngay `"Lỗi Servo Er.34"`!).
    - Tại tab **`I/O Mapping`**, gán vào các biến toàn cục: `GVL.udiRaw60FD_X`, `GVL.udiRaw60FD_Z`, `GVL.uiRaw603F_X`, `GVL.uiRaw603F_Z`.
 2. **Quy đổi đơn vị `mm` chính xác trong `Unit conversion`:**
    - Mở `Motion control axis` → `0:AXIS_X` / `1:AXIS_Z` → Tab **`Unit conversion`**.
@@ -491,9 +490,9 @@ Theo chuẩn CiA 402, Servo VD3E đã gom toàn bộ trạng thái cảm biến 
 4. **Khóa giới hạn mềm `Software Limit` trong tab `Mode/Parameter`:**
    - Tích chọn `Enable software limit`: đặt cận âm khoảng `-2.0 mm` và cận dương nhỏ hơn hành trình thực `3 ~ 5 mm` (trước vấu `P-OT` cứng) để bình thường PLC tự hãm êm trước khi chạm cảm biến vật lý.
 
-:::tip[Mẹo tiết kiệm phần cứng: Tận dụng `DI4..DI6` và `DO2..DO3` dư trên Drive làm Remote I/O miễn phí!]
-- Nếu đầu trục `Z` có gắn thêm **cảm biến báo hút chân không / cảm biến kẹp xy-lanh**, bạn có thể đấu thẳng vào chân **`DI4` (`Pin 5`)** của giắc `CN2` ngay gần động cơ (đặt `P05-07 = 0`), rồi đọc **`Bit 19` của `60FDh`** trong PLC mà không cần kéo sợi dây dài từ đầu tay máy về tận tủ PLC!
-- Tương tự, nếu ánh xạ thêm thanh ghi **`60FEh` (`Physical outputs` + `Bit mask`)** vào `RxPDO` và đặt `P05-25 = 0`, PLC có thể bật/tắt trực tiếp ngõ ra `DO2` ngay trên thân Servo Drive!
+:::tip[Mẹo tiết kiệm phần cứng: Tận dụng `DI2` và `DO2..DO3` dư trên Drive làm Remote I/O miễn phí!]
+- Nếu đầu trục `Z` có gắn thêm **cảm biến báo hút chân không / cảm biến kẹp xy-lanh**, bạn có thể đấu thẳng vào chân **`DI2` (`Pin 4`)** của giắc `CN2` ngay gần động cơ (đặt `P06-05 = 0` rồi cấp nguồn lại để bỏ chức năng `A-CLR` mặc định), sau đó đọc **`Bit 17` của `60FDh`** trong PLC mà không cần kéo sợi dây dài từ đầu tay máy về tận tủ PLC! *(Nếu cần chốt vị trí cực nhanh ở tốc độ cao thì đấu vào `DI5 Pin 15` / `DI6 Pin 14` dùng chức năng Touch Probe `60B8h ~ 60BDh`).*
+- Tương tự, nếu ánh xạ thêm thanh ghi **`60FEh` (`01h: Physical outputs` + `02h: Bit mask`)** vào `RxPDO` và tắt chức năng mặc định của `DO2` (`P06-28 = 128`), PLC có thể bật/tắt trực tiếp ngõ ra `DO2` (`Bit 17`) ngay trên thân Servo Drive!
 :::
 
 ---
@@ -526,7 +525,7 @@ Hãy thực hiện đúng **5 bước chạy thử không cần viết code** b�
 
 Trong thực tế vận hành, người thợ vận hành hoặc kỹ sư bảo trì rất hay cần đến tính năng **"Nhả Servo" (Servo OFF / Free-Run)** hoặc **Tay cầm Teach Pendant**:
 - **Khi Teach (Dạy điểm tọa độ bằng tay):** Tắt lực giữ trục ngang `X` để đẩy tay nhẹ tới lỗ định vị, hoặc bóp nút `Deadman` trên tay cầm để `JOG` trục đứng `Z` tới điểm gắp rồi bấm *Lưu tọa độ (`ActualPos`)*.
-- **Khi kẹt phôi hoặc lố giới hạn cần xử lý:** Tránh để Servo gồng cứng gây báo lỗi quá tải `Er.16` hoặc sai số bám `Er.11`.
+- **Khi kẹt phôi hoặc lố giới hạn cần xử lý:** Tránh để Servo gồng cứng gây báo lỗi quá tải động cơ **`Er.34`**, bão hòa mô-men **`Er.37`** hoặc sai lệch bám vị trí quá lớn **`Er.36`**.
 
 ### A. Nếu chỉ bị chạy lố giới hạn `P-OT` / `N-OT` → Hãy `MC_Reset` rồi JOG lùi ngược lại (Cách an toàn nhất)
 
@@ -584,8 +583,8 @@ Thực chất, tên kỹ thuật chuẩn quốc tế của nút này (theo tiêu
 Khác hoàn toàn với *Nút nhả phanh cưỡng bức* (cắt Servo để kéo tay tự do), khi bạn bóp giữ **Deadman Switch** ở chế độ `TEACH`:
 1. PLC cấp lệnh **`Servo ON` (`MC_Power.Enable = TRUE`)** trước → Động cơ bơm dòng gồng lực **khóa cứng vị trí tại chỗ (`Zero-speed Servo Lock`)**.
 2. Ngay khi đã có mô-men giữ tải, Drive VD3E tự động kích `DO1 (BRK-OFF)` nhả đĩa phanh điện từ → phát ra tiếng **"TÁCH!"** cơ khí đặc trưng.
-3. Sau thời gian trễ **`P01-06` (`250 ms`)** khi má phanh đã mở hẳn, PLC mới **mở khóa cho phép bấm `JOG+` / `JOG-`** ở tốc độ thấp an toàn để dạy điểm!
-4. Khi bạn **buông tay** (hoặc giật mình **bóp chặt lút cán**), PLC lập tức ngắt lệnh JOG và hạ `Servo OFF`; Drive VD3E đóng phanh lại (**"TÁCH!"**) nhưng vẫn **duy trì dòng giữ trục thêm `P01-07` (`150 ms`)** cho đến khi má phanh kẹp chặt hoàn toàn → **Trục Z đứng im tuyệt đối, không tụt dù chỉ `0.01 mm`!**
+3. Sau thời gian trễ **`P01-30` (`250 ms`)** khi má phanh đã mở hẳn, PLC mới **mở khóa cho phép bấm `JOG+` / `JOG-`** ở tốc độ thấp an toàn để dạy điểm!
+4. Khi bạn **buông tay** (hoặc giật mình **bóp chặt lút cán**), PLC lập tức ngắt lệnh JOG và hạ `Servo OFF`; Drive VD3E đóng phanh lại (**"TÁCH!"**) nhưng vẫn **duy trì dòng giữ trục thêm `P01-31` (`150 ms`)** cho đến khi má phanh kẹp chặt hoàn toàn → **Trục Z đứng im tuyệt đối, không tụt dù chỉ `0.01 mm`!**
 :::
 
 #### Cơ chế 3 nấc chống hoảng loạn (`OFF → ON → OFF`) & Linh kiện thực tế
@@ -624,7 +623,7 @@ Con người có một phản xạ sinh học rất nguy hiểm: khi thấy đ�
 
 #### Code mẫu Structured Text (ST) trên WECON LX6V: `Deadman Switch + JOG Dạy điểm`
 
-Trước khi nạp code, trên Servo VD3E của trục Z hãy đặt **`P01-03 = 1`** *(Phanh điện về tốc độ 0 trước khi ngắt Servo)*, giữ mặc định **`P01-06 = 250 ms`** và **`P01-07 = 150 ms`**. Khi đó logic trong PLC LX6V cực kỳ gọn và mượt:
+Trước khi nạp code, trên Servo VD3E của trục Z hãy đảm bảo đã gán **`P06-26 = 141` (`BRK-OFF`)**, đặt **`P00-05 = 1`** *(Hãm nhanh về tốc độ 0 trước khi ngắt Servo)*, giữ mặc định **`P01-30 = 250 ms`** và **`P01-31 = 150 ms`**. Khi đó logic trong PLC LX6V cực kỳ gọn và mượt:
 
 ```iecst
 (* Chế độ Tay cầm Teach Pendant trên WECON LX6V: Bóp giữ Deadman mới mở Servo & cho phép JOG *)
@@ -959,10 +958,10 @@ fbEcatBusCtrl(
     StopBus := FALSE
 );
 
-// 2. Giải mã trực tiếp mã lỗi Er.xx từ thanh ghi PDO 0x603F để hiển thị lên HMI
-// Ví dụ Drive báo lỗi Er.16 -> uiRaw603F = 16#FF16 -> uiServoErCode = 16#16 (Hiển thị Hex)
-uiServoErHex_X := GVL.uiRaw603F_X AND 16#00FF;
-uiServoErHex_Z := GVL.uiRaw603F_Z AND 16#00FF;
+// 2. Đọc trực tiếp mã lỗi nội bộ Er.xx (số nguyên thập phân) từ thanh ghi PDO 0x603F lên HMI
+// Ví dụ Drive báo Er.27 (mất kết nối Encoder) -> uiRaw603F = 27; báo Er.34 (quá tải) -> uiRaw603F = 34
+uiServoErCode_X := GVL.uiRaw603F_X;
+uiServoErCode_Z := GVL.uiRaw603F_Z;
 
 // 3. Gọi khối hàm Về gốc toàn máy (chỉ cho phép khi mạng EtherCAT đã lên OP)
 fbMachineHome(
@@ -1157,20 +1156,20 @@ END_CASE;
 
 ### 4 Nguyên tắc vàng khi thi công tủ điện
 
-1. **Ưu tiên tiếp điểm Thường Đóng (`NC`) cho `P-OT` và `N-OT`:** Chỉnh `P05-02 = 1` và `P05-04 = 1` trên VD3E. Nếu chuột cắn đứt dây hoặc tuột giắc `CN2`, Drive lập tức nhận diện chạm giới hạn và dừng trục an toàn.
+1. **Ưu tiên tiếp điểm Thường Đóng (`NC`) cho `P-OT` và `N-OT`:** Chỉnh **`P06-09 = 1`** (`DI3 - POT`) và **`P06-12 = 1`** (`DI4 - NOT`) trên VD3E. Nếu chuột cắn đứt dây hoặc tuột giắc `CN2`, Drive lập tức nhận diện chạm giới hạn và dừng trục an toàn.
 2. **Chừa khoảng hở phanh quán tính (`10 ~ 20 mm`):** Không gắn `P-OT` / `N-OT` sát rạt cục chặn cao su cuối ray; phải chừa quãng đường đủ để trục giảm tốc từ `Max Speed` về `0` mà không đâm cơ khí.
 3. **Bật thêm `Software Limit` trên PLC LX6V:** Đóng vai trò hàng rào bảo vệ mềm thứ 2 trong tab `Mode/Parameter` sau khi đã Homing xong.
-4. **Tách riêng máng cáp động lực `U-V-W` khỏi cáp `CN2` & cáp mạng `EtherCAT`:** Luôn dùng cáp mạng EtherCAT chuẩn **`Cat5e / Cat6 STP` bọc kim loại chống nhiễu** để không phát sinh lỗi rớt khung truyền thông (`U2-05..U2-08`) khi Servo tăng tốc.
+4. **Tách riêng máng cáp động lực `U-V-W` khỏi cáp `CN2` & cáp mạng `EtherCAT`:** Luôn dùng cáp mạng EtherCAT chuẩn **`Cat5e / Cat6 STP` bọc kim loại chống nhiễu** để không phát sinh lỗi mất khung PDO / mất đồng bộ (`Er.09`, `Er.10`) khi Servo tăng tốc.
 
 ### Bảng Chẩn Đoán Nhanh 8 Sự Cố Thường Gặp Nhất Khi Commissioning
 
 | Hiện tượng gặp phải tại tủ máy | Nguyên nhân gốc rễ phổ biến nhất | Cách kiểm tra & Khắc phục dứt điểm trong 2 phút |
 | :--- | :--- | :--- |
-| **1. Bấm `Scan Device` không tìm thấy Servo, hoặc nạp xong mà `SM1902 = OFF` (Drive kẹt ở `U2-01 = 2` `PreOP`, không lên `8` `OP`)** | • Cắm nhầm cáp Servo sang cổng `Ethernet (LAN)` thay vì cổng **`EtherCAT`** trên PLC LX6V.<br/>• Cắm ngược dây mạng vào cổng `CN6 (OUT)` trước `CN5 (IN)`, hoặc chưa chuyển khóa gạt PLC sang `RUN`. | • Kiểm tra đúng luồng cáp: `PLC EtherCAT` → **`CN5 (IN)`** Trạm 0 → **`CN6 (OUT)`** Trạm 0 → **`CN5 (IN)`** Trạm 1.<br/>• Xem mã trạng thái `U2-13` trên mặt Drive, kiểm tra đã `Import` đúng file `XML` của VD3E và gạt PLC sang `RUN`. |
-| **2. Vừa nhấp nhẹ `Jog` lần đầu là trục giật khựng rất mạnh, gầm lên rồi ngắt báo lỗi `Er.11` hoặc `Er.16`** | **Đấu sai thứ tự 3 dây pha động lực `U – V – W`** giữa Drive và Motor (hoặc tự ý tráo 2 dây pha để đảo chiều quay)! | Kiểm tra đấu lại chuẩn 100% thứ tự màu cáp hãng: **Đỏ → `U`, Trắng → `V`, Đen → `W`**. Nếu muốn đảo chiều quay thì tích ô **`☑ Reverse`** trong tab `Unit conversion` của `PLC Editor 2`. |
-| **3. Vừa bật nguồn (bàn máy đang nằm giữa ray) mà Drive đã báo chạm cả `P-OT` lẫn `N-OT`, không JOG được chiều nào** | • Ngược cài đặt logic `NO / NC` ở `P05-02`, `P05-04`.<br/>• Đấu sai chân chung `SS` (`Pin 3`): dùng cảm biến `NPN` nhưng lại nối `SS` xuống `0V` (hoặc quên chưa cấp `+24V` vào `SS`). | • Mở **`U0-17`** trên mặt LED Drive xem chân `DI1`, `DI2` có đang kích hoạt không.<br/>• Đo đồng hồ VOM giữa `Pin 3 (SS)` và `0V` phải có đủ `+24V DC` (với `NPN`). Đảo lại `P05-02 / P05-04` cho khớp loại cảm biến `NO` hay `NC`. |
+| **1. Bấm `Scan Device` không tìm thấy Servo, hoặc nạp xong mà `SM1902 = OFF` (Chữ số thứ 2 trên LED Drive kẹt ở `2` `Pre-OP`, không lên `8` `OP`)** | • Cắm nhầm cáp Servo sang cổng `Ethernet (LAN)` thay vì cổng **`EtherCAT`** trên PLC LX6V.<br/>• Cắm ngược dây mạng vào cổng `CN6 (OUT)` trước `CN5 (IN)`, hoặc chưa chuyển khóa gạt PLC sang `RUN`. | • Kiểm tra đúng luồng cáp: `PLC EtherCAT` → **`CN5 (IN)`** Trạm 0 → **`CN6 (OUT)`** Trạm 0 → **`CN5 (IN)`** Trạm 1 (quan sát gạch ngang chữ số LED thứ 1 bên trái báo Link).<br/>• Kiểm tra phiên bản XML tại `U2-12` (nếu báo `Er.11` là chưa nạp XML), `Import` đúng file `ESI .xml` của VD3E, bật `DC-Synchron` và gạt PLC sang `RUN`. |
+| **2. Vừa nhấp nhẹ `Jog` lần đầu là trục giật khựng rất mạnh, gầm lên rồi ngắt báo lỗi `Er.20`, `Er.34` hoặc `Er.36`** | **Đấu sai thứ tự 3 dây pha động lực `U – V – W`** giữa Drive và Motor (hoặc tự ý tráo 2 dây pha để đảo chiều quay)! | Kiểm tra đấu lại chuẩn 100% thứ tự màu cáp hãng: **Đỏ → `U`, Trắng → `V`, Đen → `W`**. Nếu muốn đảo chiều quay thì tích ô **`☑ Reverse`** trong tab `Unit conversion` của `PLC Editor 2` (hoặc chỉnh `P00-04` trên Drive). |
+| **3. Vừa bật nguồn (bàn máy đang nằm giữa ray) mà Drive đã báo chạm cả `P-OT` lẫn `N-OT`, không JOG được chiều nào** | • Ngược cài đặt logic `NO / NC` ở `P06-09` (`DI3`), `P06-12` (`DI4`).<br/>• Đấu sai chân chung `SS` (`Pin 3`): dùng cảm biến `NPN` nhưng lại nối `SS` xuống `0V` (hoặc quên chưa cấp `+24V` vào `SS`). | • Mở **`U0-17`** trên mặt LED Drive xem vạch số 3 (`DI3`) và số 4 (`DI4`) từ phải sang có đang nhảy lên nửa trên không.<br/>• Đo đồng hồ VOM giữa `Pin 3 (SS)` và `0V` phải có đủ `+24V DC` (với `NPN`). Đảo lại `P06-09 / P06-12` cho khớp loại cảm biến `NO` (`0`) hay `NC` (`1`). |
 | **4. Trục chạy lố chạm `P-OT` rồi, chuyển sang Manual bấm `JOG Lùi (-)` vẫn đứng im không nhúc nhích** | Khi chạm cứng `P-OT`, đối tượng trục `AXIS_REF` trên PLC LX6V chuyển sang trạng thái khóa **`ErrorStop`**, từ chối mọi khối lệnh `MC_Jog` mới cho đến khi được Reset. | Bấm nút **Reset Alarm** để gọi khối **`MC_Reset(Axis := ...)`** xóa trạng thái `ErrorStop` về `Standstill`, sau đó bấm **`JOG (-)`** lùi ngược ra khỏi vấu cảm biến `P-OT` là chạy mượt ngay! |
-| **5. Gọi lệnh `MC_Home`, bàn máy quệt ngang qua cảm biến `HOME` (đèn cảm biến có sáng) nhưng không dừng lại mà lao thẳng vào đầu ray** | • Lá cờ sắt che cảm biến `HOME` quá hẹp trong khi tốc độ tìm gốc `6099h-01` đặt quá nhanh.<br/>• Gán nhầm chân cảm biến `HOME` sang `DI` khác chưa khai báo mã `31`, hoặc chọn sai `Homing Method (6098h)` ngược chiều lắp cảm biến. | • Kéo dài bản rộng lá cờ đọc `HOME` lên `20 ~ 30 mm` (hoặc che kín về phía giới hạn để Drive biết đảo chiều).<br/>• Giảm tốc độ dò `6099h-01`, kiểm tra `P05-05 = 31` và đối chiếu đúng mã `Method` trên **[Trình Mô Phỏng Homing VD3E](pathname:///shareme/tools/#/tools/vd3e-homing-simulator)**. |
-| **6. Trục đứng `Z` mỗi khi bật `Servo ON` hoặc vừa tắt `Servo OFF` bị giật hẫng / rơi nhẹ `1 ~ 2 mm`** | • Phanh mở sớm trước khi motor kịp gồng lực, hoặc cắt dòng motor sớm trước khi bố thắng kịp kẹp chặt.<br/>• Dùng chung bộ nguồn 24V công suất nhỏ làm sụt áp cuộn phanh. | • Giữ đúng **`P01-06 = 250 ms`**, tăng nhẹ **`P01-07`** từ `150 ms` lên **`250 ~ 300 ms`** nếu cụm đầu trục Z quá nặng.<br/>• Tách nguồn `24V DC` riêng cho mạch phanh và dùng dây cấp phanh tiết diện từ `0.5 ~ 0.75 mm²` trở lên. |
-| **7. Máy chạy tốc độ cao thỉnh thoảng khựng lại báo chạm `P-OT` / `N-OT` ảo dù còn cách cuối ray rất xa** | Nhiễu xung cao tần (EMI) từ dây động lực `U-V-W` của Servo hoặc Biến tần cảm ứng sang dây tín hiệu cảm biến đi chung ống ruột gà. | • Tách dây cảm biến và cáp `CN2` cách cáp động lực tối thiểu `10 cm`, nối đất `PE` đầy đủ cho vỏ Drive & vỏ sắt giắc `CN2`.<br/>• Tăng nhẹ thời gian lọc chống nhiễu số **`P05-37` (`DI filter time`)**. |
-| **8. Đèn mạng EtherCAT đã xanh (`OP`), `MC_Power` đã `Status = TRUE` nhưng trục Z đứng im hoặc báo lỗi quá tải `Er.16` khi bấm JOG** | Phanh cơ khí trục Z **chưa nhả** (do quên cấp `+24V` vào `DO1+ Pin 7`, lắp ngược chiều Diode `1N4007` làm chập/hỏng `DO1`, hoặc hư rơ-le `K_BRK`) khiến motor quay trong khi phanh vẫn bó cứng! | • Nghe xem khi `Servo ON` có tiếng **"TÁCH!"** mở phanh ở đít motor Z và đèn LED trên đế rơ-le `K_BRK` có sáng không.<br/>• Đo trực tiếp hai chân dây phanh `BK+ / BK-` dưới motor phải có đủ **`24V DC ±10%`** khi `Servo ON`. |
+| **5. Gọi lệnh `MC_Home`, bàn máy quệt ngang qua cảm biến `HOME` (đèn cảm biến có sáng) nhưng không dừng lại mà lao thẳng vào đầu ray** | • Quên tắt/bật lại nguồn Drive sau khi gán `P06-02 = 26` (`HOMEORG` — màn hình vẫn còn cảnh báo `A-84`) hoặc hàn nhầm chân `DI1 (Pin 9)`.<br/>• Lá cờ sắt che cảm biến `HOME` quá hẹp trong khi tốc độ tìm gốc `6099h:01` đặt quá nhanh, hoặc chọn sai `Homing Method (6098h)`. | • Kiểm tra **`P06-02 = 26`**, tắt/bật lại nguồn Drive và test quệt sắt tại `U0-17` (hoặc kiểm tra `Bit 2` của `60FDh`).<br/>• Kéo dài bản rộng lá cờ đọc `HOME` lên `20 ~ 30 mm`, giảm tốc độ dò `6099h:01` và đối chiếu đúng mã `Method` trên **[Trình Mô Phỏng Homing VD3E](pathname:///shareme/tools/#/tools/vd3e-homing-simulator)**. |
+| **6. Trục đứng `Z` mỗi khi bật `Servo ON` hoặc vừa tắt `Servo OFF` bị giật hẫng / rơi nhẹ `1 ~ 2 mm`** | • Phanh mở sớm trước khi motor kịp gồng lực, hoặc cắt dòng motor sớm trước khi bố thắng kịp kẹp chặt.<br/>• Dùng chung bộ nguồn 24V công suất nhỏ làm sụt áp cuộn phanh. | • Đảm bảo `DO1` đã gán **`P06-26 = 141` (`BRK-OFF`)**, giữ **`P01-30 = 250 ms`**, tăng nhẹ **`P01-31`** từ `150 ms` lên **`250 ~ 300 ms`** nếu cụm đầu trục Z quá nặng.<br/>• Tách nguồn `24V DC` riêng cho mạch phanh và dùng dây cấp phanh tiết diện từ `0.5 ~ 0.75 mm²` trở lên. |
+| **7. Máy chạy tốc độ cao thỉnh thoảng khựng lại báo chạm `P-OT` / `N-OT` ảo dù còn cách cuối ray rất xa** | Nhiễu xung cao tần (EMI) từ dây động lực `U-V-W` của Servo hoặc Biến tần cảm ứng sang dây tín hiệu cảm biến đi chung ống ruột gà. | • Tách dây cảm biến và cáp `CN2` cách cáp động lực tối thiểu `10 cm`, nối đất `PE` đầy đủ cho vỏ Drive & kẹp lưới chống nhiễu vào vỏ sắt giắc `CN2`.<br/>• Lắp thêm vòng từ Ferrite hoặc tụ lọc nhiễu `<= 0.1 µF` cho đường DI tốc độ thấp theo khuyến nghị EMC Chương 11 (với chân đầu dò `DI5 / DI6` có thể tăng lọc số `P05-23 / P05-24`). |
+| **8. Mạng EtherCAT đã lên `OP` (`8`), `MC_Power` đã `Status = TRUE` nhưng trục Z đứng im hoặc báo lỗi quá tải `Er.34` / bão hòa mô-men `Er.37` khi bấm JOG** | Phanh cơ khí trục Z **chưa nhả** (quên đổi **`P06-26`** từ mặc định `132: TGON` sang **`141: BRK-OFF`** rồi cấp nguồn lại, quên cấp `+24V` vào `DO1+ Pin 7`, hoặc lắp ngược chiều Diode `1N4007`) khiến motor gồng quay trong khi phanh vẫn bó cứng! | • Kiểm tra `P06-26 = 141` và xem `U0-19` vạch `DO1` có sáng khi `Servo ON` không; nghe tiếng **"TÁCH!"** mở phanh ở đuôi motor Z.<br/>• Đo trực tiếp hai chân dây phanh `BK+ / BK-` dưới motor phải có đủ **`24V DC ±10%`** khi `Servo ON`. |

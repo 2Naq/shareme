@@ -219,13 +219,13 @@ export default function ServoResultsPanel({ result }) {
           ) : (
             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
               <CopyParamRow
-                label="Tử số Bánh răng ĐT (CMX / P00-12 / 6091h:01)"
+                label="Tử số Bánh răng ĐT (CMX: P0-12 VD2 / 6091h:01 VD3E)"
                 subLabel="Cài trên Servo Drive (Electronic Gear Numerator)"
                 value={result.egrNum}
                 onCopy={copyToClipboard}
               />
               <CopyParamRow
-                label="Mẫu số Bánh răng ĐT (CDV / P00-13 / 6091h:02)"
+                label="Mẫu số Bánh răng ĐT (CDV: P0-13 VD2 / 6091h:02 VD3E)"
                 subLabel="Cài trên Servo Drive (Electronic Gear Denominator)"
                 value={result.egrDen}
                 onCopy={copyToClipboard}

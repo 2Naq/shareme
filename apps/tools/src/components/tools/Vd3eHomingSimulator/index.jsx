@@ -406,9 +406,21 @@ export default function Vd3eHomingSimulator() {
           <li>
             <strong>Vai trò 2 tốc độ (6099h):</strong> Tốc độ cao{" "}
             <code className="font-mono">6099h:01 (H)</code> giúp di chuyển nhanh
-            đến công tắc giảm tốc; tốc độ bò{" "}
+            đến công tắc giảm tốc (tránh lỗi quá thời gian về gốc{" "}
+            <code className="font-mono">Er.44</code>); tốc độ bò{" "}
             <code className="font-mono">6099h:02 (L)</code> quyết định độ lặp
             lại chính xác khi dò sườn cảm biến hoặc xung Z của Encoder.
+          </li>
+          <li>
+            <strong>Cấu hình chân cảm biến giắc CN2 (Nhóm P06-xx):</strong> Mặc
+            định xuất xưởng <code className="font-mono">DI3 (Pin 10)</code> là{" "}
+            <code className="font-mono">P06-08 = 3 (POT)</code>,{" "}
+            <code className="font-mono">DI4 (Pin 5)</code> là{" "}
+            <code className="font-mono">P06-11 = 4 (NOT)</code>; cảm biến gốc{" "}
+            <code className="font-mono">HOMEORG</code> gán mã{" "}
+            <code className="font-mono">26</code> (ví dụ{" "}
+            <code className="font-mono">P06-02 = 26</code> cho{" "}
+            <code className="font-mono">DI1 Pin 9</code> rồi cấp nguồn lại).
           </li>
           <li>
             <strong>Độ lệch điểm gốc (Home Offset — 607Ch):</strong> Sau khi
