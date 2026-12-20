@@ -1,0 +1,419 @@
+---
+title: 06 Bộ đếm tốc độ cao (High-Speed Counter)
+description: >-
+  Tài liệu kỹ thuật WECON LX5V/LX5S: Thông số kỹ thuật, phân bổ kênh HSC0–HSC7,
+  các bước cấu hình và tập lệnh bộ đếm tốc độ cao gồm OUT HSC, DHSCS, DHSCR và
+  DHSZ.
+sidebar_label: 06 High-Speed Counter
+sidebar_position: 6
+tags:
+  - wecon
+  - lx5v
+  - lx5s
+  - plc-editor-2
+  - manual
+brand: wecon
+source_path: docs/plc/wecon-lx5/06-high-speed-counter.mdx
+---
+## Thông số kỹ thuật của bộ đếm tốc độ cao (Specifications of High-Speed Counter)
+
+### Phân loại bộ đếm tốc độ cao (Types of High-Speed Counters)
+
+**(1) Bộ đếm ngõ vào 1 pha (Single-phase input counter - S/W)**
+
+Phương thức đếm của bộ đếm ngõ vào 1 pha (`S/W` — điều khiển chiều đếm bằng phần mềm) như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_1e47cfe250daeab9.gif?height=295&rev=1.1)
+
+**(2) Bộ đếm ngõ vào pha AB [nhân 1 tần số]**
+
+Phương thức đếm của bộ đếm ngõ vào pha AB [nhân 1 tần số] như sau:
+
+| Chiều đếm tăng / giảm | Giản đồ thời gian tác động |
+| :--- | :--- |
+| Khi đếm tiến (tăng) | Khi ngõ vào pha A đang ON và ngõ vào pha B chuyển từ `OFF → ON`, giá trị đếm tăng thêm `1`. |
+| Khi đếm lùi (giảm) | Khi ngõ vào pha A đang ON và ngõ vào pha B chuyển từ `ON → OFF`, giá trị đếm giảm đi `1`. |
+
+- **Khi đếm tiến (Counting up):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_ac46591380ef206a.png?height=246&rev=1.1)
+
+- **Khi đếm lùi (Counting down):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_c364a1bf3d1a365c.png?height=229&rev=1.1)
+
+**(3) Bộ đếm ngõ vào pha AB [nhân 2 tần số]**
+
+Phương thức đếm của bộ đếm 2 pha 2 ngõ vào [nhân 2 tần số] như sau:
+
+| Chiều đếm tăng / giảm | Giản đồ thời gian tác động |
+| :--- | :--- |
+| Khi đếm tiến (tăng) | - Khi ngõ vào pha A đang ON và ngõ vào pha B chuyển từ `OFF → ON`, giá trị đếm tăng thêm `1`;<br/>- Khi ngõ vào pha A đang OFF và ngõ vào pha B chuyển từ `ON → OFF`, giá trị đếm tăng thêm `1`. |
+| Khi đếm lùi (giảm) | - Khi ngõ vào pha A đang ON và ngõ vào pha B chuyển từ `ON → OFF`, giá trị đếm giảm đi `1`;<br/>- Khi ngõ vào pha A đang OFF và ngõ vào pha B chuyển từ `OFF → ON`, giá trị đếm giảm đi `1`. |
+
+- **Khi đếm tiến (Counting up):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_3e8bfd2357550970.png?height=248&rev=1.1)
+
+- **Khi đếm lùi (Counting down):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_419030bdafb27bdd.png?height=243&rev=1.1)
+
+**(4) Bộ đếm ngõ vào pha AB [nhân 4 tần số]**
+
+Phương thức đếm của bộ đếm 2 pha 2 ngõ vào [nhân 4 tần số] như sau:
+
+| Chiều đếm tăng / giảm | Giản đồ thời gian tác động |
+| :--- | :--- |
+| Khi đếm tiến (tăng) | - Khi ngõ vào pha B đang OFF và ngõ vào pha A chuyển từ `OFF → ON`, giá trị đếm tăng thêm `1`;<br/>- Khi ngõ vào pha A đang ON và ngõ vào pha B chuyển từ `OFF → ON`, giá trị đếm tăng thêm `1`;<br/>- Khi ngõ vào pha B đang ON và ngõ vào pha A chuyển từ `ON → OFF`, giá trị đếm tăng thêm `1`;<br/>- Khi ngõ vào pha A đang OFF và ngõ vào pha B chuyển từ `ON → OFF`, giá trị đếm tăng thêm `1`. |
+| Khi đếm lùi (giảm) | - Khi ngõ vào pha A đang OFF và ngõ vào pha B chuyển từ `OFF → ON`, giá trị đếm giảm đi `1`;<br/>- Khi ngõ vào pha B đang ON và ngõ vào pha A chuyển từ `OFF → ON`, giá trị đếm giảm đi `1`;<br/>- Khi ngõ vào pha A đang ON và ngõ vào pha B chuyển từ `ON → OFF`, giá trị đếm giảm đi `1`;<br/>- Khi ngõ vào pha B đang OFF và ngõ vào pha A chuyển từ `ON → OFF`, giá trị đếm giảm đi `1`. |
+
+- **Khi đếm tiến (Counting up):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_1b2c59f550739e07.png?height=285&rev=1.1)
+
+- **Khi đếm lùi (Counting down):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_418c9dc9a21844f8.png?height=289&rev=1.1)
+
+---
+
+### Tần số đếm tối đa (Highest Frequency)
+
+Tần số đếm tối đa của từng loại bộ đếm tốc độ cao như sau:
+
+| Loại bộ đếm | Tần số tối đa |
+| :--- | :--- |
+| Bộ đếm ngõ vào 1 pha (`S/W`) | `150 kHz` |
+| Bộ đếm ngõ vào pha AB [nhân 1 tần số] | `100 kHz` |
+| Bộ đếm ngõ vào pha AB [nhân 2 tần số] | `100 kHz` |
+| Bộ đếm ngõ vào pha AB [nhân 4 tần số] | `100 kHz` |
+
+- **Phạm vi đếm**: `-2147483648` đến `2147483647`, là bộ đếm vòng (ring counter) số nguyên có dấu 32-bit.
+
+---
+
+### Phân bổ chân ngõ vào bộ đếm tốc độ cao (High-Speed Counter Allocation)
+
+Các chân ngõ vào của từng kênh bộ đếm tốc độ cao được phân bổ cố định, bao gồm tổng cộng `8` kênh từ `HSC0` đến `HSC7`.
+
+Mỗi kênh có thể chuyển đổi linh hoạt giữa chế độ ngõ vào 1 pha hoặc ngõ vào pha AB thông qua bảng cấu hình bộ đếm tốc độ cao, tuy nhiên cần lưu ý không được để các chân `X` bị chiếm dụng trùng lặp nhau.
+
+| Kênh | Loại bộ đếm tốc độ cao | `X0` | `X1` | `X2` | `X3` | `X4` | `X5` | `X6` | `X7` | `X10` | `X11` | `X12` | `X13` | `X14` | `X15` | `X16` | `X17` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `HSC0` | Ngõ vào 1 pha (`S/W`) | A | | | | | | | | | | | | | | | |
+| `HSC0` | Ngõ vào pha AB | A | B | | | | | | | | | | | | | | |
+| `HSC1` | Ngõ vào 1 pha (`S/W`) | | A | | | | | | | | | | | | | | |
+| `HSC1` | Ngõ vào pha AB | | | A | B | | | | | | | | | | | | |
+| `HSC2` | Ngõ vào 1 pha (`S/W`) | | | A | | | | | | | | | | | | | |
+| `HSC2` | Ngõ vào pha AB | | | | | A | B | | | | | | | | | | |
+| `HSC3` | Ngõ vào 1 pha (`S/W`) | | | | A | | | | | | | | | | | | |
+| `HSC3` | Ngõ vào pha AB | | | | | | | A | B | | | | | | | | |
+| `HSC4` | Ngõ vào 1 pha (`S/W`) | | | | | A | | | | | | | | | | | |
+| `HSC4` | Ngõ vào pha AB | | | | | | | | | A | B | | | | | | |
+| `HSC5` | Ngõ vào 1 pha (`S/W`) | | | | | | A | | | | | | | | | | |
+| `HSC5` | Ngõ vào pha AB | | | | | | | | | | | A | B | | | | |
+| `HSC6` | Ngõ vào 1 pha (`S/W`) | | | | | | | A | | | | | | | | | |
+| `HSC6` | Ngõ vào pha AB | | | | | | | | | | | | | A | B | | |
+| `HSC7` | Ngõ vào 1 pha (`S/W`) | | | | | | | | A | | | | | | | | |
+| `HSC7` | Ngõ vào pha AB | | | | | | | | | | | | | | | A | B |
+
+- `A`: Ngõ vào pha A
+- `B`: Ngõ vào pha B
+
+:::note[Lưu ý kỹ thuật]
+Sau khi kênh `HSC0` được cấu hình sử dụng ngõ vào pha AB, kênh `HSC1` sẽ không thể sử dụng chế độ ngõ vào 1 pha được nữa; nguyên nhân là do `HSC0` đã chiếm dụng hai chân `X0` và `X1`, trong khi chế độ ngõ vào 1 pha của `HSC1` lại cần sử dụng chân `X1` nên sẽ xảy ra xung đột chân ngõ vào. Quy tắc này áp dụng tương tự cho tất cả các kênh còn lại.
+:::
+
+---
+
+### Các bước sử dụng bộ đếm tốc độ cao (High-Speed Counter Use Steps)
+
+Dưới đây trình bày quy trình thiết lập và sử dụng bộ đếm tốc độ cao trên phần mềm:
+
+Truy cập theo đường dẫn: **Project management → Parameter → High-speed counter configuration**.
+
+**(1) Giao diện cấu hình trên màn hình**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_d777376833bca061.png?rev=1.1)
+
+**(2) Ý nghĩa các thông số cấu hình**
+
+| Tham số | Phạm vi cài đặt | Mô tả chức năng | Mặc định |
+| :--- | :--- | :--- | :--- |
+| Sử dụng hay không (Use or not) | Sử dụng / Không sử dụng | Thiết lập bật hoặc tắt sử dụng kênh bộ đếm. | Không sử dụng |
+| Chế độ xung ngõ vào (Pulse input mode) | Ngõ vào 1 pha<br/>Ngõ vào pha AB | Lựa chọn chế độ ngõ vào 1 pha hoặc ngõ vào pha AB. | Ngõ vào 1 pha |
+| Chiều đếm (Counting direction) | Chế độ đếm tiến / Chế độ đếm lùi | Chọn chế độ đếm tiến hoặc đếm lùi; chỉ có hiệu lực khi chọn ngõ vào 1 pha. | Chế độ đếm tiến |
+| Hệ số nhân tần số (Frequency multiplication) | Nhân 1 tần số<br/>Nhân 2 tần số<br/>Nhân 4 tần số | Chọn hệ số nhân xung đếm ngõ vào; chỉ có hiệu lực khi chọn ngõ vào pha AB. | Nhân 1 tần số |
+| Thời gian đo tần số ngõ vào (Input frequency test time - ms) | `1` đến `32767` (`ms`) | Cài đặt chu kỳ lấy mẫu đo tần số xung ngõ vào. Thời gian đặt càng ngắn thì độ chính xác phép đo tần số càng giảm. Kết quả đo tần số được xuất ra thanh ghi đặc biệt `SD` (xem chi tiết tại phần mô tả thanh ghi `SD` của bộ đếm tốc độ cao). | `1000 ms` |
+| Thời gian lọc nhiễu (Filter time) | `0` đến `1700` (đơn vị `0.01 μs`) | Thiết lập hằng số thời gian lọc nhiễu ngõ vào tốc độ cao cho chân `X` của kênh này. Giá trị lọc càng nhỏ thì phép đếm lý thuyết càng chính xác nhưng khả năng chống nhiễu sẽ giảm (thời gian lọc chỉ có hiệu lực với ngõ vào một chiều).<br/>Khi đặt bằng `0`, hệ thống áp dụng mức thời gian lọc nhỏ nhất được phần cứng hỗ trợ. | `1` |
+| Tần số tối đa (Highest frequency) | Ngõ vào 1 pha: `150 kHz`<br/>Ngõ vào pha AB: `100 kHz` | Hiển thị tần số xung ngõ vào cao nhất mà từng kênh có thể đáp ứng (chỉ đọc). | - |
+| Chân `X` chiếm dụng (Occupy X points) | - | Hiển thị các chân `X` bị chiếm dụng sau khi kích hoạt kênh (chỉ đọc). | - |
+| Nút kiểm tra (Check button) | - | Kiểm tra xem có chân ngõ vào `X` nào bị cấu hình trùng lặp hay không; khuyến nghị nhấn **Check** sau khi cài đặt xong trước khi nhấn xác nhận lưu. | - |
+| Khôi phục mặc định (Restore to default) | - | Khôi phục toàn bộ thông số về giá trị mặc định ban đầu như bảng trên. | - |
+| Bảng mô tả ngõ vào `X` (Input X description) | - | Mở cửa sổ hiển thị bảng phân bổ chi tiết chân `X` của tất cả các chế độ trên từng kênh. | - |
+| Xác nhận lưu (Confirm input) | - | Sau khi hoàn tất cấu hình, nhấn nút xác nhận để lưu thông số và áp dụng cấu hình. | - |
+
+**(3) Ví dụ cấu hình**
+
+Cấu hình `HSC0` đến `HSC3` làm 4 kênh ngõ vào 1 pha, và `HSC4` đến `HSC7` làm 4 kênh ngõ vào pha AB:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_dbe773365667f46e.png?rev=1.1)
+
+Sử dụng lệnh `OUT HSC` trong chương trình chính để kích hoạt bộ đếm tốc độ cao. Lúc này, khi có xung ngoại vi đưa vào, có thể quan sát trực tiếp giá trị xung đếm trong các thanh ghi từ `HSC0` đến `HSC7`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_3efdf7c077c62e66.png?rev=1.1)
+
+Trong từ kép (Double Word 32-bit) ghép bởi hai thanh ghi đặc biệt `SD403` và `SD402`, có thể giám sát tần số xung ngõ vào hiện tại của `HSC0`. Các kênh khác cũng có cặp thanh ghi đặc biệt tương ứng (vui lòng tham khảo chương mô tả thanh ghi đặc biệt để biết chi tiết).
+
+Khi cần dừng đếm, chỉ cần ngắt OFF điều kiện đầu vào của lệnh `OUT HSC`.
+
+---
+
+## Tập lệnh bộ đếm tốc độ cao (High-Speed Counter Instructions)
+
+### OUT HSC / Bật-tắt bộ đếm tốc độ cao (High-Speed Counter Switch)
+
+Khi kết quả logic phía trước lệnh `OUT HSC` ở trạng thái ON, bộ đếm tốc độ cao sẽ được bật. Lúc này, giá trị thanh ghi `HSC` ghi nhận số lượng xung tốc độ cao nhận được hiện tại; nếu giá trị đếm đạt đến giá trị cài đặt, bit tiếp điểm `HSC` tương ứng sẽ chuyển sang trạng thái ON.
+
+`-[OUT (d) (value)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(d)` | Kênh bộ đếm tốc độ cao | `HSC0` đến `HSC7` | `Signed BIN 32-bit` | `ANY32` |
+| `(value)` | Giá trị đặt của bộ đếm tốc độ cao | `-2147483648` đến `2147483647` | `Signed BIN 32-bit` | `ANY32` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `KnX` | `KnY` | `KnM` | `KnS` | `D` | `R` | `SD` | `HSC` | `K` | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `OUT HSC` | Tham số 1 | | | | | | | | ● | | | |
+| `OUT HSC` | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | | ● | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Để cho phép hoặc dừng đếm trên bộ đếm tốc độ cao, trước hết cần bật cấu hình kênh ngõ vào tốc độ cao tương ứng trong phần thông số PLC (tham khảo mục hướng dẫn cấu hình bộ đếm tốc độ cao ở trên).
+
+| Kết quả logic trước lệnh | Tác động | Trạng thái thanh ghi dữ liệu `HSC` | Trạng thái thanh ghi bit `HSC` |
+| :--- | :--- | :--- | :--- |
+| `ON` | Bật bộ đếm tốc độ cao | Giá trị được cộng/trừ tích lũy theo xung ngõ vào | Chuyển sang ON khi giá trị đếm đạt đến ngưỡng cài đặt, ngược lại ở mức OFF |
+| `OFF` | Dừng bộ đếm tốc độ cao | Giữ nguyên giá trị hiện tại | Giữ nguyên trạng thái không đổi |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung lỗi |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc của toán hạng `(value)` vượt quá phạm vi vùng nhớ thiết bị |
+| `2580H` | Bật lệnh bộ đếm tốc độ cao nhưng kênh bộ đếm tốc độ cao tương ứng chưa được kích hoạt trong cấu hình thông số |
+
+#### Ví dụ minh họa
+
+Cấu hình `HSC0` đến `HSC3` làm 4 kênh ngõ vào 1 pha, và `HSC4` đến `HSC7` làm 4 kênh ngõ vào pha AB:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_2b0022e3367742cb.png?rev=1.1)
+
+Sử dụng lệnh `OUT HSC` trong chương trình chính để cho phép bộ đếm tốc độ cao hoạt động. Khi có tín hiệu xung ngoại vi đưa vào, có thể theo dõi giá trị đếm trực tiếp trong `HSC0` đến `HSC7`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_9e4faa3072756308.png?rev=1.1)
+
+Trong từ kép ghép bởi hai thanh ghi đặc biệt `SD403` và `SD402`, có thể giám sát tần số xung ngõ vào hiện hành của `HSC0` (các kênh khác cũng có các thanh ghi tương ứng, xem chi tiết trong phần thanh ghi đặc biệt).
+
+Khi giá trị đếm của `HSC0` lớn hơn `0` (đạt giá trị đặt `K0`), tiếp điểm của `HSC0` sẽ đóng ON (tương tự cho các kênh khác). Như trong chương trình Ladder dưới đây, ngõ ra `Y0` sẽ được bật ON:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_341b6c3655d0cf6c.png?rev=1.1)
+
+---
+
+### DHSCS / So sánh tốc độ cao và bật ON (High-Speed Comparison Set)
+
+Mỗi khi bộ đếm tốc độ cao nhận xung đếm mới, lệnh sẽ so sánh giá trị đếm hiện tại với giá trị chỉ định và bật ON (Set) ngay tức thì thiết bị bit đích khi hai giá trị bằng nhau.
+
+`-[DHSCS (s1) (s2) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Giá trị dữ liệu dùng để so sánh với giá trị hiện tại của bộ đếm tốc độ cao, hoặc địa chỉ thanh ghi lưu trữ dữ liệu so sánh | `-2147483648` đến `+2147483647` | `Signed BIN 32-bit` | `ANY32` |
+| `(s2)` | Thiết bị bộ đếm tốc độ cao | `HSC0` đến `HSC7` | `Signed BIN 32-bit` | `ANY32` |
+| `(d)` | Thiết bị bit được bật ON (Set) hoặc tên chương trình ngắt gọi khi khớp giá trị | - | `Bit` | `ANY_BOOL` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `Y` | `M` | `S` | `SM` | `D.b` | `KnX` | `KnY` | `KnM` | `KnS` | `D` | `R` | `SD` | `LC` | `HSC` | `K` | `H` | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DHSCS` | Tham số 1 | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `DHSCS` | Tham số 2 | | | | | | | | | | | | | | ● | | | | |
+| `DHSCS` | Tham số 3 | ● | ● | ● | ● | ● | | | | | | | | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khi giá trị hiện hành của kênh bộ đếm tốc độ cao chỉ định tại `(s2)` biến thiên chạm đúng giá trị so sánh `(s1)` (ví dụ với giá trị so sánh `K200`, khi chuyển từ `199 → 200` hoặc từ `201 → 200`), thiết bị bit `(d)` sẽ được bật ON (Set) ngay lập tức bất kể thời gian chu kỳ quét. Lệnh này thực hiện phép so sánh ngay sau mỗi tác vụ đếm xung của bộ đếm tốc độ cao.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_9c2964c41710aa3a.gif?rev=1.1)
+
+- Nếu thiết bị chỉ định tại `(d)` là ngõ ra vật lý từ `Y0` đến `Y20`, ngay khi `(d)` được bật ON, trạng thái `Y` sẽ được xuất trực tiếp ra phần cứng ngõ ra mà không phụ thuộc vào chu kỳ quét của PLC.
+- Tham số thứ 3 `(d)` của lệnh `DHSCS` cũng có thể truyền vào tên một chương trình ngắt. Như minh họa ở hình dưới, chương trình ngắt `INT0` sẽ được kích hoạt thực thi ngay khi giá trị `HSC0` chuyển từ `19999 → 20000` hoặc từ `20001 → 20000`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_c0f44bbd411e514b.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Hệ thống ngắt bộ đếm tốc độ cao hỗ trợ tối đa tổng cộng `100` chương trình/tác vụ so sánh, và mỗi lệnh `DHSCS` đang chạy cũng được tính là `1` đơn vị trong giới hạn `100` này. Nếu vượt quá `100`, PLC sẽ báo lỗi vận hành.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung lỗi |
+| :--- | :--- |
+| `4084H` | Thiết bị nhập vào tại `(s2)` nằm ngoài phạm vi từ `HSC0` đến `HSC7` |
+| `4085H` | Địa chỉ đọc của `(s1)` hoặc `(s2)` vượt quá phạm vi vùng nhớ thiết bị |
+| `4086H` | Địa chỉ ghi của `(d)` vượt quá phạm vi vùng nhớ thiết bị |
+| `2406H` | Tổng số lượng ngắt so sánh bộ đếm tốc độ cao vượt quá `100` |
+| `4F81H` | Thực thi các lệnh `DHSCS`, `DHSCR` hoặc `DHSZ` nhưng chưa lập trình lệnh `OUT HSC` |
+
+#### Ví dụ minh họa
+
+Cấu hình bộ đếm tốc độ cao, lấy kênh `HSC0` làm ví dụ:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_1fc642344648be8.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_eca12d4c32de1d3e.png?rev=1.1)
+
+Trong chương trình quét chính `MAIN`, sử dụng lệnh `EI` để cho phép ngắt toàn cục, sau đó dùng lệnh `OUT HSC` để bật bộ đếm tốc độ cao `HSC0`:
+- Sau khi `M0` bật ON, khi giá trị `HSC0` chuyển từ `19999 → 20000`, chương trình ngắt `INT0` được thực thi 1 lần, làm `D0` tăng thêm `1` (`D0 = 1`).
+- Khi giá trị `HSC0` chuyển từ `20000 → 20001`, chương trình ngắt `INT0` không thực thi, giá trị `D0` giữ nguyên bằng `1`.
+- Khi giá trị `HSC0` đếm lùi từ `20001 → 20000`, chương trình ngắt `INT0` lại được thực thi 1 lần nữa, làm `D0` tăng thêm `1` (`D0 = 2`).
+
+---
+
+### DHSCR / So sánh tốc độ cao và tắt OFF (High-Speed Comparison Reset)
+
+Mỗi khi bộ đếm tốc độ cao nhận xung đếm mới, lệnh sẽ so sánh giá trị đếm hiện tại với giá trị chỉ định và tắt OFF (Reset) ngay tức thì thiết bị bit đích khi hai giá trị bằng nhau.
+
+`-[DHSCR (s1) (s2) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Giá trị dữ liệu dùng để so sánh với giá trị hiện tại của bộ đếm tốc độ cao, hoặc địa chỉ thanh ghi lưu trữ dữ liệu so sánh | `-2147483648` đến `2147483647` | `Signed BIN 32-bit` | `ANY32` |
+| `(s2)` | Thiết bị bộ đếm tốc độ cao | `HSC0` đến `HSC7` | `Signed BIN 32-bit` | `ANY32` |
+| `(d)` | Thiết bị bit được tắt OFF (Reset) khi khớp giá trị | - | `Bit` | `ANY_BOOL` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `Y` | `M` | `S` | `SM` | `D.b` | `KnX` | `KnY` | `KnM` | `KnS` | `D` | `R` | `SD` | `LC` | `HSC` | `K` | `H` | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DHSCR` | Tham số 1 | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `DHSCR` | Tham số 2 | | | | | | | | | | | | | | ● | | | | |
+| `DHSCR` | Tham số 3 | ● | ● | ● | ● | ● | | | | | | | | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khi giá trị hiện hành của kênh bộ đếm tốc độ cao chỉ định tại `(s2)` biến thiên chạm đúng giá trị so sánh `(s1)` (ví dụ với giá trị so sánh `K200`, khi chuyển từ `199 → 200` hoặc từ `201 → 200`), thiết bị bit `(d)` sẽ bị tắt về OFF (Reset) ngay lập tức bất kể thời gian chu kỳ quét. Lệnh này thực hiện phép so sánh ngay sau mỗi tác vụ đếm xung của bộ đếm tốc độ cao.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_bcd0e12f54a850fd.gif?rev=1.1)
+
+- Nếu thiết bị chỉ định tại `(d)` là ngõ ra vật lý từ `Y0` đến `Y20`, ngay khi `(d)` được đặt lại về OFF, trạng thái `Y` sẽ được cập nhật trực tiếp ra phần cứng ngõ ra mà không phụ thuộc vào chu kỳ quét của PLC.
+
+:::note[Lưu ý kỹ thuật]
+Hệ thống ngắt bộ đếm tốc độ cao hỗ trợ tối đa tổng cộng `100` chương trình/tác vụ so sánh, và mỗi lệnh `DHSCR` đang chạy cũng được tính là `1` đơn vị trong giới hạn `100` này. Nếu vượt quá `100`, PLC sẽ báo lỗi vận hành.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung lỗi |
+| :--- | :--- |
+| `4084H` | Thiết bị nhập vào tại `(s2)` nằm ngoài phạm vi từ `HSC0` đến `HSC7` |
+| `4085H` | Địa chỉ đọc của `(s1)` hoặc `(s2)` vượt quá phạm vi vùng nhớ thiết bị |
+| `4086H` | Địa chỉ ghi của `(d)` vượt quá phạm vi vùng nhớ thiết bị |
+| `2406H` | Tổng số lượng ngắt so sánh bộ đếm tốc độ cao vượt quá `100` |
+| `4F81H` | Thực thi các lệnh `DHSCS`, `DHSCR` hoặc `DHSZ` nhưng chưa lập trình lệnh `OUT HSC` |
+
+#### Ví dụ minh họa
+
+Cấu hình bộ đếm tốc độ cao, lấy kênh `HSC0` làm ví dụ:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_849d9e6d4f401046.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_f2fae0d743f2329f.png?rev=1.1)
+
+Trong chương trình quét chính `MAIN`, sử dụng lệnh `OUT HSC` để bật bộ đếm tốc độ cao `HSC0`. Sau khi `M0` bật ON, khi giá trị của `HSC0` chuyển từ `99 → 100`, ngõ ra `Y0` lập tức bị tắt OFF (Reset) và giá trị `D0` tăng thêm `1`.
+
+---
+
+### DHSZ / So sánh vùng tốc độ cao (High-Speed Zone Comparison)
+
+So sánh giá trị hiện tại của bộ đếm tốc độ cao với hai ngưỡng giá trị (dải vùng trên/dưới) và xuất kết quả so sánh ra 3 bit liên tiếp.
+
+`-[DHSZ (s1) (s2) (s3) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Giá trị so sánh 1 (ngưỡng dưới) hoặc địa chỉ thanh ghi lưu trữ giá trị so sánh 1 | `-2147483648` đến `2147483647` | `Signed BIN 32-bit` | `ANY32` |
+| `(s2)` | Giá trị so sánh 2 (ngưỡng trên) hoặc địa chỉ thanh ghi lưu trữ giá trị so sánh 2 | `-2147483648` đến `2147483647` | `Signed BIN 32-bit` | `ANY32` |
+| `(s3)` | Thiết bị bộ đếm tốc độ cao | `HSC0` đến `HSC7` | `Signed BIN 32-bit` | `ANY32` |
+| `(d)` | Địa chỉ bit bắt đầu dùng để xuất kết quả so sánh với giá trị so sánh 1 và giá trị so sánh 2 | - | `Bit` | `ANYBIT_ARRAY`<br/>(Số phần tử: `3`) |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `Y` | `M` | `S` | `SM` | `D.b` | `KnX` | `KnY` | `KnM` | `KnS` | `D` | `R` | `SD` | `LC` | `HSC` | `K` | `H` | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DHSZ` | Tham số 1 | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `DHSZ` | Tham số 2 | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `DHSZ` | Tham số 3 | | | | | | | | | | | | | | ● | | | | |
+| `DHSZ` | Tham số 4 | ● | ● | ● | ● | ● | | | | | | | | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Lệnh thực hiện so sánh giá trị hiện tại của bộ đếm tốc độ cao chỉ định tại `(s3)` với hai ngưỡng (giá trị so sánh 1 `(s1)` và giá trị so sánh 2 `(s2)`). Bất kể thời gian chu kỳ quét, một trong ba bit `(d)`, `(d)+1`, `(d)+2` sẽ bật ON tương ứng với kết quả so sánh (nhỏ hơn vùng, nằm trong vùng, lớn hơn vùng):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_6a81ab6c39ea0263.gif?rev=1.1)
+
+- Nếu thiết bị chỉ định tại `(d)` nằm trong dải từ `Y0` đến `Y15`, ngay khi `(d)`, `(d)+1`, `(d)+2` thay đổi trạng thái, tín hiệu `Y` sẽ được ánh xạ trực tiếp ra ngõ ra phần cứng thực tế mà không bị trễ bởi chu kỳ quét.
+- Khi thiết lập `[Giá trị so sánh 1]` và `[Giá trị so sánh 2]`, bắt buộc phải đảm bảo điều kiện `[Giá trị so sánh 1] < [Giá trị so sánh 2]` (tức `(s1) < (s2)`). Nếu cài đặt sai điều kiện này, lỗi vận hành sẽ phát sinh và lệnh `DHSZ` sẽ không thực thi tác động.
+
+:::note[Lưu ý kỹ thuật]
+- Hệ thống ngắt bộ đếm tốc độ cao chỉ hỗ trợ tối đa tổng cộng `100` chương trình/tác vụ so sánh; mỗi lệnh `DHSZ` cũng được tính vào giới hạn này và chiếm không gian tương đương `2` chương trình ngắt. Nếu vượt quá `100`, PLC sẽ báo lỗi vận hành.
+- Kết quả so sánh chiếm `3` địa chỉ bit liên tiếp bắt đầu từ `(d)` (gồm `(d)`, `(d)+1`, `(d)+2`). Vui lòng chú ý tránh trùng lặp địa chỉ với các thiết bị điều khiển khác. Ngoài ra, khi chỉ định thiết bị ngõ ra `Y`, cần đảm bảo cả 3 bit không vượt quá số lượng chân ngõ ra `Y` vật lý thực tế của PLC.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung lỗi |
+| :--- | :--- |
+| `4084H` | Thiết bị nhập vào tại `(s3)` / `(s2)` nằm ngoài phạm vi từ `HSC0` đến `HSC7` |
+| `4085H` | Địa chỉ đọc của `(s1)`, `(s2)` vượt quá phạm vi vùng nhớ thiết bị |
+| `4086H` | Địa chỉ ghi của `(d)` vượt quá phạm vi vùng nhớ thiết bị |
+| `2406H` | Tổng số lượng ngắt so sánh bộ đếm tốc độ cao vượt quá `100` |
+| `4F81H` | Thực thi các lệnh `DHSCS`, `DHSCR` hoặc `DHSZ` nhưng chưa lập trình lệnh `OUT HSC` |
+
+#### Ví dụ minh họa
+
+Cấu hình bộ đếm tốc độ cao, lấy kênh `HSC0` làm ví dụ:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_58a6a3ee3a7a5af3.png?rev=1.1)
+
+Chương trình quét chính:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/06%20High-speed%20counter/WebHome/06_html_2443a67146d411e4.png?rev=1.1)
+
+Bảng kết quả thực thi:
+
+| Trạng thái so sánh | Giá trị hiện tại của kênh `(s3)` | Ngõ ra `Y0` | Ngõ ra `Y1` | Ngõ ra `Y2` (`Y3` theo bảng gốc) |
+| :--- | :--- | :---: | :---: | :---: |
+| `(s1) > (s3)` | `1000 > (s3)` | `ON` | `OFF` | `OFF` |
+| `(s1) > (s3)` | `999 → 1000` | `ON → OFF` | `OFF → ON` | `OFF` |
+| `(s1) > (s3)` | `1000 → 999` | `OFF → ON` | `ON → OFF` | `OFF` |
+| `(s1) <= (s3) <= (s2)` | `999 → 1000` | `ON → OFF` | `OFF → ON` | `OFF` |
+| `(s1) <= (s3) <= (s2)` | `1000 → 999` | `OFF → ON` | `ON → OFF` | `OFF` |
+| `(s1) <= (s3) <= (s2)` | `1000 <= (s3) <= 2000` | `OFF` | `ON` | `OFF` |
+| `(s1) <= (s3) <= (s2)` | `2000 → 2001` | `OFF` | `ON → OFF` | `OFF → ON` |
+| `(s1) <= (s3) <= (s2)` | `2001 → 2000` | `OFF` | `OFF → ON` | `ON → OFF` |
+| `(s3) > (s2)` | `2000 → 2001` | `OFF` | `ON → OFF` | `OFF → ON` |
+| `(s3) > (s2)` | `2001 → 2000` | `OFF` | `OFF → ON` | `ON → OFF` |
+| `(s3) > (s2)` | `(s3) > 2000` | `OFF` | `OFF` | `ON` |

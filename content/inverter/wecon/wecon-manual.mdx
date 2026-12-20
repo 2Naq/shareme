@@ -1,0 +1,185 @@
+---
+title: Sổ Tay Hướng Dẫn Vận Hành Biến Tần WECON VM Series (User Manual V2.0)
+description: >-
+  Biến tần WECON VM Series AC Drive (Phiên bản tài liệu chuẩn V2.0) là dòng biến
+  tần đa năng của hãng WECON, hỗ trợ vận hành cho cả Động cơ 3 pha và Động cơ 1
+  pha (Single-Phase AC Motor), tích hợp điều khiển V/F, Vector hở vòng
+  (Sensorless Ve…
+sidebar_label: Hướng dẫn sử dụng WECON VM
+sidebar_position: 1
+tags:
+  - wecon
+  - wecon-inverter
+  - wecon-manual
+  - vm-series
+source_path: docs/inverter/wecon/Manual.mdx
+---
+Biến tần **WECON VM Series AC Drive** (Phiên bản tài liệu chuẩn **V2.0**) là dòng biến tần đa năng của hãng WECON, hỗ trợ vận hành cho cả **Động cơ 3 pha** và **Động cơ 1 pha** (Single-Phase AC Motor), tích hợp điều khiển V/F, Vector hở vòng (Sensorless Vector Control), phanh DC, truyền thông Modbus RTU và bộ PLC đơn giản 16 cấp tốc độ.
+
+Tài liệu này tổng hợp cấu trúc kỹ thuật, sơ đồ đấu nối, bàn phím điều khiển và các bước cài đặt tham số từ tài liệu chính thức WECON VM V2.0 User Manual.
+
+---
+
+## 1. Thông số kỹ thuật & Phân loại Model (Technical Specifications)
+
+### 1.1 Bảng thông số kỹ thuật cơ bản
+
+| Hạng mục | Thông số chi tiết |
+| :--- | :--- |
+| **Điện áp ngõ vào** | 1 Phase 220V ±15% (dòng 2S) hoặc 3 Phase 380V ±15% (dòng 4T) |
+| **Tần số ngõ vào** | 50 Hz / 60 Hz (Dải cho phép: 47 Hz ~ 63 Hz) |
+| **Điện áp ngõ ra** | 0 ~ Điện áp ngõ vào định mức |
+| **Tần số ngõ ra** | `0.00 Hz` ~ `1000.00 Hz` (Độ phân giải cài đặt: 0.01 Hz) |
+| **Loại động cơ hỗ trợ** | Động cơ không đồng bộ 3 pha và Động cơ không đồng bộ 1 pha |
+| **Chế độ điều khiển** | Điều khiển V/F (V/F Control) và Điều khiển Vector hở vòng (Sensorless Vector Control) |
+| **Khả năng chịu quá tải** | `120%` dòng định mức trong 1 phút (60s); `150%` dòng định mức trong 10 giây (10s) |
+| **Tần số sóng mang (Carrier)** | `0.6 kHz` ~ `15.0 kHz` (Tự động điều chỉnh theo nhiệt độ IGBT) |
+| **Cổng truyền thông** | Tích hợp sẵn RS-485 (Hỗ trợ chuẩn Modbus RTU, 1200 ~ 38400 bps) |
+| **Tiêu chuẩn bảo vệ** | IP20, Làm mát bằng quạt gió cưỡng bức |
+
+---
+
+## 2. Sơ đồ đấu nối mạch động lực & Cầu đấu điều khiển (Terminal Connection)
+
+### 2.1 Cầu đấu mạch động lực (Main Circuit Terminals)
+
+* **`R/L, S, T/N`**: Cầu đấu nguồn điện vào (Dòng 1 pha nối R-S hoặc R-N; dòng 3 pha nối R-S-T).
+* **`U, V, W`**: Cầu đấu ngõ ra nối trực tiếp tới Động cơ (Không được nối nguồn AC vào 3 chân này).
+* **`Earth / PE`**: Chân tiếp địa bảo vệ an toàn chống rò điện.
+
+### 2.2 Cầu đấu điều khiển tín hiệu (Control Terminals)
+<div className='flex flex-row gap-1 itemcen justify-center'>
+  <DocImage src="/content-assets/docs/inverter/wecon/img/terminal-connection.png" width="80%" caption="Sơ đồ đấu nối biến tần công suất > 4kw" />
+  <DocImage src="/content-assets/docs/inverter/wecon/img/terminal-connection-2kw.png" width="80%" caption="Sơ đồ đấu nối biến tần công suất &lt; 2.2kw" />
+</div>
+
+:::info[Tip]
+* **Lưu ý**: Để ý các chân terminal bên phải của loại công suất > 4kw
+:::
+
+| Tên chân | Chức năng chi tiết | Mô tả kỹ thuật |
+| :--- | :--- | :--- |
+| **`+10V / GND`** | Nguồn cấp áp chiết áp ngoài | Điện áp 10 VDC, dòng ra tối đa 20 mA |
+| **`AI1 / GND`** | Ngõ vào tương tự Analog | Nhận áp `0 ~ 10V` hoặc dòng `0/4 ~ 20mA` (cấu hình qua [`F5.41`](./parameter-configuration.mdx#f541)) |
+| **`AO1 / GND`** | Ngõ ra tương tự Analog | Phát áp `0 ~ 10V` (giám sát tần số, dòng điện, điện áp) |
+| **`+24V / COM`** | Nguồn cấp ngõ vào số DI | Điện áp 24 VDC, dòng ra tối đa 150 mA |
+| **`DI1 ~ DI4`** | Ngõ vào điều khiển số Digital | Kết nối công tắc/nút nhấn/Relay PLC tới chân `COM` |
+| **`RA / RB / RC`** | Ngõ ra Relay báo trạng thái | RA-RC thường mở (NO), RB-RC thường đóng (NC). Khả năng chịu tải: 250VAC/3A |
+| **`S+ / S-`** | Cổng truyền thông RS-485 | Kết nối dây xoắn đôi tín hiệu A(+) và B(-) truyền thông Modbus RTU |
+
+---
+
+## 3. Bàn phím điều khiển & Thao tác vận hành (Keypad Operation)
+
+### 3.1 Cấu trúc màn hình LED và Đèn báo hiệu
+
+<DocImage src="/content-assets/docs/inverter/wecon/img/keypad-diagram.png" width="200px" caption="Sơ đồ bàn phím điều khiển WECON VM (v2)" />
+
+* **Đèn `RUN`**: Sáng khi biến tần đang chạy động cơ; Tắt khi biến tần dừng.
+* **Đèn `REMOTE`**: Tắt khi điều khiển bằng Bàn phím; Sáng khi chạy bằng Terminal ngoài; Nhấp nháy khi chạy qua Truyền thông RS-485.
+* **Đèn `FWD/REV`**: Sáng khi quay Thuận (FWD); Tắt khi quay Ngược (REV); Nhấp nháy khi đang chuyển đổi hướng quay.
+* **Đèn `ALARM`**: Tắt khi bình thường; Nhấp nháy/Sáng khi biến tần bị lỗi (Fault).
+* **Núm xoay Potentiometer**: Dùng để thay đổi trực tiếp tần số chạy khi chọn `F0.03 = 1`.
+
+### 3.2 Ý nghĩa các phím bấm
+
+| Phím bấm | Tên phím | Chức năng chính |
+| :---: | :--- | :--- |
+| **`PRG`** | Programming / Escape | Chuyển đổi giữa màn hình giám sát và danh mục cài đặt tham số (Group F0 - FD) |
+| **`ENT`** | Enter / Save | Truy cập chi tiết mã hàm và lưu giá trị vừa thay đổi |
+| **`▲` / `▼`** | Up / Down | Tăng / giảm mã tham số hoặc điều chỉnh giá trị số |
+| **`>>`** | Shift / Switch | Di chuyển con trỏ vị trí nhập số; Chuyển đổi hiển thị thông số giám sát (Hz, A, V...) |
+| **`RUN / STOP`** | Run / Stop / Reset | Kích hoạt Lệnh Chạy / Dừng (chế độ bàn phím) hoặc xóa mã lỗi sau khi xử lý sự cố |
+
+---
+
+## 4. Các ví dụ cài đặt mạch ứng dụng thực tế
+
+### Ví dụ 1: Chạy bằng Công tắc ngoài & Chiết áp ngoài (Chế độ Terminal)
+
+#### 1. Sơ đồ đấu nối dây vật lý (Wiring Diagram)
+<DocImage src="/content-assets/docs/inverter/wecon/img/terminal-connection.png" width="80%" caption="Sơ đồ đấu nối dây vật lý WECON VM (v2)" />
+
+#### 2. Bảng cài đặt thông số chi tiết từ A - Z khi đưa biến tần mới vào vận hành
+
+:::warning[LƯU Ý QUAN TRỌNG TRƯỚC KHI CÀI ĐẶT: KHÔI PHỤC CÀI ĐẶT GỐC (RESET FACTORY - F0.20)]
+
+Trước khi thực hiện cấu hình các thông số mới cho biến tần, khuyến nghị đưa biến tần về trạng thái cài đặt mặc định của nhà sản xuất bằng mã hàm **[F0.20](./parameter-configuration.mdx#f020)**:
+* **`F0.20 = 1`**: Khôi phục cài đặt gốc mặc định *(giữ nguyên thông số động cơ nhóm F2)*.
+* **`F0.20 = 3`**: Khôi phục toàn bộ cài đặt gốc nhà sản xuất *(bao gồm xóa và đặt lại nhóm thông số động cơ F2)*.
+*(Sau khi bấm ENT để lưu, mã `F0.20` sẽ tự động quay về `0`)*.
+
+---
+
+#### ⚠️ Hướng dẫn xử lý các lỗi thường gặp khi KHÔNG THỂ khôi phục cài đặt gốc (`F0.20`):
+
+1. **Lỗi bị khóa bởi Mật khẩu bảo vệ (`FP.00 != 0`)**:
+   * **Hiện tượng:** Biến tần từ chối thay đổi giá trị `F0.20` hoặc báo không có quyền cài đặt.
+   * **Cách xử lý:** Truy cập mã tham số **`FP.00`** và nhập đúng mật khẩu người dùng (đặt `FP.00 = 00000` để xóa mật khẩu hoàn toàn). Trong trường hợp quên mật khẩu, cần nhập mã mở khóa Master Password từ nhà sản xuất.
+2. **Lỗi biến tần đang chạy (RUN) hoặc chưa chuyển về nguồn điều khiển Bàn phím (PU Mode / Keypad)**:
+   * **Hiện tượng:** Biến tần không cho phép Reset nhà sản xuất khi đang nhận lệnh chạy ngoài từ Terminal/RS485 hoặc khi cuộn dây đang kích hoạt (đèn `RUN` đang sáng).
+   * **Cách xử lý:** 
+     - Nhấn phím **`STOP / RESET`** trên bàn phím để biến tần dừng hoàn toàn (đảm bảo đèn `RUN` tắt hẳn).
+     - Nếu biến tần đang nhận lệnh từ công tắc ngoài, cần tạm thời đặt lại nguồn lệnh chạy về bàn phím bằng cách chọn **`F0.01 = 0`**, sau đó mới tiến hành thao tác cài **`F0.20 = 1`** hoặc **`3`**.
+
+---
+
+**Sau khi khôi phục nhà sản xuất (`F0.20`) thành công**, hãy tiến hành cài đặt lần lượt các thông số theo thứ tự từ trên xuống dưới trong bảng bên dưới:
+:::
+
+<div className='text-[11px] sm:text-base'>
+    
+    | Nhóm tham số | Mã hàm | Tên thông số / Chức năng | Các giá trị tùy chọn bên trong Mã hàm (Internal Options & Meaning) | Giá trị chọn | Giải thích tác dụng & Mục đích cấu hình |
+    | :--- | :---: | --- | --- | :---: | --- |
+    | **1. Nguồn điều khiển & Tần số** | **[F0.01](./parameter-configuration.mdx#f001)** | Start/Stop Channel | `0`: Điều khiển từ Bàn phím (Keypad)<br/>`1`: Điều khiển từ Cầu đấu ngoài (DI Terminal)<br/>`2`: Điều khiển qua Truyền thông RS-485 | **`1`** | Chuyển nguồn nhận lệnh Chạy/Dừng sang cầu đấu Terminal ngoài (công tắc/nút nhấn). |
+    | | **[F0.03](./parameter-configuration.mdx#f003)** | Main Frequency Source X | `0`: Cài bằng phím bấm `F0.08`<br/>`1`: Chiết áp tích hợp trên bàn phím<br/>`2`: Ngõ vào Analog AI1 (Chiết áp ngoài)<br/>`4`: Nút Tăng/Giảm ngoài (Terminal UP/DW)<br/>`6`: Đa cấp tốc độ (Multi-Stage Speed)<br/>`7`: Bộ PLC nội hàm (Inner Simple PLC)<br/>`8`: Điều khiển vòng kín PID<br/>`9`: Truyền thông RS-485 | **`2`** | Chuyển nguồn đặt tần số sang ngõ vào Analog AI1 để điều chỉnh tốc độ bằng chiết áp 10kΩ ngoài. |
+    | | **[F0.10](./parameter-configuration.mdx#f010)** | Max Output Frequency | Dải cài: `50.00 Hz` ~ `320.00 Hz` (Mặc định: `50.00 Hz`) | **`50.00 Hz`** | Giới hạn tần số tối đa biến tần có thể phát ra (cài khớp tần số định mức motor). |
+    | | **[F0.12](./parameter-configuration.mdx#f012)** | Upper Limit Frequency | Dải cài: [`F0.14`](./parameter-configuration.mdx#f014) ~ [`F0.10`](./parameter-configuration.mdx#f010) (Mặc định: `50.00 Hz`) | **`50.00 Hz`** | Khóa trần tần số hoạt động thực tế tối đa. |
+    | | **[F0.18](./parameter-configuration.mdx#f018)** | Acceleration Time 1 | Dải cài: `0.01 s` ~ `650.00 s` (Thời gian tăng tốc 1) | **`5.00 s`** | Thời gian biến tần tăng tốc từ 0 Hz lên 50 Hz khi đóng công tắc chạy. |
+    | | **[F0.19](./parameter-configuration.mdx#f019)** | Deceleration Time 1 | Dải cài: `0.01 s` ~ `650.00 s` (Thời gian giảm tốc 1) | **`5.00 s`** | Thời gian biến tần giảm tốc từ 50 Hz về 0 Hz khi ngắt công tắc chạy. |
+    | **2. Cấu hình Cầu đấu Ngõ vào** | **[F5.00](./parameter-configuration.mdx#f500)** | DI1 Function Option | `0`: Không dùng<br/>`1`: Chạy Thuận (FWD Running)<br/>`2`: Chạy Ngược (REV Running)<br/>`3`: Điều khiển 3 dây<br/>`4`: Chạy nhấp Thuận (FJOG)<br/>`6`: Reset lỗi biến tần<br/>`12`: Chọn cấp tốc độ 1 | **`1`** | Gán chân DI1 làm lệnh Chạy Thuận (nối DI1 với COM thì biến tần chạy Thuận). |
+    | | **[F5.01](./parameter-configuration.mdx#f501)** | DI2 Function Option | Các tùy chọn mã hàm tương tự chân DI1 | **`2`** | Gán chân DI2 làm lệnh Chạy Ngược (nối DI2 với COM thì biến tần chạy Ngược). |
+    | | **[F5.41](./parameter-configuration.mdx#f541)** | AI Input Signal Selection | `0`: Điện áp `0 ~ 10 VDC`<br/>`1`: Dòng điện `0/4 ~ 20 mA` | **`0`** | Đặt cổng AI1 nhận tín hiệu dạng điện áp `0 ~ 10V` tương thích chiết áp xoay 3 chân. |
+    | **3. Thông số Động cơ (Motor Params)** | **[F2.00](./parameter-configuration.mdx#f200)** | Type of Motor | `0`: Động cơ KĐB 3 pha <br/>`1`: Động cơ đồng bộ nam châm vĩnh cửu (PMSM)<br/>`2`: Động cơ KĐB 1 pha (Single Phase Motor) | **`0`** | Chọn loại động cơ tương ứng (`0` = 3 pha thông thường, `1` = 3 pha biến tần, `2` = 1 pha). |
+    | | **[F2.01](./parameter-configuration.mdx#f201)** | Motor Rated Power | Dải cài đặt mã hàm `F2.01`: `0.4 kW` ~ `1000.0 kW` | **`1.5 kW`** | Nhập công suất định mức động cơ ghi trên nhãn (kW). |
+    | | **[F2.02](./parameter-configuration.mdx#f202)** | Motor Rated Voltage | Dải cài đặt: `0 V` ~ `440 V` (Điện áp motor) | **`220V / 380V`** | Nhập điện áp định mức động cơ ghi trên nhãn (Volt). |
+    | | **[F2.03](./parameter-configuration.mdx#f203)** | Motor Rated Current | Dải cài đặt: `0.1 A` ~ `2000.0 A` (Dòng điện motor) | **`6.2 A`** | Nhập dòng điện định mức động cơ ghi trên nhãn (Ampe). |
+    | | **[F2.04](./parameter-configuration.mdx#f204)** | Motor Rated Frequency | Dải cài: `0.01 Hz` ~ [`F0.10`](./parameter-configuration.mdx#f010) (Tần số motor) | **`50.00 Hz`** | Nhập tần số định mức động cơ ghi trên tem nhãn (Hz). |
+    | | **[F2.05](./parameter-configuration.mdx#f205)** | Motor Rated RPM | Dải cài: `0` ~ `65000 RPM` (Tốc độ vòng quay) | **`1430 RPM`** | Nhập tốc độ vòng quay định mức của motor (Vòng/phút) để màn hình hiển thị đúng RPM. |
+    | **4. Tham số Bảo vệ & Ổn định** | **[F4.01](./parameter-configuration.mdx#f401)** | Manual Torque Boost | `0.1%` ~ `30.0%` (0 = Tự động bù áp) | **`4.0 %`** | Bù áp ở tần số thấp giúp khởi động kéo tải nặng không bị khựng. |
+    | | **[F4.16](./parameter-configuration.mdx#f416)** | Auto Voltage Regular (AVR) | `0`: Tắt chế độ ổn áp AVR<br/>`1`: Bật chế độ tự động ổn định điện áp AVR | **`1`** | Tự động ổn định điện áp ngõ ra U,V,W giữ motor chạy êm kể cả khi nguồn lưới trồi sụt. |
+    | | **[FA.00](./parameter-configuration.mdx#fa00)** | Motor Overload Option | `0`: Tắt bảo vệ quá tải motor<br/>`1`: Bật rơ-le nhiệt điện tử bảo vệ quá tải motor | **`1`** | Kích hoạt rơ-le nhiệt điện tử bảo vệ động cơ chống chạy quá tải gây cháy cuộn dây. |
+    | | **[FA.01](./parameter-configuration.mdx#fa01)** | Motor Overload Level | Dải cài: `20.0%` ~ `250.0%` dòng định mức | **`100.0 %`** | Mức dòng điện kích hoạt rơ-le quá tải (100% dòng định mức `F2.03`). |
+    | | **[FA.03](./parameter-configuration.mdx#fa03)** | Frequency Limit | Dải cài: `0.00 Hz` ~ `99.99 Hz` | **`0.00 Hz`** | Ngưỡng tần số giới hạn bảo vệ. |
+    | | **[FA.04](./parameter-configuration.mdx#fa04)** | Overvoltage Stall Gain | Dải cài: `0%` ~ `500%` | **`100 %`** | Hệ số tự động kéo dài giảm tốc khi Bus DC dâng cao để tránh báo lỗi quá áp `ERR06`. |
+    | | **[FA.07](./parameter-configuration.mdx#fa07)** | Overcurrent Stall Gain | Dải cài: `0%` ~ `500%` | **`20 %`** | Hệ số tự động hãm dòng khi tải tăng đột ngột để tránh báo lỗi quá dòng `ERR02/ERR04`. |
+    | | **[FA.11](./parameter-configuration.mdx#fa11)** | AC Input Phase Loss | `0`: Tắt bảo vệ<br/>`1`: Bật bảo vệ mất pha ngõ vào AC | **`1`** | Tự động báo lỗi `ERR12` và ngắt ngõ ra khi phát hiện mất 1 pha nguồn điện AC ngõ vào. |
+    | | **[FA.12](./parameter-configuration.mdx#fa12)** | AC Output Phase Loss | `0`: Tắt bảo vệ<br/>`1`: Bật bảo vệ mất pha ngõ ra Motor | **`1`** | Tự động báo lỗi `ERR13` và ngắt ngõ ra khi bị đứt dây pha hoặc đứt cuộn dây motor ngõ ra. |
+    
+</div>
+---
+
+### Ví dụ 2: Cấu hình điều khiển Động cơ 1 pha (Single-Phase Motor)
+
+Biến tần WECON VM hỗ trợ điều khiển động cơ 1 pha bằng cách cài đặt tham số loại động cơ trong nhóm F2.
+
+:::important[Các bước cài đặt động cơ 1 pha:]
+1. Đấu nối 2 dây nguồn động cơ 1 pha vào các chân ngõ ra `U, V, W` của biến tần theo hướng dẫn kỹ thuật.
+2. Cài đặt mã tham số **[F2.00 = 2](./parameter-configuration.mdx#f200)** để chọn chế độ Động cơ 1 pha (Single Phase Motor).
+3. Nhập đầy đủ thông số động cơ từ tem nhãn: Công suất **[F2.01](./parameter-configuration.mdx#f201)** (kW), điện áp **[F2.02](./parameter-configuration.mdx#f202)** (V), dòng điện **[F2.03](./parameter-configuration.mdx#f203)** (A), tần số **[F2.04](./parameter-configuration.mdx#f204)** (Hz) và tốc độ quay **[F2.05](./parameter-configuration.mdx#f205)** (RPM).
+:::
+
+---
+
+## 5. Tài liệu liên quan trong hệ thống
+
+:::tip[CHUYỂN ĐẾN CÁC TRANG TRA CỨU CHI TIẾT]
+* **[Bảng Tham Số Cài Đặt Chi Tiết F0 - FD (parameter-configuration.mdx)](./parameter-configuration.mdx)**  
+  *Tra cứu toàn bộ danh mục mã hàm, giá trị mặc định, dải cài đặt và địa chỉ RAM.*
+* **[Bảng Mã Lỗi & Hướng Dẫn Xử Lý Sự Cố (error-codes.mdx)](./error-codes.mdx)**  
+  *Tra cứu danh sách mã lỗi ERR02 ~ ERR22, nguyên nhân và các bước khắc phục.*
+* **[Truyền Thông Modbus RS-485 & Bản Đồ Thanh Ghi (registers-rs485.mdx)](./registers-rs485.mdx)**  
+  *Hướng dẫn lập trình kết nối PLC/HMI qua Modbus RTU, bảng địa chỉ 1000H, 2000H, 3000H.*
+* **[Tài liệu tham khảo từ hãng](https://wecon.by/wp-content/uploads/2025/04/WECON-VM-V2.0.pdf)**  
+  *Xem và tải về tệp PDF WECON VM V2.0 User Manual trực tiếp từ nhà sản xuất.*
+:::

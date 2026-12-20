@@ -1,0 +1,841 @@
+---
+title: >-
+  8.01 Khối hàm quản trị cho điều khiển đơn trục (Management FBs for
+  Single-axis)
+description: >-
+  Tài liệu kỹ thuật chuẩn hãng WECON: 8.01 Khối hàm quản trị cho điều khiển đơn
+  trục (Management FBs for Single-axis)
+sidebar_label: 8.01 Quản trị đơn trục (13 FBs)
+sidebar_position: 2
+tags:
+  - wecon
+  - lx6v
+  - lx6a
+  - plc-editor-2
+  - manual
+source_path: docs/plc/wecon/08-motion-control/8.01-management-function-blocks.mdx
+---
+## Các khối hàm quản lý cho điều khiển chuyển động đơn trục
+
+### MC_POWER
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708929927472-144.png?rev=1.1)
+
+Khối hàm này là công tắc phần mềm cấp nguồn (Servo ON) cho hệ thống điều khiển chuyển động.
+
+#### Vùng nhớ thiết bị hỗ trợ (Chỉ sử dụng một biến thiết bị đơn lẻ, không hỗ trợ ghép chuỗi hoặc dịch địa chỉ offset)
+
+| Khối lệnh / Lệnh | Tham số        |  X  |  Y  |  M  |  S  | SM  | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS |  T  |  C  |  D  |  R  | SD  | LC  | HSC |  K  |  H  |  E  | Sửa đổi chỉ mục ([D]) | Mở rộng xung (XXP) |
+| :--------------- | :------------- | :-: | :-: | :-: | :-: | :-: | :----: | :----: | :-----: | :------: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-------------------: | :----------------: |
+| MC_POWER         | Enable         |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_POWER         | EnablePositive |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_POWER         | EnableNegative |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_POWER         | Axis           |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_POWER         | Status         |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_POWER         | Valid          |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_POWER         | Error          |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_POWER         | ErrorID        |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+
+#### Lưu ý khi sử dụng vùng nhớ thiết bị
+
+- LC và HSC là kiểu dữ liệu số nguyên 32-bit có dấu (Signed 32-bit);
+
+- T, C, D, R, SD là kiểu dữ liệu số nguyên 16-bit có dấu (Signed 16-bit).
+
+#### Bảng thông số chân và kiểu biến (Variable Type Used)
+
+| Khối lệnh / Lệnh | Kiểu chân       | Kiểu dữ liệu   | Kiểu dữ liệu | Cho phép để trống | Phạm vi giá trị | Mô tả kỹ thuật                            |
+| :--------------- | :-------------- | :------------- | :----------- | :---------------- | :-------------- | :---------------------------------------- |
+| MC_POWER         | Ngõ vào (Input) | Enable         | BOOL         | Không             | TRUE/FALSE      | Kích hoạt khối hàm (Enable)               |
+| MC_POWER         | Ngõ vào (Input) | EnablePositive | BOOL         | Không             | TRUE/FALSE      | Cho phép chuyển động theo chiều dương     |
+| MC_POWER         | Ngõ vào (Input) | EnableNegative | BOOL         | Không             | TRUE/FALSE      | Cho phép chuyển động theo chiều âm        |
+| MC_POWER         | Ngõ vào (Input) | Axis           | WORD         | Không             | [0,65535]       | Số hiệu định danh trục (Axis ID)          |
+| MC_POWER         | Ngõ ra (Output) | Status         | BOOL         | Có                | TRUE/FALSE      | Trạng thái kích hoạt                      |
+| MC_POWER         | Ngõ ra (Output) | Valid          | BOOL         | Có                | TRUE/FALSE      | Cờ báo dữ liệu ngõ ra hợp lệ (Valid)      |
+| MC_POWER         | Ngõ ra (Output) | Error          | BOOL         | Có                | TRUE/FALSE      | Cờ báo có phát sinh lỗi hay không (Error) |
+| MC_POWER         | Ngõ ra (Output) | ErrorID        | DWORD        | Có                | -               | Mã lỗi (Xem [8.11 Bảng so sánh mã lỗi])   |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khối hàm này bắt buộc phải được cho phép hoạt động (Enable) nếu một trục muốn tham gia vào chuyển động.
+
+- Chức năng cụ thể như sau:
+
+- Khi ngõ vào Enable có giá trị TRUE, nguồn cấp cho bộ điều khiển Servo (Drive) sẽ được bật, không phải cấp nguồn cho bản thân khối hàm;
+
+- Khi ngõ vào Enable có giá trị TRUE, khối hàm này được gọi. Nếu trạng thái của trục đang ở trạng thái Disabled, thì trạng thái của trục sẽ chuyển sang trạng thái StandStill, chờ lệnh điều khiển chuyển động của trục;
+
+- Nếu xảy ra lỗi khi ngõ vào Enable có giá trị TRUE, có thể sử dụng một khối hàm bộ định thời (Timer) và một hàm logic AND để giữ trạng thái của trục ở mức FALSE. Điều này biểu thị rằng đang có lỗi ở mức phần cứng;
+
+- Nếu nguồn cấp của PLC bị mất trong quá trình chuyển động, trạng thái của trục sẽ chuyển sang trạng thái ErrorStop;
+
+- Các tín hiệu ngõ vào EnablePositive và EnableNegative được điều khiển theo mức logic. Khi chúng có giá trị TRUE, trục được phép chuyển động theo chiều dương và chiều âm. Có thể bật đồng thời cả hai tín hiệu ngõ vào, biểu thị rằng chiều chuyển động được phép có thể là chiều dương hoặc chiều âm;
+
+- Mỗi trục chỉ được có một khối hàm MC_POWER để cấp nguồn cho trục. Nếu nhiều khối hàm MC_POWER cùng điều khiển một trục, chỉ khối hàm cuối cùng mới có hiệu lực;
+
+- Tín hiệu ngõ ra Status biểu thị trạng thái cấp nguồn của bộ điều khiển Servo (Drive), trong đó 1 nghĩa là đã cấp nguồn; 0 nghĩa là chưa cấp nguồn. Giá trị này cũng không phải là giá trị mô phỏng nếu bộ điều khiển trục là trục ảo (mô phỏng). Busy là trạng thái hoạt động của khối hàm, 1 nghĩa là đang bận; 0 nghĩa là rảnh (0 cũng nghĩa là không được điều khiển). Valid biểu thị tín hiệu ngõ ra của khối hàm có hợp lệ hay không, 1 nghĩa là hợp lệ; 0 nghĩa là không hợp lệ. Error biểu thị khối hàm có bị lỗi hay không, 1 nghĩa là có lỗi; 0 nghĩa là không có lỗi. ErrorID là mã lỗi, và khi khối hàm xảy ra lỗi, sẽ có giá trị 16-bit biểu thị thông tin lỗi.
+
+#### Lưu ý kỹ thuật quan trọng
+
+- Khi có bất kỳ lỗi nào xảy ra trong lúc trục được bật (Enable), lỗi đó sẽ được phản hồi thông qua ngõ ra Error và ErrorID;
+
+- Các tham số PDO của trục Servo được liên kết với trục bắt buộc phải có từ điều khiển (Control Word), từ trạng thái (Status Word), vị trí đích và vị trí hiện tại.
+
+#### Giản đồ thời gian (Sequence Diagram)
+
+- Khi sử dụng một lệnh MC_POWER và trục được bật bình thường, giản đồ thời gian (Sequence Diagram) như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708930747762-294.png?rev=1.1)
+
+- Khi trục sử dụng hai lệnh MC_POWER và trục được bật bình thường, giản đồ thời gian (Sequence Diagram) như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708930776082-904.png?rev=1.1)
+
+### MC_READSTATUS
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708930816987-979.png?rev=1.1)
+
+Khối hàm này được sử dụng để đọc trạng thái của trục được điều khiển.
+
+#### Vùng nhớ thiết bị hỗ trợ (Chỉ sử dụng một biến thiết bị đơn lẻ, không hỗ trợ ghép chuỗi hoặc dịch địa chỉ offset)
+
+| Khối lệnh / Lệnh | Tham số            |  X  |  Y  |  M  |  S  | SM  | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS |  T  |  C  |  D  |  R  | SD  | LC  | HSC |  K  |  H  |  E  | Sửa đổi chỉ mục ([D]) | Mở rộng xung (XXP) |
+| :--------------- | :----------------- | :-: | :-: | :-: | :-: | :-: | :----: | :----: | :-----: | :------: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-------------------: | :----------------: |
+| MC_READSTATUS    | Enable             |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READSTATUS    | Axis               |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READSTATUS    | Valid              |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READSTATUS    | Busy               |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READSTATUS    | Error              |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READSTATUS    | ErrorID            |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READSTATUS    | Errorstop          |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READSTATUS    | Disabled           |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READSTATUS    | Stopping           |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READSTATUS    | Homing             |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READSTATUS    | Standstill         |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READSTATUS    | DiscreteMotion     |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READSTATUS    | ContinuousMotion   |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READSTATUS    | SynchronizedMotion |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+
+#### Lưu ý khi sử dụng vùng nhớ thiết bị
+
+- LC và HSC là kiểu dữ liệu số nguyên 32-bit có dấu (Signed 32-bit);
+
+- T, C, D, R và SD là kiểu dữ liệu số nguyên 16-bit có dấu (Signed 16-bit);
+
+#### Bảng thông số chân và kiểu biến (Variable Type Used)
+
+| Khối lệnh / Lệnh | Kiểu chân       | Tham số            | Kiểu dữ liệu | Cho phép để trống | Phạm vi giá trị | Mô tả kỹ thuật                              |
+| :--------------- | :-------------- | :----------------- | :----------- | :---------------- | :-------------- | :------------------------------------------ |
+| MC_READ STATUS   | Ngõ vào (Input) | Enable             | BOOL         | Không             | TRUE/FALSE      | Kích hoạt khối hàm (Enable)                 |
+| MC_READ STATUS   | Ngõ vào (Input) | Axis               | WORD         | Không             | [0,65535]       | Số hiệu định danh trục (Axis ID)            |
+| MC_READ STATUS   | Ngõ ra (Output) | Valid              | BOOL         | Có                | TRUE/FALSE      | Cờ báo dữ liệu ngõ ra hợp lệ (Valid)        |
+| MC_READ STATUS   | Ngõ ra (Output) | Busy               | BOOL         | Có                | TRUE/FALSE      | Cờ báo khối hàm đang bận thực thi (Busy)    |
+| MC_READ STATUS   | Ngõ ra (Output) | Error              | BOOL         | Có                | TRUE/FALSE      | Cờ báo có phát sinh lỗi hay không (Error)   |
+| MC_READ STATUS   | Ngõ ra (Output) | ErrorID            | DWORD        | Có                | -               | Mã lỗi (xem [8.11 Bảng so sánh mã lỗi])     |
+| MC_READ STATUS   | Ngõ ra (Output) | Errorstop          | BOOL         | Có                | TRUE/FALSE      | Cờ dừng do lỗi (ErrorStop)                  |
+| MC_READ STATUS   | Ngõ ra (Output) | Disabled           | BOOL         | Có                | TRUE/FALSE      | Cờ vô hiệu hóa (Disabled)                   |
+| MC_READ STATUS   | Ngõ ra (Output) | Stopping           | BOOL         | Có                | TRUE/FALSE      | Cờ đang dừng (Stopping)                     |
+| MC_READ STATUS   | Ngõ ra (Output) | Homing             | BOOL         | Có                | TRUE/FALSE      | Dấu hiệu về gốc (Homing)                    |
+| MC_READ STATUS   | Ngõ ra (Output) | Standstill         | BOOL         | Có                | TRUE/FALSE      | Dấu hiệu đứng yên (StandStill)              |
+| MC_READ STATUS   | Ngõ ra (Output) | DiscreteMotion     | BOOL         | Có                | TRUE/FALSE      | Cờ chuyển động rời rạc (DiscreteMotion)     |
+| MC_READ STATUS   | Ngõ ra (Output) | ContinuousMotion   | BOOL         | Có                | TRUE/FALSE      | Cờ chuyển động liên tục (ContinuousMotion)  |
+| MC_READ STATUS   | Ngõ ra (Output) | SynchronizedMotion | BOOL         | Có                | TRUE/FALSE      | Cờ chuyển động đồng bộ (SynchronizedMotion) |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khối hàm dùng để đọc trạng thái của trục được điều khiển, tương ứng với các trạng thái đơn trục: SynchronizedMotion, ContinuousMotion, DiscreteMotion, Stopping, Errorstop, Homing, Standstill và Disabled;
+
+- Khi ngõ vào Enable của khối hàm MC_ReadStatus có giá trị TRUE, trạng thái của trục sẽ được cập nhật định kỳ.
+
+#### Lưu ý kỹ thuật quan trọng
+
+- Khối hàm này không khả dụng khi trục không tồn tại.
+
+#### Giản đồ thời gian (Sequence Diagram)
+
+Khi sử dụng đồng thời lệnh MC_READSTATUS với lệnh MC_MOVERELATIVE và trục được bật bình thường, giản đồ thời gian (Sequence Diagram) như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708931189048-874.png?rev=1.1)
+
+### MC_READMOTIONSTATE
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708931307231-255.png?rev=1.1)
+
+Khối hàm này được sử dụng để đọc trạng thái chuyển động của trục được điều khiển, bao gồm chạy đều (vận tốc không đổi), gia tốc tăng tốc, gia tốc giảm tốc, chiều dương và chiều âm.
+
+#### Vùng nhớ thiết bị hỗ trợ (Chỉ sử dụng một biến thiết bị đơn lẻ, không hỗ trợ ghép chuỗi hoặc dịch địa chỉ offset)
+
+| Khối lệnh / Lệnh   | Tham số           |  X  |  Y  |  M  |  S  | SM  | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS |  T  |  C  |  D  |  R  | SD  | LC  | HSC |  K  |  H  |  E  | Sửa đổi chỉ mục ([D]) | Mở rộng xung (XXP) |
+| :----------------- | :---------------- | :-: | :-: | :-: | :-: | :-: | :----: | :----: | :-----: | :------: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-------------------: | :----------------: |
+| MC_READMOTIONSTATE | Enable            |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READMOTIONSTATE | Axis              |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READMOTIONSTATE | Valid             |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READMOTIONSTATE | Busy              |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READMOTIONSTATE | Error             |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READMOTIONSTATE | ErrorID           |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READMOTIONSTATE | ConstantVelocity  |     |  ●  | ��  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READMOTIONSTATE | Accelerating      |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READMOTIONSTATE | Decelerating      |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READMOTIONSTATE | DirectionPositive |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READMOTIONSTATE | DirectionNegative |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+
+#### Lưu ý khi sử dụng vùng nhớ thiết bị
+
+- LC và HSC là kiểu dữ liệu số nguyên 32-bit có dấu (Signed 32-bit);
+
+- T, C, D, R và SD là kiểu dữ liệu số nguyên 16-bit có dấu (Signed 16-bit);
+
+#### Bảng thông số chân và kiểu biến (Variable Type Used)
+
+| Khối lệnh / Lệnh   | Kiểu chân       | Tham số           | Kiểu dữ liệu | Cho phép để trống | Phạm vi giá trị | Mô tả kỹ thuật                            |
+| :----------------- | :-------------- | :---------------- | :----------- | :---------------- | :-------------- | :---------------------------------------- |
+| MC_READMOTIONSTATE | Ngõ vào (Input) | Enable            | BOOL         | Không             | TRUE/FALSE      | Kích hoạt khối hàm (Enable)               |
+| MC_READMOTIONSTATE | Ngõ vào (Input) | Axis              | WORD         | Không             | 0 to 65535      | Số hiệu định danh trục (Axis ID)          |
+| MC_READMOTIONSTATE | Ngõ ra (Output) | Valid             | BOOL         | Không             | TRUE/FALSE      | Cờ báo dữ liệu ngõ ra hợp lệ (Valid)      |
+| MC_READMOTIONSTATE | Ngõ ra (Output) | Busy              | BOOL         | Không             | TRUE/FALSE      | Dấu hiệu bận (Busy)                       |
+| MC_READMOTIONSTATE | Ngõ ra (Output) | Error             | BOOL         | Không             | TRUE/FALSE      | Cờ báo có phát sinh lỗi hay không (Error) |
+| MC_READMOTIONSTATE | Ngõ ra (Output) | ErrorID           | DWORD        | Không             | -               | Mã lỗi (Error Code)                       |
+| MC_READMOTIONSTATE | Ngõ ra (Output) | ConstantVelocity  | BOOL         | Không             | TRUE/FALSE      | Vận tốc không đổi                         |
+| MC_READMOTIONSTATE | Ngõ ra (Output) | Accelerating      | BOOL         | Không             | TRUE/FALSE      | Đang tăng tốc                             |
+| MC_READMOTIONSTATE | Ngõ ra (Output) | Decelerating      | BOOL         | Không             | TRUE/FALSE      | Đang giảm tốc                             |
+| MC_READMOTIONSTATE | Ngõ ra (Output) | DirectionPositive | BOOL         | Không             | TRUE/FALSE      | Chiều dương                               |
+| MC_READMOTIONSTATE | Ngõ ra (Output) | DirectionNegative | BOOL         | Không             | TRUE/FALSE      | Chiều âm                                  |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Dùng để đọc trạng thái chuyển động của trục được điều khiển, bao gồm chạy đều (vận tốc không đổi), gia tốc tăng tốc, gia tốc giảm tốc, chiều dương và chiều âm;
+
+- Khi ngõ vào Enable của khối hàm MC_ReadStatus có giá trị TRUE, trạng thái của trục sẽ được cập nhật định kỳ.
+
+#### Lưu ý kỹ thuật quan trọng
+
+- Khối hàm này không khả dụng khi trục không tồn tại.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả                                    |
+| :------------------ | :------------------------------------------------ |
+| 4084H               | Đã nhập dữ liệu vượt quá phạm vi có thể chỉ định. |
+
+#### Giản đồ thời gian (Sequence Diagram)
+
+- Khi sử dụng đồng thời lệnh MC_READMOTIONSTATE với lệnh MC_MOVERELATIVE và trục được bật bình thường, giản đồ thời gian (Sequence Diagram) như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708931510215-517.png?rev=1.1)
+
+### MC_READAXISERROR
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708931587533-769.png?rev=1.1)
+
+Khối hàm này cung cấp thông tin lỗi về trục.
+
+#### Vùng nhớ thiết bị hỗ trợ (Chỉ sử dụng một biến thiết bị đơn lẻ, không hỗ trợ ghép chuỗi hoặc dịch địa chỉ offset)
+
+| Khối lệnh / Lệnh | Tham số     |  X  |  Y  |  M  |  S  | SM  | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS |  T  |  C  |  D  |  R  | SD  | LC  | HSC |  K  |  H  |  E  | Sửa đổi chỉ mục ([D]) | Mở rộng xung (XXP) |
+| :--------------- | :---------- | :-: | :-: | :-: | :-: | :-: | :----: | :----: | :-----: | :------: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-------------------: | :----------------: |
+| MC_READAXISERROR | Enable      |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISERROR | Axis        |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISERROR | Valid       |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISERROR | Busy        |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISERROR | Error       |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISERROR | ErrorID     |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISERROR | AxisErrorID |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+
+#### Lưu ý khi sử dụng vùng nhớ thiết bị
+
+- LC và HSC là kiểu dữ liệu số nguyên 32-bit có dấu (Signed 32-bit);
+
+- T, C, D, R và SD là kiểu dữ liệu số nguyên 16-bit có dấu (Signed 16-bit);
+
+#### Bảng thông số chân và kiểu biến (Variable Type Used)
+
+| Khối lệnh / Lệnh | Kiểu chân       | Tham số     | Kiểu dữ liệu | Cho phép để trống | Phạm vi giá trị | Mô tả kỹ thuật                                       |
+| :--------------- | :-------------- | :---------- | :----------- | :---------------- | :-------------- | :--------------------------------------------------- |
+| MC_READAXISERROR | Ngõ vào (Input) | Enable      | BOOL         | Không             | TRUE/FALSE      | Kích hoạt khối hàm (Enable)                          |
+| MC_READAXISERROR | Ngõ vào (Input) | Axis        | WORD         | Không             | [0,65535]       | Số hiệu định danh trục (Axis ID)                     |
+| MC_READAXISERROR | Ngõ ra (Output) | Valid       | BOOL         | Có                | TRUE/FALSE      | Cờ báo dữ liệu ngõ ra hợp lệ (Valid)                 |
+| MC_READAXISERROR | Ngõ ra (Output) | Busy        | BOOL         | Có                | TRUE/FALSE      | Cờ báo khối hàm đang bận thực thi (Busy)             |
+| MC_READAXISERROR | Ngõ ra (Output) | Error       | BOOL         | Có                | TRUE/FALSE      | Cờ báo có phát sinh lỗi hay không (Error)            |
+| MC_READAXISERROR | Ngõ ra (Output) | ErrorID     | DWORD        | Có                | -               | Đã xảy ra lỗi trong khối hàm này (xem [8.11 Mã lỗi]) |
+| MC_READAXISERROR | Ngõ ra (Output) | AxisErrorID | DWORD        | Có                | -               | Đọc mã lỗi của trục                                  |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khối hàm này cung cấp thông tin lỗi cho trục. Thông thường, bạn có thể nối ngõ ra trạng thái trục ErrorStop của khối hàm MC_READSTATUS vào đầu ngõ vào Enable của khối hàm MC_READAXISERROR, để có thể lấy mã lỗi của trục từ AxisErrorID. Bạn cũng có thể lấy mã lỗi từ ErrorID.
+
+#### Lưu ý kỹ thuật quan trọng
+
+- Khối hàm này không khả dụng khi trục không tồn tại.
+
+#### Giản đồ thời gian (Sequence Diagram)
+
+- Khi sử dụng đồng thời lệnh MC_READAXISINFO với các lệnh MC_POWER và MC_MOVERELATIVE và trục được bật bình thường, trong đó MC_POWER→EnablePosition là FALSE và MC_POWER→EnableNegative là TRUE, giản đồ thời gian (Sequence Diagram) như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708931733986-184.png?rev=1.1)
+
+### MC_READAXISINFO
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708931778931-994.png?rev=1.1)
+
+Khối hàm này được sử dụng để cung cấp thông tin về trục.
+
+#### Vùng nhớ thiết bị hỗ trợ (Chỉ sử dụng một biến thiết bị đơn lẻ, không hỗ trợ ghép chuỗi hoặc dịch địa chỉ offset)
+
+| Khối lệnh / Lệnh | Tham số         |  X  |  Y  |  M  |  S  | SM  | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS |  T  |  C  |  D  |  R  | SD  | LC  | HSC |  K  |  H  |  E  | Sửa đổi chỉ mục ([D]) | Mở rộng xung (XXP) |
+| :--------------- | :-------------- | :-: | :-: | :-: | :-: | :-: | :----: | :----: | :-----: | :------: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-------------------: | :----------------: |
+| MC_READAXISINFO  | Enable          |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISINFO  | Axis            |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISINFO  | Valid           |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISINFO  | Busy            |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISINFO  | Error           |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISINFO  | ErrorID         |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISINFO  | HomeAbsSwitch   |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISINFO  | LimitSwitchPos  |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISINFO  | LimitSwitchNeg  |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISINFO  | ReadyForPowerOn |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISINFO  | powerOn         |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISINFO  | IsHomed         |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READAXISINFO  | AxisWarning     |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+
+#### Lưu ý khi sử dụng vùng nhớ thiết bị
+
+- LC và HSC là kiểu dữ liệu số nguyên 32-bit có dấu (Signed 32-bit);
+
+- T, C, D, R và SD là kiểu dữ liệu số nguyên 16-bit có dấu (Signed 16-bit).
+
+#### Bảng thông số chân và kiểu biến (Variable Type Used)
+
+| Khối lệnh / Lệnh | Kiểu chân       | Tham số         | Kiểu dữ liệu | Cho phép để trống | Phạm vi giá trị | Mô tả kỹ thuật                            |
+| :--------------- | :-------------- | :-------------- | :----------- | :---------------- | :-------------- | :---------------------------------------- |
+| MC_READAXISINFO  | Ngõ vào (Input) | Enable          | BOOL         | Không             | TRUE/FALSE      | Kích hoạt khối hàm (Enable)               |
+| MC_READAXISINFO  | Ngõ vào (Input) | Axis            | WORD         | Không             | [0,65535]       | Số hiệu định danh trục (Axis ID)          |
+| MC_READAXISINFO  | Ngõ ra (Output) | Valid           | BOOL         | Có                | TRUE/FALSE      | Cờ báo dữ liệu ngõ ra hợp lệ (Valid)      |
+| MC_READAXISINFO  | Ngõ ra (Output) | Busy            | BOOL         | Có                | TRUE/FALSE      | Cờ báo khối hàm đang bận thực thi (Busy)  |
+| MC_READAXISINFO  | Ngõ ra (Output) | Error           | BOOL         | Có                | TRUE/FALSE      | Cờ báo có phát sinh lỗi hay không (Error) |
+| MC_READAXISINFO  | Ngõ ra (Output) | ErrorID         | DWORD        | Có                | -               | Mã lỗi (Xem [8.11 Bảng so sánh mã lỗi])   |
+| MC_READAXISINFO  | Ngõ ra (Output) | HomeAbsSwitch   | BOOL         | Có                | TRUE/FALSE      | Công tắc vị trí tuyệt đối về gốc (Home)   |
+| MC_READAXISINFO  | Ngõ ra (Output) | LimitSwitchPos  | BOOL         | Có                | TRUE/FALSE      | Công tắc giới hạn chiều dương             |
+| MC_READAXISINFO  | Ngõ ra (Output) | LimitSwitchNeg  | BOOL         | Có                | TRUE/FALSE      | Công tắc giới hạn chiều âm                |
+| MC_READAXISINFO  | Ngõ ra (Output) | ReadyForPowerOn | BOOL         | Có                | TRUE/FALSE      | Sẵn sàng kích hoạt                        |
+| MC_READAXISINFO  | Ngõ ra (Output) | Enable          | BOOL         | Không             | TRUE/FALSE      | Kích hoạt khối hàm (Enable)               |
+| MC_READAXISINFO  | Ngõ ra (Output) | IsHomed         | BOOl         | Không             | TRUE/FALSE      | Về gốc (Homing) thành công                |
+| MC_READAXISINFO  | Ngõ ra (Output) | AxisWarning     | BOOl         | Không             | TRUE/FALSE      | Cảnh báo trục                             |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khối hàm dùng để cung cấp thông tin về trục, bao gồm thông tin về công tắc về gốc tọa độ (Homing) tuyệt đối, thông tin trạng thái của các công tắc giới hạn chiều dương và chiều âm, công tắc cấp nguồn của khối hàm và trục có cảnh báo hay không. Thông thường, ngõ ra PowerOn của khối hàm MC_READAXISINFO có thể được dùng làm ngõ vào thực thi cho khối hàm điều khiển chuyển động. Ví dụ, nếu tín hiệu Enable của công tắc cấp nguồn MC_POWER được dùng chung với khối hàm MC_MOVEABSOLUTE, do khối hàm MC_MOVEABSOLUTE được kích hoạt theo cạnh và quá trình thực thi khối hàm MC_POWER cần một khoảng thời gian nhất định, nên chỉ khi PowerOn được bật lên thì ngõ ra thực tế của MC_POWER mới được coi là đã cấp nguồn; vì vậy ngõ ra PowerOn của MC_READAXISINFO thường được nối vào đầu Execute của khối hàm MC_MOVEABSOLUTE để đảm bảo kích hoạt cạnh cho khối hàm MC_MOVEABSOLUTE. Ngõ vào Enable của khối hàm MC_READAXISINFO có thể dùng chung một tín hiệu ngõ vào với khối hàm MC_POWER.
+
+#### Lưu ý kỹ thuật quan trọng
+
+- Khối hàm này không khả dụng khi trục không tồn tại.
+
+#### Giản đồ thời gian (Sequence Diagram)
+
+- Khi sử dụng đồng thời lệnh MC_READAXISINFO với lệnh MC_POWER và trục được bật bình thường, giản đồ thời gian (Sequence Diagram) như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708931872321-895.png?rev=1.1)
+
+### MC_READPARAMETER
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708931933784-427.png?rev=1.1)
+
+Khối hàm này được sử dụng để đọc các tham số của trục.
+
+#### Vùng nhớ thiết bị hỗ trợ (Chỉ sử dụng một biến thiết bị đơn lẻ, không hỗ trợ ghép chuỗi hoặc dịch địa chỉ offset)
+
+| Khối lệnh / Lệnh | Tham số         |  X  |  Y  |  M  |  S  | SM  | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS |  T  |  C  |  D  |  R  | SD  | LC  | HSC |  K  |  H  |  E  | Sửa đổi chỉ mục ([D]) | Mở rộng xung (XXP) |
+| :--------------- | :-------------- | :-: | :-: | :-: | :-: | :-: | :----: | :----: | :-----: | :------: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-------------------: | :----------------: |
+| MC_READPARAMETER | Enable          |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READPARAMETER | ParameterNumber |     |     |     |     |     |        |        |         |          |     |     |     |     |     |  ●  |  ●  |  ●  |  ●  |  ●  |     |     |     |     |     |                       |                    |
+| MC_READPARAMETER | Axis            |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READPARAMETER | Valid           |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READPARAMETER | Busy            |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READPARAMETER | Error           |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READPARAMETER | ErrorID         |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READPARAMETER | Value           |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+
+#### Lưu ý khi sử dụng vùng nhớ thiết bị
+
+- LC và HSC là kiểu dữ liệu số nguyên 32-bit có dấu (Signed 32-bit);
+
+- T, C, D, R và SD là kiểu dữ liệu số nguyên 16-bit có dấu (Signed 16-bit).
+
+#### Bảng thông số chân và kiểu biến (Variable Type Used)
+
+| Khối lệnh / Lệnh | Kiểu chân       | Tham số         | Kiểu dữ liệu | Cho phép để trống | Phạm vi giá trị | Mô tả kỹ thuật                            |
+| :--------------- | :-------------- | :-------------- | :----------- | :---------------- | :-------------- | :---------------------------------------- |
+| MC_READPARAMETER | Ngõ vào (Input) | Enable          | BOOL         | Không             | TRUE/FALSE      | Kích hoạt khối hàm (Enable)               |
+| MC_READPARAMETER | Ngõ vào (Input) | ParameterNumber | INT          | Không             | [1,17]          | Số tham số                                |
+| MC_READPARAMETER | Ngõ vào (Input) | Axis            | WORD         | Không             | [0,65535]       | Số hiệu định danh trục (Axis ID)          |
+| MC_READPARAMETER | Ngõ ra (Output) | Valid           | BOOL         | Có                | TRUE/FALSE      | Cờ báo dữ liệu ngõ ra hợp lệ (Valid)      |
+| MC_READPARAMETER | Ngõ ra (Output) | Busy            | BOOL         | Có                | TRUE/FALSE      | Cờ báo khối hàm đang bận thực thi (Busy)  |
+| MC_READPARAMETER | Ngõ ra (Output) | Error           | BOOL         | Có                | TRUE/FALSE      | Cờ báo có phát sinh lỗi hay không (Error) |
+| MC_READPARAMETER | Ngõ ra (Output) | ErrorID         | DWORD        | Có                | -               | Mã lỗi (Xem [8.11 Bảng mã lỗi])           |
+| MC_READPARAMETER | Ngõ ra (Output) | Value           | LREAL        | Có                | -               | Giá trị tham số trục                      |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Dùng để đọc các tham số của trục, như được trình bày trong bảng sau.
+
+| Số tham số PN | Tên tham số            | Kiểu dữ liệu | B/E | R/W | Ghi chú kỹ thuật                                               |
+| :------------ | :--------------------- | :----------- | :-- | :-- | :------------------------------------------------------------- |
+| 1             | InstructionedPosition  | REAL         | B   | R   | Vị trí lệnh                                                    |
+| 2             | SWLimitPos             | REAL         | E   | R/W | Vị trí công tắc giới hạn phần mềm dương                        |
+| 3             | SWLimitNeg             | REAL         | E   | R/W | Vị trí công tắc giới hạn phần mềm âm                           |
+| 4             | EnableLimitPos         | BOOL         | E   | R/W | Kích hoạt công tắc giới hạn phần mềm dương                     |
+| 5             | EnableLimitNeg         | BOOL         | E   | R/W | Kích hoạt công tắc giới hạn phần mềm âm                        |
+| 6             | EnablePosLagMonitoring | BOOL         | E   | R/W | Kích hoạt giám sát độ trễ vị trí                               |
+| 7             | MaxPositionLag         | REAL         | E   | R/W | Độ trễ vị trí tối đa                                           |
+| 8             | MaxVelocitySystem      | REAL         | E   | R   | Vận tốc trục tối đa cho phép trong hệ thống chuyển động        |
+| 9             | MaxVelocityAppl        | REAL         | B   | R/W | Vận tốc trục tối đa cho phép trong ứng dụng                    |
+| 10            | ActualVelocity         | REAL         | B   | R   | Vận tốc thực tế (Actual Velocity)                              |
+| 11            | InstructionedVelocity  | REAL         | B   | R   | Vận tốc lệnh                                                   |
+| 12            | MaxAccelerationSystem  | REAL         | E   | R   | Gia tốc trục tối đa cho phép trong hệ thống chuyển động        |
+| 13            | MaxAccelerationAppl    | REAL         | E   | R/W | Gia tốc trục tối đa cho phép trong ứng dụng                    |
+| 14            | MaxDecelerationSystem  | REAL         | E   | R   | Giảm tốc trục tối đa cho phép trong hệ thống chuyển động       |
+| 15            | MaxDecelerationAppl    | REAL         | E   | R/W | Giảm tốc trục tối đa cho phép trong ứng dụng                   |
+| 16            | MaxJerkSystem          | REAL         | E   | R   | Độ giật (Jerk) trục tối đa cho phép trong hệ thống chuyển động |
+| 17            | MaxJerkAppl            | REAL         | E   | R/W | Độ giật (Jerk) trục tối đa cho phép trong hệ thống ứng dụng    |
+
+#### Lưu ý kỹ thuật quan trọng
+
+- Khối hàm này không khả dụng khi trục không tồn tại.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả                                    |
+| :------------------ | :------------------------------------------------ |
+| 4084H               | Đã nhập dữ liệu vượt quá phạm vi có thể chỉ định. |
+
+#### Giản đồ thời gian (Sequence Diagram)
+
+- Khi sử dụng đồng thời lệnh MC_READPARAMETER với lệnh MC_MOVERELATIVE, trong đó ParameterNumber=1, và trục được bật bình thường, giản đồ thời gian (Sequence Diagram) như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708932250549-876.png?rev=1.1)
+
+### MC_READBOOLPARAMETER
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708932376799-782.png?rev=1.1)
+
+Khối hàm này được sử dụng để đọc các tham số kiểu Boolean của trục.
+
+#### Vùng nhớ thiết bị hỗ trợ (Chỉ sử dụng một biến thiết bị đơn lẻ, không hỗ trợ ghép chuỗi hoặc dịch địa chỉ offset)
+
+| Khối lệnh / Lệnh     | Tham số         |  X  |  Y  |  M  |  S  | SM  | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS |  T  |  C  |  D  |  R  | SD  | LC  | HSC |  K  |  H  |  E  | Sửa đổi chỉ mục ([D]) | Mở rộng xung (XXP) |
+| :------------------- | :-------------- | :-: | :-: | :-: | :-: | :-: | :----: | :----: | :-----: | :------: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-------------------: | :----------------: |
+| MC_READBOOLPARAMETER | Enable          |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READBOOLPARAMETER | ParameterNumber |     |     |     |     |     |        |        |         |          |     |     |     |     |     |  ●  |  ●  |  ●  |  ●  |  ●  |     |     |     |     |     |                       |                    |
+| MC_READBOOLPARAMETER | Axis            |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READBOOLPARAMETER | Valid           |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READBOOLPARAMETER | Busy            |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READBOOLPARAMETER | Error           |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READBOOLPARAMETER | ErrorID         |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READBOOLPARAMETER | Value           |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+
+#### Lưu ý khi sử dụng vùng nhớ thiết bị
+
+- LC và HSC là kiểu dữ liệu số nguyên 32-bit có dấu (Signed 32-bit);
+
+- T, C, D, R và SD là kiểu dữ liệu số nguyên 16-bit có dấu (Signed 16-bit);
+
+#### Bảng thông số chân và kiểu biến (Variable Type Used)
+
+| Khối lệnh / Lệnh     | Kiểu chân       | Tham số         | Kiểu dữ liệu | Cho phép để trống | Phạm vi giá trị | Mô tả kỹ thuật                            |
+| :------------------- | :-------------- | :-------------- | :----------- | :---------------- | :-------------- | :---------------------------------------- |
+| MC_READBOOLPARAMETER | Ngõ vào (Input) | Enable          | BOOL         | Không             | TRUE/FALSE      | Kích hoạt khối hàm (Enable)               |
+| MC_READBOOLPARAMETER | Ngõ vào (Input) | ParameterNumber | INT          | Không             | [1,17]          | Số tham số                                |
+| MC_READBOOLPARAMETER | Ngõ vào (Input) | Axis            | WORD         | Không             | [0,65535]       | Số hiệu định danh trục (Axis ID)          |
+| MC_READBOOLPARAMETER | Ngõ ra (Output) | Valid           | BOOL         | Có                | TRUE/FALSE      | Cờ báo dữ liệu ngõ ra hợp lệ (Valid)      |
+| MC_READBOOLPARAMETER | Ngõ ra (Output) | Busy            | BOOL         | Có                | TRUE/FALSE      | Cờ báo khối hàm đang bận thực thi (Busy)  |
+| MC_READBOOLPARAMETER | Ngõ ra (Output) | Error           | BOOL         | Có                | TRUE/FALSE      | Cờ báo có phát sinh lỗi hay không (Error) |
+| MC_READBOOLPARAMETER | Ngõ ra (Output) | ErrorID         | DWORD        | Có                |                 | Mã lỗi (Xem [8.11 Mã lỗi])                |
+| MC_READBOOLPARAMETER | Ngõ ra (Output) | Value           | BOOL         | Có                | TRUE/FALSE      | Tham số trục                              |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Dùng để đọc các tham số kiểu Boolean của trục, như được trình bày trong bảng sau.
+
+| Số tham số PN | Tên tham số            | Kiểu dữ liệu | B/E | R/W | Ghi chú kỹ thuật                                               |
+| :------------ | :--------------------- | :----------- | :-- | :-- | :------------------------------------------------------------- |
+| 1             | InstructionedPosition  | REAL         | B   | R   | Vị trí lệnh                                                    |
+| 2             | SWLimitPos             | REAL         | E   | R/W | Vị trí công tắc giới hạn phần mềm dương                        |
+| 3             | SWLimitNeg             | REAL         | E   | R/W | Vị trí công tắc giới hạn phần mềm âm                           |
+| 4             | EnableLimitPos         | BOOL         | E   | R/W | Kích hoạt công tắc giới hạn phần mềm dương                     |
+| 5             | EnableLimitNeg         | BOOL         | E   | R/W | Kích hoạt công tắc giới hạn phần mềm âm                        |
+| 6             | EnablePosLagMonitoring | BOOL         | E   | R/W | Kích hoạt giám sát độ trễ vị trí                               |
+| 7             | MaxPositionLag         | REAL         | E   | R/W | Độ trễ vị trí tối đa                                           |
+| 8             | MaxVelocitySystem      | REAL         | E   | R   | Vận tốc trục tối đa cho phép trong hệ thống chuyển động        |
+| 9             | MaxVelocityAppl        | REAL         | B   | R/W | Vận tốc trục tối đa cho phép trong ứng dụng                    |
+| 10            | ActualVelocity         | REAL         | B   | R   | Vận tốc thực tế (Actual Velocity)                              |
+| 11            | InstructionedVelocity  | REAL         | B   | R   | Vận tốc lệnh                                                   |
+| 12            | MaxAccelerationSystem  | REAL         | E   | R   | Gia tốc trục tối đa cho phép trong hệ thống chuyển động        |
+| 13            | MaxAccelerationAppl    | REAL         | E   | R/W | Gia tốc trục tối đa cho phép trong ứng dụng                    |
+| 14            | MaxDecelerationSystem  | REAL         | E   | R   | Giảm tốc trục tối đa cho phép trong hệ thống chuyển động       |
+| 15            | MaxDecelerationAppl    | REAL         | E   | R/W | Giảm tốc trục tối đa cho phép trong ứng dụng                   |
+| 16            | MaxJerkSystem          | REAL         | E   | R   | Độ giật (Jerk) trục tối đa cho phép trong hệ thống chuyển động |
+| 17            | MaxJerkAppl            | REAL         | E   | R/W | Độ giật (Jerk) trục tối đa cho phép trong hệ thống ứng dụng    |
+
+#### Lưu ý kỹ thuật quan trọng
+
+- Khối hàm này không khả dụng khi trục không tồn tại.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi (Error Code) | Nội dung mô tả                                    |
+| :------------------ | :------------------------------------------------ |
+| 4084H               | Đã nhập dữ liệu vượt quá phạm vi có thể chỉ định. |
+
+#### Giản đồ thời gian (Sequence Diagram)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708932747981-310.png?rev=1.1)
+
+### MC_READACTUALVELOCITY
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708932854884-305.png?rev=1.1)
+
+Khối hàm này được sử dụng để đọc vận tốc thực tế của trục được điều khiển.
+
+#### Vùng nhớ thiết bị hỗ trợ (Chỉ sử dụng một biến thiết bị đơn lẻ, không hỗ trợ ghép chuỗi hoặc dịch địa chỉ offset)
+
+| Khối lệnh / Lệnh      | Tham số  |  X  |  Y  |  M  |  S  | SM  | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS |  T  |  C  |  D  |  R  | SD  | LC  | HSC |  K  |  H  |  E  | Sửa đổi chỉ mục ([D]) | Mở rộng xung (XXP) |
+| :-------------------- | :------- | :-: | :-: | :-: | :-: | :-: | :----: | :----: | :-----: | :------: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-------------------: | :----------------: |
+| MC_READACTUALVELOCITY | Enable   |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READACTUALVELOCITY | Axis     |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READACTUALVELOCITY | Valid    |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READACTUALVELOCITY | Busy     |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READACTUALVELOCITY | Error    |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READACTUALVELOCITY | ErrorID  |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READACTUALVELOCITY | Velocity |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+
+#### Lưu ý khi sử dụng vùng nhớ thiết bị
+
+- LC và HSC là kiểu dữ liệu số nguyên 32-bit có dấu (Signed 32-bit);
+
+- T, C, D, R và SD là kiểu dữ liệu số nguyên 16-bit có dấu (Signed 16-bit).
+
+#### Bảng thông số chân và kiểu biến (Variable Type Used)
+
+| Khối lệnh / Lệnh      | Kiểu chân       | Tham số  | Kiểu dữ liệu | Cho phép để trống | Phạm vi giá trị | Mô tả kỹ thuật                            |
+| :-------------------- | :-------------- | :------- | :----------- | :---------------- | :-------------- | :---------------------------------------- |
+| MC_READACTUALVELOCITY | Ngõ vào (Input) | Enable   | BOOL         | Không             | TRUE/FALSE      | Kích hoạt khối hàm (Enable)               |
+| MC_READACTUALVELOCITY | Ngõ vào (Input) | Axis     | WORD         | Không             | [0,65535]       | Số hiệu định danh trục (Axis ID)          |
+| MC_READACTUALVELOCITY | Ngõ ra (Output) | Valid    | BOOL         | Có                | TRUE/FALSE      | Cờ báo dữ liệu ngõ ra hợp lệ (Valid)      |
+| MC_READACTUALVELOCITY | Ngõ ra (Output) | Busy     | BOOL         | Có                | TRUE/FALSE      | Cờ báo khối hàm đang bận thực thi (Busy)  |
+| MC_READACTUALVELOCITY | Ngõ ra (Output) | Error    | BOOL         | Có                | TRUE/FALSE      | Cờ báo có phát sinh lỗi hay không (Error) |
+| MC_READACTUALVELOCITY | Ngõ ra (Output) | ErrorID  | DWORD        | Có                | -               | Mã lỗi (Xem [8.11 Mã lỗi])                |
+| MC_READACTUALVELOCITY | Ngõ ra (Output) | Velocity | LREAL        | Có                | -               | Vận tốc thực tế (Actual Velocity)         |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khi ngõ vào Enable của khối hàm được bật, ngõ ra của MC_READACTUALVELOCITY sẽ trả về vận tốc thực tế của đơn trục được điều khiển.
+
+#### Lưu ý kỹ thuật quan trọng
+
+- Khối hàm này không khả dụng khi trục không tồn tại;
+
+- Khi ngõ vào Enable của khối hàm bị tắt (reset), giá trị ngõ ra mất hiệu lực và ngõ ra Valid bị đặt về 0 (reset).
+
+#### Giản đồ thời gian (Sequence Diagram)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708933063977-591.png?rev=1.1)
+
+### MC_READACTUALPOSITION
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708933148797-641.png?rev=1.1)
+
+Khối hàm này được sử dụng để đọc vị trí tuyệt đối thực tế của trục.
+
+#### Vùng nhớ thiết bị hỗ trợ (Chỉ sử dụng một biến thiết bị đơn lẻ, không hỗ trợ ghép chuỗi hoặc dịch địa chỉ offset)
+
+| Khối lệnh / Lệnh      | Tham số  |  X  |  Y  |  M  |  S  | SM  | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS |  T  |  C  |  D  |  R  | SD  | LC  | HSC |  K  |  H  |  E  | Sửa đổi chỉ mục ([D]) | Mở rộng xung (XXP) |
+| :-------------------- | :------- | :-: | :-: | :-: | :-: | :-: | :----: | :----: | :-----: | :------: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-------------------: | :----------------: |
+| MC_READACTUALPOSITION | Enable   |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READACTUALPOSITION | Axis     |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READACTUALPOSITION | Valid    |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READACTUALPOSITION | Busy     |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READACTUALPOSITION | Error    |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READACTUALPOSITION | ErrorID  |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_READACTUALPOSITION | Position |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+
+#### Lưu ý khi sử dụng vùng nhớ thiết bị
+
+- LC và HSC là kiểu dữ liệu số nguyên 32-bit có dấu (Signed 32-bit);
+
+- T, C, D, R và SD là các kiểu dữ liệu 16-bit có dấu;
+
+#### Bảng thông số chân và kiểu biến (Variable Type Used)
+
+| Khối lệnh / Lệnh      | Kiểu chân       | Tham số  | Kiểu dữ liệu | Cho phép để trống | Phạm vi giá trị | Mô tả kỹ thuật                            |
+| :-------------------- | :-------------- | :------- | :----------- | :---------------- | :-------------- | :---------------------------------------- |
+| MC_READACTUALPOSITION | Ngõ vào (Input) | Enable   | BOOL         | Không             | TRUE/FALSE      | Kích hoạt khối hàm (Enable)               |
+| MC_READACTUALPOSITION | Ngõ vào (Input) | Axis     | WORD         | Không             | [0,65535]       | Số hiệu định danh trục (Axis ID)          |
+| MC_READACTUALPOSITION | Ngõ ra (Output) | Valid    | BOOL         | Có                | TRUE/FALSE      | Cờ báo dữ liệu ngõ ra hợp lệ (Valid)      |
+| MC_READACTUALPOSITION | Ngõ ra (Output) | Busy     | BOOL         | Có                | TRUE/FALSE      | Cờ báo khối hàm đang bận thực thi (Busy)  |
+| MC_READACTUALPOSITION | Ngõ ra (Output) | Error    | BOOL         | Có                | TRUE/FALSE      | Cờ báo có phát sinh lỗi hay không (Error) |
+| MC_READACTUALPOSITION | Ngõ ra (Output) | ErrorID  | DWORD        | Có                | -               | Mã lỗi (Xem [8.11 Mã lỗi])                |
+| MC_READACTUALPOSITION | Ngõ ra (Output) | Position | LREAL        | Có                | -               | Vị trí tuyệt đối thực tế                  |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khi ngõ vào Enable của khối hàm được bật, ngõ ra của MC_READACTUALPOSITION sẽ trả về vị trí tuyệt đối thực tế của đơn trục được điều khiển.
+
+#### Lưu ý kỹ thuật quan trọng
+
+- Khối hàm này không khả dụng khi trục không tồn tại;
+
+- Cần phải cấu hình 0x6064 trên trục truyền thông bus, nếu không sẽ không hợp lệ;
+
+- Khi ngõ vào Enable của khối hàm bị tắt (reset), giá trị ngõ ra mất hiệu lực và ngõ ra Valid bị đặt về 0 (reset).
+
+#### Giản đồ thời gian (Sequence Diagram)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708933375433-378.png?rev=1.1)
+
+### MC_RESET
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708933464043-183.png?rev=1.1)
+
+Khối hàm này được sử dụng để xóa lỗi của trục được điều khiển.
+
+#### Vùng nhớ thiết bị hỗ trợ (Chỉ sử dụng một biến thiết bị đơn lẻ, không hỗ trợ ghép chuỗi hoặc dịch địa chỉ offset)
+
+| Khối lệnh / Lệnh | Tham số |  X  |  Y  |  M  |  S  | SM  | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS |  T  |  C  |  D  |  R  | SD  | LC  | HSC |  K  |  H  |  E  | Sửa đổi chỉ mục ([D]) | Mở rộng xung (XXP) |
+| :--------------- | :------ | :-: | :-: | :-: | :-: | :-: | :----: | :----: | :-----: | :------: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-------------------: | :----------------: |
+| MC_RESET         | Execute |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_RESET         | Axis    |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_RESET         | Done    |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_RESET         | Busy    |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_RESET         | Error   |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_RESET         | ErrorID |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+
+#### Lưu ý khi sử dụng vùng nhớ thiết bị
+
+- LC và HSC là kiểu dữ liệu số nguyên 32-bit có dấu (Signed 32-bit);
+
+- T, C, D, R và SD là kiểu dữ liệu số nguyên 16-bit có dấu (Signed 16-bit);
+
+#### Bảng thông số chân và kiểu biến (Variable Type Used)
+
+| Khối lệnh / Lệnh | Kiểu chân       | Tham số | Kiểu dữ liệu | Cho phép để trống | Phạm vi giá trị | Mô tả kỹ thuật                            |
+| :--------------- | :-------------- | :------ | :----------- | :---------------- | :-------------- | :---------------------------------------- |
+| MC_RESET         | Ngõ vào (Input) | Execute | BOOL         | Không             | TRUE/FALSE      | Kích hoạt khối hàm (Enable)               |
+| MC_RESET         | Ngõ vào (Input) | Axis    | WORD         | Không             | [0,65535]       | Số hiệu định danh trục (Axis ID)          |
+| MC_RESET         | Ngõ ra (Output) | Done    | BOOL         | Có                | TRUE/FALSE      | Cờ báo hoàn thành (Done)                  |
+| MC_RESET         | Ngõ ra (Output) | Busy    | BOOL         | Có                | TRUE/FALSE      | Cờ báo khối hàm đang bận thực thi (Busy)  |
+| MC_RESET         | Ngõ ra (Output) | Error   | BOOL         | Có                | TRUE/FALSE      | Cờ báo có phát sinh lỗi hay không (Error) |
+| MC_RESET         | Ngõ ra (Output) | ErrorID | DWORD        | Có                | -               | Mã lỗi (Xem [8.11 Mã lỗi])                |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khi tín hiệu ngõ vào Execute có cạnh lên, khối hàm được dùng để xóa lỗi của trục được điều khiển. Các lỗi này bao gồm lỗi của trục và lỗi phía bộ điều khiển Servo (Drive). Nếu bản thân bộ điều khiển Servo (Drive) gặp lỗi, cần thực hiện xóa lỗi bộ điều khiển Servo (Drive) trước. Các xử lý lỗi này không làm cho trục được điều khiển chuyển động.
+
+#### Lưu ý kỹ thuật quan trọng
+
+- Khối hàm này không khả dụng khi trục không tồn tại.
+
+#### Giản đồ thời gian (Sequence Diagram)
+
+- Trong trường hợp trục bị lỗi, gọi lệnh MC_RESET và xóa lỗi thành công, giản đồ thời gian (Sequence Diagram) như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708933588765-628.png?rev=1.1)
+
+- Khi bộ điều khiển Servo (Drive) không thể xóa lỗi, giản đồ thời gian (Sequence Diagram) như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708933611426-302.png?rev=1.1)
+
+### MC_SETPOSITION
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1708933664132-373.png?rev=1.1)
+
+Khối hàm này được sử dụng để cài đặt vị trí (vị trí tuyệt đối hoặc vị trí tương đối) của trục được điều khiển.
+
+#### Vùng nhớ thiết bị hỗ trợ (Chỉ sử dụng một biến thiết bị đơn lẻ, không hỗ trợ ghép chuỗi hoặc dịch địa chỉ offset)
+
+| Khối lệnh / Lệnh | Tham số        |  X  |  Y  |  M  |  S  | SM  | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS |  T  |  C  |  D  |  R  | SD  | LC  | HSC |  K  |  H  |  E  | Sửa đổi chỉ mục ([D]) | Mở rộng xung (XXP) |
+| :--------------- | :------------- | :-: | :-: | :-: | :-: | :-: | :----: | :----: | :-----: | :------: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-------------------: | :----------------: |
+| MC_SETPOSITION   | Execute        |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_SETPOSITION   | Position       |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_SETPOSITION   | Relative       |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_SETPOSITION   | Execution Mode |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_SETPOSITION   | Axis           |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_SETPOSITION   | Done           |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_SETPOSITION   | Busy           |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_SETPOSITION   | Error          |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_SETPOSITION   | ErrorID        |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+
+#### Lưu ý khi sử dụng vùng nhớ thiết bị
+
+- LC và HSC là kiểu dữ liệu số nguyên 32-bit có dấu (Signed 32-bit);
+
+- T, C, D, R và SD là kiểu dữ liệu số nguyên 16-bit có dấu (Signed 16-bit);
+
+#### Bảng thông số chân và kiểu biến (Variable Type Used)
+
+| Khối lệnh / Lệnh | Kiểu chân       | Tham số       | Kiểu dữ liệu | Cho phép để trống | Phạm vi giá trị                       | Mô tả kỹ thuật                                                                                                                                                                                                                            |
+| :--------------- | :-------------- | :------------ | :----------- | :---------------- | :------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MC_SETPOSITION   | Ngõ vào (Input) | Execute       | BOOL         | Không             | TRUE/FALSE                            | Kích hoạt khối hàm (Enable)                                                                                                                                                                                                               |
+| MC_SETPOSITION   | Ngõ vào (Input) | Position      | LREAL        | Có                | [-999999999.999999, 999999999.999999] | Tọa độ vị trí (Position)                                                                                                                                                                                                                  |
+| MC_SETPOSITION   | Ngõ vào (Input) | Relative      | BOOL         | Có                | TRUE/FALSE                            | Cài đặt vị trí tương đối hoặc vị trí tuyệt đối                                                                                                                                                                                            |
+| MC_SETPOSITION   | Ngõ vào (Input) | ExecutionMode | WORD         | Có                | [0,2]                                 | Chế độ vận hành: 0 biểu thị thao tác ghi dữ liệu khối hàm được thực thi ngay lập tức; 1 biểu thị thao tác ghi dữ liệu khối hàm bị trì hoãn (Dự phòng); 2 biểu thị thao tác ghi dữ liệu khối hàm được thực thi ở chế độ bộ đệm (Dự phòng); |
+| MC_SETPOSITION   | Ngõ vào (Input) | Axis          | WORD         | Không             | [0,65535]                             | Số hiệu định danh trục (Axis ID)                                                                                                                                                                                                          |
+| MC_SETPOSITION   | Ngõ ra (Output) | Done          | BOOL         | Có                | TRUE/FALSE                            | Cờ báo hoàn thành (Done)                                                                                                                                                                                                                  |
+| MC_SETPOSITION   | Ngõ ra (Output) | Busy          | BOOL         | Có                | TRUE/FALSE                            | Cờ báo khối hàm đang bận thực thi (Busy)                                                                                                                                                                                                  |
+| MC_SETPOSITION   | Ngõ ra (Output) | Error         | BOOL         | Có                | TRUE/FALSE                            | Cờ báo có phát sinh lỗi hay không (Error)                                                                                                                                                                                                 |
+| MC_SETPOSITION   | Ngõ ra (Output) | ErrorID       | DWORD        | Có                |                                       | Mã lỗi (Xem [8.11 Mã lỗi])                                                                                                                                                                                                                |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khối hàm MC_SETPOSITION được sử dụng để cài đặt vị trí (vị trí tuyệt đối hoặc vị trí tương đối) của trục được điều khiển. Khối hàm điều khiển vị trí cài đặt và vị trí thực tế của trục bằng cách dịch chuyển hệ tọa độ, sao cho chúng có cùng giá trị mà không gây ra chuyển động, đồng thời thu được cùng sai lệch bám (tracking error) thông qua hiệu chuẩn lại. Khối hàm này có thể được dùng trong các tình huống tham chiếu vị trí;
+
+- Hiện tại, lệnh này không hỗ trợ kích hoạt khi trục đang trong trạng thái chuyển động.
+
+#### Lưu ý kỹ thuật quan trọng
+
+- Khối hàm này không khả dụng khi trục không tồn tại.
+
+### MC_TouchProbe
+
+- MC_TouchProbe - Lưu dữ liệu vị trí cho trục hiện tại
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1781612856058-235.jpeg?width=253&height=305&rev=1.1)
+
+- Chức năng này được sử dụng để lưu dữ liệu vị trí của trục hiện tại thông qua kích hoạt tín hiệu.
+
+#### Vùng nhớ thiết bị hỗ trợ (Chỉ sử dụng một biến thiết bị đơn lẻ, không hỗ trợ ghép chuỗi hoặc dịch địa chỉ offset)
+
+| Khối lệnh / Lệnh | Tham số           |  X  |  Y  |  M  |  S  | SM  | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS |  T  |  C  |  D  |  R  | SD  | LC  | HSC |  K  |  H  |  E  | Sửa đổi chỉ mục ([D]) | Mở rộng xung (XXP) |
+| :--------------- | :---------------- | :-: | :-: | :-: | :-: | :-: | :----: | :----: | :-----: | :------: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-------------------: | :----------------: |
+| MC_Touch Probe   | Execute           |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_Touch Probe   | WIndowsOnly       |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_Touch Probe   | FirstPosition     |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_Touch Probe   | LastPosition      |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_Touch Probe   | TriggerInput      |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_Touch Probe   | Axis              |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_Touch Probe   | Done              |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_Touch Probe   | Busy              |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_Touch Probe   | CommandAborted    |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_Touch Probe   | Error             |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_Touch Probe   | ErrorID           |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_Touch Probe   | RecorededPosition |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+
+#### Lưu ý khi sử dụng vùng nhớ thiết bị
+
+- LC và HSC là kiểu dữ liệu số nguyên 32-bit có dấu (Signed 32-bit);
+
+- T, C, D, R và SD là kiểu dữ liệu số nguyên 16-bit có dấu (Signed 16-bit).
+
+#### Bảng thông số chân và kiểu biến (Variable Type Used)
+
+| Khối lệnh / Lệnh | Khối lệnh / Lệnh | Kiểu chân       | Tham số           | Kiểu dữ liệu   | Cho phép để trống | Phạm vi giá trị                       | Mô tả kỹ thuật                                                                   | Mô tả kỹ thuật                                          |     |
+| :--------------- | :--------------- | :-------------- | :---------------- | :------------- | :---------------- | :------------------------------------ | :------------------------------------------------------------------------------- | :------------------------------------------------------ | :-- |
+| MC_Touch Probe   |                  | Ngõ vào (Input) | Execute           | BOOL           | Không             | TRUE/FALSE                            | Kích hoạt khối hàm (Enable)                                                      |                                                         |     |
+| MC_Touch Probe   |                  | Ngõ vào (Input) | WindowsOnly       | BOOL           | Có                | TRUE/FALSE                            | Chế độ cửa sổ (Window mode)                                                      |                                                         |     |
+| MC_Touch Probe   |                  | Ngõ vào (Input) | FirstPosition     | LREAL          | Có                | [-999999999.999999, 999999999.999999] | Vị trí bắt đầu                                                                   |                                                         |     |
+| MC_Touch Probe   |                  | Ngõ vào (Input) | LastPosition      | LREAL          | Có                | [-999999999.999999, 999999999.999999] | Vị trí kết thúc                                                                  |                                                         |     |
+| MC_Touch Probe   |                  | Ngõ vào (Input) | TriggerInput      | MC_TRIGGER_REF | Không             |                                       | Các thuộc tính liên quan như tín hiệu kích hoạt đầu dò hoặc thuộc tính kích hoạt |                                                         |     |
+| MC_Touch Probe   |                  | Ngõ vào (Input) | Axis              | WORD           | Không             | [0,65535]                             | Số hiệu định danh trục (Axis ID)                                                 |                                                         |     |
+| MC_Touch Probe   |                  | Ngõ ra (Output) | Done              | BOOL           | Có                | TRUE/FALSE                            | Cờ kích hoạt đầu dò chạm (Touch probe)                                           |                                                         |     |
+| MC_Touch Probe   |                  | Ngõ ra (Output) |                   |                |                   |                                       |                                                                                  |                                                         |     |
+| MC_Touch Probe   |                  | Ngõ ra (Output) | Busy              | BOOL           | Có                | TRUE/FALSE                            |                                                                                  | Cờ báo khối hàm đang bận thực thi (Busy)                |     |
+| MC_Touch Probe   |                  | Ngõ ra (Output) | CommandAborted    | BOOL           | Có                | TRUE/FALSE                            |                                                                                  | Cờ báo lệnh bị hủy / ngắt quyền (CommandAborted)        |     |
+| MC_Touch Probe   |                  | Ngõ ra (Output) | Error             | BOOL           | Có                | TRUE/FALSE                            |                                                                                  | Có lỗi hay không                                        |     |
+| MC_Touch Probe   |                  | Ngõ ra (Output) | ErrorID           | DWORD          | Có                |                                       |                                                                                  | Mã lỗi (Error Code)                                     |     |
+| MC_Touch Probe   |                  | Ngõ ra (Output) | RecorededPosition | LREAL          | Có                | [-999999999.999999, 999999999.999999] |                                                                                  | Vị trí ghi nhận khi kích hoạt đầu dò chạm (Touch probe) |     |
+
+#### Chức năng và nguyên lý hoạt động
+
+Mô tả chế độ cửa sổ (Window Mode)
+
+- Bắt đầu nhận tín hiệu từ vị trí FirstPosition, đi theo chiều kim đồng hồ trong cửa sổ đến vị trí LastPosition; khoảng này được gọi là cửa sổ nhận tín hiệu. Sơ đồ dưới đây minh họa mối quan hệ giữa cửa sổ nhận tín hiệu với FirstPosition và LastPosition.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1781612856061-107.png?rev=1.1)
+
+- Ba chân FirstPosition, LastPosition và TriggerInput để trống, tức là không sử dụng chế độ cửa sổ (WIndowsOnly là false);
+
+- Khối hàm MC_AbortTrigger được sử dụng để hủy bỏ chức năng dò tín hiệu (Touch Probe) của khối hàm MC_TouchProbe;
+
+- Khối hàm MC_TouchProbe là khối hàm bắt vị trí nhanh (Touch Probe) giúp ghi lại vị trí chính xác của trục được điều khiển khi sự kiện được kích hoạt. Đây là khối hàm kích hoạt theo cạnh, vì vậy hãy dùng tín hiệu ngõ vào Execute để kích hoạt khối hàm hoạt động và dùng cửa sổ để tiếp nhận các sự kiện chạm. Dữ liệu ngõ vào/ngõ ra MC_TRIGGER_REF là kiểu dữ liệu cấu trúc (Struct). Dưới đây là các hướng dẫn liên quan.
+
+- Bảng dưới đây mô tả chi tiết các thuộc tính của biến TriggerInput thuộc kiểu MC_TRIGGER_REF.
+
+| Tên kiểu        | Biến            | Kiểu dữ liệu | Cho phép để trống | Phạm vi giá trị | Mô tả kỹ thuật                                                                                                                                                                    |
+| :-------------- | :-------------- | :----------- | :---------------- | :-------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ngõ vào (Input) | nTriggerNumber  | WORD         | Không             | [0,3]           | Lựa chọn chức năng đầu dò chạm (Touch probe). 0: Chốt cạnh lên đầu dò chạm 1; 1: Chốt cạnh xuống đầu dò chạm 1; 2: Chốt cạnh lên đầu dò chạm 2; 3: Chốt cạnh xuống đầu dò chạm 2. |
+| Ngõ vào (Input) | Single          | BOOL         | Có                | TRUE/FALSE      | Có kích hoạt một lần hay không (chỉ kích hoạt khi tín hiệu kích hoạt có hiệu lực lần đầu tiên). True: Kích hoạt đơn; False: Kích hoạt liên tục                                    |
+| Ngõ vào (Input) | FastLatChing    | BOOL         | Có                | TRUE/FALSE      | Chỉ định chế độ kích hoạt (hiện tại chỉ hỗ trợ chế độ bộ điều khiển Driver). TRUE: Chế độ Driver; FALSE: Chế độ bộ điều khiển (Controller).                                       |
+| Ngõ vào (Input) | Ngõ vào (Input) | BOOL         | Có                | TRUE/FALSE      | Ngõ vào tín hiệu chế độ bộ điều khiển (Controller). Khi FastLatChing là FALSE, phát hiện tín hiệu này.                                                                            |
+| Ngõ vào (Input) | Active          | BOOL         | Có                | TRUE/FALSE      | Dự phòng                                                                                                                                                                          |
+
+- Thông qua khối hàm MC_TouchProbe, vị trí hiện tại của trục đang chạy sẽ được ghi lại khi tín hiệu tương ứng của tham số ngõ vào TriggerInput được kích hoạt;
+
+- Cạnh lên của Execute thực thi lệnh. Cạnh xuống đặt lại (reset), và có thể kích hoạt lại lần hai sau khi đặt lại;
+
+- Khi bộ điều khiển Servo (Drive) chốt vị trí: Bộ điều khiển Servo (Drive) sẽ ghi lại vị trí sau khi nhận được tín hiệu chốt (Latch) và gửi vị trí đó về bộ điều khiển (Controller).
+
+#### Giản đồ thời gian (Sequence Diagram)
+
+- Ngõ vào Execute của khối hàm phải có điều kiện kích hoạt theo cạnh lên;
+
+- Ngõ ra Done của khối hàm biểu thị rằng tín hiệu bắt vị trí (Probe) đã được kích hoạt thành công và thông tin vị trí đã được ghi nhận.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1781612856064-129.jpeg?width=579&height=483&rev=1.1)
+
+#### Lưu ý kỹ thuật quan trọng
+
+. Khi cấu hình ở chế độ kích hoạt đơn, hệ thống sẽ báo lỗi nếu kích hoạt ngoài khoảng cửa sổ; nhưng ở chế độ kích hoạt liên tục thì sẽ không báo lỗi và dữ liệu bắt vị trí ngoài khoảng cửa sổ sẽ bị lọc bỏ.
+
+. Khi sử dụng chức năng bắt vị trí nhanh (Touch Probe), cần phải cấu hình các PDO tương ứng.
+
+### MC_AbortTrigger
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1781612856064-947.png?rev=1.1)
+
+Khối hàm này chấm dứt các đặc tính liên quan đến sự kiện của MC_TouchProbe và được sử dụng kết hợp với MC_TouchProbe.
+
+#### Vùng nhớ thiết bị hỗ trợ (Chỉ sử dụng một biến thiết bị đơn lẻ, không hỗ trợ ghép chuỗi hoặc dịch địa chỉ offset)
+
+| Khối lệnh / Lệnh | Tham số      |  X  |  Y  |  M  |  S  | SM  | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS |  T  |  C  |  D  |  R  | SD  | LC  | HSC |  K  |  H  |  E  | Sửa đổi chỉ mục ([D]) | Mở rộng xung (XXP) |
+| :--------------- | :----------- | :-: | :-: | :-: | :-: | :-: | :----: | :----: | :-----: | :------: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-------------------: | :----------------: |
+| MC_AbortTrigger  | Execute      |  ●  |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_AbortTrigger  | TriggerInput |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_AbortTrigger  | Axis         |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_AbortTrigger  | Done         |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_AbortTrigger  | Busy         |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_AbortTrigger  | Error        |     |  ●  |  ●  |  ●  |  ●  |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+| MC_AbortTrigger  | ErrorID      |     |     |     |     |     |        |        |         |          |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |                       |                    |
+
+#### Lưu ý khi sử dụng vùng nhớ thiết bị
+
+- LC và HSC là kiểu dữ liệu số nguyên 32-bit có dấu (Signed 32-bit);
+
+- T, C, D, R và SD là kiểu dữ liệu số nguyên 16-bit có dấu (Signed 16-bit).
+
+#### Bảng thông số chân và kiểu biến (Variable Type Used)
+
+| Khối lệnh / Lệnh | Kiểu chân       | Tham số      | Kiểu dữ liệu   | Cho phép để trống | Phạm vi giá trị | Mô tả kỹ thuật                                                                   |
+| :--------------- | :-------------- | :----------- | :------------- | :---------------- | :-------------- | :------------------------------------------------------------------------------- |
+| MC_AbortTrigger  | Ngõ vào (Input) | Execute      | BOOL           | Không             | TRUE/FALSE      | Kích hoạt khối hàm (Enable)                                                      |
+| MC_AbortTrigger  | Ngõ vào (Input) | TriggerInput | MC_TRIGGER_REF | Không             | -               | Các thuộc tính liên quan như tín hiệu kích hoạt đầu dò hoặc thuộc tính kích hoạt |
+| MC_AbortTrigger  | Ngõ vào (Input) | Axis         | WORD           | Không             | [0,65535]       | Số hiệu định danh trục (Axis ID)                                                 |
+| MC_AbortTrigger  | Ngõ ra (Output) | Done         | BOOL           | Có                | TRUE/FALSE      | Cờ báo hoàn thành (Done)                                                         |
+| MC_AbortTrigger  | Ngõ ra (Output) | Busy         | BOOL           | Có                | TRUE/FALSE      | Cờ báo khối hàm đang bận thực thi (Busy)                                         |
+| MC_AbortTrigger  | Ngõ ra (Output) | Error        | BOOL           | Có                | TRUE/FALSE      | Cờ báo có phát sinh lỗi hay không (Error)                                        |
+| MC_AbortTrigger  | Ngõ ra (Output) | ErrorID      | DWORD          | Có                | -               | Lỗi (Error)                                                                      |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khối hàm MC_AbortTrigger là khối hàm hủy bắt vị trí nhanh, được sử dụng để hủy bỏ các khối hàm đang kết nối với bộ bắt vị trí (Probe), chẳng hạn như khối hàm MC_TouchProbe
+
+- Tham khảo khối hàm MC_TouchProbe để xem hướng dẫn liên quan đến TriggerInput;
+
+- Khối hàm MC_AbortTrigger được sử dụng để chấm dứt thao tác liên kết của tín hiệu hoặc thuộc tính kích hoạt và lệnh kích hoạt tương ứng;
+
+- Ngõ vào Execute của khối hàm phải có điều kiện kích hoạt theo cạnh lên;
+
+- Ngõ ra Done của khối hàm biểu thị thao tác cài đặt đã thành công;
+
+- Ngõ ra Busy của khối hàm biểu thị rằng khối hàm hiện đang trong quá trình hoạt động.
+
+Máy trạng thái kích hoạt (Trigger State Machine)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2%20%28LX6A500%29/08%20Motion%20Control/8.01%20Management%20Function%20Blocks%20for%20Single-axis%20Motion%20Control/WebHome/1781612856065-344.png?width=788&height=341&rev=1.1)

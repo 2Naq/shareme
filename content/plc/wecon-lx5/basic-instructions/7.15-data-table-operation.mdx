@@ -1,0 +1,393 @@
+---
+title: 7.15 Lệnh thao tác bảng dữ liệu FIFO/LIFO (Data Table Operation)
+description: >-
+  Tài liệu kỹ thuật hướng dẫn chi tiết các lệnh thao tác bảng dữ liệu hàng đợi
+  FIFO, ngăn xếp LIFO, chèn và xóa phần tử bảng (SFRD, POP, SFWR, FINS, FDEL)
+  trên PLC WECON LX5V/LX5S.
+sidebar_label: 7.15 Data Table Operation
+sidebar_position: 15
+tags:
+  - wecon
+  - lx5v
+  - lx5s
+  - plc-editor-2
+  - manual
+brand: wecon
+source_path: docs/plc/wecon-lx5/07-basic-instructions/7.15-data-table-operation.mdx
+---
+Nhóm lệnh thao tác bảng dữ liệu (Data Table Operation) trên PLC WECON LX5V/LX5S cung cấp cơ chế quản lý cấu trúc hàng đợi vào trước - ra trước (FIFO), ngăn xếp vào trước - ra sau (FILO/LIFO), cũng như chèn và xóa phần tử trực tiếp tại vị trí bất kỳ trong bảng thanh ghi.
+
+---
+
+### `SFRD` / Đọc dịch chuyển bảng dữ liệu (FIFO Shift Read)
+
+**Ký hiệu lệnh:** `SFRD(P)`
+
+Lệnh đọc dữ liệu phục vụ điều khiển hàng đợi vào trước - ra trước (First-In First-Out — FIFO).
+
+`-[SFRD (S) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Địa chỉ thanh ghi bắt đầu lưu trữ bảng dữ liệu<br/>(Thanh ghi đầu tiên `(S)` là con trỏ số lượng, dữ liệu thực tế bắt đầu từ `(S)+1`) | - | BIN 16-bit có dấu | `ANY16` |
+| `(D)` | Địa chỉ thanh ghi lưu trữ dữ liệu được lấy ra đầu tiên (First-Out) | - | BIN 16-bit có dấu | `ANY16` |
+| `(N)` | Tổng độ dài bảng dữ liệu = (Số lượng điểm lưu trữ dữ liệu tối đa + 1 thanh ghi con trỏ) | 2 đến 512 | BIN 16-bit có dấu | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `SFRD` | Tham số 1 `(S)` | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `SFRD` | Tham số 2 `(D)` |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `SFRD` | Tham số 3 `(N)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh đọc giá trị tại `(S)+1` (được ghi tuần tự trước đó bằng lệnh `SFWR`) chuyển sang thanh ghi đích `(D)`, sau đó dịch chuyển toàn bộ `(N)-1` điểm dữ liệu bắt đầu từ `(S)+2` tiến lên 1 từ (1 word) về phía `(S)+1`. Đồng thời, giá trị bộ đếm số lượng dữ liệu lưu trong con trỏ `(S)` tự động giảm đi `1`.
+
+- Nội dung của `(S)+1` được truyền (đọc xuất) sang `(D)`; giá trị con trỏ `(S)` giảm đi `1` và các phần tử còn lại dồn lên 1 thanh ghi.
+- Nếu sử dụng dạng thực thi liên tục `SFRD`, bảng dữ liệu sẽ bị dịch chuyển ở **mỗi chu kỳ quét** khi điều kiện dẫn còn ON, vì vậy thông thường cần sử dụng lệnh thực thi dạng xung cạnh lên `SFRDP` khi lập trình.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_22d79ae8ef5228d6.png?height=460&rev=1.1)
+
+#### Thiết bị đặc biệt liên quan
+
+| Thiết bị | Tên gọi | Nội dung hoạt động |
+| :--- | :--- | :--- |
+| `SM153` | Cờ báo bằng 0 (Zero flag) | Quá trình đọc dữ liệu luôn bắt đầu từ `(S)+1`, nhưng khi giá trị con trỏ `(S)` bằng `0` (bảng rỗng), cờ báo bằng 0 `SM153` sẽ bật lên ON. |
+
+:::note[Lưu ý kỹ thuật]
+- Dữ liệu nằm ở thanh ghi cuối bảng sau khi dịch chuyển sẽ không làm thay đổi nội dung cũ tại vị trí biên `(S)+(N)-1`.
+- Trong trường hợp dùng lệnh thực thi liên tục (`SFRD`), mỗi chu kỳ quét PLC sẽ đọc tuần tự 1 phần tử cho tới khi con trỏ `(S)` về `0`. Khi con trỏ `(S)` bằng `0`, lệnh ngừng xử lý (No processing) và nội dung trong `(D)` giữ nguyên không đổi.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị cài đặt trong `(N)` nằm ngoài phạm vi cho phép `2 <= (N) <= 512`. |
+| `4084H` | Giá trị lưu trong thanh ghi con trỏ `(S)` là số âm (`< 0`). |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định đọc theo `(S)` và `(N)` vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định ghi theo `(S)` và `(D)` vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+Các ví dụ dưới đây minh họa cách kết hợp lệnh ghi dịch chuyển (`SFWR`) và lệnh đọc dịch chuyển (`SFRD`):
+
+**(1) Yêu cầu bài toán điều khiển**
+1. Trong dây chuyền đăng ký mã sản phẩm, để thực hiện nguyên lý vào trước - ra trước (FIFO), chương trình Ladder dưới đây lưu mã sản phẩm khi nhập kho và xuất mã sản phẩm hiện tại theo đúng thứ tự nhập.
+2. Mã sản phẩm là số thập lục phân (HEX) tối đa 4 chữ số, và lượng tồn kho tối đa dưới 99 sản phẩm.
+
+**(2) Chương trình điều khiển**
+
+- **Chương trình 1 (Quản lý mã sản phẩm kho 99 vị trí):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_c2016fb4c58eaa97.png?rev=1.1)
+
+  - Nhập mã sản phẩm từ cụm ngõ vào `X0` đến `X17` và truyền vào `D256`.
+  - Vùng thanh ghi `D258` đến `D356` (99 điểm) đi kèm con trỏ `D257` dùng để lưu danh sách mã sản phẩm.
+  - Xuất mã sản phẩm vào trước nhất ra `D357` theo yêu cầu lấy hàng.
+  - Xuất mã sản phẩm cần lấy dưới dạng số HEX 4 chữ số ra cụm ngõ ra `Y0` đến `Y17`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_bbd7f1b891b458fe.png?height=514&rev=1.1)
+
+- **Chương trình 2 (Minh họa trực quan lệnh đọc FIFO `SFRDP`):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_dcb394e432d207ef.png?height=57&rev=1.1)
+
+  Hoạt động của lệnh đọc dữ liệu vào trước - ra trước:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_44ab266acf8968c1.png?height=110&rev=1.1)
+
+  Khi bật `X0` từ OFF sang ON, lệnh thực hiện tuần tự 3 bước sau (nội dung `D10` vẫn giữ nguyên):
+  1. Nội dung của `D2` được đọc ra và chuyển vào `D20`.
+  2. Toàn bộ dữ liệu từ `D10` đến `D3` dịch sang phải 1 thanh ghi (về phía `D9` đến `D2`).
+  3. Giá trị của thanh ghi con trỏ `D1` giảm đi `1`.
+
+---
+
+### `POP` / Đọc dữ liệu từ cuối bảng (LIFO Stack Pop)
+
+**Ký hiệu lệnh:** `POP(P)`
+
+Đọc phần tử dữ liệu được ghi vào sau cùng bởi lệnh ghi dịch chuyển (`SFWR`), phục vụ điều khiển ngăn xếp vào trước - ra sau (First-In Last-Out / Last-In First-Out).
+
+`-[POP (S) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Địa chỉ thanh ghi bắt đầu của bảng dữ liệu (bao gồm thanh ghi con trỏ đầu bảng) | - | BIN 16-bit có dấu | `ANY16` |
+| `(D)` | Địa chỉ thanh ghi lưu trữ dữ liệu được lấy ra từ cuối bảng (Last-Out) | - | BIN 16-bit có dấu | `ANY16` |
+| `(N)` | Tổng kích thước bảng dữ liệu (bao gồm con trỏ) | 2 đến 512 | BIN 16-bit có dấu | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `POP` | Tham số 1 `(S)` |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `POP` | Tham số 2 `(D)` |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `POP` | Tham số 3 `(N)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Trong vùng thanh ghi từ `(S)` đến `(S)+(N)-1`, PLC sẽ đọc giá trị tại thanh ghi có địa chỉ `[(S) + giá trị con trỏ (S)]` và lưu vào `(D)` (tức đọc phần tử mới nhất vừa được lệnh `SFWR` ghi vào bảng). Tham số `(N)` cho phép đặt từ `2` đến `512`. Sau khi đọc, giá trị của con trỏ `(S)` tự động giảm đi `1`.
+
+**Cấu trúc bảng dữ liệu điều khiển vào trước - ra sau (FILO/LIFO):**
+
+| Địa chỉ thanh ghi | Nội dung lưu trữ |
+| :--- | :--- |
+| `(S)` | Dữ liệu con trỏ (số lượng phần tử dữ liệu đang lưu trong bảng) |
+| `(S)+1` | Vùng dữ liệu (Phần tử thứ 1 được nạp bởi lệnh `SFWR`) |
+| `(S)+2` | Vùng dữ liệu (Phần tử thứ 2 được nạp bởi lệnh `SFWR`) |
+| `(S)+3` | Vùng dữ liệu (Phần tử thứ 3 được nạp bởi lệnh `SFWR`) |
+| `...` | Vùng dữ liệu (Các phần tử tiếp theo được nạp bởi lệnh `SFWR`) |
+| `(S)+(N)-3` | Vùng dữ liệu (Dữ liệu được nạp bởi lệnh `SFWR`) |
+| `(S)+(N)-2` | Vùng dữ liệu (Dữ liệu được nạp bởi lệnh `SFWR`) |
+| `(S)+(N)-1` | Vùng dữ liệu cuối bảng (Dữ liệu được nạp bởi lệnh `SFWR`) |
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_298d868e514518f1.png?height=382&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Nếu lập trình lệnh `POP` ở dạng thực thi liên tục, lệnh sẽ rút phần tử liên tiếp ở mỗi chu kỳ quét và có thể làm cạn bảng ngay lập tức. Vì vậy, nên sử dụng dạng xung cạnh lên `POPP` hoặc tiếp điểm xung dẫn đầu.
+- Khi giá trị hiện tại của con trỏ `(S)` bằng `0`, cờ báo bằng 0 `SM153` bật ON và lệnh `POP(P)` không thực hiện xử lý.
+- Khi giá trị hiện tại của con trỏ `(S)` bằng `1`, sau khi đọc phần tử cuối cùng ra `(D)`, PLC ghi `0` vào `(S)` và bật cờ `SM153` lên ON.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị con trỏ vượt quá kích thước bảng: `(S) > (N) - 1`. |
+| `4084H` | Giá trị con trỏ âm: `(S) < 0`. |
+| `4084H` | Giá trị đặt trong `(N)` nằm ngoài phạm vi `2 <= (N) <= 512`. |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định đọc theo `(S)` và `(N)` vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định ghi theo `(S)` và `(D)` vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_5edfbaf422b6b1eb.png?height=72&rev=1.1)
+
+Mỗi lần `M1` chuyển sang ON, trong dãy giá trị đã được nạp trước đó từ `D20` vào vùng `D101` đến `D106`, giá trị được lưu vào sau cùng sẽ được xuất ra `D10`, đồng thời số lượng dữ liệu lưu trữ (con trỏ `D100`) giảm đi `1`.
+
+Giả sử dữ liệu ban đầu trong bảng như sau:
+
+| Vai trò | Thanh ghi | Giá trị lưu trữ |
+| :--- | :--- | :--- |
+| Con trỏ (Pointer) | `D100` | `K3` |
+| Dữ liệu 1 | `D101` | `H1234` |
+| Dữ liệu 2 | `D102` | `H5678` |
+| Dữ liệu 3 | `D103` | `HABCD` |
+| Dữ liệu 4 | `D104` | `H0000` |
+| Dữ liệu 5 | `D105` | `H0000` |
+| Dữ liệu 6 | `D106` | `H0000` |
+
+Kết quả sau khi thực thi lệnh `POPP`:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/image-20220609171812-1.png?rev=1.1)
+
+---
+
+### `SFWR` / Ghi dịch chuyển bảng dữ liệu (FIFO Shift Write)
+
+**Ký hiệu lệnh:** `SFWR(P)`
+
+Lệnh ghi nạp dữ liệu vào bảng phục vụ điều khiển hàng đợi vào trước - ra trước (FIFO) hoặc ngăn xếp (LIFO).
+
+`-[SFWR (S) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Hằng số hoặc địa chỉ thanh ghi lưu trữ dữ liệu nguồn cần nạp vào bảng | - | BIN 16-bit có dấu | `ANY16` |
+| `(D)` | Địa chỉ thanh ghi bắt đầu của bảng dữ liệu (thanh ghi `(D)` làm con trỏ, vùng lưu dữ liệu bắt đầu từ `(D)+1`) | - | BIN 16-bit có dấu | `ANY16` |
+| `(N)` | Tổng độ dài bảng dữ liệu = (Số lượng điểm lưu trữ dữ liệu tối đa + 1 thanh ghi con trỏ) | 2 đến 512 | BIN 16-bit có dấu | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `SFWR` | Tham số 1 `(S)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `SFWR` | Tham số 2 `(D)` |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `SFWR` | Tham số 3 `(N)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Bắt đầu từ `(D)+1`, lệnh ghi tuần tự nội dung của `(S)` vào tối đa `(N)-1` điểm của bảng, và mỗi lần ghi sẽ cộng thêm `1` vào con trỏ số lượng `(D)`. Ví dụ: nếu ban đầu `(D) = 0`, dữ liệu được ghi vào `(D)+1`; nếu `(D) = 1`, dữ liệu được ghi tiếp vào `(D)+2`.
+
+- Ở lần thực thi đầu tiên (khi con trỏ `(D) = 0`), nội dung của `(S)` được lưu vào `(D)+1` và `(D)` tăng lên `1`.
+- Nếu thay đổi giá trị `(S)` và thực thi lần thứ hai, nội dung mới của `(S)` được lưu tiếp vào `(D)+2` và `(D)` tăng lên `2`. Dữ liệu cứ thế được điền nối tiếp dần sang các thanh ghi phía sau, còn tổng số điểm dữ liệu hiện có trong bảng luôn được hiển thị tại thanh ghi con trỏ `(D)`.
+- Do lệnh liên tục `SFWR` sẽ ghi nạp ở mọi chu kỳ quét, thực tế lập trình nên sử dụng dạng xung cạnh lên `SFWRP`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_6d2093e02312cab5.png?height=531&rev=1.1)
+
+#### Thiết bị đặc biệt liên quan
+
+| Thiết bị | Tên gọi | Nội dung hoạt động |
+| :--- | :--- | :--- |
+| `SM151` | Cờ nhớ tràn (Carry flag) | Khi giá trị con trỏ `(D)` đạt hoặc vượt quá `(N)-1` (bảng đã đầy), lệnh ngừng ghi dữ liệu mới và bật cờ tràn `SM151` lên ON. |
+
+:::note[Lưu ý kỹ thuật]
+Khi sử dụng lệnh dạng thực thi liên tục (`SFWR`), cần lưu ý rằng cứ mỗi chu kỳ quét PLC sẽ ghi nối tiếp 1 phần tử cho đến khi đầy bảng.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị cài đặt trong `(N)` nằm ngoài phạm vi `2 <= (N) <= 512`. |
+| `4084H` | Giá trị lưu trong thanh ghi con trỏ `(D)` là số âm (`< 0`). |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định đọc theo `(S)`, `(D)` và `(N)` vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định ghi theo `(D)` vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+Các ví dụ dưới đây minh họa cách kết hợp lệnh ghi dịch chuyển (`SFWR`) và lệnh đọc dịch chuyển (`SFRD`):
+
+**(1) Yêu cầu bài toán điều khiển**
+1. Trong dây chuyền đăng ký mã sản phẩm theo nguyên lý vào trước - ra trước (FIFO), chương trình lưu mã sản phẩm khi nhập và xuất mã sản phẩm hiện tại theo đúng thứ tự.
+2. Mã sản phẩm là số HEX tối đa 4 chữ số, tồn kho tối đa dưới 99 điểm.
+
+**(2) Chương trình điều khiển**
+
+- **Chương trình 1 (Quản lý mã sản phẩm kho 99 vị trí):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_c2016fb4c58eaa97.png?rev=1.1)
+
+  - Nhập mã sản phẩm từ `X0` đến `X17` và truyền vào `D256`.
+  - Dãy thanh ghi `D258` đến `D356` (99 điểm) đi kèm con trỏ `D257` lưu danh sách mã sản phẩm.
+  - Xuất mã sản phẩm vào trước nhất ra `D357` theo yêu cầu.
+  - Xuất mã sản phẩm cần lấy dưới dạng HEX 4 chữ số ra `Y0` đến `Y17`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_bbd7f1b891b458fe.png?height=514&rev=1.1)
+
+- **Chương trình 2 (Minh họa trực quan lệnh ghi FIFO `SFWRP`):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_dcb394e432d207ef.png?height=54&rev=1.1)
+
+  Quá trình nạp dữ liệu vào bảng FIFO:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_ca20e114717e75cc.png?height=91&rev=1.1)
+
+  Khi `X0` chuyển sang ON lần đầu, nội dung của `D0` được lưu vào `D2` và con trỏ `D1` trở thành `1`. Khi `X0` chuyển từ OFF sang ON lần tiếp theo, nội dung của `D0` được lưu vào `D3`, con trỏ `D1` trở thành `2`, và tiếp tục tuần tự như vậy. Nếu giá trị `D1` đạt tới `N - 1` (bảng đầy), lệnh ngừng xử lý ghi và cờ nhớ tràn `SM151` (tương đương `M8022` trên hệ cũ) sẽ bật lên `1`.
+
+---
+
+### `FINS` / Chèn phần tử vào bảng dữ liệu (Data Table Insertion)
+
+**Ký hiệu lệnh:** `FINS(P)`
+
+Chèn dữ liệu nhị phân 16-bit chỉ định trong `(S)` vào vị trí thứ `(N)` của bảng dữ liệu bắt đầu từ `(D)`. Sau khi thực thi lệnh, toàn bộ các phần tử từ vị trí thứ `(N)` trở về sau trong bảng sẽ tự động lùi xuống 1 thanh ghi, và số lượng phần tử lưu tại `(D)` tăng thêm `1`.
+
+`-[FINS (S) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Hằng số hoặc thiết bị lưu trữ dữ liệu 16-bit cần chèn vào bảng | - | BIN 16-bit có dấu | `ANY16` |
+| `(D)` | Thanh ghi bắt đầu của bảng dữ liệu (lưu số lượng phần tử hiện tại) | - | Word (16-bit) | `ANY16` |
+| `(N)` | Vị trí thứ tự trong bảng cần chèn dữ liệu | 1 đến 512 | BIN 16-bit có dấu | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `FINS` | Tham số 1 `(S)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `FINS` | Tham số 2 `(D)` |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `FINS` | Tham số 3 `(N)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Chèn dữ liệu BIN 16-bit chỉ định trong `(S)` vào vị trí thứ `(N)` của bảng dữ liệu bắt đầu tại `(D)`. Sau khi lệnh thực thi, các dữ liệu từ vị trí thứ `(N)` cũ trở đi sẽ được dồn lùi xuống từng thanh ghi một.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_e27160086ebd73e4.png?height=346&rev=1.1)
+
+- Trong sơ đồ trên:
+  - Thanh ghi `(D)` lưu tổng số lượng phần tử dữ liệu hiện có;
+  - **D Tr**: Phạm vi vùng thanh ghi của bảng dữ liệu;
+  - Ví dụ khi `(N) = 2`, dữ liệu mới sẽ được chèn trực tiếp vào thanh ghi `(D)+2`.
+
+:::note[Lưu ý kỹ thuật]
+- Kích thước tối đa của vùng thanh ghi dành cho bảng dữ liệu do người lập trình tự quản lý trong chương trình (tránh ghi đè sang vùng thanh ghi dùng cho mục đích khác).
+- Các phần tử dữ liệu thực tế của bảng nằm liên tiếp từ `(D)+1` trở đi với số lượng được quản lý bởi thanh ghi đầu bảng `(D)`.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Thực thi lệnh `FINS(P)` khi giá trị số lượng phần tử trong `(D)` đang bằng `0`. |
+| `4084H` | Số lượng phần tử lưu trữ trong bảng `(D)` vượt quá `512`. |
+| `4084H` | Giá trị vị trí chèn `(N)` nằm ngoài phạm vi `1 <= (N) <= 512`. |
+| `4084H` | Khi thực thi lệnh `FINS(P)`, vị trí chèn `(N)` lớn hơn số lượng dữ liệu hiện có trong `(D)`. |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định đọc theo `(S)`, `(D)` và `(N)` vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định ghi theo `(D)` vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_e561f41e8ffbe45a.png?height=69&rev=1.1)
+
+Khi `X10` chuyển sang ON (với điều kiện số phần tử `D0 <= K6`), lệnh chèn giá trị của `D100` vào vị trí số `3` (`D3`) của bảng dữ liệu đang quản lý từ `D0` đến `D4`. Nếu số lượng dữ liệu đã lưu đạt hoặc vượt quá `7`, chương trình khóa không thực thi lệnh `FINSP` để bảo vệ giới hạn vùng nhớ bảng từ `D0` đến `D7`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/image-20220609172556-2.png?rev=1.1)
+
+---
+
+### `FDEL` / Xóa phần tử khỏi bảng dữ liệu (Data Table Deletion)
+
+**Ký hiệu lệnh:** `FDEL(P)`
+
+Xóa phần tử dữ liệu ở vị trí thứ `(N)` trong bảng dữ liệu bắt đầu từ `(D)` và trích xuất giá trị vừa xóa lưu vào thiết bị chỉ định trong `(S)`. Sau khi thực thi lệnh, các phần tử nằm từ vị trí `(N)+1` trở về sau trong bảng sẽ tự động dồn tiến lên trước 1 thanh ghi, đồng thời số lượng phần tử tại `(D)` giảm đi `1`.
+
+`-[FDEL (S) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị thanh ghi dùng để lưu lại phần tử dữ liệu vừa bị xóa khỏi bảng | - | BIN 16-bit có dấu | `ANY16` |
+| `(D)` | Thanh ghi bắt đầu của bảng dữ liệu (lưu số lượng phần tử hiện tại) | - | Word (16-bit) | `ANY16` |
+| `(N)` | Vị trí thứ tự của phần tử cần xóa trong bảng | 1 đến 512 | BIN 16-bit có dấu | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `FDEL` | Tham số 1 `(S)` | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `FDEL` | Tham số 2 `(D)` |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `FDEL` | Tham số 3 `(N)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Xóa dữ liệu tại vị trí thứ `(N)` của bảng dữ liệu chỉ định bởi `(D)` và lưu giá trị bị xóa sang thiết bị `(S)`. Toàn bộ dữ liệu từ vị trí `(N)+1` trở về cuối bảng sẽ dồn lên 1 từ để lấp chỗ trống, thanh ghi cuối cùng vừa dồn lên được điền `0`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_d277ec53c2bfdf21.png?height=328&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Người lập trình chịu trách nhiệm quản lý phạm vi thanh ghi cấp phát cho bảng dữ liệu.
+- Vùng lưu dữ liệu thực tế của bảng trải dài theo số lượng phần tử lưu trong `(D)`, bắt đầu từ thanh ghi kế tiếp `(D)+1`.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Thực thi lệnh `FDEL(P)` khi giá trị số lượng phần tử trong `(D)` đang bằng `0`. |
+| `4084H` | Số lượng phần tử lưu trữ trong bảng `(D)` vượt quá `512`. |
+| `4084H` | Giá trị vị trí xóa `(N)` nằm ngoài phạm vi `1 <= (N) <= 512`. |
+| `4084H` | Khi thực thi lệnh `FDEL(P)`, vị trí xóa `(N)` lớn hơn số lượng phần tử hiện có trong `(D)`. |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định đọc theo `(D)` và `(N)` vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định ghi theo `(S)` và `(D)` vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/07-6%20Basic%20instructions_html_114480a2576d752b.png?height=48&rev=1.1)
+
+Khi `X10` chuyển sang ON (với điều kiện `D100 <> K0`), lệnh xóa phần tử dữ liệu thứ `2` (`D102`) trong bảng dữ liệu từ `D100` đến `D105`, đồng thời lưu giá trị vừa xóa vào `D0`. Khi số lượng phần tử đã lưu trong `D100` bằng `0`, lệnh `FDELP` không được thực thi (phạm vi thiết bị cấp phát cho bảng dữ liệu là từ `D100` đến `D107`).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/15%20Data%20table/WebHome/image-20220609172845-3.png?rev=1.1)

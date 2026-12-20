@@ -1,0 +1,224 @@
+---
+title: 7.19 Các lệnh chuyên biệt mở rộng (Preferred Instruction)
+description: >-
+  Hướng dẫn chi tiết lệnh chọn tổ hợp dữ liệu tối ưu gần giá trị mục tiêu nhất
+  (DEXMN) trên PLC WECON LX5V/LX5S.
+sidebar_label: 7.19 Preferred Instruction
+sidebar_position: 19
+tags:
+  - wecon
+  - lx5v
+  - lx5s
+  - plc-editor-2
+  - manual
+brand: wecon
+source_path: docs/plc/wecon-lx5/07-basic-instructions/7.19-preferred-instruction.mdx
+---
+### DEXMN / Lệnh chọn tổ hợp tối ưu
+
+**DEXMN(P)**
+
+Thông qua phép tính toán, lệnh chọn ra vị trí của các giá trị đầu vào tạo thành tổ hợp có tổng gần nhất với giá trị mục tiêu trong nhiều giá trị cho trước.
+
+`-[DEXMN (s1) (s2) (s3) (d1) (d2)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu dữ liệu |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Số hiệu thiết bị bắt đầu của mảng tham số dữ liệu đầu vào | | Dạng bảng | `LIST` |
+| `(s2)` | Số hiệu thiết bị bắt đầu quy định số lượng dữ liệu chọn tối đa và chế độ ngõ ra | | Dạng bảng | `LIST` |
+| `(s3)` | Giá trị mục tiêu | `0` đến `16777215` | BIN 32 bit không dấu | `ANY32_U` |
+| `(d1)` | Số hiệu thiết bị bắt đầu của mảng kết quả lựa chọn | | Dạng bảng | `LIST` |
+| `(d2)` | Số hiệu thiết bị bắt đầu của mảng kết quả thực thi phép toán | | Dạng bảng | `LIST` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `D` | `R` | `[D]` | `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `DEXMN` | Tham số 1 | ● | ● | | ● |
+| `DEXMN` | Tham số 2 | ● | ● | | ● |
+| `DEXMN` | Tham số 3 | ● | ● | | ● |
+| `DEXMN` | Tham số 4 | ● | ● | | ● |
+| `DEXMN` | Tham số 5 | ● | ● | | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+**(1) Mô tả chức năng lệnh**
+
+Từ tập dữ liệu được cung cấp bởi `(s1)`, lệnh chọn tổ hợp dữ liệu có số lượng phần tử nhỏ hơn hoặc bằng `(s2)` (số lượng dữ liệu chọn tối đa) và có tổng giá trị gần nhất với `(s3)` (giá trị mục tiêu). Kết quả được chọn sẽ lưu vào mảng `(d1)` theo vị trí tương ứng với mảng `(s1)`.
+
+Mã lỗi thực thi lệnh được lưu trong `d2`, số lượng phần tử thực tế được chọn lưu trong `d2+2`, và độ chênh lệch giữa tổng mảng được chọn với giá trị mục tiêu được lưu trong `d2+4`.
+
+**(2) Mô tả chi tiết tham số**
+
+**Tham số đầu vào `(s1)`**
+
+| Đơn vị | Số byte | Chức năng | Mô tả | Phạm vi |
+| :--- | :--- | :--- | :--- | :--- |
+| `s1` | Từ kép (Double word) | Số lượng dữ liệu đầu vào | Chỉ định số lượng dữ liệu đầu vào | `1` đến `32` |
+| `s1+1` | Từ kép | | | |
+| `s1+2` | Từ kép | Dữ liệu thứ 1 | Dữ liệu đầu vào | `0` đến `16777215` |
+| `s1+3` | Từ kép | | | |
+| `s1+4` | Từ kép | Dữ liệu thứ 2 | | |
+| `s1+5` | Từ kép | | | |
+| `. . .` | `. . .` | `. . .` | | |
+| `s1+64` | Từ kép | Dữ liệu thứ 32 | | |
+| `s1+65` | Từ kép | | | |
+
+**Tham số đầu vào `(s2)`**
+
+| Đơn vị | Số byte | Chức năng | Mô tả tham số | Phạm vi |
+| :--- | :--- | :--- | :--- | :--- |
+| `s2` | Từ kép | Chỉ định số lượng dữ liệu chọn tối đa | Chỉ định số lượng dữ liệu chọn tối đa | `1` đến `s1`. Do giới hạn thời gian xử lý, vui lòng tham khảo phần lưu ý bên dưới. |
+| `s2+1` | Từ kép | | | |
+| `s2+2` | Từ kép | Chế độ ngõ ra | Lựa chọn chế độ ngõ ra:<br/>`0`: Giá trị `0` trong mảng đầu vào không được thêm vào tổ hợp ngõ ra<br/>`1`: Thêm cả giá trị `0` trong mảng đầu vào vào tổ hợp ngõ ra | |
+| `s2+3` | Từ kép | | | |
+
+**Tham số đầu vào `(s3)`**
+
+| Đơn vị | Số byte | Chức năng | Mô tả tham số | Phạm vi |
+| :--- | :--- | :--- | :--- | :--- |
+| `s3` | Từ kép | Chỉ định dữ liệu mục tiêu | Chỉ định dữ liệu mục tiêu cần lựa chọn | `0` đến `16777215` |
+| `s3+1` | Từ kép | | | |
+
+**Tham số `(d1)`**
+
+| Đơn vị | Số byte | Chức năng | Mô tả tham số | Phạm vi |
+| :--- | :--- | :--- | :--- | :--- |
+| `d1` | Từ kép | Kết quả lựa chọn, mỗi bit đại diện cho một dữ liệu | Dùng các bit để chỉ báo vị trí của dữ liệu:<br/>Bit `0` tương ứng với `s1+2`<br/>Bit `1` tương ứng với `s1+4` | Chỉ đọc |
+| `d1+1` | Từ kép | | | |
+| `d1+2` | Từ kép | Vị trí của dữ liệu được chọn thứ 1 | Vị trí dữ liệu tính theo độ lệch (offset) so với `s1+2`:<br/>`0` nghĩa là dữ liệu nằm ở `s1+2`<br/>`3` nghĩa là dữ liệu nằm ở `s1+8`<br/>Và tương tự | Chỉ đọc |
+| `d1+3` | Từ kép | | | |
+| `d1+4` | Từ kép | Vị trí của dữ liệu được chọn thứ 2 | | |
+| `d1+5` | Từ kép | | | |
+| `d1+N*2+2` | Từ kép | Vị trí của dữ liệu được chọn thứ N | | |
+| `d1+N*2+3` | Từ kép | | | |
+| `d1+64` | Từ kép | Vị trí của dữ liệu được chọn thứ 32 | | |
+| `d1+65` | Từ kép | | | |
+
+**Tham số `(d2)`**
+
+| Đơn vị | Số byte | Chức năng | Mô tả tham số | Ghi chú | Chi tiết |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `d2` | Từ kép | Kết quả thực thi hoặc mã lỗi | Mã lỗi | `≥ 0`: Thực thi đúng<br/>`< 0`: Mã lỗi | `-1`: Số lượng đầu vào vượt quá phạm vi<br/>`-2`: Số lượng dữ liệu được chọn vượt quá phạm vi<br/>`-3`: Dữ liệu mục tiêu vượt quá phạm vi<br/>`-4`: Dữ liệu đầu vào vượt quá phạm vi<br/>(Nếu có nhiều lỗi trùng lặp, lỗi ở trên cùng sẽ được báo trước. Ví dụ: số lượng đầu vào là `0` và dữ liệu mục tiêu là `-30`, khi đó lỗi `-1` sẽ được báo) |
+| `d2+1` | Từ kép | | | | |
+| `d2+2` | Từ kép | Số lượng đã chọn | Số lượng dữ liệu thực tế được chọn | Chỉ đọc | |
+| `d2+3` | Từ kép | | | | |
+| `d2+4` | Từ kép | Độ lệch nhỏ nhất | Tổng kết quả hiện tại trừ đi giá trị mục tiêu | Chỉ đọc | |
+| `d2+5` | Từ kép | | | | |
+| `d2+6` | Từ kép | Thời gian tính toán | Tổng thời gian tiêu tốn (ms) | | |
+| `d2+7` | Từ kép | | | | |
+| `d2+8` | Từ kép | Dự phòng | Số lượng tổ hợp (nơi có kết quả) | | |
+| `d2+9` | Từ kép | | | | |
+| `d2+10` đến `d2+73` | Từ kép | Dùng nội bộ | Bộ nhớ đệm phục vụ tính toán nội bộ | | |
+
+:::note[Lưu ý kỹ thuật]
+Trong trường hợp số lượng dữ liệu lớn, lỗi quá thời gian watchdog (watchdog timeout) có thể xảy ra do quá trình tính toán mất nhiều thời gian.
+
+Bảng thời gian thực thi của lệnh được liệt kê dưới đây. Vui lòng giới hạn số lượng dữ liệu chọn tối đa theo bảng thời gian này.
+:::
+
+| Số phần tử mảng | `1` | `2` | `3` | `4` | `5` | `6` | `7` | `8` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Số lượng chọn** | **Đơn vị thời gian (ms)** | | | | | | | |
+| `1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` |
+| `2` | | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` |
+| `3` | | | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` |
+| `4` | | | | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` |
+| `5` | | | | | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` |
+| `6` | | | | | | `< 0.1` | `< 0.2` | `< 0.2` |
+| `7` | | | | | | | `< 0.2` | `< 0.2` |
+| `8` | | | | | | | | `< 0.2` |
+
+| Số phần tử mảng | `9` | `10` | `11` | `12` | `13` | `14` | `15` | `16` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Số lượng chọn** | **Đơn vị thời gian (ms)** | | | | | | | |
+| `1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` |
+| `2` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` |
+| `3` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.2` | `< 0.2` |
+| `4` | `< 0.1` | `< 0.1` | `< 0.2` | `< 0.2` | `< 0.2` | `< 0.4` | `< 0.4` | `< 0.4` |
+| `5` | `< 0.2` | `< 0.2` | `< 0.3` | `< 0.4` | `< 0.5` | `< 0.6` | `< 0.9` | `1.1` |
+| `6` | `< 0.2` | `< 0.3` | `< 0.3` | `< 0.6` | `< 0.9` | `1.2` | `1.8` | `2.5` |
+| `7` | `< 0.2` | `< 0.4` | `< 0.6` | `< 0.9` | `1.4` | `2.2` | `3.4` | `5.9` |
+| `8` | `< 0.3` | `< 0.4` | `< 0.7` | `1.4` | `2.0` | `3.3` | `5.5` | `8.9` |
+| `9` | `< 0.3` | `< 0.5` | `< 0.9` | `1.5` | `2.6` | `4.6` | `7.9` | `13.4` |
+| `10` | | `< 0.6` | `< 1.0` | `1.7` | `3.2` | `5.8` | `10.4` | `18.4` |
+| `11` | | | `1.1` | `2.2` | `3.7` | `6.9` | `12.8` | `23.3` |
+| `12` | | | | `2.3` | `4.4` | `8.2` | `15.2` | `28.8` |
+| `13` | | | | | `4.9` | `9.3` | `17.5` | `32.8` |
+| `14` | | | | | | `10.5` | `19.8` | `37.5` |
+| `15` | | | | | | | `23.0` | `43.0` |
+| `16` | | | | | | | | `46.8` |
+
+| Số phần tử mảng | `17` | `18` | `19` | `20` | `21` | `22` | `23` | `24` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Số lượng chọn** | **Đơn vị thời gian (ms)** | | | | | | | |
+| `1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` |
+| `2` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` |
+| `3` | `< 0.3` | `< 0.3` | `< 0.3` | `< 0.3` | `< 0.3` | `< 0.3` | `< 0.3` | `< 0.3` |
+| `4` | `< 0.5` | `< 0.6` | `< 0.7` | `< 0.8` | `< 0.9` | `1.2` | `1.3` | `1.5` |
+| `5` | `1.4` | `1.8` | `2.3` | `2.9` | `3.7` | `4.6` | `5.7` | `6.9` |
+| `6` | `3.6` | `5.0` | `6.8` | `9.9` | `12.2` | `15.9` | `20.8` | `26.8` |
+| `7` | `7.7` | `11.4` | `16.5` | `23.5` | `32.9` | `45.7` | `62.5` | `84.4` |
+| `8` | `14.2` | `22.9` | `33.4` | `51.2` | `75.8` | `110.6` | `158.9` | `225.1` |
+| `9` | `22.6` | `37.2` | `60.2` | `95.3` | `148.6` | `227.6` | `342.9` | |
+| `10` | `32.2` | `55.4` | `93.8` | `156.9` | `255.2` | | | |
+| `11` | `42.4` | `75.3` | `132.2` | `222.8` | | | | |
+| `12` | `51.8` | `94.9` | `171.9` | | | | | |
+| `13` | `61.4` | `114.3` | `221.2` | | | | | |
+| `14` | `70.7` | `133.2` | | | | | | |
+| `15` | `80.6` | `151.9` | | | | | | |
+| `16` | `89.4` | `170.5` | | | | | | |
+| `17` | `98.6` | `189.7` | | | | | | |
+| `18` | | `207.7` | | | | | | |
+
+| Số phần tử mảng | `25` | `26` | `27` | `28` | `29` | `30` | `31` | `32` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Số lượng chọn** | **Đơn vị thời gian (ms)** | | | | | | | |
+| `1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` |
+| `2` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` | `< 0.1` |
+| `3` | `< 0.3` | `< 0.3` | `< 0.4` | `< 0.4` | `< 0.5` | `< 0.5` | `< 0.6` | `< 0.6` |
+| `4` | `1.7` | `1.9` | `2.3` | `2.6` | `3.0` | `3.5` | `3.8` | `4.4` |
+| `5` | `8.4` | `10.2` | `12.3` | `14.7` | `17.5` | `20.6` | `24.2` | `28.3` |
+| `6` | `34.2` | `43.3` | `54.2` | `15.9` | `83.3` | `102.2` | `124.3` | `150.5` |
+| `7` | `112.6` | `148.6` | `194.2` | `251.4` | `322.6` | `410.5` | `515.4` | `649.8` |
+| `8` | `314.4` | `433.7` | `591.6` | | | | | |
+| `9` | | | | | | | | |
+
+:::note[Chú thích]
+Trong tài liệu gốc của hãng, các giá trị thời gian lớn (chữ màu đỏ) biểu thị giới hạn vượt quá chu kỳ quét mặc định.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Lỗi phạm vi dữ liệu. Để biết chi tiết, xem mã lỗi của tham số `d2`. |
+| `4085H` | Địa chỉ thiết bị của `(s1)`, `(s2)` và `(s3)` nằm ngoài phạm vi. |
+| `4086H` | Địa chỉ thiết bị của `(d1)` và `(d2)` nằm ngoài phạm vi. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/19/WebHome/07-7%20Basic%20instructions_html_386debc1688327cd.png?rev=1.1)
+
+Khi `D200 = 8`, `D4 = 2`, nghĩa là lấy ra `2` dữ liệu từ `8` nhóm dữ liệu sao cho tổng của `2` dữ liệu đó gần nhất với giá trị trong `D8`.
+
+Dữ liệu mảng của `D200` (`s1`):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/19/WebHome/07-7%20Basic%20instructions_html_9aa7f3f07a597f32.png?rev=1.1)
+
+Chọn tổ hợp có tổng gần `300` từ các dữ liệu trên, kết quả được chọn bởi `D300` (`d1`) như bên dưới:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/19/WebHome/07-7%20Basic%20instructions_html_efd85ce6226ee2ef.png?rev=1.1)
+
+Bit `1` và Bit `3` của `D300` bằng `1`, tức là các vị trí dữ liệu `1` và `3` đang được chọn. Các vị trí được chỉ định tương ứng là `D204` (`99`) và `D208` (`200`).
+
+Kết quả chạy của `D400` (`d2`) như bên dưới:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/19/WebHome/07-7%20Basic%20instructions_html_1e0f49910c8bf2a0.png?rev=1.1)
+
+- `D400` bằng `0`: thực thi đúng.
+- `D402` bằng `2`: số lượng dữ liệu được chọn là `2`.
+- `D404` bằng `-1`: tổng tổ hợp dữ liệu được chọn trừ đi giá trị mục tiêu có độ lệch là `-1`.
+- `D406` bằng `2`: thời gian thực thi là `2 ms`.

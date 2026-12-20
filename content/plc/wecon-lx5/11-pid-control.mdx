@@ -1,0 +1,545 @@
+---
+title: 11 Tập lệnh điều khiển vòng kín PID (PID Control)
+description: >-
+  Tài liệu kỹ thuật chuẩn hãng WECON (LX5V / LX5S): Tập lệnh điều khiển vòng kín
+  PID, điều khiển CCPID nâng cao, điều khiển PID mờ thích nghi FPID và sổ tay
+  hướng dẫn tự động dò thông số (Auto-tuning).
+sidebar_label: 11 PID Control
+sidebar_position: 11
+tags:
+  - wecon
+  - lx5v
+  - lx5s
+  - plc-editor-2
+  - manual
+brand: wecon
+source_path: docs/plc/wecon-lx5/11-pid-control.mdx
+---
+Chương này trình bày chi tiết nhóm lệnh **điều khiển vòng kín PID** trên dòng PLC **WECON LX5V / LX5S**, bao gồm lệnh `PID` tiêu chuẩn, lệnh `CCPID` nâng cao hỗ trợ tự động dò thông số nhiều giai đoạn và lệnh `FPID` điều chỉnh tham số PID thích nghi bằng thuật toán logic mờ (Fuzzy).
+
+---
+
+## PID — Tính toán điều khiển vòng kín PID
+
+**Ký hiệu lệnh:** `PID`
+
+Lệnh này thực hiện thuật toán điều khiển vòng kín PID, tự động tính toán và thay đổi giá trị ngõ ra điều khiển dựa trên độ sai lệch và tốc độ biến thiên của tín hiệu phản hồi ngõ vào.
+
+```text
+-[PID (s1) (s2) (s3) (d)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Số hiệu thanh ghi lưu trữ giá trị đặt mục tiêu (`SV`) | `-32767` đến `32767` | Signed BIN 16 bit | `ANY16` |
+| `(s2)` | Số hiệu thanh ghi lưu trữ giá trị đo phản hồi thực tế (`PV`) | `-32767` đến `32767` | Signed BIN 16 bit | `ANY16` |
+| `(s3)` | Số hiệu thanh ghi bắt đầu lưu trữ bảng tham số PID | `1` đến `32767` | Signed BIN 16 bit | `ANY16` |
+| `(d)` | Số hiệu thanh ghi lưu trữ giá trị ngõ ra điều khiển (`MV`) | `-32767` đến `32767` | Signed BIN 16 bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `D` | `R` | `SD` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: |
+| `PID` | Tham số 1 `(s1)` | ● | ● | ● | | |
+| `PID` | Tham số 2 `(s2)` | ● | ● | ● | | |
+| `PID` | Tham số 3 `(s3)` | ● | ● | ● | | |
+| `PID` | Tham số 4 `(d)` | ● | ● | ● | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh `PID` thực hiện thuật toán điều chỉnh tỷ lệ - tích phân - vi phân để kiểm soát các đại lượng công nghệ trong hệ thống điều khiển vòng kín. Điều khiển PID được ứng dụng rộng rãi trong máy móc cơ khí, hệ thống khí nén, trạm bơm cấp nước ổn áp, lò nhiệt và thiết bị điện tử công nghiệp, trong đó:
+
+- ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_1c6bb88c06ac24cf.png?rev=1.1) là thanh ghi chứa giá trị đặt mục tiêu (`SV`) của bộ điều khiển PID;
+- ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_fb5122fb6e3a43d5.png?rev=1.1) là thanh ghi chứa giá trị đo phản hồi thực tế (`PV`);
+- ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6c3fad4a32a3db43.png?rev=1.1) là địa chỉ bắt đầu của vùng đệm dùng để cài đặt các tham số vận hành PID và lưu giữ kết quả trung gian. Vùng đệm này chiếm tổng cộng **26 thanh ghi liên tiếp** tính từ địa chỉ bắt đầu, dải địa chỉ hợp lệ từ `D0` đến `D7974`. Khuyến nghị chỉ định vùng nhớ lưu giữ khi mất điện (Retentive / Latched) để bảo toàn giá trị tham số sau khi tắt nguồn; nếu dùng vùng không lưu giữ thì bắt buộc phải nạp lại giá trị cho vùng đệm trước khi khởi chạy tính toán lần đầu. Chức năng và ý nghĩa từng thanh ghi được mô tả chi tiết ngay bên dưới;
+- ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_b126b1b2673dc1f4.png?rev=1.1) là thanh ghi lưu trữ kết quả tính toán ngõ ra (`MV`) của PID. Hãy chỉ định ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_d47cd1f59b766ed3.png?rev=1.1) nằm trong vùng nhớ không lưu giữ bằng pin (Non-retentive); nếu sử dụng vùng nhớ lưu giữ thì bắt buộc phải khởi tạo xóa về `0` trước khi bắt đầu tính toán lần đầu tiên.
+
+##### Ví dụ lập trình
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_888504306151fa15.png?rev=1.1)
+
+Giải thích ý nghĩa các tham số trong sơ đồ trên:
+
+- Thanh ghi `D9` lưu giá trị đặt mục tiêu (`SV`) của bộ điều chỉnh PID, và thanh ghi `D10` lưu giá trị phản hồi vòng kín (`PV`). Lưu ý `D9` và `D10` bắt buộc phải có cùng đơn vị và độ phân giải đo (chẳng hạn cùng tính theo đơn vị `0.01 MPa` hoặc cùng tính theo đơn vị `1 °C`);
+- Tổng cộng 26 thanh ghi từ `D200` đến `D225` được dùng để lưu các tham số cài đặt và biến quá trình của phép tính PID. Các giá trị tham số này phải được thiết lập đầy đủ từng mục trước khi thực thi phép tính PID lần đầu tiên;
+- Thanh ghi `D130` được dùng để lưu giá trị ngõ ra điều khiển (`MV`) sau tính toán nhằm điều khiển cơ cấu chấp hành.
+
+Chức năng và phương pháp cài đặt tham số cho từng thanh ghi bắt đầu từ ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6c3fad4a32a3db43.png?rev=1.1) được quy định trong bảng dưới đây:
+
+| Thanh ghi | Chức năng tham số | Hướng dẫn cài đặt |
+| :--- | :--- | :--- |
+| ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6c3fad4a32a3db43.png?rev=1.1) | Thời gian lấy mẫu (`TS`) | Phạm vi cài đặt từ `1` đến `32767` (ms), bắt buộc phải lớn hơn chu kỳ quét chương trình của PLC |
+| ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6c3fad4a32a3db43.png?rev=1.1) `+1` | Chiều tác động (`ACT`) | `bit0`: `0` = tác động thuận (gia nhiệt); `1` = tác động nghịch (làm mát)<br/>`bit3`: `0` = điều khiển đơn hướng; `1` = điều khiển hai chiều<br/>`bit4`: `0` = không chạy tự động dò thông số; `1` = thực thi tự động dò thông số (Auto-tuning). Các bit còn lại không sử dụng. |
+| ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6c3fad4a32a3db43.png?rev=1.1) `+2` | Tốc độ tăng tối đa (`DeltaT`) | Phạm vi cài đặt từ `0` đến `32000`, là ngưỡng giới hạn của lượng tăng thành phần tích phân |
+| ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6c3fad4a32a3db43.png?rev=1.1) `+3` | Hệ số khuếch đại tỷ lệ (`Kp`) | Phạm vi cài đặt từ `0` đến `32767`. Lưu ý giá trị này được phóng đại lên `256` lần, hệ số thực tế là `Kp / 256` |
+| ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6c3fad4a32a3db43.png?rev=1.1) `+4` | Hệ số tích phân (`Ki`) | Phạm vi cài đặt từ `0` đến `32767`, tính theo công thức `Ki = 16384 × Ts / Ti` (trong đó `Ti` là thời gian tích phân) |
+| ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6c3fad4a32a3db43.png?rev=1.1) `+5` | Hệ số vi phân (`Kd`) | Phạm vi cài đặt từ `0` đến `32767`, xấp xỉ `Kd ≈ Td / Ts` (trong đó `Td` là thời gian vi phân) |
+| ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6c3fad4a32a3db43.png?rev=1.1) `+6` | Hằng số lọc (`C0`) | Phạm vi cài đặt từ `0` đến `1023`, dùng để lọc thành phần tích phân |
+| ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6c3fad4a32a3db43.png?rev=1.1) `+7` | Giới hạn dưới ngõ ra | Phạm vi cài đặt khuyến nghị từ `-2000` đến `2000`.<br/>Khi `bit3` của `(s3)+1 = 0` (đơn hướng), đặt bằng `0`; khi `bit3` của `(s3)+1 = 1` (hai chiều), đặt bằng `-2000` |
+| ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6c3fad4a32a3db43.png?rev=1.1) `+8` | Giới hạn trên ngõ ra | Giá trị cài đặt khuyến nghị là `2000` |
+| ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6c3fad4a32a3db43.png?rev=1.1) `+9` | Dự phòng hệ thống | Thanh ghi dự phòng nội bộ |
+| ︙ | ︙ | ︙ |
+| ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6c3fad4a32a3db43.png?rev=1.1) `+25` | Dự phòng hệ thống | Thanh ghi dự phòng nội bộ |
+
+##### Ví dụ tự động dò thông số (Auto-tuning)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_c64303b9c6a47ae9.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Khi sử dụng nhiều lệnh `PID` trong chương trình, số hiệu thanh ghi ngõ ra `(d)` tuyệt đối không được trùng lặp.
+- Trong suốt quá trình thực thi tự động dò thông số (Auto-tuning), không được phép ghi đè hoặc sửa đổi vùng nhớ tham số `(s3)`.
+- Lệnh chiếm tổng cộng **26 thanh ghi liên tiếp** tính từ thiết bị được chỉ định tại `(s3)`.
+- Có thể gọi nhiều lệnh `PID` và thực thi đồng thời trong cùng chương trình miễn là vùng biến của từng lệnh không chồng lấn lên nhau. Lệnh cũng có thể đặt trong chương trình bước tiến (`STL`), khối nhảy (`CJ`), ngắt định thời hoặc chương trình con; trong các trường hợp này, trước khi kích hoạt thực thi lệnh `PID`, bắt buộc phải xóa trước thanh ghi đệm `(s3)+9` về `0`.
+- Sai số tối đa của thời gian lấy mẫu `Ts` nằm trong khoảng `-(1 chu kỳ quét + 1 ms)` đến `+(1 chu kỳ quét)`. Nếu thời gian lấy mẫu `Ts <= 1 chu kỳ quét` của PLC, mã lỗi vận hành PID `4D86H` sẽ phát sinh và phép tính PID sẽ chạy cưỡng bức với `Ts = chu kỳ quét`. Để đạt độ chính xác cao khi `Ts` nhỏ, khuyến nghị bật chế độ chu kỳ quét cố định (Constant Scan Mode) hoặc gọi lệnh `PID` bên trong chương trình ngắt định thời (Timer Interrupt).
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Thiết bị được chỉ định để đọc dữ liệu tại các toán hạng `(s1)`, `(s2)`, `(s3)`, `(d)` vượt quá phạm vi vùng nhớ thiết bị tương ứng |
+| `4086H` | Thiết bị được chỉ định để ghi dữ liệu tại toán hạng `(s3)` và `(d)` vượt quá phạm vi vùng nhớ thiết bị tương ứng |
+| `4D80H` | Thời gian lấy mẫu nằm ngoài phạm vi cho phép (`TS <= 0`) |
+| `4D81H` | Hằng số lọc ngõ vào (`α`) nằm ngoài phạm vi cho phép (`α < 0` hoặc `α > 1023`) |
+| `4D82H` | Tốc độ tăng tối đa (`△T`) nằm ngoài phạm vi cho phép (`△T < 0` hoặc `△T > 1023`) |
+| `4D83H` | Hệ số khuếch đại tỷ lệ (`Kp`) nằm ngoài phạm vi cho phép (`Kp < 0`) |
+| `4D84H` | Hệ số tích phân (`Ki`) nằm ngoài phạm vi cho phép (`Ki < 0`) |
+| `4D85H` | Hệ số vi phân (`Kd`) nằm ngoài phạm vi cho phép (`Kd < 0`) |
+| `4D86H` | Thời gian lấy mẫu (`Ts`) nhỏ hơn chu kỳ quét vận hành của PLC (`Ts < Chu kỳ quét`) |
+
+#### Ví dụ minh họa
+
+Tham khảo hướng dẫn chi tiết trong sổ tay kỹ thuật chuyên đề.
+
+---
+
+## CCPID — Tính toán điều khiển CCPID nâng cao
+
+**Ký hiệu lệnh:** `CCPID`
+
+Lệnh này thực hiện thuật toán điều khiển vòng kín CCPID cải tiến (dòng CC Series), tự động cập nhật giá trị ngõ ra điều khiển dựa trên sự biến thiên của tín hiệu đo ngõ vào và hỗ trợ chế độ tự động dò thông số nhiều giai đoạn.
+
+```text
+-[CCPID (s1) (s2) (s3) (d)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Số hiệu thanh ghi lưu trữ giá trị đặt mục tiêu (`SV`) | `-32767` đến `32767` | Signed BIN 16 bit | `ANY16` |
+| `(s2)` | Số hiệu thanh ghi lưu trữ giá trị đo phản hồi thực tế (`PV`) | `-32767` đến `32767` | Signed BIN 16 bit | `ANY16` |
+| `(s3)` | Số hiệu thanh ghi bắt đầu lưu trữ bảng tham số CCPID | `1` đến `32767` | Signed BIN 16 bit | `ANY16` |
+| `(d)` | Số hiệu thanh ghi lưu trữ giá trị ngõ ra điều khiển (`MV`) | `-32767` đến `32767` | Signed BIN 16 bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `D` | `R` | `SD` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: |
+| `CCPID` | Tham số 1 `(s1)` | ● | ● | ● | | |
+| `CCPID` | Tham số 2 `(s2)` | ● | ● | ● | | |
+| `CCPID` | Tham số 3 `(s3)` | ● | ● | ● | | |
+| `CCPID` | Tham số 4 `(d)` | ● | ● | ● | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Sau khi thiết lập giá trị đặt mục tiêu `(s1)`, giá trị đo thực tế `(s2)`, các tham số từ `(s3)` đến `(s3)+12` (và mở rộng đến `(s3)+14`) rồi thực thi chương trình, kết quả tính toán (`MV`) sẽ được cập nhật vào thanh ghi ngõ ra `(d)` theo đúng chu kỳ thời gian lấy mẫu đầu tiên lưu tại `(s3)`. Để nắm vững chi tiết cấu hình từng thanh ghi, vui lòng tham khảo tài liệu *"Wecon CC Series CCPID Function Description v1.4"* (được trình bày đầy đủ tại mục **Sổ tay hướng dẫn chi tiết lệnh CCPID** ngay cuối chương này).
+
+:::note[Lưu ý kỹ thuật]
+- Có thể thực thi đồng thời nhiều lệnh `CCPID` cùng lúc (không giới hạn số lượng vòng lặp điều khiển), nhưng vùng thanh ghi tham số `(s3)` và thanh ghi ngõ ra `(d)` của từng vòng tuyệt đối không được trùng lặp hoặc chồng lấn.
+- Mỗi lệnh `CCPID` chiếm tổng cộng **52 thanh ghi liên tiếp** tính từ địa chỉ bắt đầu tại `(s3)`.
+- Trong suốt quá trình đang chạy tự động dò thông số (Auto-tuning), không được phép can thiệp sửa đổi vùng nhớ tham số `(s3)`.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Thiết bị được chỉ định để đọc dữ liệu tại các toán hạng `(s1)`, `(s2)`, `(s3)`, `(d)` vượt quá phạm vi vùng nhớ thiết bị tương ứng |
+| `4086H` | Thiết bị được chỉ định để ghi dữ liệu tại toán hạng `(s3)` và `(d)` vượt quá phạm vi vùng nhớ thiết bị tương ứng |
+| `4D80H` | Thời gian lấy mẫu nằm ngoài phạm vi cho phép (`TS <= 0`) |
+| `4D81H` | Hằng số lọc tích phân (`α` / `C0`) nằm ngoài phạm vi cho phép (`α < 0` hoặc `α > 1023`) |
+| `4D82H` | Tốc độ tăng tối đa (`△T`) nằm ngoài phạm vi cho phép (`△T < 0` hoặc `△T > 1023`) |
+| `4D86H` | Thời gian lấy mẫu (`Ts`) nhỏ hơn chu kỳ quét vận hành của PLC (`Ts < Chu kỳ quét`) |
+| `4D87H` | Hệ số khuếch đại tỷ lệ (`Kp`) nằm ngoài phạm vi cho phép (`Kp < 1` hoặc `Kp > 32000`) |
+| `4D88H` | Hằng số thời gian tích phân (`Ti`) nằm ngoài phạm vi cho phép (`Ki < 0` hoặc `Ki > 3600`) |
+| `4D89H` | Hằng số thời gian vi phân (`Td`) nằm ngoài phạm vi cho phép (`Kd < 0` hoặc `Kd > 1000`) |
+| `4D90H` | Giới hạn trên ngõ ra của lệnh `CCPID` nhỏ hơn hoặc bằng giới hạn dưới |
+
+#### Ví dụ minh họa
+
+Xem chi tiết tại mục **Sổ tay hướng dẫn chi tiết lệnh CCPID** bên dưới.
+
+---
+
+## FPID — Tính toán điều khiển PID mờ (Fuzzy PID)
+
+**Ký hiệu lệnh:** `FPID`
+
+Lệnh này thực hiện thuật toán điều khiển mờ (Fuzzy Logic) để tự động hiệu chỉnh thích nghi các tham số điều khiển của bộ PID theo sai lệch và tốc độ biến thiên nhiệt độ thực tế.
+
+```text
+-[FPID (s) (d1) (d2) (d3)]
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Địa chỉ thanh ghi bắt đầu của bảng tham số mờ (không cần người dùng nhập) | - | Signed BIN 16 bit | `ANY16` |
+| `(d1)` | Địa chỉ thanh ghi bắt đầu lưu trữ các tham số khởi tạo thuật toán mờ | - | Signed BIN 16 bit | `ANY16` |
+| `(d2)` | Địa chỉ thanh ghi bắt đầu lưu trữ các tham số PID ngõ vào ban đầu | - | Signed BIN 16 bit | `ANY16` |
+| `(d3)` | Địa chỉ thanh ghi bắt đầu lưu trữ các tham số PID sau khi đã hiệu chỉnh mờ | - | Signed BIN 16 bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `D` | `R` | `SD` | `LC` | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: |
+| `FPID` | Tham số 1 `(s)` | ● | ● | ● | ● | | |
+| `FPID` | Tham số 2 `(d1)` | ● | ● | ● | ● | | |
+| `FPID` | Tham số 3 `(d2)` | ● | ● | ● | ● | | |
+| `FPID` | Tham số 4 `(d3)` | ● | ● | ● | ● | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh `FPID` cần được sử dụng kết hợp cùng với lệnh `PID`. Lệnh đảm nhận việc tính toán suy luận mờ để tìm ra lượng hiệu chỉnh tối ưu cho ba tham số `Kp`, `Ki` và `Kd`. Bằng cách truyền bộ ba tham số PID ban đầu vào `FPID`, lệnh sẽ tính toán ra bộ ba tham số mới thích nghi theo trạng thái hệ thống và nạp ngược vào khối `PID` để xuất tín hiệu điều khiển ngõ ra.
+
+##### Mô tả chi tiết vùng tham số
+
+**1. Cài đặt tham số `(s)`:**
+
+| Tham số | Địa chỉ độ lệch (Offset) | Tên tham số | Định dạng | Mô tả cài đặt | Phạm vi |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Tham số 1 | `s` | - | - | - | - |
+
+**2. Cài đặt tham số `(d1)` (Vùng khởi tạo miền mờ — 38 thanh ghi):**
+
+| Tham số | Địa chỉ độ lệch (Offset) | Tên tham số | Định dạng | Mô tả cài đặt | Phạm vi |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Tham số 1 | `d1` | Miền sai lệch `em` (`em domain`) | Số thực dấu phẩy động (Floating point) | Độ chênh lệch nhiệt độ | `> 0` |
+| Tham số 1 | `d1+1` | *(Word cao của `d1`)* | | | |
+| Tham số 2 | `d1+2` | Miền biến thiên sai lệch `ecm` (`ecm domain`) | Số thực dấu phẩy động (Floating point) | Tốc độ biến thiên chênh lệch nhiệt độ | `> 0` |
+| Tham số 2 | `d1+3` | *(Word cao của `d1+2`)* | | | |
+| Tham số 3 | `d1+4` | Hệ số `kpm` (`kpm coefficient`) | Số thực dấu phẩy động (Floating point) | `0.5` (cố định, không cần cài đặt) | - |
+| Tham số 3 | `d1+5` | *(Word cao của `d1+4`)* | | | |
+| Tham số 4 | `d1+6` | Hệ số `kim` (`kim coefficient`) | Số thực dấu phẩy động (Floating point) | `1` (cố định, không cần cài đặt) | - |
+| Tham số 4 | `d1+7` | *(Word cao của `d1+6`)* | | | |
+| Tham số 5 | `d1+8` | Hệ số `kdm` (`kdm coefficient`) | Số thực dấu phẩy động (Floating point) | `1` (cố định, không cần cài đặt) | - |
+| Tham số 5 | `d1+9` | *(Word cao của `d1+8`)* | | | |
+| Tham số 6 | `d1+10` | `EM` | Số nguyên 32-bit | `6` (cố định, không cần cài đặt) | - |
+| Tham số 6 | `d1+11` | *(Word cao của `d1+10`)* | | | |
+| Tham số 7 | `d1+12` | `ECM` | Số nguyên 32-bit | `6` (cố định, không cần cài đặt) | - |
+| Tham số 7 | `d1+13` | *(Word cao của `d1+12`)* | | | |
+| Tham số 8 | `d1+14` | `UM` | Số nguyên 32-bit | `6` (cố định, không cần cài đặt) | - |
+| Tham số 8 | `d1+15` | *(Word cao của `d1+14`)* | | | |
+| Tham số 9 | `d1+16` | `Size_x` | Số nguyên 32-bit | `13` (cố định, không cần cài đặt) | - |
+| Tham số 9 | `d1+17` | *(Word cao của `d1+16`)* | | | |
+| Tham số 10 | `d1+18` | `Size_y` | Số nguyên 32-bit | `13` (cố định, không cần cài đặt) | - |
+| Tham số 10 | `d1+19` | *(Word cao của `d1+18`)* | | | |
+| Tham số 11 | `d1+20` | `Kpm` (dự phòng xử lý nội bộ) | Dự phòng | Dự phòng hệ thống | - |
+| Tham số 12 | `d1+21` | `Kim` (dự phòng xử lý nội bộ) | Dự phòng | Dự phòng hệ thống | - |
+| Tham số 13 | `d1+22` | `Kdm` (dự phòng xử lý nội bộ) | Dự phòng | Dự phòng hệ thống | - |
+| Tham số 14 | `d1+23` | `Kukp` (dự phòng xử lý nội bộ) | Dự phòng | Dự phòng hệ thống | - |
+| Tham số 15 | `d1+24` | `Kuki` (dự phòng xử lý nội bộ) | Dự phòng | Dự phòng hệ thống | - |
+| Tham số 16 | `d1+25` | `Kukd` (dự phòng xử lý nội bộ) | Dự phòng | Dự phòng hệ thống | - |
+| ︙ | ︙ | ︙ | ︙ | Dự phòng hệ thống | - |
+| Tham số 20 | `d1+37` | Dự phòng xử lý nội bộ | Dự phòng | Dự phòng hệ thống | - |
+
+**3. Cài đặt tham số `(d2)` (Vùng tham số PID ngõ vào — 12 thanh ghi):**
+
+| Tham số | Địa chỉ độ lệch (Offset) | Tên tham số | Định dạng | Mô tả cài đặt | Phạm vi |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Tham số 1 | `d2` | Nhiệt độ hiện tại | Số nguyên 16-bit | Nhiệt độ đo thực tế hiện tại | - |
+| Tham số 2 | `d2+1` | Nhiệt độ cài đặt | Số nguyên 16-bit | Giá trị nhiệt độ đặt mục tiêu | - |
+| Tham số 3 | `d2+2` | Chu kỳ tính toán | Số nguyên 16-bit | Chọn bội số nguyên của thời gian lấy mẫu PID (thường đặt bằng nhau) | - |
+| Tham số 4 | `d2+3` | `Kp` | Số nguyên 16-bit | Giá trị `Kp` khởi đầu của bộ PID | - |
+| Tham số 5 | `d2+4` | `KI` | Số nguyên 16-bit | Giá trị `Ki` khởi đầu của bộ PID | - |
+| Tham số 6 | `d2+5` | `KD` | Số nguyên 16-bit | Giá trị `Kd` khởi đầu của bộ PID | - |
+| Tham số 7 | `d2+6` | Chu kỳ lấy mẫu | Số nguyên 16-bit | Không cần nhập | - |
+| Tham số 8 | `d2+7` | Cờ khởi tạo | Số nguyên 16-bit | Dự phòng cho xử lý nội bộ | - |
+| Tham số 9 | `d2+8` | Thời điểm tính toán lần trước | Số nguyên 32-bit | Chỉ dùng để theo dõi (không ghi/thao tác) | - |
+| Tham số 9 | `d2+9` | *(Word cao của `d2+8`)* | | | |
+| Tham số 10 | `d2+10` | Nhiệt độ lần trước | Số nguyên 16-bit | Chỉ dùng để theo dõi (không ghi/thao tác) | - |
+| Tham số 11 | `d2+11` | Dự phòng | Số nguyên 16-bit | Dự phòng hệ thống | - |
+
+**4. Cài đặt tham số `(d3)` (Vùng tham số PID sau hiệu chỉnh mờ — 8 thanh ghi):**
+
+| Tham số | Địa chỉ độ lệch (Offset) | Tên tham số | Định dạng | Mô tả cài đặt | Phạm vi |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Tham số 1 | `d3` | Nhiệt độ hiện tại | Số nguyên 16-bit | Nhiệt độ đo thực tế hiện tại | - |
+| Tham số 2 | `d3+1` | Nhiệt độ cài đặt | Số nguyên 16-bit | Giá trị nhiệt độ đặt mục tiêu | - |
+| Tham số 3 | `d3+2` | Chu kỳ tính toán | Số nguyên 16-bit | Chọn bội số nguyên của thời gian lấy mẫu PID (thường đặt bằng nhau) | - |
+| Tham số 4 | `d3+3` | `Kp` | Số nguyên 16-bit | Giá trị `Kp` của bộ PID sau khi hiệu chỉnh mờ | - |
+| Tham số 5 | `d3+4` | `KI` | Số nguyên 16-bit | Giá trị `Ki` của bộ PID sau khi hiệu chỉnh mờ | - |
+| Tham số 6 | `d3+5` | `KD` | Số nguyên 16-bit | Giá trị `Kd` của bộ PID sau khi hiệu chỉnh mờ | - |
+| Tham số 7 | `d3+6` | Chu kỳ lấy mẫu | Số nguyên 16-bit | Không cần nhập | - |
+| Tham số 8 | `d3+7` | Dự phòng | Số nguyên 16-bit | Dự phòng hệ thống | - |
+
+:::note[Lưu ý kỹ thuật]
+- Vùng nhớ bắt đầu từ `(d1)` chiếm **38 thanh ghi** (38 words) dùng để khởi tạo tham số thuật toán mờ. Thông thường chỉ cần khởi tạo một lần duy nhất trước khi gọi lệnh (một số tham số cố định sẵn).
+- Vùng nhớ bắt đầu từ `(d2)` chiếm **12 thanh ghi** (12 words) dùng cho tham số ngõ vào; người dùng nhập 6 tham số đầu tiên, trong đó `Kp`, `Ki`, `Kd` là bộ tham số gốc ban đầu của bộ điều khiển PID.
+- Vùng nhớ bắt đầu từ `(d3)` chiếm **8 thanh ghi** (8 words) chứa tham số ngõ ra, trong đó `Kp`, `Ki`, `Kd` tại `d3+3`, `d3+4`, `d3+5` là các giá trị sau khi tính toán thích nghi mờ, dùng để truyền sang vùng tham số tương ứng của lệnh `PID`.
+- Tổng cộng lệnh `FPID` chiếm **58 thanh ghi** (58 words). Địa chỉ của từng toán hạng bắt buộc phải cách nhau đủ khoảng trống quy định và không được bị các lệnh khác ghi đè.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Thiết bị được chỉ định để đọc dữ liệu tại các toán hạng `(d1)`, `(d2)`, `(d3)` vượt quá phạm vi vùng nhớ thiết bị tương ứng |
+| `4086H` | Thiết bị được chỉ định để ghi dữ liệu tại các toán hạng `(d1)`, `(d2)`, `(d3)` vượt quá phạm vi vùng nhớ thiết bị tương ứng |
+| `4D91H` | Chu kỳ tính toán của lệnh `FPID` nhỏ hơn hoặc bằng `0` |
+| `4D92H` | Lỗi giá trị tham số `FPID` nằm ngoài phạm vi hợp lệ |
+| `4D93H` | Lỗi cờ khởi tạo ban đầu của lệnh `FPID` |
+
+#### Ví dụ minh họa
+
+**1. Khởi tạo vùng tham số `(d1)`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_93e9f66475d6eb0c.png?rev=1.1)
+
+**2. Thiết lập vùng tham số `(d2)`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_548b859bc5568099.png?rev=1.1)
+
+**3. Gọi thực thi lệnh `FPID` kết hợp `PID`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_599ccfa817c379fd.png?rev=1.1)
+
+
+## Lệnh `CCPID` — Điều khiển PID nhiệt độ chuyên dụng
+
+### Bối cảnh và mục đích
+
+**(1) Bối cảnh:**
+
+Bộ điều khiển PID (Tỉ lệ - Tích phân - Vi phân) là bộ điều khiển thực tiễn lâu đời nhất trong gần một trăm năm qua và vẫn là bộ điều khiển công nghiệp được sử dụng rộng rãi nhất. Bộ điều khiển PID đơn giản, dễ hiểu và không đòi hỏi mô hình hệ thống chính xác hay các điều kiện tiên quyết phức tạp khi sử dụng.
+
+**(2) Mục đích:**
+
+Khi lần đầu sử dụng các cài đặt tham số trong dòng lệnh `CCPID` mới, tài liệu này giúp bạn nhanh chóng nắm được ý nghĩa của từng tham số trong `CCPID` và ảnh hưởng của chúng lên hiệu quả điều khiển, từ đó làm chủ lệnh `CCPID` một cách nhanh chóng.
+
+### Mô tả lệnh `CCPID` trên PLC
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tên lệnh | Chức năng | Số bit | Dạng xung | Cấu trúc lệnh | Số bước |
+| :--- | :--- | :-: | :-: | :--- | :-: |
+| `CCPID` | Phép toán PID | 16 | Không | `CCPID` ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_253eb1176b58e989.png?rev=1.1) ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_80fccb1046bf8776.png?rev=1.1) ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_8760537828f7beaf.png?rev=1.1) ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_8b4fbd61f8ea9808.png?rev=1.1) | 9 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | D | R | SD | Sửa đổi chỉ mục (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: |
+| `CCPID` | Tham số 1 | ● | ● | ● | | |
+| `CCPID` | Tham số 2 | ● | ● | ● | | |
+| `CCPID` | Tham số 3 | ● | ● | ● | | |
+| `CCPID` | Tham số 4 | ● | ● | ● | | |
+
+- ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_954290ac172c672b.jpg?rev=1.1) là giá trị mục tiêu (`SV`) của bộ điều khiển PID;
+- ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_31f47ac5eec30067.jpg?rev=1.1) là giá trị phản hồi đo được (`PV`);
+- ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6dcdd8fc88703a47.jpg?rev=1.1) là địa chỉ bắt đầu của vùng đệm dùng để cài đặt các tham số cần thiết cho phép toán PID và lưu trữ các kết quả trung gian, chiếm tổng cộng 52 đơn vị thanh ghi liên tiếp (khuyến nghị dự phòng 100 ô nhớ liên tục). Phạm vi giá trị từ `D0` đến `D7,948`; nên chỉ định vùng nhớ có lưu giữ khi mất điện (power failure retention) để giá trị cài đặt được giữ nguyên sau khi tắt nguồn. Nếu không, vùng đệm cần được gán giá trị trước khi bắt đầu tính toán lần đầu tiên. Chức năng và mô tả tham số của từng đơn vị được trình bày trong phần này;
+- ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_7e06d96423d5de52.jpg?rev=1.1) là đơn vị lưu trữ kết quả tính toán PID (`MV`). Vui lòng chỉ định nó là vùng nhớ không lưu giữ khi mất pin, nếu không cần phải khởi tạo và xóa về `0` trước lần bắt đầu tính toán đầu tiên.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_8eeef07485b91193.jpg?rev=1.1)
+
+#### Ví dụ minh họa
+
+Mô tả tham số như sau:
+
+- Trong `D9`, lưu trữ giá trị mục tiêu của điều chỉnh PID, còn `D10` là giá trị phản hồi vòng kín. Lưu ý rằng `D9` và `D10` phải có cùng thứ nguyên (đơn vị đo), ví dụ đều có đơn vị `0.01 MPa` hoặc đều có đơn vị `1 ℃`;
+- Tổng cộng 52 đơn vị từ `D200` đến `D251` được dùng để lưu giá trị cài đặt và giá trị quá trình của phép toán PID. Các giá trị này phải được cài đặt từng mục một trước lần tính toán PID đầu tiên;
+- Đơn vị `D130` được dùng để lưu giá trị ngõ ra điều khiển đã tính toán nhằm điều khiển thực thi tác động.
+
+Chức năng và phương pháp cài đặt giá trị tham số của từng đơn vị do ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6dcdd8fc88703a47.jpg?rev=1.1) sử dụng được mô tả trong bảng sau:
+
+- Từ ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6dcdd8fc88703a47.jpg?rev=1.1) đến ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6dcdd8fc88703a47.jpg?rev=1.1) `+14` là phạm vi tham số có thể cài đặt (các tham số được thiết lập khi thực thi `CCPID`).
+- Từ ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6dcdd8fc88703a47.jpg?rev=1.1) `+15` đến ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6dcdd8fc88703a47.jpg?rev=1.1) `+21` là vùng không gian được điều khiển `CCPID` sử dụng nội bộ.
+- Từ ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6dcdd8fc88703a47.jpg?rev=1.1) `+22` đến ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_6dcdd8fc88703a47.jpg?rev=1.1) `+51` là vùng không gian tham số được sử dụng trong quá trình tự dò chỉnh (auto-tuning).
+
+| Đơn vị | Chức năng | Hướng dẫn cài đặt | Bổ sung |
+| :--- | :--- | :--- | :--- |
+| `+0` | Thời gian lấy mẫu (`TS`) | Phạm vi cài đặt từ `1` đến `32,767` (ms), nhưng phải lớn hơn chu kỳ quét chương trình PLC. | Xác định tần suất lệnh tính toán và cập nhật giá trị ngõ ra (`MV`). Khi `TS` nhỏ hơn một chu kỳ quét, lệnh PID được thực thi theo chu kỳ quét và báo cảnh báo `4D86H`. Khi `TS ≤ 0`, báo lỗi `4D80H` và không thực thi. |
+| `+1` | Hướng tác động (`ACT`) | `bit0`: `0` = tác động thuận; `1` = tác động nghịch<br/>`bit2`: công tắc vùng chuyển tiếp tự dò chỉnh. `0` = không mở; `1` = mở<br/>`bit3`: `0` = đơn hướng; `1` = hai hướng<br/>`Bit4`: `0` = không thực hiện tự dò chỉnh; `1` = thực hiện tự dò chỉnh<br/>[`Bit6`: `0` = không thực hiện tự dò chỉnh 2 giai đoạn. `1` = thực hiện tự dò chỉnh 2 giai đoạn (`bit4` phải được đặt bằng `1`).<br/>`bit7`: `0` = không thực hiện tự dò chỉnh 3 giai đoạn. `1` = thực hiện tự dò chỉnh 3 giai đoạn (`bit4` phải được đặt bằng `1`)]<br/>Các bit khác không được sử dụng. | `bit0`: Tác động thuận: tương tự hệ thống gia nhiệt, khi nhiệt độ thấp hơn giá trị đặt thì tăng ngõ ra; Tác động nghịch: tương tự hệ thống làm mát, khi nhiệt độ lớn hơn giá trị đặt thì tăng ngõ ra.<br/>`bit2`: Công tắc vùng chuyển tiếp tự dò chỉnh. Khi bật sẽ có vùng chuyển tiếp rộng `1.5 ℃`.<br/>`bit3`: Hai hướng nghĩa là xuất ra giá trị dương và âm tới hệ thống gia nhiệt hoặc hệ thống làm mát để điều khiển hai hệ thống bên ngoài bằng một bộ PID.<br/>`bit4`: Khi `bit4=1` và `bit6`, `bit7` đều không bằng `1`, tự dò chỉnh không thực hiện. Khi `bit4=0` và một trong hai `bit6` hoặc `bit7` bằng `1`, tự dò chỉnh không thực hiện. Khi `bit4=1` và cả `bit6`, `bit7` đều bằng `1`, tự dò chỉnh được thực hiện. |
+| `+2` | Hệ số lọc | Bộ lọc quán tính bậc nhất của lượng phản hồi (`0` đến `100%`), phạm vi từ `0` đến `100` | Khi giá trị lớn hơn hoặc bằng `100`, hệ thống sẽ thực thi như bằng `0`, tức là không thực hiện lọc. |
+| `+3` | Độ lợi tỉ lệ (`Kp`) | Phạm vi cài đặt: `0` đến `30,000` [%] | Lỗi vượt giới hạn: `4D87H` |
+| `+4` | Thời gian tích phân (`Ti`) | `Ti` là thời gian tích phân, phạm vi từ `0` đến `3,600` (s) | Lỗi vượt giới hạn: `4D88H` |
+| `+5` | Thời gian vi phân (`Td`) | `Td` là thời gian vi phân, phạm vi từ `0` đến `1,000` (s) | Lỗi vượt giới hạn: `4D89H` |
+| `+6` | Khoảng làm việc | Cài đặt nhiệt độ hoạt động được PID cho phép (`0` nghĩa là không có tác dụng). Phạm vi từ `0` đến `1,000` | Khuyến nghị đặt lớn hơn `5°C`, tức là `50` (độ phân giải `0.1°C`). Nếu vượt quá phạm vi, giá trị biên sẽ được lấy. |
+| `+7` | Giới hạn dưới ngõ ra | Phạm vi: `-10,000` đến `10,000`.<br/>Phạm vi cài đặt khuyến nghị: `-2,000` hoặc `0` (khi `S3+1 bit3=0`, giới hạn dưới = `0`;<br/>khi `bit3=1`, giới hạn dưới = `-2,000`) | 1. Khởi tạo tự dò chỉnh:<br/>① Điều khiển đơn hướng: giới hạn dưới là `0`;<br/>② Điều khiển hai hướng: Nếu giới hạn dưới lớn hơn `0`, điều chỉnh giới hạn dưới về `0`; nếu giới hạn trên và giới hạn dưới đều bằng `0`, giới hạn dưới mặc định là `-2,000`. Lưu ý: Nếu đặt là `-2,000` và giá trị ngõ ra (`MV`) nhỏ hơn `-2,000`, ngõ ra sẽ xuất `-2,000`.<br/>2. Trong quá trình điều khiển, giới hạn dưới có thể điều chỉnh động. Nếu giới hạn dưới lớn hơn hoặc bằng giới hạn trên, lỗi `4D90H` sẽ được báo. |
+| `+8` | Giới hạn trên ngõ ra | Phạm vi giá trị: `-10,000` đến `10,000`.<br/>Giá trị cài đặt khuyến nghị là `2,000` | 1. Khởi tạo tự dò chỉnh:<br/>① Điều khiển đơn hướng: Nếu giới hạn trên nhỏ hơn `0`, giới hạn trên mặc định là `2,000`;<br/>② Điều khiển hai hướng: Nếu giới hạn trên nhỏ hơn `0`, điều chỉnh giới hạn trên về `0`; nếu giới hạn trên và giới hạn dưới đều bằng `0`, giới hạn trên mặc định là `2,000` (hoặc `-2,000` theo cấu hình đối xứng). Lưu ý: Nếu đặt giới hạn và giá trị ngõ ra (`MV`) vượt ngưỡng, giá trị ngõ ra sẽ bị kẹp ở giới hạn.<br/>2. Trong quá trình điều khiển, giới hạn trên có thể điều chỉnh động. Nếu giới hạn dưới lớn hơn hoặc bằng giới hạn trên, lỗi `4D90H` sẽ được báo. |
+| `+9` | Cài đặt chế độ | `0`: Cho phép vọt lố (overshoot)<br/>`1`: Vọt lố nhẹ hoặc không vọt lố<br/>`2`: Cài đặt động | `0`: Cho phép vọt lố (`ukd = 100`)<br/>`1`: Chế độ vọt lố nhẹ hoặc không vọt lố (`ukd = 300`) |
+| `+10` | Hệ số tỉ lệ (`ukp`) | Thường đặt giá trị bằng `100` (mặc định `100`) [kích hoạt khi `S3+9` đặt bằng `2`]. Phạm vi từ `1` đến `500`. | Khi giá trị nhỏ hơn hoặc bằng `0`, hoặc lớn hơn `500`, giá trị biên sẽ được lấy. |
+| `+11` | Hệ số tích phân (`uki`) | Thường đặt giá trị bằng `50` (mặc định `50`) [kích hoạt khi `S3+9` đặt bằng `2`]. Phạm vi từ `1` đến `300`. | Khi giá trị nhỏ hơn hoặc bằng `0`, hoặc lớn hơn `300`, giá trị biên sẽ được lấy. |
+| `+12` | Hệ số vi phân (`ukd`) | Thường đặt giá trị bằng `50` (mặc định `100`. Có thể đặt `300` đến `400` khi yêu cầu vọt lố nhẹ) [kích hoạt khi `S3+9` đặt bằng `2`]. Phạm vi từ `1` đến `500`. | Khi giá trị nhỏ hơn hoặc bằng `0`, hoặc lớn hơn `500`, giá trị biên sẽ được lấy. |
+| `+13` | Tốc độ tăng tối đa (`DeltaT`) | Phạm vi từ `0` đến `32,000`, là ngưỡng của lượng tăng tích phân | Lỗi vượt giới hạn: `4D82H` |
+| `+14` | Bộ lọc (`C0`) | Phạm vi từ `0` đến `1,023`, lọc thành phần tích phân | Lỗi vượt giới hạn: `4D81H` |
+| `+15` | Dự phòng cho điều khiển nội bộ | Vùng không gian điều khiển nội bộ | |
+| ┆ | Dự phòng cho điều khiển nội bộ | | |
+| `+21` | Dự phòng cho điều khiển nội bộ | | |
+| `+22` | Không gian dùng cho tự dò chỉnh | Không gian tự dò chỉnh mới dùng nội bộ | |
+| ┆ | Không gian dùng cho tự dò chỉnh | | |
+| `+51` | Không gian dùng cho tự dò chỉnh | | |
+
+1) Quá trình tự dò chỉnh (auto-tuning) chiếm vùng nhớ từ `S3+22` đến `S3+51`. Khi tự dò chỉnh thành công, các tham số đã hiệu chỉnh sẽ được ghi vào vùng nhớ từ `S3+2` đến `S3+21`.
+
+2) `+2` hệ số lọc `α`: Xử lý trong bộ lọc quán tính bậc nhất
+
+Công thức: **`T_now = (100 - α) × T_α + α × T_old`**
+
+Trong đó `T_α` là nhiệt độ đo hiện tại, `T_old` là nhiệt độ đã tham gia tính toán PID ở lần trước, `T_now` là nhiệt độ dùng cho lần tính toán PID hiện tại, và `α` là hệ số lọc (khi `α = 0`, không thực hiện lọc; phạm vi của `α` là từ `0` đến `100`). Nếu hệ thống có độ vọt lố nhỏ nhưng thời gian ổn định kéo dài, có thể đặt tham số này bằng `80` và phân tích cụ thể theo từng bài toán.
+
+3) `+6` khoảng làm việc: `Twork` (ví dụ: `170` đại diện cho `17℃`)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_7ab814bb49fffa5a.gif?rev=1.1)
+
+4) `+9` chế độ làm việc:
+
+- `0`: Chế độ làm việc cho phép vọt lố
+- `1`: Chế độ làm việc vọt lố nhẹ hoặc không vọt lố
+- `2`: Cài đặt tùy chỉnh; thực hiện bằng cách thiết lập ba hệ số `+10`, `+11`, `+12`.
+
+5) `+1 bit2` công tắc vùng chuyển tiếp tự dò chỉnh: (giới hạn trên `1℃`, giới hạn dưới `0.5℃`)
+
+Mô tả vùng chuyển tiếp trong điều khiển thuận (forward control):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_d90c24627566bf2f.gif?rev=1.1)
+
+- Trong quá trình gia nhiệt, khi `PV ≤ SV + 1℃`, ngõ ra công suất `100%`; khi `PV > SV + 1℃`, không có ngõ ra.
+- Trong quá trình làm mát, khi `PV < SV - 0.5℃`, ngõ ra công suất `100%`; khi `PV ≥ SV - 0.5℃`, không có ngõ ra.
+
+Mô tả vùng chuyển tiếp trong điều khiển nghịch (reverse control):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_d3c25044a54c62ce.gif?rev=1.1)
+
+- Trong quá trình làm mát, khi `PV ≥ SV - 1℃`, ngõ ra công suất `100%`; khi `PV < SV - 1℃`, không có ngõ ra.
+- Trong quá trình gia nhiệt, khi `PV > SV + 0.5℃`, ngõ ra công suất `100%`; khi `PV ≤ SV + 0.5℃`, không có ngõ ra.
+
+Mô tả vùng chuyển tiếp trong điều khiển hai hướng (bidirectional control):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_9eb35607c95b1580.gif?rev=1.1)
+
+- Trong quá trình gia nhiệt, khi `PV ≤ SV + 1℃`, ngõ ra gia nhiệt công suất `100%`; khi `PV > SV + 1℃`, ngõ ra làm mát công suất `100%`.
+- Trong quá trình làm mát, khi `PV < SV - 0.5℃`, ngõ ra gia nhiệt công suất `100%`; khi `PV ≥ SV - 0.5℃`, ngõ ra làm mát công suất `100%`.
+
+### Ví dụ ứng dụng thực tế
+
+**Cấu hình ứng dụng `CCPID`**
+
+**(1) Cài đặt tham số**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_36a152ee534a7f24.png?rev=1.1)
+
+**(2) Cài đặt quy trình điều khiển `CCPID`**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_51d50fa8b154baca.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_66c8a636f6176c1f.png?rev=1.1)
+
+**(3) Điều khiển hai hướng (Bidirection control)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_234093eac2fe184d.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+1. `CCPID` là lệnh đặc biệt dùng cho điều khiển vận hành. Phép toán `CCPID` chỉ được thực thi sau khi đạt đủ thời gian lấy mẫu.
+2. Không giới hạn số lần sử dụng lệnh `CCPID`, nhưng vùng nhớ `+51` của các lệnh không được phép trùng lặp nhau.
+3. Trước khi lệnh `CCPID` được thực thi, các tham số `CCPID` cần phải được cài đặt trước.
+:::
+
+**Phân tích trường hợp thực tế**
+
+**(1) Yêu cầu điều khiển**
+
+Môi trường điều khiển của ví dụ này là một nồi đun (kettle). Hệ thống được điều khiển bởi PLC `LX5V-2416` kết hợp mô-đun `4PT`, và sử dụng màn hình `PI8070` để lưu trữ dữ liệu cũng như theo dõi đồ thị quá trình.
+
+**(2) Chương trình mẫu**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_f0a22955a8da7129.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_ad08c65bd672c66e.png?rev=1.1)
+
+**(3) Mô tả tham số**
+
+| Thiết bị PLC | Mô tả điều khiển |
+| :--- | :--- |
+| `M0` | Kích hoạt tự dò chỉnh (auto-tuning) |
+| `M1` | Bắt đầu tính toán lệnh `CCPID` |
+| `M2` | Trạng thái hoạt động `CCPID` |
+| `Y0` | Ngõ ra xung với độ rộng xung có thể điều chỉnh |
+| `D0` | Giá trị nhiệt độ đo được |
+| `D1` | Giá trị nhiệt độ cài đặt |
+| `D100` | Thời gian lấy mẫu |
+| `D101` | Cài đặt chi tiết điều khiển |
+| `D102` | Hệ số lọc quán tính bậc nhất |
+| `D106` | Khoảng làm việc |
+| `D109` | Chế độ hoạt động |
+
+**(4) Mô tả hiệu ứng điều khiển theo tham số**
+
+1) Thí nghiệm đun sôi nước
+
+① Quá trình tự dò chỉnh và quá trình điều khiển (không cài đặt vùng chuyển tiếp), lấy ví dụ tự dò chỉnh hai giai đoạn:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_9149b1e837158a17.gif?rev=1.1)
+
+*Hình 1: Đường cong quá trình tự dò chỉnh không có vùng chuyển tiếp*
+
+Khi hệ thống điều khiển là hệ thống điều khiển nhiệt độ đơn lẻ hoặc hệ thống mà nhiễu môi trường không gây dao động lớn, thông thường chọn tự dò chỉnh không có vùng chuyển tiếp để quá trình tự dò chỉnh hoàn thành nhanh hơn so với phương pháp có vùng chuyển tiếp.
+
+② Quá trình tự dò chỉnh và quá trình điều khiển (có cài đặt vùng chuyển tiếp):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_a1e8ad7a31bb04af.gif?rev=1.1)
+
+*Hình 2: Đường cong quá trình tự dò chỉnh có vùng chuyển tiếp*
+
+Phương pháp tự dò chỉnh có vùng chuyển tiếp phù hợp hơn với hệ thống điều khiển hai chiều. Vùng chuyển tiếp có độ rộng `1.5°C`, với giới hạn trên là `1°C` và giới hạn dưới là `0.5°C`.
+
+2) Sự khác biệt khi cài đặt khoảng làm việc (working interval)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_4140432ce11883ad.gif?rev=1.1)
+
+*Hình 3: Đường cong quá trình với các tham số khoảng làm việc khác nhau*
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_f742d80c8cc95f35.gif?rev=1.1)
+
+*Hình 4: Đường cong quá trình khi không có các tham số khoảng làm việc khác nhau (biểu đồ quá trình gia nhiệt)*
+
+Từ đồ thị phóng lớn cục bộ có thể thấy các tham số khoảng làm việc có ảnh hưởng nhất định đến độ vọt lố và thời gian ổn định. Trong trường hợp cho phép vọt lố, việc cài đặt tham số khoảng làm việc giúp độ vọt lố nhỏ hơn. Điều này là do sai lệch `E` khi PID bắt đầu làm việc tương đối nhỏ nên tích lũy tích phân sẽ không bị bão hòa nhanh chóng.
+
+3) Kết quả cài đặt hệ số lọc
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_815ec6c129ae3891.gif?rev=1.1)
+
+*Hình 5: Đường cong quá trình với các tham số lọc khác nhau*
+
+Hình trên là kết quả thí nghiệm dưới hệ số vọt lố nhỏ với thời gian lấy mẫu là `1 s`. Các hệ số của bộ lọc quán tính bậc nhất lần lượt là `(20, 50, 70, 80, 90)`. Sau khi thêm hệ số quán tính, thời gian ổn định của hệ thống điều khiển được rút ngắn đáng kể, nhanh hơn khoảng `6 phút` đối với thí nghiệm đun sôi nước. Độ vọt lố vào khoảng `1.2°C` đến `1.7°C`.
+
+Do đó, việc đưa vào bộ lọc quán tính bậc nhất giúp cải thiện đáng kể môi trường PID có nhiệt độ dao động ở mức độ nhất định và rút ngắn thời gian ổn định.
+
+:::note[Lưu ý kỹ thuật]
+Tham số hệ số lọc này rất hữu ích cho các hệ thống có độ trễ (hysteresis) không quá lớn, hoặc cải thiện rõ rệt hiệu quả điều khiển khi gặp hiện tượng đại lượng điều khiển dao động qua lại.
+:::
+
+4) Sự khác biệt khi chọn chế độ
+
+- `0`: Cho phép vọt lố (`ukd = 100`)
+- `1`: Vọt lố nhỏ hoặc không vọt lố (`ukd = 300`)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_3a7b42c8f4672ce4.gif?rev=1.1)
+
+*Hình 6: Đường cong quá trình ở các chế độ làm việc khác nhau*
+
+Khi chọn chế độ `1` (vọt lố nhỏ hoặc không vọt lố), nhiệt độ ổn định có thể hơi cao hơn nhiệt độ cài đặt (dao động phía trên nhiệt độ cài đặt).
+
+5) Chức năng của các hệ số
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/11%20Special%20instructions/WebHome/11_html_74a7527eace55103.gif?rev=1.1)
+
+*Hình 7: Đường cong quá trình theo cài đặt động*
+
+Khi chọn chế độ làm việc `2`, có ba tham số có thể điều chỉnh tương ứng: `ukp [S3+10]`, `uki [S3+11]`, `ukd [S3+12]`. Thông thường, có thể sử dụng giá trị mặc định cho `ukp` và `uki`, đồng thời điều chỉnh giá trị của `ukd` để đạt hiệu quả điều khiển mong muốn.
+
+- `ukp` được điều chỉnh khi giá trị của `Kp` đạt đến giá trị cực đại, và giá trị mặc định thường là `100`.
+- `uki` được điều chỉnh khi xuất hiện dao động tuần hoàn; tăng dần giá trị của `uki` để theo dõi hiệu quả điều khiển.

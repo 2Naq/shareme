@@ -1,0 +1,495 @@
+---
+title: 01 Thực thi chương trình và Chu kỳ quét (Program Execution)
+description: >-
+  Tài liệu kỹ thuật chuẩn hãng WECON (LX5V / LX5S): Quy tắc an toàn lắp đặt &
+  đấu nối, cấu trúc chu kỳ quét CPU, chương trình sự kiện, ngắt tốc độ cao (X,
+  Timer, HSC), mặt nạ che ngắt và chương trình con trên PLC Editor 2.
+sidebar_label: 01 Program Execution
+sidebar_position: 1
+tags:
+  - wecon
+  - lx5v
+  - lx5s
+  - plc-editor-2
+  - scan-cycle
+  - interrupt
+  - hsc
+  - manual
+brand: wecon
+source_path: docs/plc/wecon-lx5/01-program-execution.mdx
+---
+## Tổng quan tài liệu
+
+Sổ tay kỹ thuật này giới thiệu toàn diện các chức năng nền tảng và phương pháp lập trình thực tế dòng **PLC WECON LX5V / LX5S** trên phần mềm **WECON PLC Editor 2**. Nội dung đi từ các quy chuẩn an toàn phần cứng (thiết kế mạch bảo vệ, lắp đặt, đi dây chống nhiễu) đến kiến trúc thực thi chương trình bên trong mô-đun CPU, giúp kỹ sư nắm vững cơ chế quét vòng lặp, lập trình sự kiện, xử lý ngắt tốc độ cao và điều khiển phát xung định vị.
+
+---
+
+## 1. Lưu ý an toàn khi Thiết kế, Lắp đặt, Đấu nối & Bảo trì
+
+Trước khi lắp đặt, vận hành, bảo dưỡng hoặc kiểm tra bộ điều khiển khả trình (PLC), kỹ sư cần nắm rõ các quy định kỹ thuật và an toàn dưới đây để đảm bảo hệ thống máy hoạt động tin cậy.
+
+### 1.1 Lưu ý thiết kế mạch an toàn ngoại vi
+
+1. **Bố trí mạch bảo vệ phần cứng bên ngoài PLC:** Bắt buộc thiết kế các mạch dừng khẩn cấp (Emergency Stop), mạch bảo vệ quá tải, mạch khóa chéo phần cứng cho chuyển động đảo chiều thuận/nghịch và công tắc giới hạn hành trình trên/dưới ngay trên mạch điện bên ngoài để ngăn ngừa hư hỏng cơ khí.
+2. **Trạng thái ngõ ra khi CPU tự chẩn đoán lỗi:** Khi CPU phát hiện lỗi bất thường (như lỗi quá thời gian giám sát Watchdog Timer - WDT), toàn bộ các ngõ ra của PLC sẽ tự động ngắt OFF. Tuy nhiên, nếu xảy ra hư hỏng phần cứng tại khu vực mạch giao tiếp I/O mà CPU không thể kiểm soát, cần có cơ cấu bảo vệ ngoại vi để đưa máy về trạng thái an toàn.
+3. **Dự phòng hư hỏng phần tử đóng cắt ngõ ra:** Khi rơ-le hoặc transistor của mô-đun ngõ ra bị chập hoặc đứt, ngõ ra có thể kẹt ở trạng thái ON hoặc OFF. Với các tín hiệu điều khiển liên quan trực tiếp đến an toàn nghiêm trọng, bắt buộc phải trang bị mạch giám sát và cơ cấu bảo vệ bên ngoài.
+
+### 1.2 Lưu ý lắp đặt phần cứng
+
+- Lắp đặt PLC trong điều kiện môi trường tiêu chuẩn theo thông số kỹ thuật của hãng. Không lắp đặt tại nơi có nhiều bụi bẩn, khói dầu, bụi dẫn điện, khí ăn mòn, khí dễ cháy nổ; nơi có nhiệt độ quá cao, đọng sương, mưa gió trực tiếp hoặc rung động, va đập mạnh để tránh nguy cơ điện giật, hỏa hoạn và tác động nhầm.
+- Trong quá trình khoan lỗ bắt vít và đi dây trong tủ điện, tuyệt đối không để mạt sắt hoặc mẩu dây đồng rơi vào khe thông gió tản nhiệt của PLC.
+- Cắm cáp mở rộng và mô-đun hiển thị đúng khớp vào giắc cắm quy định; tiếp xúc lỏng lẻo có thể gây lỗi nhận diện hoặc vận hành sai.
+
+:::note[Lưu ý hướng lắp đặt & khoảng cách tản nhiệt]
+- Để đảm bảo đối lưu tản nhiệt, không lắp PLC nằm ngửa dưới đáy tủ, úp trên nóc tủ hoặc dựng đứng theo phương dọc; hãy lắp đặt **nằm ngang áp trên mặt phẳng đứng** của tấm lắp thiết bị.
+- Giữ khoảng cách trống tối thiểu **50 mm** giữa thân PLC với các thiết bị hoặc máng cáp xung quanh, đồng thời bố trí càng xa đường dây cao áp và thiết bị công suất lớn càng tốt.
+:::
+
+### 1.3 Lưu ý đấu nối dây và tiếp địa
+
+- Dây tín hiệu ngõ vào (Input) và ngõ ra (Output) của PLC không được đi chung trong cùng một sợi cáp nhiều lõi.
+- Tuyệt đối không luồn chung dây tín hiệu I/O trong cùng ống gen hoặc bó chung với dây nguồn động lực và mạch công suất. Nếu tách biệt đường đi dây đúng chuẩn, tín hiệu I/O vẫn đảm bảo chống nhiễu ổn định ở khoảng cách `50 m` đến `100 m` (trong điều kiện thông thường khuyến nghị giữ chiều dài dây trong phạm vi **20 m**).
+
+![Khoảng cách tách biệt đường dây chống nhiễu](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1652145475206-244.png?rev=1.1)
+
+:::warning[An toàn trước và sau khi đấu nối]
+- Mọi thao tác lắp đặt và đấu nối dây bắt buộc phải thực hiện khi **đã cắt hoàn toàn nguồn điện bên ngoài** để tránh điện giật hoặc làm hỏng thiết bị.
+- Sau khi hoàn tất đấu dây, phải đậy nắp che cầu đấu (Terminal Cover) trước khi cấp nguồn vận hành.
+:::
+
+:::danger[Nguy hiểm ngắn mạch khi đảo chiều thuận / nghịch]
+Việc đóng đồng thời hai Contactor chiều thuận (Forward) và chiều nghịch (Reverse) sẽ gây ngắn mạch pha nghiêm trọng. Đối với các tải đảo chiều, bên cạnh khóa chéo bằng phần mềm trong chương trình PLC, **bắt buộc phải đấu khóa chéo phần cứng bằng tiếp điểm phụ thường đóng (NC)** bên ngoài PLC như sơ đồ dưới đây:
+
+![Sơ đồ khóa chéo phần cứng bên ngoài cho tải đảo chiều](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/0-1.png?rev=1.1)
+:::
+
+**Các quy tắc bảo vệ cầu đấu nguồn và tiếp địa:**
+
+- Không đấu bất kỳ dây dẫn ngoại vi nào vào các chân bỏ trống (`•` / NC) để tránh gây hư hỏng mạch nội bộ.
+- Cấp nguồn xoay chiều (AC) đúng vào hai chân nguồn AC chuyên dụng theo sơ đồ trên vỏ thiết bị. Nếu cấp nhầm nguồn AC vào chân nguồn DC hoặc chân tín hiệu I/O một chiều sẽ làm cháy nổ PLC ngay lập tức.
+- Không cấp nguồn 24VDC bên ngoài ngược vào chân nguồn phụ `24+` của khối CPU chính.
+- Thực hiện nối đất chân tiếp địa của khối cơ bản theo tiêu chuẩn tiếp địa loại 3 (điện trở đất nhỏ hơn `100 Ω`), và **không đấu chung tiếp địa với hệ thống điện động lực dòng lớn**.
+- **Đặc tính chịu sụt áp nguồn:** PLC vẫn tiếp tục duy trì hoạt động bình thường nếu xảy ra mất điện thoáng qua dưới `10 ms`. Khi mất nguồn kéo dài hoặc điện áp sụt thấp quá ngưỡng, PLC sẽ chuyển sang ngừng làm việc và ngắt toàn bộ ngõ ra OFF; ngay khi nguồn điện phục hồi ổn định, PLC sẽ tự động khởi động lại.
+
+### 1.4 Lưu ý khi vận hành thử và bảo trì định kỳ
+
+:::danger[Nguy hiểm điện giật & vận hành sai khi đang chạy máy]
+- Tuyệt đối không chạm tay vào các cầu đấu dây khi đang cấp nguồn điện. Chỉ vệ sinh hoặc siết lại ốc cầu đấu sau khi đã ngắt nguồn hoàn toàn.
+- Đọc kỹ tài liệu và xác nhận đầy đủ điều kiện an toàn cơ khí trước khi thực hiện sửa chương trình trực tuyến (Online Edit), cưỡng bức ngõ ra (Force ON/OFF) hoặc chuyển trạng thái `RUN / STOP` khi máy đang vận hành.
+:::
+
+:::warning[Cảnh báo khi tháo lắp cáp mở rộng & sửa chữa]
+- Không tự ý tháo vỏ hoặc cải tạo mạch bên trong PLC để tránh hư hỏng và nguy cơ cháy nổ (mọi nhu cầu sửa chữa phần cứng cần liên hệ bộ phận kỹ thuật chính hãng WECON).
+- Chỉ cắm hoặc rút cáp mở rộng mô-đun và các cáp kết nối ngoại vi sau khi đã ngắt nguồn hoàn toàn.
+:::
+
+**Danh mục kiểm tra bảo trì định kỳ:**
+
+- Đối với dòng PLC ngõ ra Rơ-le (Relay Output): lưu ý sự suy giảm tuổi thọ tiếp điểm cơ khí nếu rơ-le phải đóng cắt ở tần số quá cao hoặc đóng cắt trực tiếp tải công suất lớn.
+- Kiểm tra nhiệt độ bên trong tủ điện có tăng cao bất thường do thiết bị sinh nhiệt lân cận hoặc ánh nắng chiếu trực tiếp hay không.
+- Kiểm tra tình trạng bụi bẩn hoặc bụi dẫn điện xâm nhập vào bên trong khe mạch.
+- Kiểm tra độ chắc chắn của các vít siết cầu đấu, giắc cắm và dấu hiệu oxy hóa/lỏng dây.
+
+---
+
+## 2. Cấu trúc của chu kỳ quét (Scan Structure)
+
+Cấu trúc vòng lặp quét của mô-đun CPU diễn ra tuần tự như sơ đồ dưới đây:
+
+![Sơ đồ cấu trúc chu kỳ quét của mô-đun CPU](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-1.png?rev=1.1)
+
+### 2.1 Quá trình khởi tạo (Initialization)
+
+Tùy theo trạng thái chuyển đổi của mô-đun CPU, các hạng mục khởi tạo hệ thống sẽ được thực thi (`√`) hoặc bỏ qua (`×`) theo bảng sau:
+
+| Hạng mục xử lý | Khi mới bật nguồn (Power ON) | Ở trạng thái dừng (`STOP`) | Khi chuyển từ `STOP` sang `RUN` |
+| :--- | :---: | :---: | :---: |
+| Khởi tạo các mô-đun ngõ vào và ngõ ra | `√` | `×` | `×` |
+| Kiểm tra tham số CPU | `√` | `×` | `×` |
+| Kiểm tra tham số hệ thống | `√` | `×` | `×` |
+| Khởi tạo vùng nhớ thiết bị | `√` | `×` | `√` |
+| Xóa trạng thái lỗi | `√` | `×` | `√` |
+
+### 2.2 Làm mới điểm ngõ vào và ngõ ra (I/O Refresh)
+
+- **Trước khi bắt đầu tính toán chương trình:** Đọc trạng thái điện thực tế tại các chân ngõ vào vật lý của PLC và cập nhật vào bộ nhớ đệm rơ-le ngõ vào `X`.
+- **Sau khi thực thi xong lệnh `END`:** Xuất trạng thái từ bộ nhớ đệm rơ-le ngõ ra `Y` của PLC ra các chân ngõ ra vật lý bên ngoài.
+
+:::tip[Điểm chính]
+Khi kích hoạt chế độ quét chu kỳ không đổi (Constant Scan), quá trình làm mới I/O sẽ được thực hiện sau khi kết thúc khoảng thời gian chờ bù của chu kỳ quét không đổi đó.
+:::
+
+### 2.3 Vận hành chương trình chính (Operation of the Program)
+
+Theo thiết lập dự án, CPU thực thi tuần tự các lệnh từ bước `0` của từng chương trình cho đến khi gặp lệnh `END`. Chương trình này được gọi là chương trình quét chính (Main Program).
+
+### 2.4 Xử lý lệnh END (END Processing)
+
+Ở giai đoạn kết thúc vòng quét, CPU thực hiện các tác vụ hệ thống sau:
+
+- Xử lý hoàn tất cho các lệnh có tính chất cục bộ/nhiều bước;
+- Đặt lại bộ định thời giám sát hệ thống (Watchdog Timer reset);
+- Xử lý trao đổi dữ liệu truyền thông;
+- Cập nhật giá trị cho các rơ-le đặc biệt (`SM`) và thanh ghi đặc biệt (`SD`) có thời điểm làm mới tại bước xử lý `END`.
+
+---
+
+## 3. Thời gian chu kỳ quét (Scan Time)
+
+Mô-đun CPU lặp lại liên tục chuỗi tác vụ từ làm mới I/O, thực thi chương trình đến xử lý `END`. Tổng thời gian tiêu tốn cho một vòng khép kín được gọi là **thời gian chu kỳ quét (Scan Time)**.
+
+![Cấu thành thời gian một chu kỳ quét](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-2.png?rev=1.1)
+
+### Chu kỳ quét ban đầu (Initial Scan Time)
+
+Đây là thời gian của vòng quét đầu tiên ngay khi mô-đun CPU chuyển sang trạng thái `RUN` (bao gồm cả phần thời gian khởi tạo ban đầu). Giá trị đo thực tế được hệ thống lưu tự động vào hai thanh ghi đặc biệt:
+
+- `SD134`: Thời gian chu kỳ quét ban đầu tính theo đơn vị mili-giây (`ms`).
+- `SD135`: Thời gian chu kỳ quét ban đầu tính theo đơn vị giây (`s`).
+
+---
+
+## 4. Lưu đồ thực thi của từng loại chương trình
+
+Khi mô-đun CPU chuyển sang trạng thái `RUN`, các chương trình sẽ được gọi tuần tự dựa trên phân loại thực thi và thứ tự ưu tiên đã thiết lập trong dự án:
+
+![Lưu đồ thứ tự thực thi các chương trình trong CPU](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1652241271896-263.png?rev=1.1)
+
+:::tip[Điểm chính]
+Khi có nhiều chương trình thuộc cùng một loại thực thi, CPU sẽ chạy lần lượt theo đúng thứ tự sắp xếp trong danh sách thứ tự thực thi (Execution Order).
+:::
+
+:::note[Lưu ý khi sử dụng các lệnh thực thi đa chu kỳ]
+Các lệnh cần nhiều chu kỳ quét liên tiếp để hoàn tất quá trình xử lý (chẳng hạn như `OUT T`, `RAMP`, `RS`, v.v.) bắt buộc phải được viết trong **chương trình quét chính (Scan Program)**. Nếu đặt các lệnh này trong chương trình sự kiện hoặc chương trình thực thi gián đoạn giữa chừng, lệnh có thể không được quét liên tục qua các vòng quét, dẫn đến kết quả thực tế sai khác so với thiết kế. Trừ trường hợp chắc chắn sự kiện, ngắt hoặc chương trình con được gọi ở mọi chu kỳ quét, không khuyến nghị đặt lệnh đa chu kỳ bên ngoài chương trình quét chính.
+:::
+
+---
+
+## 5. Các loại thực thi chương trình (Types of Program Execution)
+
+### 5.1 Chương trình thực thi theo chu kỳ quét (Scan Execution Program)
+
+Kể từ chu kỳ quét kế tiếp sau bước khởi tạo ban đầu, chương trình quét sẽ được thực thi đều đặn mỗi chu kỳ quét một lần.
+
+![Cơ chế thực thi chương trình quét qua từng vòng quét](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-4.png?rev=1.1)
+
+Khi dự án có nhiều chương trình quét, tổng thời gian thực thi chương trình quét được tính cho đến khi toàn bộ các chương trình quét hoàn tất. Nếu trong lúc đang quét có phát sinh chương trình ngắt, chương trình sự kiện hoặc lời gọi chương trình con thì thời gian chạy các khối đó cũng được cộng gộp vào chu kỳ quét hiện hành.
+
+#### Tạo nhiều chương trình quét trong dự án
+
+Trên cây quản lý dự án, truy cập **Project Management** → **Program** → **Scan** → **Nhấp chuột phải chọn tạo mới**:
+
+![Thao tác tạo thêm chương trình quét mới](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-5.png?rev=1.1)
+
+1. **Quy tắc đặt tên:** Tên chương trình có phân biệt chữ hoa/chữ thường và không được phép trùng với tên vùng nhớ thiết bị (tên thiết bị không phân biệt hoa/thường).
+2. **Ký tự giới hạn:** Không hỗ trợ nhập các ký tự đặc biệt `/%$@&=~` `` ` `` `^<>?:{}[],;!*.\\'"`. Độ dài tối đa **64 ký tự**, tên mặc định là `MAINx`.
+3. **Số lượng tối đa:** Cho phép tạo tối đa **100 chương trình quét**.
+4. **Quy tắc lệnh `END`:** Mỗi chương trình quét đều kết thúc bằng lệnh `END`, nhưng CPU chỉ tính kết thúc một chu kỳ quét hoàn chỉnh sau khi thực thi xong lệnh `END` của chương trình quét cuối cùng.
+5. **Thứ tự quét:** Thực thi tuần tự từ trên xuống dưới theo thứ tự khởi tạo trong danh sách.
+
+![Thứ tự thực thi tuần tự nhiều chương trình quét](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-6.png?rev=1.1)
+
+---
+
+### 5.2 Chương trình thực thi theo sự kiện (Event Execution Program)
+
+Chương trình sự kiện sử dụng một điều kiện do người lập trình chỉ định làm tín hiệu kích hoạt để bắt đầu thực thi khối lệnh tương ứng.
+
+![Sơ đồ khái niệm chương trình thực thi theo sự kiện](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-7.png?rev=1.1)
+
+#### Các loại điều kiện kích hoạt (Trigger Type)
+
+**(1) Sự kiện ON của dữ liệu bit (`TRUE`):**
+
+- Sau khi khai báo sự kiện `ON`, nếu tiếp điểm điều kiện kích hoạt chuyển sang trạng thái `ON` trong lúc đang chạy chương trình quét, chương trình sự kiện sẽ được gọi thực thi tại ranh giới phân trang chương trình quét `(*1)` hoặc ngay trước lệnh `END`.
+- Mỗi chương trình sự kiện `ON` chỉ được thực thi **tối đa một lần** trong một chu kỳ quét.
+- Người dùng có thể tùy chọn xóa hoặc giữ nguyên giá trị hiện tại của ngõ ra (`Y`) và bộ định thời (`T`) bên trong chương trình sự kiện sau khi điều kiện kích hoạt tắt.
+
+:::note[Chú thích phân trang & giới hạn thiết bị (*1)]
+- **(\*1) Phân trang chương trình quét (Scan Program Paging):** Khi dự án tách thành nhiều chương trình quét, mỗi chương trình được xem là một phân trang. Ngay sau khi chương trình quét `A` kết thúc và trước khi chuyển sang chương trình quét `B`, hệ thống sẽ kiểm tra xem có chương trình sự kiện nào đủ điều kiện cần thực thi hay không.
+- Không hỗ trợ gắn thanh ghi chỉ số (Index `Z`/`V`) cho thiết bị làm điều kiện kích hoạt sự kiện.
+:::
+
+![Thời điểm kiểm tra và thực thi sự kiện ON giữa các trang quét](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/image-20220926104203-1.jpeg?rev=1.1)
+
+Như minh họa ở hình trên, khi đến điểm xét thứ tự thực thi của chương trình sự kiện `C` mà bit `Y50` đang `ON`, chương trình `C` sẽ được chạy. Danh sách vùng nhớ thiết bị được phép gán làm điều kiện kích hoạt:
+
+| Phân nhóm | Loại thiết bị | Vùng nhớ hỗ trợ |
+| :--- | :--- | :--- |
+| Thiết bị kích hoạt `(*1)` | Thiết bị bit (Bit Device) | `X`, `Y`, `M`, `SM` |
+| Thiết bị kích hoạt `(*1)` | Bit trích xuất từ thiết bị từ (Word Bit) | `D.b` |
+
+**(2) Sự kiện định kỳ theo thời gian (`TIME` Event):**
+
+Sau khi PLC chuyển sang `RUN` và khoảng thời gian cài đặt đã trôi qua, chương trình sự kiện `TIME` sẽ được thực thi một lần ngay khi gặp điểm xét thứ tự chương trình đầu tiên. Ở các lần kế tiếp, bộ đếm thời gian được đo lại tính từ thời điểm bắt đầu lần thực thi sự kiện gần nhất. Ở chu kỳ quét tiếp theo khi sự kiện không chạy, có thể cấu hình tự động xóa giá trị hiện tại của ngõ ra (`Y`) và bộ định thời (`T`) dùng trong sự kiện đó. Cơ chế này phù hợp cho các tác vụ định kỳ không đòi hỏi đáp ứng ngắt cứng tức thời.
+
+![Giản đồ thời gian thực thi chương trình sự kiện TIME](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1652247622598-446.png?rev=1.1)
+
+:::tip[Điểm chính]
+Khi bật tùy chọn xóa giá trị hiện tại của ngõ ra (`Y`) và bộ định thời (`T`), nếu thời gian một chu kỳ quét thực tế (Scan Time) dài hơn khoảng thời gian đặt của sự kiện `TIME`, sự kiện sẽ chạy ở mọi vòng quét nên giá trị của `Y` và `T` sẽ không bị xóa.
+:::
+
+#### Các bước tạo và cấu hình chương trình sự kiện
+
+1. **Tạo chương trình sự kiện mới:** Vào **Project management** → **Program** → **Event** → Nhấp chuột phải để tạo mới (tối đa **100 chương trình sự kiện**, tên mặc định `EVENTx`, dài tối đa 64 ký tự, phân biệt hoa/thường và không chứa ký tự đặc biệt `/%$@&=~` `` ` `` `^<>?:{}[],;!*.\\'"`).
+
+![Tạo mới chương trình sự kiện trong cây dự án](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-10%20E.png?rev=1.1)
+
+2. **Thiết lập loại thực thi:** Cấu hình trực tiếp ngay tại hộp thoại tạo mới ở trên, hoặc truy cập **Project management** → **Program** → **Parameter** → **Program parameter** → **Configuration**:
+
+![Truy cập bảng cấu hình tham số chương trình sự kiện](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-11.png?rev=1.1)
+
+![Giao diện chi tiết tham số sự kiện](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-12.png?rev=1.1)
+
+| Nhóm cấu hình | Tham số | Nội dung mô tả | Phạm vi cài đặt | Mặc định |
+| :--- | :--- | :--- | :--- | :--- |
+| **Loại thực thi** | Execution type | Chọn phương thức kích hoạt sự kiện | `Not set` / `ON event` / `TIME event` | `Not set` |
+| **Sự kiện ON** | Contact | Thiết bị bit làm điều kiện kích hoạt khi chọn `ON event` | `X` / `Y` / `M` / `SM` / `D.b` | — |
+| **Sự kiện ON** | Whether to clear | Khi bit điều kiện chuyển sang `OFF`, chọn có xóa giá trị hiện tại của ngõ ra (`Y`) và Timer (`T`) trong chương trình sự kiện ở chu kỳ kế tiếp hay không | `True` / `False` | `False` |
+| **Sự kiện TIME** | Time | Chu kỳ thời gian lặp lại việc kích hoạt chương trình sự kiện | `1` đến `2147483647` (đơn vị `100 μs`) | — |
+| **Sự kiện TIME** | Whether to clear | Sau khi sự kiện `TIME` chạy xong, nếu chu kỳ quét kế tiếp không kích hoạt sự kiện thì chọn có xóa ngõ ra (`Y`) và giá trị hiện tại của Timer (`T`) hay không | `True` / `False` | `False` |
+
+:::tip[Điểm chính]
+Khi chọn xóa dữ liệu (`Whether to clear = True`) cho sự kiện `ON` hoặc `TIME`, ở chu kỳ quét mà sự kiện không chạy, toàn bộ ngõ ra (`Y`) và giá trị hiện tại của bộ định thời (`T`) bên trong sự kiện sẽ bị đưa về `0` (ngoại trừ Timer tích lũy và Timer chuyên dụng cho chương trình con). Tuy nhiên, nếu chu kỳ đặt của sự kiện `TIME` nhỏ hơn chu kỳ quét CPU, sự kiện sẽ được gọi liên tục ở mọi vòng quét nên ngõ ra và Timer không bị xóa.
+:::
+
+---
+
+### 5.3 Chương trình thực thi theo ngắt (Interrupt Execution Program)
+
+Chương trình ngắt có quyền tạm dừng ngay lập tức chương trình quét đang chạy để ưu tiên xử lý tác vụ khẩn cấp/tốc độ cao ngay khi xuất hiện nguyên nhân ngắt.
+
+- Khi xảy ra sự kiện phần cứng hoặc định thời khớp với cấu hình ngắt, chương trình ngắt tương ứng sẽ lập tức được gọi (với điều kiện chương trình chính đã bật cho phép ngắt toàn cục bằng lệnh `EI`).
+
+![Cơ chế tạm dừng chương trình quét để ưu tiên xử lý ngắt](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1652249587490-678.png?rev=1.1)
+
+- Mỗi tên chương trình ngắt là duy nhất, gắn với điều kiện kích hoạt riêng và kết thúc bằng lệnh `END`.
+- Ngắt có thể tạm dừng chương trình quét hoặc sự kiện, nhưng **không thực hiện ngắt lồng** lên một chương trình ngắt khác đang chạy dở.
+- Hỗ trợ phân cấp **mức độ ưu tiên từ `0` đến `2`** (giá trị số càng nhỏ thì quyền ưu tiên đáp ứng càng cao, trong đó `0` là cao nhất).
+
+#### Quy tắc xử lý trong 6 tình huống phát sinh ngắt
+
+1. **Phát sinh ngắt khi đang ở vùng cấm ngắt (`DI`):** Ngắt sẽ bị bỏ qua không thực thi. Ngay cả khi phía sau bật lại lệnh `EI`, tín hiệu ngắt đã bị che trước đó cũng không tự chạy bù — chỉ khi điều kiện kích hoạt ngắt xuất hiện lại từ đầu thì chương trình ngắt mới được gọi.
+2. **Nhiều nguồn ngắt xảy ra đồng thời khi đã cho phép ngắt (`EI`):** CPU thực thi tuần tự theo mức ưu tiên từ cao xuống thấp (`0` → `1` → `2`). Nếu các ngắt có cùng mức ưu tiên, chúng sẽ chạy theo thứ tự khởi tạo.
+   - *Ví dụ:* Có 3 chương trình ngắt `I0` (ưu tiên `1`), `I10` (ưu tiên `0`) và `I16` (ưu tiên `1`) kích hoạt cùng lúc → `I10` có giá trị ưu tiên nhỏ nhất nên chạy đầu tiên, tiếp đến là `I0` rồi `I16` theo thứ tự tạo lập:
+
+![Thứ tự xử lý khi nhiều ngắt có mức ưu tiên khác nhau xảy ra đồng thời](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1652249553246-688.png?rev=1.1)
+
+3. **Ngắt xảy ra trong thời gian chờ của chế độ quét chu kỳ không đổi (Constant Scan):** CPU lập tức thực thi ngay chương trình ngắt đó.
+4. **Ngắt khác xuất hiện khi đang chạy dở một chương trình ngắt:** Chương trình ngắt hiện tại vẫn tiếp tục chạy cho đến khi hoàn tất (không bị ngắt ngang), sau đó CPU mới chuyển sang thực thi chương trình ngắt mới rồi mới quay về chương trình quét chính.
+5. **Ngắt có mức ưu tiên thấp hơn hoặc bằng xuất hiện khi đang chạy ngắt:** Nguyên nhân ngắt mới được ghi nhớ vào hàng đợi để chạy ngay sau khi ngắt hiện hành kết thúc. Nếu cùng một nguồn ngắt kích hoạt lặp lại nhiều lần trong khoảng chờ này, hệ thống cũng chỉ lưu nhớ **1 lần duy nhất**.
+
+![Cơ chế lưu hàng đợi 1 lần khi ngắt xuất hiện chồng lấn](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1652249673420-476.png?rev=1.1)
+
+6. **Cùng một nguyên nhân ngắt tái diễn ngay trong lúc chính nó đang chạy:** Hệ thống lưu nhớ trạng thái kích hoạt 1 lần và thực thi lại chương trình ngắt đó thêm một lượt sau khi lượt hiện tại hoàn tất.
+
+---
+
+#### Phân loại 3 nhóm điều kiện kích hoạt ngắt
+
+##### (1) Ngắt ngõ vào ngoài (`X0` – `X7`)
+
+- Kích hoạt trực tiếp theo sườn lên (Rising edge) hoặc sườn xuống (Falling edge) của các chân ngõ vào vật lý tốc độ cao từ `X0` đến `X7` (tổng cộng 8 chân ngõ vào, hỗ trợ tối đa **16 nguồn ngắt ngoài**).
+- Không thể gán cùng một điều kiện sườn kích hoạt của cùng một chân `X` cho nhiều chương trình ngắt khác nhau.
+- Ngắt ngõ vào ngoài và bộ đếm tốc độ cao (`HSC`) **không được dùng chung một chân `X`**.
+- Phải gọi lệnh `EI` trong chương trình quét để mở cho phép ngắt.
+
+**Các bước cấu hình ngắt ngõ vào ngoài:**
+
+Vào **Project management** → **Program** → **Interrupt** → Nhấp chuột phải tạo mới (tên mặc định `INTx`, tối đa 64 ký tự, phân biệt hoa/thường), sau đó nhấn **Configure** và chọn `External input interrupt`:
+
+![Tạo chương trình ngắt mới](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-16.png?rev=1.1)
+
+![Hộp thoại cấu hình ngắt ngõ vào ngoài](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-17.png?rev=1.1)
+
+| Nhóm cấu hình | Tham số | Nội dung mô tả | Phạm vi cài đặt | Mặc định |
+| :--- | :--- | :--- | :--- | :--- |
+| **Loại thực thi** | Execution type | Chọn phân loại ngắt | `Not set`, `External input interrupt`, `Timer event`, `High-speed counter interrupt` | `Not set` |
+| **Ngắt ngõ vào ngoài** | Channel | Kênh chân ngõ vào vật lý dùng làm ngắt | `X0` đến `X7` | `X0` |
+| **Ngắt ngõ vào ngoài** | Trigger edge type | Chọn sườn xung kích hoạt ngắt | `Rising edge` (Sườn lên) / `Falling edge` (Sườn xuống) | `Rising edge` |
+| **Ngắt ngõ vào ngoài** | Priority | Mức ưu tiên xử lý khi nhiều ngắt đến cùng lúc (số nhỏ chạy trước) | `0` đến `2` | `0` |
+| **Ngắt ngõ vào ngoài** | Filter time (`0.01 μs`) | Thời gian lọc nhiễu số cho chân `X` (đơn vị `0.01 μs`) | `0` đến `1700` | `1` |
+
+:::note[Lưu ý về bộ lọc thời gian chân X]
+Ngắt sườn lên và ngắt sườn xuống của cùng một chân `X` dùng chung một bộ lọc phần cứng; do đó khi thay đổi thời gian lọc ở cấu hình sườn lên thì cấu hình sườn xuống của chân đó cũng tự động thay đổi theo. Ví dụ nếu đặt `Filter time = 1000` (tương ứng `10 μs`), tín hiệu mức cao và mức thấp tại chân ngõ vào phải duy trì tối thiểu trên `10 μs` mới kích hoạt được ngắt.
+:::
+
+**Ví dụ lập trình:** Tạo chương trình ngắt `INT_X0_UP` bắt sườn lên của `X0`. Khi chương trình chính đã mở `EI`, mỗi lần `X0` chuyển từ `OFF` sang `ON`, khối lệnh trong `INT_X0_UP` lập tức thực thi và tăng `D0` thêm `1`:
+
+![Bật cho phép ngắt EI trong chương trình chính](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-18.png?rev=1.1)
+
+![Nội dung chương trình ngắt INT_X0_UP](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1652250056160-117.png?rev=1.1)
+
+---
+
+##### (2) Ngắt bộ định thời (Timer Interrupt)
+
+- Kích hoạt lặp lại chính xác theo chu kỳ thời gian cố định, chu kỳ ngắt tối thiểu đạt tới **`100 μs`**.
+- Hỗ trợ tạo tối đa **100 chương trình ngắt định thời** hoạt động độc lập, phân xử theo mức ưu tiên `0–2` (nếu trùng mức ưu tiên sẽ chạy theo thứ tự tạo lập) và yêu cầu mở lệnh `EI` trong chương trình chính.
+
+**Các bước cấu hình ngắt bộ định thời:**
+
+Tạo chương trình ngắt mới (tên chỉ gồm chữ cái tiếng Anh, chữ số, dấu gạch dưới `_` và bắt đầu bằng chữ cái, mặc định `INTx`), nhấn **Configure** và chọn `Timer interrupt`:
+
+![Cấu hình tham số ngắt bộ định thời](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-20.png?rev=1.1)
+
+| Nhóm cấu hình | Tham số | Nội dung mô tả | Phạm vi cài đặt | Mặc định |
+| :--- | :--- | :--- | :--- | :--- |
+| **Loại thực thi** | Execution type | Chọn phân loại ngắt | `Not set` / `External input interrupt` / `Timer event` / `High-speed counter interrupt` | `Not set` |
+| **Ngắt định thời** | Time | Chu kỳ thời gian kích hoạt ngắt lặp lại | `1` đến `2147483647` (đơn vị `100 μs`) | — |
+| **Ngắt định thời** | Priority | Mức ưu tiên thực thi khi trùng thời điểm (số nhỏ chạy trước) | `0` đến `2` | `0` |
+
+**Ví dụ lập trình:** Tạo chương trình ngắt `INT0` với chu kỳ định thời `10 ms` (`Time = 100` × `100 μs`). Khi chương trình chính đã gọi `EI`, cứ mỗi `10 ms` thanh ghi `D0` trong `INT0` sẽ được cộng thêm `1`:
+
+![Bật EI cho ngắt định thời](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-21.png?rev=1.1)
+
+![Tăng giá trị D0 mỗi 10ms trong chương trình ngắt INT0](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1652250294005-455.png?rev=1.1)
+
+---
+
+##### (3) Ngắt bộ đếm tốc độ cao (`HSC0` – `HSC7`)
+
+- Kích hoạt ngay khi giá trị đếm hiện tại của các kênh bộ đếm tốc độ cao từ `HSC0` đến `HSC7` chạm ngưỡng giá trị đặt trước.
+- Hỗ trợ tối đa **100 chương trình ngắt HSC** trên toàn hệ thống (không giới hạn cứng số ngắt phân bổ trên từng kênh đơn lẻ).
+- **Điều kiện tiên quyết:** Dự án phải bật cấu hình phần cứng kênh HSC tương ứng, gọi lệnh `OUT HSC` để kích hoạt đếm và mở cho phép ngắt bằng lệnh `EI` trong chương trình quét.
+- Khi nhiều ngắt HSC xảy ra đồng thời: xét theo mức ưu tiên `0–2` trước; nếu cùng mức ưu tiên sẽ xét theo thứ tự kênh từ `HSC0` đến `HSC7`; nếu cùng một kênh sẽ xét theo thứ tự khởi tạo.
+
+:::note[Lưu ý tránh xung đột chân ngõ vào X]
+Cả kênh bộ đếm tốc độ cao (`HSC`) và kênh ngắt ngõ vào ngoài đều sử dụng các chân ngõ vào vật lý `X` của PLC. Khi quy hoạch phần cứng, tuyệt đối không cấu hình trùng lặp một chân `X` cho cả hai chức năng này.
+:::
+
+**Các bước cấu hình ngắt bộ đếm tốc độ cao:**
+
+Tạo chương trình ngắt mới và chọn loại thực thi là ngắt bộ đếm tốc độ cao (`High-speed counter interrupt`):
+
+![Giao diện cấu hình ngắt bộ đếm tốc độ cao](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-23.png?rev=1.1)
+
+| Nhóm cấu hình | Tham số | Nội dung mô tả | Phạm vi cài đặt | Mặc định |
+| :--- | :--- | :--- | :--- | :--- |
+| **Loại thực thi** | Execution type | Chọn phân loại ngắt | `Not set`, `External input interrupt`, `Timer event`, `High-speed counter interrupt` | `Not set` |
+| **Ngắt đếm tốc độ cao** | Mode | Chọn 1 trong 3 chế độ tác động:<br/>1. **Ngắt so sánh tốc độ cao (`High-speed compare interrupt`):** Gọi thực thi chương trình ngắt khi đạt ngưỡng.<br/>2. **Đặt tiếp điểm so sánh tốc độ cao (`High-speed comparison set`):** Bật `ON` ngay lập tức tiếp điểm chỉ định khi đạt ngưỡng.<br/>3. **Xóa tiếp điểm so sánh tốc độ cao (`High-speed comparison reset`):** Tắt `OFF` ngay lập tức tiếp điểm chỉ định khi đạt ngưỡng. | `High-speed compare interrupt` / `High-speed comparison set` / `High-speed comparison reset` / `Not set` | `High-speed compare interrupt` |
+| **Ngắt đếm tốc độ cao** | Channel | Kênh bộ đếm tốc độ cao sử dụng | `HSC0` đến `HSC7` | `HSC0` |
+| **Ngắt đếm tốc độ cao** | Comparison value | Giá trị ngưỡng so sánh 32-bit; khi bộ đếm đi qua giá trị này sẽ kích hoạt điều kiện | `-2147483648` đến `2147483647` | — |
+| **Ngắt đếm tốc độ cao** | Priority | Mức độ ưu tiên đáp ứng (`0` cao nhất) | `0` đến `2` | `0` |
+| **Ngắt đếm tốc độ cao** | Contact | Thiết bị đích được bật `ON` hoặc tắt `OFF` tức thời (chỉ khả dụng ở chế độ `Set` và `Reset`) | `Y` / `M` / `D.b` | — |
+
+**Bảng quy tắc kích hoạt thực tế theo từng chế độ:**
+
+| Chế độ cấu hình | Thông số thiết lập | Biến thiên giá trị đếm | Hành động thực thi của CPU |
+| :--- | :--- | :--- | :--- |
+| **Ngắt so sánh tốc độ cao** (`INT0`) | Ngưỡng so sánh: `10000` | `9999` → `10000`<br/>hoặc `10001` → `10000` | Thực thi toàn bộ các lệnh bên trong chương trình ngắt `INT0`. |
+| **Đặt tiếp điểm tốc độ cao** (`INT1`) | Ngưỡng so sánh: `-50000`<br/>Tiếp điểm: `Y10` | `-50001` → `-50000`<br/>hoặc `-49999` → `-50000` | Bật `Y10 = ON` và xuất thẳng ra chân vật lý **ngay lập tức** (không phụ thuộc chu kỳ quét); chương trình bên trong `INT1` sẽ không chạy. |
+| **Xóa tiếp điểm tốc độ cao** (`INT2`) | Ngưỡng so sánh: `400000`<br/>Tiếp điểm: `Y10` | `399999` → `400000`<br/>hoặc `400001` → `400000` | Tắt `Y10 = OFF` và xuất thẳng ra chân vật lý **ngay lập tức** (không phụ thuộc chu kỳ quét); chương trình bên trong `INT2` sẽ không chạy. |
+
+**Ví dụ thực hành ngắt nhiều mốc trên kênh `HSC0`:**
+
+1. Tạo 3 chương trình ngắt `HSC0_20000`, `HSC0_30000` và `HSC0_40000` rồi cấu hình ngưỡng tương ứng trong mục **Program Parameters**:
+
+![Thiết lập 3 mốc ngắt so sánh cho kênh HSC0](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-24.png?rev=1.1)
+
+2. Kích hoạt kênh `HSC0` trong mục cấu hình bộ đếm tốc độ cao, chọn chế độ đếm, nhấn **Check** để kiểm tra hợp lệ rồi nhấn **Enter**:
+
+![Cấu hình phần cứng kênh đếm tốc độ cao HSC0](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-25.png?rev=1.1)
+
+3. Trong chương trình chính, gọi lệnh kích hoạt đếm `OUT HSC0` và mở ngắt bằng lệnh `EI`:
+
+![Gọi HSC0 và cho phép ngắt trong chương trình chính](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-26.png?rev=1.1)
+
+- Khi xung ngõ vào tích lũy từ `0` chạm `20000`: thực thi toàn bộ chương trình `HSC0_20000`.
+- Khi xung tiếp tục đếm từ `20000` chạm `30000`: thực thi toàn bộ chương trình `HSC0_30000`.
+- Khi xung tiếp tục đếm từ `30000` chạm `40000`: thực thi toàn bộ chương trình `HSC0_40000`.
+
+---
+
+#### Cơ chế che chắn ngắt (Interrupt Masking)
+
+1. **Che chắn bằng lệnh điều khiển luồng:** Mặc định khi mới cấp nguồn, toàn bộ ngắt ở trạng thái bị che (cấm) và chỉ hoạt động sau khi gọi lệnh `EI`. Lệnh `DI` không kèm tham số sẽ che toàn bộ ngắt; nếu kèm tham số mức ưu tiên sẽ chỉ che các ngắt thuộc mức tương ứng.
+2. **Che chắn từng kênh độc lập thông qua cờ `SM` và thanh ghi `SD`:**
+
+**Bảng cờ che ngắt ngõ vào ngoài (`SM352` – `SM367`):**
+
+| Cờ đặc biệt | Loại ngắt tương ứng | Trạng thái điều khiển | Mặc định |
+| :--- | :--- | :--- | :---: |
+| `SM352` / `SM353` | Ngắt sườn lên / sườn xuống chân `X0` | `ON`: Cấm (che) ngắt; `OFF`: Cho phép ngắt | `OFF` |
+| `SM354` / `SM355` | Ngắt sườn lên / sườn xuống chân `X1` | `ON`: Cấm (che) ngắt; `OFF`: Cho phép ngắt | `OFF` |
+| `SM356` / `SM357` | Ngắt sườn lên / sườn xuống chân `X2` | `ON`: Cấm (che) ngắt; `OFF`: Cho phép ngắt | `OFF` |
+| `SM358` / `SM359` | Ngắt sườn lên / sườn xuống chân `X3` | `ON`: Cấm (che) ngắt; `OFF`: Cho phép ngắt | `OFF` |
+| `SM360` / `SM361` | Ngắt sườn lên / sườn xuống chân `X4` | `ON`: Cấm (che) ngắt; `OFF`: Cho phép ngắt | `OFF` |
+| `SM362` / `SM363` | Ngắt sườn lên / sườn xuống chân `X5` | `ON`: Cấm (che) ngắt; `OFF`: Cho phép ngắt | `OFF` |
+| `SM364` / `SM365` | Ngắt sườn lên / sườn xuống chân `X6` | `ON`: Cấm (che) ngắt; `OFF`: Cho phép ngắt | `OFF` |
+| `SM366` / `SM367` | Ngắt sườn lên / sườn xuống chân `X7` | `ON`: Cấm (che) ngắt; `OFF`: Cho phép ngắt | `OFF` |
+
+**Bảng thanh ghi mặt nạ che ngắt bộ định thời (`SD350` – `SD356`):**
+
+| Thanh ghi đặc biệt | Phạm vi ngắt định thời quản lý | Quy tắc điều khiển từng bit | Mặc định |
+| :--- | :--- | :--- | :---: |
+| `SD350` | Ngắt định thời thứ `1` đến thứ `16` | Mỗi bit điều khiển mặt nạ của 1 ngắt (`1`: Cấm ngắt; `0`: Cho phép ngắt) | `0` |
+| `SD351` | Ngắt định thời thứ `17` đến thứ `32` | Mỗi bit điều khiển mặt nạ của 1 ngắt (`1`: Cấm ngắt; `0`: Cho phép ngắt) | `0` |
+| `SD352` | Ngắt định thời thứ `33` đến thứ `48` | Mỗi bit điều khiển mặt nạ của 1 ngắt (`1`: Cấm ngắt; `0`: Cho phép ngắt) | `0` |
+| `SD353` | Ngắt định thời thứ `49` đến thứ `64` | Mỗi bit điều khiển mặt nạ của 1 ngắt (`1`: Cấm ngắt; `0`: Cho phép ngắt) | `0` |
+| `SD354` | Ngắt định thời thứ `65` đến thứ `80` | Mỗi bit điều khiển mặt nạ của 1 ngắt (`1`: Cấm ngắt; `0`: Cho phép ngắt) | `0` |
+| `SD355` | Ngắt định thời thứ `81` đến thứ `96` | Mỗi bit điều khiển mặt nạ của 1 ngắt (`1`: Cấm ngắt; `0`: Cho phép ngắt) | `0` |
+| `SD356` | Ngắt định thời thứ `97` đến thứ `100` | Mỗi bit điều khiển mặt nạ của 1 ngắt (`1`: Cấm ngắt; `0`: Cho phép ngắt) | `0` |
+
+**Bảng thanh ghi mặt nạ che ngắt bộ đếm tốc độ cao (`SD382` – `SD388`):**
+
+| Thanh ghi đặc biệt | Phạm vi ngắt HSC quản lý | Quy tắc điều khiển từng bit | Mặc định |
+| :--- | :--- | :--- | :---: |
+| `SD382` | Ngắt HSC thứ `1` đến thứ `16` | Mỗi bit điều khiển mặt nạ của 1 ngắt (`1`: Cấm ngắt; `0`: Cho phép ngắt) | `0` |
+| `SD383` | Ngắt HSC thứ `17` đến thứ `32` | Mỗi bit điều khiển mặt nạ của 1 ngắt (`1`: Cấm ngắt; `0`: Cho phép ngắt) | `0` |
+| `SD384` | Ngắt HSC thứ `33` đến thứ `48` | Mỗi bit điều khiển mặt nạ của 1 ngắt (`1`: Cấm ngắt; `0`: Cho phép ngắt) | `0` |
+| `SD385` | Ngắt HSC thứ `49` đến thứ `64` | Mỗi bit điều khiển mặt nạ của 1 ngắt (`1`: Cấm ngắt; `0`: Cho phép ngắt) | `0` |
+| `SD386` | Ngắt HSC thứ `65` đến thứ `80` | Mỗi bit điều khiển mặt nạ của 1 ngắt (`1`: Cấm ngắt; `0`: Cho phép ngắt) | `0` |
+| `SD387` | Ngắt HSC thứ `81` đến thứ `96` | Mỗi bit điều khiển mặt nạ của 1 ngắt (`1`: Cấm ngắt; `0`: Cho phép ngắt) | `0` |
+| `SD388` | Ngắt HSC thứ `97` đến thứ `100` | Mỗi bit điều khiển mặt nạ của 1 ngắt (`1`: Cấm ngắt; `0`: Cho phép ngắt) | `0` |
+
+---
+
+### 5.4 Chương trình con (Subroutine)
+
+Chương trình con cho phép tách các cụm logic lặp đi lặp lại thành mô-đun độc lập để gọi từ chương trình quét, sự kiện hoặc ngắt thông qua lệnh `CALL(P)` (hỗ trợ tạo tối đa **100 chương trình con**, không có tham số đầu vào và không có giá trị trả về trực tiếp).
+
+![Cấu trúc gọi chương trình con từ chương trình chính](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1652250926997-587.png?rev=1.1)
+
+Sau khi tạo mới (ví dụ `SUB0`, `SUB1`, `SUB2`), nội dung chương trình con sẽ không tự động chạy mà chỉ thực thi đúng một lượt mỗi khi lệnh `CALL(P) <Tên_chương_trình_con>` được kích hoạt, giúp rút gọn số bước thang Ladder và tăng tính rõ ràng cho dự án:
+
+![Ví dụ gọi các chương trình con SUB0, SUB1, SUB2 trong MAIN](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/01%20Program%20execution/WebHome/1-28.png?rev=1.1)
+
+:::note[Lưu ý quan trọng khi lập trình chương trình con trên dòng LX5]
+1. Khi sử dụng bộ định thời (`OUT T`) bên trong chương trình con, ngõ ra sẽ không tự đặt lại khi chương trình con ngừng được gọi; cần sử dụng dải bộ định thời chuyên dụng dành cho chương trình con.
+2. Nghiêm cấm gọi đệ quy vòng tròn giữa các chương trình con (ví dụ gọi `SUB1` trong `SUB0` rồi lại gọi ngược `SUB0` trong `SUB1`).
+3. Hỗ trợ gọi lồng nhau tối đa **32 cấp**. Nếu vượt quá 32 cấp lồng, CPU sẽ báo lỗi nghiêm trọng và cưỡng bức dừng thực thi chương trình.
+4. **Khác biệt so với dòng LX3V:** Chương trình con trên dòng **LX5V / LX5S** kết thúc bằng lệnh `END` thông thường thay vì lệnh `SRET`.
+:::
+
+---
+
+### 5.5 Hành vi của các lệnh định vị phát xung tốc độ cao (Positioning Instructions)
+
+Khi đặt các lệnh phát xung tốc độ cao bên trong chương trình sự kiện, chương trình con hoặc chương trình ngắt, hành vi tiếp tục phát xung hay giảm tốc dừng khi khối chương trình đó không còn được quét ở vòng quét kế tiếp sẽ do **bit cờ xử lý khi không quét (Unscanned Processing Flag)** của từng trục quyết định:
+
+| Trục ngõ ra phát xung | `Y0` | `Y1` | `Y2` | `Y3` | `Y4` | `Y5` | `Y6` | `Y7` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Cờ xử lý khi không quét** | `SM899` | `SM959` | `SM1019` | `SM1079` | `SM1139` | `SM1199` | `SM1259` | `SM1319` |
+
+#### (1) Đặt trong chương trình Sự kiện (`Event`)
+
+- **Đối với sự kiện `ON`:**
+  - Khi bit cờ `= 0` (*Tiếp tục phát xung*): Nếu tiếp điểm sự kiện chuyển sang `OFF` giữa chừng làm lệnh không còn được quét, trục vẫn tiếp tục phát hết lượng xung yêu cầu rồi mới dừng. Lưu ý nếu sau khi dừng mà tiếp điểm sự kiện chuyển từ `OFF` sang `ON` trở lại thì lệnh sẽ kích hoạt phát xung lần nữa.
+  - Khi bit cờ `= 1` (*Dừng phát xung*): Ngay khi tiếp điểm sự kiện chuyển sang `OFF` ở một chu kỳ quét bất kỳ, trục xung sẽ lập tức giảm tốc và dừng.
+- **Đối với sự kiện `TIME`:**
+  - Khi bit cờ `= 0`: Trục vẫn phát hết xung khi chu kỳ hiện tại không quét qua sự kiện. Tuy nhiên do sự kiện `TIME` không đảm bảo quét ở mọi vòng quét nên sau khi phát xong, lần kích hoạt `TIME` tiếp theo sẽ làm phát xung lặp lại — vì vậy **không khuyến nghị** đặt lệnh phát xung tốc độ cao trong sự kiện `TIME`.
+  - Khi bit cờ `= 1`: Ngay ở vòng quét kế tiếp không gọi sự kiện `TIME`, trục sẽ bị dừng giảm tốc (thực tế dẫn đến không thể phát xung bình thường).
+
+#### (2) Đặt trong Chương trình con (`Subroutine`)
+
+- Khi bit cờ `= 0` (*Tiếp tục phát xung*): Nếu ngắt lời gọi chương trình con trong lúc đang phát xung, trục vẫn tiếp tục chạy hết hành trình xung rồi dừng (nếu sau khi dừng mà gọi lại chương trình con thì xung sẽ phát lại).
+- Khi bit cờ `= 1` (*Dừng phát xung*): Nếu đóng lời gọi chương trình con khi đang phát xung thì trục sẽ giảm tốc dừng; nếu chương trình con đã đóng trước khi phát thì sẽ không có xung nào xuất ra.
+
+#### (3) Đặt trong Chương trình Ngắt (`Interrupt`)
+
+- **Ngắt ngõ vào ngoài & Ngắt so sánh tốc độ cao HSC:**
+  - Khi bit cờ `= 0`: Trục tiếp tục phát xung tốc độ cao cho đến khi hoàn tất lượng xung đặt.
+  - Khi bit cờ `= 1`: Trục thực hiện giảm tốc và dừng ngay khi thoát khỏi chu kỳ quét ngắt.
+- **Ngắt bộ định thời (`Timer Interrupt`):**
+  - Tương tự sự kiện `TIME`, do ngắt định thời không được quét liên tục ở mọi vòng quét chính nên nếu đặt cờ `= 0` xung sẽ bị kích phát lặp lại sau khi hoàn tất, còn nếu đặt cờ `= 1` trục sẽ giảm tốc dừng ngay ở chu kỳ không quét kế tiếp. Do đó cần tránh đặt lệnh phát xung định vị bên trong chương trình ngắt định thời.

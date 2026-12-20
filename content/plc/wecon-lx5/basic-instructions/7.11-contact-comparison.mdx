@@ -1,0 +1,359 @@
+---
+title: 7.11 Lệnh so sánh trực tiếp dạng tiếp điểm (Contact Comparison)
+description: >-
+  Tài liệu kỹ thuật hướng dẫn chi tiết nhóm lệnh so sánh trực tiếp dạng tiếp
+  điểm 16-bit, 32-bit, số thực dấu phẩy động 32-bit và chuỗi ký tự trên PLC
+  WECON LX5V/LX5S.
+sidebar_label: 7.11 Contact Comparison
+sidebar_position: 11
+tags:
+  - wecon
+  - lx5v
+  - lx5s
+  - plc-editor-2
+  - manual
+brand: wecon
+source_path: docs/plc/wecon-lx5/07-basic-instructions/7.11-contact-comparison.mdx
+---
+Nhóm lệnh so sánh trực tiếp dạng tiếp điểm cho phép so sánh giá trị giữa hai toán hạng ngay trên nhánh điều kiện của giản đồ thang (Ladder) như một tiếp điểm thường mở mà không cần sử dụng các cờ kết quả trung gian như lệnh `CMP`.
+
+---
+
+### Lệnh so sánh tiếp điểm 16-bit có dấu (`LD◻`, `AND◻`, `OR◻`)
+
+**`LD◻`, `AND◻`, `OR◻`**
+
+Thực hiện so sánh dữ liệu nhị phân (BIN) 16-bit có dấu của thiết bị được chỉ định tại `(s1)` với dữ liệu nhị phân (BIN) 16-bit có dấu của thiết bị được chỉ định tại `(s2)` theo cơ chế xử lý tiếp điểm thường mở:
+
+- **`LD◻`**: Lệnh so sánh dạng tiếp điểm thường mở bắt đầu dòng lệnh (nối trực tiếp với thanh cái nguồn).
+- **`AND◻`**: Lệnh so sánh dạng tiếp điểm thường mở mắc nối tiếp.
+- **`OR◻`**: Lệnh so sánh dạng tiếp điểm thường mở mắc song song.
+
+**Giản đồ thang (Ladder):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_63210db6b7e1512f.png?rev=1.1)
+
+*(Có thể điền các toán tử `=`, `<>`, `>`, `<`, `>=`, `<=` vào vị trí ký hiệu `◻`)*
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Dữ liệu đem so sánh hoặc thiết bị lưu trữ dữ liệu so sánh | `-32768` đến `32767` | Số nguyên BIN 16-bit có dấu | `ANY16_S` |
+| `(s2)` | Dữ liệu đem so sánh hoặc thiết bị lưu trữ dữ liệu so sánh | `-32768` đến `32767` | Số nguyên BIN 16-bit có dấu | `ANY16_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Sửa đổi chỉ mục `[D]` | Mở rộng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `LD=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LD>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LD<` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LD>=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LD<=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LD<>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `AND=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `AND>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `AND<` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `AND>=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `AND<=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `AND<>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `OR=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `OR>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `OR<` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `OR>=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `OR<=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `OR<>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Dữ liệu nhị phân 16-bit có dấu tại `(s1)` và dữ liệu nhị phân 16-bit có dấu tại `(s2)` được đem so sánh trực tiếp như một tiếp điểm thường mở.
+- Trạng thái dẫn điện của tiếp điểm tương ứng với từng toán tử so sánh được quy định trong bảng dưới đây:
+
+| Ký hiệu toán tử | Điều kiện thỏa mãn | Trạng thái tiếp điểm | Ký hiệu toán tử | Điều kiện không thỏa mãn | Trạng thái tiếp điểm |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `=` | `(s1) = (s2)` | Dẫn điện (ON) | `=` | `(s1) ≠ (s2)` | Không dẫn (OFF) |
+| `<>` | `(s1) ≠ (s2)` | Dẫn điện (ON) | `<>` | `(s1) = (s2)` | Không dẫn (OFF) |
+| `>` | `(s1) > (s2)` | Dẫn điện (ON) | `>` | `(s1) ≤ (s2)` | Không dẫn (OFF) |
+| `<` | `(s1) < (s2)` | Dẫn điện (ON) | `<` | `(s1) ≥ (s2)` | Không dẫn (OFF) |
+| `>=` | `(s1) ≥ (s2)` | Dẫn điện (ON) | `>=` | `(s1) < (s2)` | Không dẫn (OFF) |
+| `<=` | `(s1) ≤ (s2)` | Dẫn điện (ON) | `<=` | `(s1) > (s2)` | Không dẫn (OFF) |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc tại `(s1)` hoặc `(s2)` vượt quá giới hạn vùng nhớ thiết bị cho phép |
+
+#### Ví dụ minh họa
+
+**(1) Lệnh `LD◻`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_1309199eccc7134.png?rev=1.1)
+
+- Khi giá trị hiện hành của bộ đếm `C10` bằng `200`, ngõ ra `Y10` bật ON.
+- Khi nội dung thanh ghi `D200` lớn hơn `-29` đồng thời tiếp điểm `X1` đang ON, ngõ ra `Y11` bật ON.
+
+**(2) Lệnh `AND◻`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_1c966f74b0bd808e.png?rev=1.1)
+
+- Khi `X0` bật ON đồng thời giá trị hiện hành của bộ đếm `C10` bằng `200`, ngõ ra `Y10` bật ON.
+- Khi `X1` ở trạng thái OFF và giá trị trong thanh ghi dữ liệu `D0` khác `-10`, ngõ ra `Y11` bật ON.
+
+**(3) Lệnh `OR◻`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_8b000809015ea436.png?rev=1.1)
+
+- Khi `X1` bật ON, hoặc khi giá trị hiện hành của bộ đếm `C10` bằng `200`, ngõ ra `Y0` bật ON.
+- Khi cả `X2` và `M30` cùng ON, hoặc giá trị trong thanh ghi `D100` từ `K10000` trở lên, bit `M60` bật ON.
+
+---
+
+### Lệnh so sánh tiếp điểm 32-bit có dấu (`LDD◻`, `ANDD◻`, `ORD◻`)
+
+**`LDD◻`, `ANDD◻`, `ORD◻`**
+
+Thực hiện so sánh dữ liệu nhị phân (BIN) 32-bit có dấu của thiết bị được chỉ định tại `(s1)` với dữ liệu nhị phân (BIN) 32-bit có dấu của thiết bị được chỉ định tại `(s2)` theo cơ chế xử lý tiếp điểm thường mở:
+
+- **`LDD◻`**: Lệnh so sánh 32-bit dạng tiếp điểm thường mở bắt đầu dòng lệnh.
+- **`ANDD◻`**: Lệnh so sánh 32-bit dạng tiếp điểm thường mở mắc nối tiếp.
+- **`ORD◻`**: Lệnh so sánh 32-bit dạng tiếp điểm thường mở mắc song song.
+
+**Giản đồ thang (Ladder):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_63210db6b7e1512f.png?rev=1.1)
+
+*(Có thể điền các toán tử `=`, `<>`, `>`, `<`, `>=`, `<=` vào vị trí ký hiệu `◻`)*
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Dữ liệu đem so sánh hoặc thiết bị bắt đầu lưu trữ dữ liệu so sánh | `-2147483648` đến `2147483647` | Số nguyên BIN 32-bit có dấu | `ANY32_S` |
+| `(s2)` | Dữ liệu đem so sánh hoặc thiết bị bắt đầu lưu trữ dữ liệu so sánh | `-2147483648` đến `2147483647` | Số nguyên BIN 32-bit có dấu | `ANY32_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | Sửa đổi chỉ mục `[D]` | Mở rộng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `LDD=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LDD>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LDD<` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LDD>=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LDD<=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LDD<>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ANDD=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ANDD>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ANDD<` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ANDD>=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ANDD<=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ANDD<>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ORD=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ORD>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ORD<` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ORD>=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ORD<=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ORD<>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Dữ liệu nhị phân 32-bit có dấu tại `((s1)+1, (s1))` và `((s2)+1, (s2))` được đem so sánh trực tiếp theo cơ chế tiếp điểm thường mở.
+- Trạng thái dẫn điện của tiếp điểm tương ứng với từng toán tử so sánh được quy định trong bảng dưới đây:
+
+| Ký hiệu toán tử | Điều kiện thỏa mãn | Trạng thái tiếp điểm | Ký hiệu toán tử | Điều kiện không thỏa mãn | Trạng thái tiếp điểm |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `=` | `(s1) = (s2)` | Dẫn điện (ON) | `=` | `(s1) ≠ (s2)` | Không dẫn (OFF) |
+| `<>` | `(s1) ≠ (s2)` | Dẫn điện (ON) | `<>` | `(s1) = (s2)` | Không dẫn (OFF) |
+| `>` | `(s1) > (s2)` | Dẫn điện (ON) | `>` | `(s1) ≤ (s2)` | Không dẫn (OFF) |
+| `<` | `(s1) < (s2)` | Dẫn điện (ON) | `<` | `(s1) ≥ (s2)` | Không dẫn (OFF) |
+| `>=` | `(s1) ≥ (s2)` | Dẫn điện (ON) | `>=` | `(s1) < (s2)` | Không dẫn (OFF) |
+| `<=` | `(s1) ≤ (s2)` | Dẫn điện (ON) | `<=` | `(s1) > (s2)` | Không dẫn (OFF) |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc tại `(s1)` hoặc `(s2)` vượt quá giới hạn vùng nhớ thiết bị cho phép |
+
+#### Ví dụ minh họa
+
+**(1) Lệnh `LDD◻`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_8acf0d489297c561.png?rev=1.1)
+
+- Khi giá trị của bộ đếm 32-bit `LC10` bằng `200000`, ngõ ra `Y10` bật ON; ngược lại `Y10` tắt OFF.
+- Khi dữ liệu 32-bit ghép từ `(D201, D200)` lớn hơn `-5000` đồng thời tiếp điểm `X1` đang ON, ngõ ra `Y11` bật ON.
+
+**(2) Lệnh `ANDD◻`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_38be93eec0ced6c.png?rev=1.1)
+
+- Khi `X0` bật ON và giá trị của `LC10` bằng `200000`, ngõ ra `Y10` bật ON; ngược lại `Y10` tắt OFF.
+- Khi `X1` ở trạng thái OFF và dữ liệu 32-bit ghép từ `(D1, D0)` khác `K-50000`, ngõ ra `Y11` bật ON.
+
+**(3) Lệnh `ORD◻`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_8ebfc7b0562cf370.png?rev=1.1)
+
+- Khi `X1` bật ON, hoặc dữ liệu của `LC10` bằng `200000`, ngõ ra `Y0` bật ON.
+- Khi cả `X2` và `M30` cùng ON, hoặc dữ liệu từ kép (Double Word) ghép từ `(D101, D100)` lớn hơn hoặc bằng `100000`, bit `M60` bật ON.
+
+---
+
+### Lệnh so sánh tiếp điểm số thực độ chính xác đơn (`LDE◻`, `ANDE◻`, `ORE◻`)
+
+**`LDE◻`, `ANDE◻`, `ORE◻`**
+
+Thực hiện so sánh số thực dấu phẩy động độ chính xác đơn (32-bit) tại thiết bị được chỉ định trong `(s1)` với số thực độ chính xác đơn tại thiết bị được chỉ định trong `(s2)` theo cơ chế xử lý tiếp điểm thường mở:
+
+- **`LDE◻`**: Lệnh so sánh số thực dạng tiếp điểm thường mở bắt đầu dòng lệnh.
+- **`ANDE◻`**: Lệnh so sánh số thực dạng tiếp điểm thường mở mắc nối tiếp.
+- **`ORE◻`**: Lệnh so sánh số thực dạng tiếp điểm thường mở mắc song song.
+
+**Giản đồ thang (Ladder):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_6ac28f30e24ad296.png?height=352&rev=1.1)
+
+*(Có thể điền các toán tử `=`, `<>`, `>`, `<`, `>=`, `<=` vào vị trí ký hiệu `◻`)*
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Dữ liệu số thực đem so sánh hoặc địa chỉ thiết bị bắt đầu lưu dữ liệu so sánh | `0`, `2^-126 ≤ \|(s)\| < 2^128` | Số thực độ chính xác đơn (32-bit) | `ANYREAL_32` |
+| `(s2)` | Dữ liệu số thực đem so sánh hoặc địa chỉ thiết bị bắt đầu lưu dữ liệu so sánh | `0`, `2^-126 ≤ \|(s)\| < 2^128` | Số thực độ chính xác đơn (32-bit) | `ANYREAL_32` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | SD | LC | HSC | E | Sửa đổi chỉ mục `[D]` | Mở rộng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `LDE=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LDE>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LDE<` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LDE>=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LDE<=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LDE<>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ANDE=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ANDE>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ANDE<` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ANDE>=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ANDE<=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ANDE<>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ORE=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ORE>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ORE<` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ORE>=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ORE<=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ORE<>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Số thực dấu phẩy động độ chính xác đơn tại `(s1)` và số thực dấu phẩy động độ chính xác đơn tại `(s2)` được đem so sánh trực tiếp theo cơ chế tiếp điểm thường mở.
+- Trạng thái dẫn điện của tiếp điểm tương ứng với từng toán tử so sánh được quy định trong bảng dưới đây:
+
+| Ký hiệu toán tử | Điều kiện thỏa mãn | Trạng thái tiếp điểm | Ký hiệu toán tử | Điều kiện không thỏa mãn | Trạng thái tiếp điểm |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `E=` | `(s1) = (s2)` | Dẫn điện (ON) | `E=` | `(s1) ≠ (s2)` | Không dẫn (OFF) |
+| `E<>` | `(s1) ≠ (s2)` | Dẫn điện (ON) | `E<>` | `(s1) = (s2)` | Không dẫn (OFF) |
+| `E>` | `(s1) > (s2)` | Dẫn điện (ON) | `E>` | `(s1) ≤ (s2)` | Không dẫn (OFF) |
+| `E<` | `(s1) < (s2)` | Dẫn điện (ON) | `E<` | `(s1) ≥ (s2)` | Không dẫn (OFF) |
+| `E>=` | `(s1) ≥ (s2)` | Dẫn điện (ON) | `E>=` | `(s1) < (s2)` | Không dẫn (OFF) |
+| `E<=` | `(s1) ≤ (s2)` | Dẫn điện (ON) | `E<=` | `(s1) > (s2)` | Không dẫn (OFF) |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Nội dung thiết bị được chỉ định tại `(s1)` hoặc `(s2)` là số phi chuẩn (irregular/non-standard), giá trị phi số (`NaN`) hoặc vô cực (`±∞`) |
+| `4085H` | Địa chỉ đọc tại `(s1)` hoặc `(s2)` vượt quá giới hạn vùng nhớ thiết bị cho phép |
+
+#### Ví dụ minh họa
+
+**(1) Lệnh `LDE◻`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_c4c820cf59601493.png?rev=1.1)
+
+- Khi số thực lưu tại `(D1, D0)` bằng hằng số thực `E1.23`, ngõ ra `Y10` bật ON; ngược lại `Y10` tắt OFF.
+- Khi số thực lưu tại `(R1, R0)` lớn hơn hoặc bằng số thực lưu tại `LC0`, ngõ ra `Y11` bật ON; ngược lại `Y11` tắt OFF.
+- Nếu dữ liệu nạp vào `D0`, `R0` hoặc `LC0` không phải là định dạng số thực hợp lệ, PLC sẽ báo lỗi mã `4084H`.
+
+**(2) Lệnh `ANDE◻`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_7cdd2117360e179b.png?rev=1.1)
+
+- Chỉ khi tiếp điểm `M0` bật ON, đồng thời số thực tại `D2` khác `E1.23` và số thực tại `R2` nhỏ hơn số thực tại `LC2`, ngõ ra `Y12` mới bật ON; trong mọi trường hợp còn lại đều tắt OFF.
+
+**(3) Lệnh `ORE◻`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_3eba0bd56176441d.png?rev=1.1)
+
+- Khi số thực tại `R4` nhỏ hơn hoặc bằng số thực tại `R15`, hoặc số thực tại `R6` bằng số thực tại `R20`, ngõ ra `Y13` bật ON; ngược lại `Y13` tắt OFF.
+
+---
+
+### Lệnh so sánh tiếp điểm chuỗi ký tự (`LDS◻`, `ANDS◻`, `ORS◻`)
+
+**`LDS◻`, `ANDS◻`, `ORS◻`**
+
+Thực hiện so sánh chuỗi ký tự lưu trữ bắt đầu từ địa chỉ thiết bị chỉ định tại `(s1)` với chuỗi ký tự lưu trữ bắt đầu từ địa chỉ thiết bị chỉ định tại `(s2)` (hoặc hằng chuỗi ký tự trực tiếp):
+
+- **`LDS◻`**: Lệnh so sánh chuỗi ký tự dạng tiếp điểm thường mở bắt đầu dòng lệnh.
+- **`ANDS◻`**: Lệnh so sánh chuỗi ký tự dạng tiếp điểm thường mở mắc nối tiếp.
+- **`ORS◻`**: Lệnh so sánh chuỗi ký tự dạng tiếp điểm thường mở mắc song song.
+
+**Giản đồ thang (Ladder):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_5fb3b3b70645fef5.png?height=371&rev=1.1)
+
+*(Có thể điền các toán tử `=` và `<>` vào vị trí ký hiệu `◻`)*
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chuỗi ký tự chỉ định trực tiếp hoặc địa chỉ thiết bị bắt đầu lưu trữ chuỗi cần so sánh | - | Chuỗi ký tự (String) | `ANYSTRING_SINGLE` |
+| `(s2)` | Chuỗi ký tự chỉ định trực tiếp hoặc địa chỉ thiết bị bắt đầu lưu trữ chuỗi cần so sánh | - | Chuỗi ký tự (String) | `ANYSTRING_SINGLE` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | Sửa đổi chỉ mục `[D]` | Mở rộng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `LDS=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `LDS<>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ANDS=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ANDS<>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ORS=` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ORS<>` | `s1, s2` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- So sánh từng ký tự của chuỗi lưu từ địa chỉ `(s1)` trở đi với chuỗi lưu từ địa chỉ `(s2)` trở đi cho đến ký tự kết thúc chuỗi `00H`.
+- Trạng thái dẫn điện của tiếp điểm tương ứng với từng toán tử được trình bày dưới đây:
+
+| Ký hiệu toán tử | Điều kiện thỏa mãn | Trạng thái tiếp điểm | Ký hiệu toán tử | Điều kiện không thỏa mãn | Trạng thái tiếp điểm |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `=` | `(s1) = (s2)` | Dẫn điện (ON) | `=` | `(s1) ≠ (s2)` | Không dẫn (OFF) |
+| `<>` | `(s1) ≠ (s2)` | Dẫn điện (ON) | `<>` | `(s1) = (s2)` | Không dẫn (OFF) |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ đọc chuỗi tại `(s1)` hoặc `(s2)` vượt quá giới hạn vùng nhớ thiết bị cho phép |
+| `408AH` | Độ dài chuỗi đọc tại `(s1)` hoặc `(s2)` vượt quá giới hạn cho phép (độ dài chuỗi liên tiếp vượt quá 400 ký tự) |
+| `408BH` | Khi đọc chuỗi tại `(s1)` hoặc `(s2)`, đã quét đến hết phạm vi tối đa của vùng nhớ thiết bị nhưng không tìm thấy mã kết thúc chuỗi `00H` |
+
+#### Ví dụ minh họa
+
+**(1) Lệnh `LDS◻`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_449a071f61ff5b58.png?rev=1.1)
+
+**(2) Lệnh `ANDS◻`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_dd6aa995d193bdd2.png?rev=1.1)
+
+**(3) Lệnh `ORS◻`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/11%20Contact%20comparison/WebHome/07-5%20Basic%20instructions_html_4f8fb7c94f87c58d.png?rev=1.1)

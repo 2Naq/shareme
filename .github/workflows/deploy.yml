@@ -32,26 +32,29 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci || npm install
+        run: npm ci
 
-      - name: Cache Docusaurus build
+      - name: Cache Next.js build
         uses: actions/cache@v4
         with:
-          path: apps/docs/.docusaurus
-          key: docusaurus-cache-${{ runner.os }}-${{ hashFiles('apps/docs/docusaurus.config.js', 'apps/docs/package.json') }}
+          path: .next/cache
+          key: nextjs-cache-${{ runner.os }}-${{ hashFiles('package-lock.json', 'next.config.mjs', 'source.config.ts') }}
           restore-keys: |
-            docusaurus-cache-${{ runner.os }}-
+            nextjs-cache-${{ runner.os }}-
 
       - name: Lint & Unit Tests
         run: |
           npm run lint:tailwind
           npm test
 
-      - name: Build website
+      - name: Build static site (Fumadocs + Next.js Export)
         run: npm run build
 
-      - name: Deploy to GitHub Pages
+      - name: Verify 100% URL Parity & HTML Links
+        run: npm run verify:urls
+
+      - name: Deploy out/ to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./apps/docs/build
+          publish_dir: ./out
