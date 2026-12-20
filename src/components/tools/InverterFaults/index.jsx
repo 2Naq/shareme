@@ -160,12 +160,12 @@ export default function InverterFaults() {
             </p>
           </div>
 
-          <TabsList className="grid h-11 w-full grid-cols-2 rounded-xl p-1 sm:w-auto sm:min-w-105">
+          <TabsList className="inline-flex w-full shrink-0 items-center rounded-xl border border-border/60 bg-muted/60 p-1 group-data-horizontal/tabs:h-auto sm:w-auto">
             <TabsTrigger
               value="inverter"
-              className="cursor-pointer gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold sm:text-sm"
+              className="h-9 flex-1 cursor-pointer gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold sm:flex-initial sm:text-sm"
             >
-              <Gauge className="h-4 w-4" />
+              <Gauge className="h-4 w-4 shrink-0" />
               <span>Lỗi Biến Tần & Modbus</span>
               <Badge
                 variant="secondary"
@@ -176,9 +176,9 @@ export default function InverterFaults() {
             </TabsTrigger>
             <TabsTrigger
               value="servo"
-              className="cursor-pointer gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold sm:text-sm"
+              className="h-9 flex-1 cursor-pointer gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold sm:flex-initial sm:text-sm"
             >
-              <Cog className="h-4 w-4" />
+              <Cog className="h-4 w-4 shrink-0" />
               <span>Lỗi AC Servo</span>
               <Badge
                 variant="secondary"
