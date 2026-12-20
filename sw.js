@@ -1,4 +1,4 @@
-const CACHE_NAME = "shareme-unified-cache-20261220130322";
+const CACHE_NAME = "shareme-unified-cache-2.0.0.202612201400";
 const PRECACHE_ASSETS = [
   "/shareme/",
   "/shareme/docs",
@@ -14,19 +14,22 @@ const PRECACHE_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then(async (cache) => {
-        for (const asset of PRECACHE_ASSETS) {
-          try {
-            await cache.add(asset);
-          } catch {
-            // Non-blocking precache for optional routes
-          }
+    caches.open(CACHE_NAME).then(async (cache) => {
+      for (const asset of PRECACHE_ASSETS) {
+        try {
+          await cache.add(asset);
+        } catch {
+          // Non-blocking precache for optional routes
         }
-      })
-      .then(() => self.skipWaiting()),
+      }
+    }),
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("activate", (event) => {
@@ -78,12 +81,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Ignore dev/HMR resources and sw.js itself
+  // Ignore dev/HMR resources, sw.js itself, and live version metadata
   if (
     url.pathname.includes("hot-update") ||
     url.pathname.includes("__webpack_hmr") ||
     url.pathname.includes("_next/webpack-hmr") ||
-    url.pathname.endsWith("/sw.js")
+    url.pathname.endsWith("/sw.js") ||
+    url.pathname.endsWith("/version.json")
   ) {
     return;
   }
@@ -134,7 +138,9 @@ self.addEventListener("fetch", (event) => {
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
         fetch(event.request)
-          .then((networkResponse) => safeCachePut(event.request, networkResponse))
+          .then((networkResponse) =>
+            safeCachePut(event.request, networkResponse),
+          )
           .catch(() => {});
         return cachedResponse;
       }
