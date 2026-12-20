@@ -1,0 +1,161 @@
+---
+title: 05 Bộ định thời và Bộ đếm (Timer and Counter)
+description: >-
+  Tài liệu kỹ thuật chi tiết các lệnh điều khiển bộ định thời (OUT T), bộ đếm
+  16-bit (OUT C) và bộ đếm dài 32-bit (OUT LC) trên PLC WECON LX5V/LX5S.
+sidebar_label: 05 Timer and Counter
+sidebar_position: 5
+tags:
+  - wecon
+  - lx5v
+  - lx5s
+  - plc-editor-2
+  - manual
+brand: wecon
+source_path: docs/plc/wecon-lx5/05-timer-and-counter.mdx
+---
+## Lệnh xuất ngõ ra bộ định thời (Timer Output Instruction)
+
+### `OUT T` / Xuất ngõ ra bộ định thời
+
+Khi kết quả phép toán logic phía trước lệnh `OUT` ở trạng thái ON, cuộn dây của bộ định thời / bộ định thời tích lũy được chỉ định trong `(d)` sẽ bật ON và bắt đầu đo thời gian cho đến khi đạt tới giá trị cài đặt. Khi hết giới hạn thời gian cài đặt, tiếp điểm thường mở (NO) sẽ dẫn (ON) và tiếp điểm thường đóng (NC) sẽ ngắt (OFF).
+
+Cú pháp: `-[OUT (d) (value)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(d)` | Địa chỉ thiết bị bộ định thời | - | Bộ định thời (`Timer`) | `ANY` |
+| `(value)` | Giá trị cài đặt thời gian định thời | `0` đến `32767` | Số nhị phân 16-bit không dấu (`Unsigned BIN 16-bit`) | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `KnX` | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | `K` | `H` | Hiệu chỉnh độ lệch (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `OUT T` | Tham số 1 |  |  |  |  | ● |  |  |  |  |  |  |  |  |
+| `OUT T` | Tham số 2 | ● | ● | ● | ● |  | ● | ● | ● | ● | ● | ● |  |  |
+
+#### Chức năng và nguyên lý hoạt động
+
+Khi kết quả phép toán trước lệnh `OUT` ở trạng thái ON, cuộn dây của bộ định thời chỉ định trong `(d)` sẽ bật ON và tiến hành đếm thời gian cho đến khi đạt giá trị cài đặt. Khi giá trị đếm đạt ngưỡng (`giá trị hiện tại ≥ giá trị cài đặt`), tiếp điểm thường mở (NO) sẽ dẫn (ON) và tiếp điểm thường đóng (NC) sẽ chuyển sang ngắt (OFF).
+
+Khi kết quả phép toán trước lệnh `OUT` chuyển từ ON sang OFF, trạng thái của từng loại bộ định thời thay đổi như bảng dưới đây:
+
+| Loại bộ định thời | Cuộn dây bộ định thời | Giá trị hiện tại của bộ định thời | Tiếp điểm NO (trước khi đủ thời gian) | Tiếp điểm NC (trước khi đủ thời gian) | Tiếp điểm NO (sau khi đủ thời gian) | Tiếp điểm NC (sau khi đủ thời gian) |
+| :--- | :---: | :--- | :---: | :---: | :---: | :---: |
+| Bộ định thời thông thường | OFF | `0` | Ngắt (OFF) | Dẫn (ON) | Ngắt (OFF) | Dẫn (ON) |
+| Bộ định thời tích lũy | OFF | Giữ nguyên giá trị hiện tại | Ngắt (OFF) | Dẫn (ON) | Dẫn (ON) | Ngắt (OFF) |
+
+- Sau khi đạt giới hạn thời gian cài đặt, cần sử dụng lệnh `RST` để xóa giá trị hiện tại của bộ định thời tích lũy về `0` và ngắt tiếp điểm ngõ ra.
+- Khi giá trị cài đặt bằng `0`, bộ định thời sẽ đạt giới hạn thời gian ngay tại thời điểm lệnh `OUT` được thực thi.
+- Trong khi lệnh `OUT T` đang ON, nếu lệnh `OUT T` bị nhảy qua bởi lệnh `CJ`, v.v., việc cập nhật giá trị hiện tại và đóng/ngắt tiếp điểm sẽ không được thực hiện.
+- Nếu cùng một lệnh `OUT T` được thực thi từ 2 lần trở lên trong cùng một chu kỳ quét, giá trị hiện tại sẽ bị cập nhật lặp lại theo số lần thực thi.
+- Quy cách phân giải của từng dải bộ định thời:
+
+| Địa chỉ thiết bị | Quy cách bộ định thời |
+| :--- | :--- |
+| `T0` đến `T191` | Bộ định thời 100 ms |
+| `T192` đến `T199` | Bộ định thời chương trình con 100 ms (sử dụng trong chương trình con; ngay cả khi chương trình con không được gọi, giá trị vẫn tiếp tục được cập nhật) |
+| `T200` đến `T245` | Bộ định thời 10 ms |
+| `T246` đến `T249` | Bộ định thời tích lũy 1 ms |
+| `T250` đến `T255` | Bộ định thời tích lũy 10 ms |
+| `T256` đến `T383` | Bộ định thời 1 ms |
+| `T384` đến `T511` | Bộ định thời 0.1 ms |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị tham số cài đặt trong `(value)` nằm ngoài phạm vi cho phép |
+
+#### Ví dụ minh họa
+
+Sử dụng bộ định thời tạo xung chu kỳ để tăng giá trị thanh ghi `D0` thêm `1` đơn vị sau mỗi `1 s`:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/05%20Timer%20and%20counter/WebHome/05_html_81eba51633ee6a8e.png?rev=1.1)
+
+## Nhóm lệnh xuất ngõ ra bộ đếm (Counter Output Instructions)
+
+### `OUT C` / Xuất ngõ ra bộ đếm 16-bit
+
+Lệnh bộ đếm 16-bit: Khi kết quả phép toán logic phía trước lệnh `OUT` chuyển trạng thái từ OFF sang ON (cạnh lên), giá trị hiện tại của bộ đếm được chỉ định trong `(d)` sẽ cộng thêm `1` (`+1`). Khi đạt tới số đếm cài đặt, tiếp điểm thường mở (NO) sẽ bật ON và tiếp điểm thường đóng (NC) chuyển sang trạng thái ngắt (OFF).
+
+Cú pháp: `-[OUT (d) (value)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(d)` | Địa chỉ thiết bị bộ đếm | - | Bộ đếm (`Counter`) | `ANY` |
+| `(value)` | Giá trị cài đặt bộ đếm | `0` đến `32767` | Số nhị phân 16-bit không dấu (`Unsigned BIN 16-bit`) | `ANY_INT` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `KnX` | `KnY` | `KnM` | `KnS` | `T` | `C` | `D` | `R` | `SD` | `K` | `H` | `E` | Hiệu chỉnh độ lệch (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `OUT C` | Tham số 1 |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |
+| `OUT C` | Tham số 2 | ● | ● | ● | ● | ● |  | ● | ● | ● | ● | ● | ● |  |  |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khi kết quả phép toán trước lệnh `OUT` chuyển trạng thái từ OFF sang ON, giá trị hiện tại (giá trị đếm) của bộ đếm chỉ định trong `(d)` sẽ tăng thêm `1` (`+1`). Khi đạt ngưỡng đếm (`giá trị hiện tại ≥ giá trị cài đặt`), tiếp điểm thường mở (NO) sẽ dẫn (ON) và tiếp điểm thường đóng (NC) chuyển sang ngắt (OFF).
+- Nếu kết quả phép toán duy trì liên tục ở mức ON thì bộ đếm không đếm tăng thêm (ngõ vào đếm tự động bắt sườn lên nên không cần dùng thêm tiếp điểm xung).
+- Sau khi đã đếm đủ giá trị cài đặt, giá trị đếm hiện tại và trạng thái tiếp điểm sẽ giữ nguyên không thay đổi cho đến khi lệnh `RST` được thực thi.
+- Khi giá trị cài đặt bằng `0`, PLC xử lý tương đương như khi giá trị cài đặt bằng `1`.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị tham số cài đặt trong `(value)` nằm ngoài phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị của tham số `(value)` vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/05%20Timer%20and%20counter/WebHome/05_html_a5fa2da1b83a5e88.png?rev=1.1)
+
+Mỗi lần `M0` chuyển trạng thái từ `OFF → ON`, bộ đếm `C0` tăng thêm `1`. Khi giá trị của `C0` đếm đủ lên tới `K10`, tiếp điểm thường mở của `C0` đóng lại và kích hoạt ngõ ra `Y0`. Tại thời điểm này, dù `M0` có tiếp tục chuyển từ `OFF → ON` thêm nhiều lần nữa thì giá trị của `C0` vẫn giữ nguyên không đổi.
+
+Tiếp điểm của `C0` chỉ có thể tắt về OFF thông qua lệnh `RST` / `ZRST` hoặc lệnh ghi từ truyền thông.
+
+### `OUT LC` / Xuất ngõ ra bộ đếm dài 32-bit
+
+Lệnh bộ đếm 32-bit: Khi kết quả phép toán logic phía trước lệnh `OUT` chuyển trạng thái từ OFF sang ON (cạnh lên), giá trị hiện tại của bộ đếm dài chỉ định trong `(d)` sẽ cộng thêm `1` (`+1`). Khi đếm đủ giá trị cài đặt, tiếp điểm thường mở (NO) sẽ bật ON và tiếp điểm thường đóng (NC) chuyển sang trạng thái ngắt (OFF).
+
+Cú pháp: `-[OUT (d) (value)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(d)` | Địa chỉ thiết bị bộ đếm dài | - | Bộ đếm (`Counter`) | `ANY` |
+| `(value)` | Giá trị cài đặt bộ đếm dài | `0` đến `4294967295` | Số nhị phân 32-bit không dấu (`Unsigned BIN 32-bit`) | `ANY_INT` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | `KnX` | `KnY` | `KnM` | `KnS` | `T` | `D` | `R` | `SD` | `LC` | `K` | `H` | `E` | Hiệu chỉnh độ lệch (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `OUT LC` | Tham số 1 |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |
+| `OUT LC` | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● |  | ● | ● | ● |  |  |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khi kết quả phép toán trước lệnh `OUT` chuyển trạng thái từ OFF sang ON, giá trị hiện tại (giá trị đếm) của bộ đếm dài chỉ định trong `(d)` sẽ tăng thêm `1` (`+1`). Khi đạt ngưỡng đếm (`giá trị hiện tại ≥ giá trị cài đặt`), tiếp điểm thường mở (NO) sẽ dẫn (ON) và tiếp điểm thường đóng (NC) chuyển sang ngắt (OFF).
+- Nếu kết quả phép toán duy trì liên tục ở mức ON thì bộ đếm không đếm tăng thêm (ngõ vào đếm không cần tạo xung riêng).
+- Sau khi đã đếm đủ giá trị cài đặt, giá trị đếm hiện tại và trạng thái tiếp điểm sẽ giữ nguyên không thay đổi cho đến khi lệnh `RST` hoặc lệnh `ZRST` được thực thi.
+- Khi giá trị cài đặt bằng `0`, PLC xử lý tương đương như khi giá trị cài đặt bằng `1`.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Địa chỉ thiết bị của tham số `(value)` vượt quá phạm vi vùng nhớ thiết bị |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/05%20Timer%20and%20counter/WebHome/05_html_e350b84628cab61a.png?rev=1.1)
+
+Mỗi lần `M0` chuyển trạng thái từ OFF sang ON, bộ đếm dài `LC0` tăng thêm `1`. Khi giá trị của `LC0` đếm đủ lên tới `K10`, tiếp điểm thường mở của `LC0` đóng lại và xuất ngõ ra `Y0`. Tại thời điểm này, dù `M0` có tiếp tục chuyển từ `OFF → ON` thì giá trị của `LC0` cũng không thay đổi thêm nữa.
+
+Tiếp điểm của `LC0` chỉ có thể tắt về OFF thông qua lệnh `RST` / `ZRST` hoặc lệnh ghi từ truyền thông.

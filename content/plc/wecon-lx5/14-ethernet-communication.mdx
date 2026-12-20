@@ -1,0 +1,846 @@
+---
+title: 14 Truyền thông mạng Ethernet (Ethernet Communication)
+description: >-
+  Tài liệu kỹ thuật chuẩn hãng WECON LX5V/LX5S: Cấu hình truyền thông mạng
+  Ethernet, kết nối Socket TCP/UDP, tập lệnh SOCOPEN, SOCCLOSE, SOCSEND,
+  SOCRECV, SOCMTCP, bản đồ địa chỉ Modbus TCP và bảng mã lỗi.
+sidebar_label: 14 Ethernet Communication
+sidebar_position: 14
+tags:
+  - wecon
+  - lx5v
+  - lx5s
+  - plc-editor-2
+  - manual
+brand: wecon
+source_path: docs/plc/wecon-lx5/14-ethernet-communication.mdx
+---
+## Tổng quan về mạng Ethernet
+
+### Địa chỉ IP (IP Address)
+
+Địa chỉ IP bao gồm địa chỉ mạng (network address) và địa chỉ máy trạm (host address), được phân biệt thông qua mặt nạ mạng con (subnet mask). Nếu thiết bị lập trình (chẳng hạn như máy tính PC) sử dụng card mạng để kết nối vào mạng cục bộ LAN, thiết bị lập trình và PLC bắt buộc phải nằm trong cùng một mạng con (subnet). Người dùng xác định mạng con của một thiết bị bằng cách kết hợp địa chỉ IP với mặt nạ mạng con.
+
+Địa chỉ mạng được tính toán bằng cách thực hiện phép toán logic `AND` giữa địa chỉ IP và mặt nạ mạng con. Nếu hai thiết bị có cùng địa chỉ mạng thì chúng có thể truyền thông trực tiếp với nhau.
+
+| STT | Thiết bị mạng 1 (IP) | Thiết bị mạng 1 (Subnet mask) | Thiết bị mạng 1 (Địa chỉ mạng) | Thiết bị mạng 2 (IP) | Thiết bị mạng 2 (Subnet mask) | Thiết bị mạng 2 (Địa chỉ mạng) | Khả năng kết nối mạng |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | `192.168.0.1` | `255.255.255.0` | `192.168.0.0` | `192.168.0.10` | `255.255.255.0` | `192.168.0.0` | Có |
+| 2 | `192.168.0.1` | `255.255.255.0` | `192.168.0.0` | `192.168.1.10` | `255.255.255.0` | `192.168.1.0` | Không |
+| 3 | `192.168.0.1` | `255.255.255.1` | `192.168.0.1` | `192.168.0.10` | `255.255.255.1` | `192.168.0.0` | Không |
+
+### Cài đặt địa chỉ mạng cho máy tính PC
+
+(1) Nhấp chọn **Control Panel** → **Network and Internet** → **Network and Sharing Center**.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_c2a8809528586e62.png?rev=1.1)
+
+(2) Nhấp chọn **Ethernet** → **Properties** → **Internet Protocol Version 4 (TCP/IPv4)**.
+
+(3) Cài đặt địa chỉ IP và mặt nạ mạng con (subnet mask) nằm cùng lớp mạng với PLC. Không được đặt trùng với địa chỉ IP đang được thiết bị khác sử dụng trong mạng LAN. Ví dụ: nếu địa chỉ IP của PLC là `192.168.8.8` và mặt nạ mạng con là `255.255.255.0`, có thể cài đặt địa chỉ IP cho máy tính PC như hình dưới đây để kết nối với PLC.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_a9fe3141424b96c7.png?rev=1.1)
+
+### Kiểm tra trạng thái kết nối mạng
+
+Kiểm tra trạng thái kết nối vật lý và định tuyến giữa PC và PLC thông qua lệnh `ping`:
+
+(1) Nhấn tổ hợp phím **Win + R**, nhập `cmd` rồi nhấn Enter.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_dabf04cdadd8a3d8.png?rev=1.1)
+
+(2) Giả sử địa chỉ IP của PLC là `192.168.8.8`:
+
+1) Nhập lệnh `ping 192.168.8.8` và nhấn Enter. Nếu màn hình hiển thị `100% loss` (mất 100% gói tin), nghĩa là máy tính **chưa thể kết nối** được tới PLC.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_7aa7f1c9b25ffe38.png?rev=1.1)
+
+2) Nhập lệnh `ping 192.168.8.8` và nhấn Enter. Nếu màn hình hiển thị `0% loss` (mất 0% gói tin), nghĩa là máy tính **có thể kết nối** bình thường tới PLC.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_62b05ca96148a3f1.png?rev=1.1)
+
+3) Lệnh ``ping <IP thiết bị mạng>`` mặc định chỉ kiểm tra 4 gói tin. Để thực hiện ping kiểm tra liên tục tới thiết bị mạng, hãy chạy lệnh ``ping <IP thiết bị mạng> -t`` như minh họa dưới đây:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_d69739e24edf0b2d.png?rev=1.1)
+
+### Kết nối phần mềm PLC Editor2 với PLC qua Ethernet
+
+(1) Mở mục **Transfer settings** → **Ethernet configuration** → Nhập địa chỉ IP của PLC.
+
+:::note[Lưu ý kỹ thuật]
+Địa chỉ IP của card mạng máy tính (NIC) bắt buộc phải nằm trong cùng phân đoạn mạng (network segment) với địa chỉ IP của PLC.
+:::
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_144b2bfcd0791114.png?rev=1.1)
+
+(2) Nhấp nút **Communication test** để kiểm tra và xác nhận kết nối truyền thông.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_d0e31208a663b835.png?rev=1.1)
+
+(3) Sau khi kết nối thành công, có thể tiến hành tải chương trình và vận hành PLC.
+
+### Chức năng tìm kiếm thiết bị qua Ethernet trên PLC Editor2
+
+(1) Mở mục **Transfer settings** → **NIC configuration** → **Device search**.
+
+:::note[Lưu ý kỹ thuật]
+Địa chỉ IP của card mạng máy tính (NIC) phải nằm trong cùng phân đoạn mạng với địa chỉ IP của PLC.
+:::
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_4d043668ca526831.png?rev=1.1)
+
+(2) Giao diện tìm kiếm xuất hiện như hình dưới đây. Nhấp nút tìm kiếm (Search) để quét và hiển thị các thiết bị PLC hiện có trong mạng LAN, chọn thiết bị tương ứng rồi nhấn **OK** để thiết lập truyền thông.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_15c7655b852e111.png?rev=1.1)
+
+(3) Địa chỉ IP của PLC được chọn sẽ tự động điền vào ô cấu hình kết nối.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_2d7b6e1b3d27381a.png?rev=1.1)
+
+---
+
+## Cấu hình mạng Ethernet
+
+### Giao diện phần cứng
+
+PLC dòng LX5V (bản tích hợp cổng mạng LX5V-N hoặc gắn bo mở rộng Ethernet) được trang bị cổng Ethernet tiêu chuẩn (1 kênh cổng RJ45) và hỗ trợ giao thức truyền thông **Modbus TCP**.
+
+*Thông số kỹ thuật cổng RJ45:*
+
+| Hạng mục | Thông số giao diện Ethernet |
+| :--- | :--- |
+| Tốc độ truyền dẫn | `10Mbps`: chuẩn `10BASE-T`<br/>`100Mbps`: chuẩn `100BASE-TX`<br/>Tự động thích ứng `10Mbps/100Mbps` |
+| Phương thức điều chế | Băng tần cơ sở (Baseband) |
+| Cấu trúc liên kết mạng (Topology) | Hình sao (Star) |
+| Môi trường truyền dẫn | Cáp xoắn đôi chuẩn Cat5 trở lên hoặc cáp xoắn đôi có bọc chống nhiễu lá nhôm và lưới đồng đan |
+| Khoảng cách truyền dẫn | Khoảng cách giữa các nút mạng (node): tối đa `100 m` |
+| Số kết nối hỗ trợ | 8 kết nối |
+
+### Tổng số kết nối (Link) được hỗ trợ
+
+Khi PLC dòng LX5V-N được cấp nguồn, dịch vụ lắng nghe máy chủ **Modbus TCP Server** được tự động kích hoạt theo mặc định, hỗ trợ đồng thời từ `2` đến `8` máy khách (Modbus TCP Client) truy cập qua cổng mặc định `502` (việc tải lên/tải xuống chương trình từ máy tính, giám sát trực tuyến và truyền thông với màn hình HMI đều hoạt động thông qua máy chủ Modbus TCP này).
+
+Số lượng liên kết Socket có thể cấu hình tự do là `6` kênh, hỗ trợ cấu hình linh hoạt các chế độ: giao thức tự do TCP Server, giao thức tự do TCP Client, Modbus TCP Server và Modbus TCP Client.
+
+| Giao thức truyền thông | Số kết nối tối đa hỗ trợ |
+| :--- | :--- |
+| Modbus TCP Server | 8 |
+| Modbus TCP Client | 6 |
+| Free TCP Server (Giao thức tự do máy chủ TCP) | 6 |
+| Free TCP Client (Giao thức tự do máy khách TCP) | 6 |
+
+### Cài đặt địa chỉ IP cho PLC
+
+#### Cài đặt bằng phần mềm lập trình
+
+Truy cập theo đường dẫn **Project manager** → **Parameter** → **PLC parameters** → **Ethernet configuration**. Sau khi chỉnh sửa thông số, tải cấu hình tham số đã chọn xuống PLC. Thông số mới sẽ có hiệu lực sau khi chuyển trạng thái PLC từ `STOP -> RUN` hoàn tất.
+
+:::note[Lưu ý kỹ thuật]
+Thông số số kết nối tối đa của máy chủ Modbus TCP (**Maximum link supported of ModbusTCP server**) dùng để giới hạn số lượng máy khách Modbus TCP bên ngoài được phép kết nối đồng thời vào PLC, phạm vi cài đặt từ `2` đến `8`.
+:::
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_5d3039a657266507.png?rev=1.1)
+
+#### Cài đặt bằng vùng nhớ đặc biệt (Special Device)
+
+- Ghi giá trị địa chỉ IP, mặt nạ mạng con (Subnet mask) và cổng mặc định (Default gateway) vào các thanh ghi từ `SD2680` đến `SD2691`.
+- Bật cờ `SM2680` lên `ON` để kích hoạt chức năng IP tĩnh (hiện tại dòng LX5V chưa hỗ trợ chức năng cấp phát động DHCP).
+- Bật cờ `SM2683` lên `ON` để cho phép sửa đổi thông tin định danh IP.
+- Địa chỉ IP mới sẽ có hiệu lực khi chuyển trạng thái `STOP -> RUN` hoặc sau khi tắt/bật lại nguồn PLC.
+
+| Rơ-le SM | Tên gọi | Nội dung chức năng | Đọc/Ghi | Thanh ghi SD | Tên gọi |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `SM2680` | Công tắc cài đặt IP tĩnh | `ON`: Cài đặt IP tĩnh<br/>`OFF`: Nhận địa chỉ IP tự động từ bộ định tuyến DHCP và không thể sửa đổi IP thủ công. Có hiệu lực khi chuyển `STOP -> RUN`. | R/W | `SD2680` | Byte thứ 1 của địa chỉ IP |
+| `SM2681` | Hiển thị thông tin mạng hiện tại | Khi bật lên `ON`, làm mới thông tin IP, Gateway và Subnet mask hiện hành.<br/>Tự động tắt về `OFF` sau khi làm mới xong. | R/W | `SD2681` | Byte thứ 2 của địa chỉ IP |
+| `SM2682` | Hiển thị thông tin địa chỉ MAC hiện tại | Khi bật lên `ON`, làm mới địa chỉ MAC hiện hành.<br/>Tự động tắt về `OFF` sau khi làm mới xong. | R/W | `SD2682` | Byte thứ 3 của địa chỉ IP |
+| `SM2683` | Cờ cho phép sửa đổi IP, Subnet mask và Gateway | `ON`: Cho phép sửa đổi<br/>`OFF`: Không cho phép sửa đổi<br/>(Sau khi đặt lên `ON`, thông số được cập nhật khi chuyển `STOP -> RUN`, và cờ tự động tắt về `OFF` sau khi hoàn tất sửa đổi) | R/W | `SD2683` | Byte thứ 4 của địa chỉ IP |
+| `SM2684` | — | — | — | `SD2684` | Byte thứ 1 của mặt nạ mạng con (Subnet mask) |
+| `SM2685` | — | — | — | `SD2685` | Byte thứ 2 của mặt nạ mạng con (Subnet mask) |
+| `SM2686` | — | — | — | `SD2686` | Byte thứ 3 của mặt nạ mạng con (Subnet mask) |
+| `SM2687` | — | — | — | `SD2687` | Byte thứ 4 của mặt nạ mạng con (Subnet mask) |
+| `SM2688` | — | — | — | `SD2688` | Byte thứ 1 của cổng mặc định (Default gateway) |
+| `SM2689` | — | — | — | `SD2689` | Byte thứ 2 của cổng mặc định (Default gateway) |
+| `SM2690` | — | — | — | `SD2690` | Byte thứ 3 của cổng mặc định (Default gateway) |
+| `SM2691` | — | — | — | `SD2691` | Byte thứ 4 của cổng mặc định (Default gateway) |
+
+### Giao thức TCP (TCP Protocol)
+
+Giao thức TCP (viết tắt của *Transmission Control Protocol* — Giao thức điều khiển truyền vận) là giao thức tầng giao vận hướng kết nối (connection-oriented) và đảm bảo độ tin cậy. Hướng kết nối có nghĩa là trước khi truyền dữ liệu TCP thông thường, hai thiết bị phải thiết lập một kênh mạch ảo chuyên biệt giữa máy khách TCP (TCP Client) và máy chủ TCP (TCP Server). Chỉ sau khi kết nối giữa hai đầu trạm được thiết lập thành công thì dữ liệu mới bắt đầu được trao đổi.
+
+### Giao thức UDP (UDP Protocol)
+
+Giao thức UDP (viết tắt của *User Datagram Protocol* — Giao thức gói dữ liệu người dùng) là giao thức tầng giao vận phi kết nối (connectionless). UDP không đảm bảo thứ tự gói tin đến đích và có rủi ro thất thoát gói tin trên đường truyền. Giao thức này cung cấp dịch vụ truyền thông điệp đơn giản, tốc độ phản hồi nhanh cho các tác vụ giao dịch ngắn và chủ yếu được ứng dụng trong truyền thông quảng bá dữ liệu (broadcast).
+
+### Khái niệm Socket
+
+Khi tầng ứng dụng trao đổi dữ liệu qua tầng giao vận, giao thức TCP cần cung cấp dịch vụ đồng thời cho nhiều tiến trình ứng dụng khác nhau. Nhiều kết nối TCP hoặc nhiều tiến trình ứng dụng có thể cùng yêu cầu truyền dữ liệu qua một cổng giao thức TCP. Để phân biệt các tiến trình ứng dụng và các phiên kết nối mạng khác nhau, các hệ điều hành cung cấp giao diện lập trình gọi là **Socket** giúp ứng dụng tương tác trực tiếp với ngăn xếp giao thức TCP/IP.
+
+Để khởi tạo một Socket cần có 3 tham số chính: **địa chỉ IP đích**, **giao thức tầng giao vận sử dụng (TCP hoặc UDP)** và **số hiệu cổng (Port)**. Bằng cách kết hợp 3 tham số này và gắn kết (bind) vào một Socket, tầng ứng dụng và tầng giao vận có thể phân tách rõ ràng luồng dữ liệu của từng tiến trình hoặc từng kết nối mạng, thực hiện truyền nhận dữ liệu đồng thời đa kênh.
+
+### Thiết lập liên kết Ethernet thông qua Socket
+
+Cần tối thiểu một cặp Socket để hình thành một liên kết truyền thông mạng.
+
+Đối với giao thức **TCP**, hai Socket bao gồm một Socket chạy phía máy khách (TCP Client) và một Socket chạy phía máy chủ (TCP Server). Quá trình thiết lập kết nối giữa hai Socket được chia làm 3 bước: **máy chủ lắng nghe (Server monitor)**, **máy khách gửi yêu cầu (Client request)** và **xác nhận kết nối (Connection confirmation)** — còn gọi là quy trình bắt tay ba bước (*Three-way handshake*):
+
+- **Máy chủ lắng nghe (Server monitor):** Sau khi Socket máy chủ được kích hoạt, nó không chỉ định cứng một Socket máy khách cụ thể nào mà ở trạng thái chờ kết nối, giám sát trạng thái mạng theo thời gian thực và lắng nghe yêu cầu kết nối từ phía máy khách.
+- **Máy khách gửi yêu cầu (Client request):** Là yêu cầu thiết lập kết nối do Socket phía máy khách khởi xướng hướng tới Socket phía máy chủ. Để thực hiện việc này, Socket máy khách phải khai báo thông tin mô tả của Socket máy chủ đích (bao gồm địa chỉ IP và số hiệu cổng của máy chủ), sau đó gửi gói tin yêu cầu kết nối tới máy chủ.
+- **Xác nhận kết nối (Connection confirmation):** Khi Socket máy chủ nhận được yêu cầu kết nối từ Socket máy khách, máy chủ sẽ phản hồi lại yêu cầu đó, tạo luồng phiên làm việc mới và gửi mô tả Socket máy chủ về cho máy khách. Ngay khi máy khách xác nhận phản hồi này, kết nối chính thức được thiết lập. Trong khi đó, Socket máy chủ vẫn tiếp tục lắng nghe và sẵn sàng tiếp nhận thêm các yêu cầu kết nối từ những Socket máy khách khác.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_c4fd785c7111eade.gif?rev=1.1)
+
+Nhằm đơn giản hóa việc lập trình bậc thang (Ladder), cơ chế quản lý Socket trên PLC đã được tích hợp gọn nhẹ như sau:
+
+- **Đối với TCP Client:** Gộp các hàm `socket()` và `connect()` thành một lệnh duy nhất là `SOCOPEN`. Khi lệnh này được kích hoạt, PLC sẽ tự động kết nối tới máy chủ TCP đích.
+- **Đối với TCP Server:** Gộp các hàm `socket()`, `bind()`, `listen()` và `accept()` thành một lệnh duy nhất là `SOCOPEN`. Khi lệnh này được kích hoạt, PLC tự động lắng nghe kết nối đến. Nếu kết nối thành công, bit trạng thái tương ứng sẽ được bật lên và địa chỉ IP cùng số hiệu cổng của thiết bị kết nối từ xa sẽ được hiển thị trong thanh ghi trạng thái.
+- **Đối với UDP:** Không có khái niệm phân chia Client hay Server. Việc tạo Socket UDP chỉ cần khai báo thông tin địa chỉ cục bộ và địa chỉ từ xa mà không cần thủ tục bắt tay kết nối. Hai thiết bị có thể truyền thông ngay khi thông tin địa chỉ của hai đầu khớp nhau (tức là địa chỉ đích của Socket cục bộ trùng với địa chỉ cục bộ của Socket từ xa, và địa chỉ cục bộ của Socket cục bộ trùng với địa chỉ đích của Socket từ xa). Với kết nối UDP, liên kết được thiết lập ngay lập tức khi gọi lệnh `SOCOPEN`.
+
+### Hướng dẫn cấu hình Socket trên PLC LX5V-N
+
+Cấu hình Socket trên dòng LX5V được thiết lập trong phần mềm theo đường dẫn: **Project manager** → **Extended function** → **Ethernet**, nhấp chuột phải để tạo cấu hình Socket mới như hình minh họa dưới đây:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_e73123ae26a00972.png?rev=1.1)
+
+- **Socket ID (Mã định danh Socket):** Số thứ tự của Socket nằm trong dải từ `K0` đến `K5` (tổng cộng hỗ trợ 6 kênh Socket). Socket ID dùng để chỉ định kênh liên kết, mỗi ID chỉ phục vụ cho một liên kết duy nhất và không được phép khai báo trùng lặp.
+- **Communication protocol (Giao thức truyền thông):** Hỗ trợ giao thức `TCP` và giao thức `UDP`.
+- **Operating mode (Chế độ hoạt động):** Đối với giao thức `TCP`, có thể chọn chế độ `Client` (máy khách) hoặc `Server` (máy chủ). Đối với giao thức `UDP`, tham số này không có ý nghĩa.
+- **Local port (Cổng cục bộ):**
+  - Ở chế độ **TCP Client**: Cổng cục bộ sẽ được hệ thống PLC tự động cấp phát mà không cần người dùng cài đặt.
+  - Ở chế độ **TCP Server**: Dải cổng cục bộ từ `1` đến `65535`. Cổng `502` đã được dành riêng cho dịch vụ Modbus TCP nội bộ của hệ thống nên không thể đặt cổng cục bộ là `502`.
+  - Ở chế độ **UDP**: Dải cổng cục bộ từ `1` đến `65535`. Cổng `1092` đã được dành riêng cho giao thức quét tìm thiết bị của WECON nên không thể đặt cổng cục bộ là `1092`.
+- **Destination IP (Địa chỉ IP đích):** Có hiệu lực ở chế độ **TCP Client** hoặc **UDP**, dùng để chỉ định địa chỉ IP của thiết bị đối tác cần liên kết.
+- **Destination port (Cổng đích):** Có hiệu lực ở chế độ **TCP Client** hoặc **UDP**, dùng để chỉ định số hiệu cổng của thiết bị đối tác cần liên kết.
+- **Receive timeout period (`10ms`) (Thời gian chờ nhận phản hồi, đơn vị `10 ms`):** Sau khi PLC gửi dữ liệu đi, nếu thời gian chờ phản hồi từ thiết bị đối tác vượt quá ngưỡng timeout này, hệ thống sẽ coi là đường truyền mạng có bất thường và bật cờ báo lỗi.
+- **TCP keep-alive mechanism (Cơ chế duy trì kết nối TCP Keep-Alive):** Khi truyền thông bằng giao thức TCP, nếu đường truyền phần lớn thời gian ở trạng thái nhàn rỗi (chỉ thỉnh thoảng mới gửi/nhận một lượng dữ liệu nhỏ), nhưng vẫn cần giữ liên kết luôn mở liên tục hoặc cần phát hiện ngắt kết nối kịp thời khi thiết bị đầu kia bị rớt mạng, treo máy hay đóng tiến trình đột ngột, người dùng có thể bật cơ chế Keep-Alive.
+  - Khi chức năng Keep-Alive được bật, sau khi hai bên ngừng trao đổi dữ liệu trong `5 giây`, đầu kết nối TCP mở Keep-Alive sẽ tự động gửi bản tin thăm dò trạng thái sống (keep-alive probe) tới đối tác. Nếu đối tác phản hồi, chứng tỏ đối tác vẫn đang trực tuyến và kết nối bình thường; sau mỗi `5 giây` nhàn rỗi tiếp theo sẽ lại gửi bản tin xác nhận. Nếu đối tác không phản hồi, đầu mở Keep-Alive sẽ tiếp tục gửi lại bản tin thăm dò sau mỗi `5 giây`. Khi đối tác không phản hồi liên tiếp **9 lần**, hệ thống xác định truyền thông đầu xa gặp sự cố và chủ động đóng ngắt kết nối.
+
+---
+
+## Tập lệnh truyền thông Ethernet
+
+### SOCOPEN — Khởi tạo liên kết Socket
+
+Tạo liên kết Socket được chỉ định bởi `(s)`, đồng thời cập nhật thông tin dữ liệu của liên kết Socket này vào vùng nhớ bắt đầu từ `(d1)` và thông tin trạng thái vào vùng nhớ bit bắt đầu từ `(d2)`.
+
+`-[SOCOPEN (s) (d1) (d2)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Toán hạng | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Mã định danh Socket (Socket ID) | `0` đến `5` | BIN 16-bit có dấu | `ANY16` |
+| `(d1)` | Thiết bị bắt đầu lưu trữ thông tin dữ liệu của liên kết Socket | — | BIN 16-bit có dấu | `ANY_ELEMENTARY` |
+| `(d2)` | Thiết bị bắt đầu lưu trữ thông tin trạng thái của liên kết Socket | — | Bit | `ANY_BOOL` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | T | C | D | R | SD | K | H | Biến đổi chỉ mục `[D]` | Xung cạnh `XXP` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `SOCOPEN` | Tham số 1 `(s)` | | | | | | | | | | | ● | ● | | |
+| `SOCOPEN` | Tham số 2 `(d1)` | | | | | | ● | ● | ● | ● | ● | | | | |
+| `SOCOPEN` | Tham số 3 `(d2)` | ● | ● | ● | ● | ● | | | | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khởi tạo liên kết Socket được chỉ định trong `(s)` và cập nhật thông tin liên kết vào khối thanh ghi `(d1)` cùng khối bit `(d2)`.
+- Khi lệnh được kích hoạt, các vùng nhớ chỉ định tại `(d1)` và `(d2)` sẽ được dùng chung cho tất cả các lệnh Ethernet khác cùng thao tác trên một Socket ID đó (`SOCSEND`, `SOCRECV`, `SOCCLOSE`, `SOCMTCP`).
+
+Khối vùng nhớ từ `(d1)` lưu trữ các thông tin sau (chiếm tổng cộng **14 thanh ghi Word**):
+
+| Thiết bị | Chức năng |
+| :--- | :--- |
+| `(d1)` | Số hiệu cổng cục bộ (Local port number) |
+| `(d1+1)` | Byte thứ 1 của địa chỉ IP đích |
+| `(d1+2)` | Byte thứ 2 của địa chỉ IP đích |
+| `(d1+3)` | Byte thứ 3 của địa chỉ IP đích |
+| `(d1+4)` | Byte thứ 4 của địa chỉ IP đích |
+| `(d1+5)` | Số hiệu cổng đích (Destination port number) |
+| `(d1+6)` | Thời gian chờ nhận phản hồi — Receive timeout (đơn vị: `10 ms`) |
+| `(d1+7)` | Độ dài dữ liệu thực tế nhận được (đơn vị: byte) |
+| `(d1+8)` | Mã lỗi hiện tại của liên kết (Current link error code) |
+| `(d1+9)` | Số lần lỗi truyền thông — Word cao (High word) |
+| `(d1+10)` | Số lần lỗi truyền thông — Word thấp (Low word) |
+| `(d1+11)` | Dự phòng (Reserved) |
+| `(d1+12)` | Dự phòng (Reserved) |
+| `(d1+13)` | Dự phòng (Reserved) |
+
+Khối vùng nhớ bit từ `(d2)` lưu trữ các cờ trạng thái sau (chiếm tổng cộng **14 thiết bị Bit**):
+
+| Thiết bị | Trạng thái khi `ON` | Trạng thái khi `OFF` |
+| :--- | :--- | :--- |
+| `(d2)` | Đang kết nối (Connecting) | Kết nối chưa được bật |
+| `(d2+1)` | Đã hoàn tất kết nối (Connection completed) | Đang trong quá trình kết nối hoặc chưa kết nối |
+| `(d2+2)` | Đang gửi dữ liệu (dùng cho lệnh `SOCSEND`) | Chưa gửi dữ liệu hoặc đã gửi xong dữ liệu |
+| `(d2+3)` | Đã gửi dữ liệu hoàn tất (dùng cho lệnh `SOCSEND`) | Lệnh chưa khởi chạy hoặc đang trong quá trình gửi |
+| `(d2+4)` | Đang nhận dữ liệu (dùng cho lệnh `SOCRECV`) | Không có dữ liệu hoặc quá trình nhận đã hoàn tất |
+| `(d2+5)` | Đã nhận dữ liệu hoàn tất (dùng cho lệnh `SOCRECV`) | Lệnh chưa khởi chạy hoặc chưa nhận xong |
+| `(d2+6)` | Đang đóng kết nối (Connection is closing) | Lệnh chưa khởi chạy hoặc đang nhận dữ liệu |
+| `(d2+7)` | Đã đóng kết nối hoàn tất (Connection close completed) | Lệnh chưa khởi chạy hoặc quá trình đóng đã kết thúc |
+| `(d2+8)` | Truyền thông hoàn tất (dùng cho lệnh `SOCMTCP`) | Đang thực hiện truyền thông |
+| `(d2+9)` | Lỗi kết nối (Connection error) | Kết nối bình thường không có lỗi |
+| `(d2+10)` | Dự phòng (Reserved) | Dự phòng (Reserved) |
+| `(d2+11)` | Dự phòng (Reserved) | Dự phòng (Reserved) |
+| `(d2+12)` | Dự phòng (Reserved) | Dự phòng (Reserved) |
+| `(d2+13)` | Dự phòng (Reserved) | Dự phòng (Reserved) |
+
+**Giải thích chi tiết các trường thông tin:**
+
+- **Số hiệu cổng cục bộ (Local port number):**
+  - Thiết lập **TCP Client**: PLC tự động cấp phát cổng truyền thông cục bộ trong dải từ `49152` đến `65535`. Số hiệu cổng tự động tăng thêm `1` mỗi lần mở lại kết nối.
+  - Thiết lập **TCP Server**: Được xác định theo cấu hình Ethernet Socket trên phần mềm máy tính.
+  - Thiết lập kết nối **UDP**: Được xác định theo cấu hình Ethernet Socket trên phần mềm máy tính.
+- **Địa chỉ IP đích (Destination IP):**
+  - Thiết lập **TCP Client**: Địa chỉ đích được xác định theo cấu hình Ethernet Socket trên phần mềm máy tính.
+  - Thiết lập **TCP Server**: Sau khi máy khách từ xa kết nối thành công vào PLC, hiển thị địa chỉ IP của máy khách từ xa đó.
+  - Thiết lập kết nối **UDP**: Địa chỉ đích được xác định theo cấu hình Ethernet Socket trên phần mềm máy tính.
+- **Số hiệu cổng đích (Destination port number):**
+  - Thiết lập **TCP Client**: Số hiệu cổng đích được xác định theo cấu hình Ethernet Socket trên phần mềm máy tính.
+  - Thiết lập **TCP Server**: Sau khi máy khách từ xa kết nối thành công vào PLC, hiển thị số hiệu cổng của kết nối máy khách từ xa đó.
+  - Thiết lập kết nối **UDP**: Số hiệu cổng đích được xác định theo cấu hình Ethernet Socket trên phần mềm máy tính.
+- **Thời gian chờ nhận phản hồi (`10 ms`):** Được xác định theo cấu hình Ethernet Socket trên phần mềm máy tính.
+- **Độ dài dữ liệu nhận thực tế:** Tham số này chỉ có hiệu lực khi sử dụng lệnh `SOCRECV`, biểu thị tổng số byte dữ liệu đã nhận được sau khi lệnh kích hoạt.
+- **Mã lỗi hiện tại của liên kết:** Hiển thị mã lỗi truyền thông hiện hành. Xem chi tiết tại mục **Bảng mã lỗi Ethernet** cuối chương.
+- **Số lần lỗi truyền thông:** Tổng số lần phát sinh lỗi truyền thông tính từ sau khi kết nối thành công (số nguyên 32-bit Double Word).
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Vùng nhớ thiết bị chỉ định trong toán hạng `(d1)` và `(d2)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ tương ứng. |
+| `5080H` | Socket được chỉ định hiện đã kết nối rồi, không thể mở lại lần nữa. |
+| `5082H` | Mã Socket truyền vào tại tham số 1 vượt quá phạm vi từ `0` đến `5`. |
+| `5083H` | Thiết lập máy chủ TCP (TCP Server) thất bại. |
+| `5084H` | Khởi tạo liên kết thất bại. |
+| `5086H` | Socket được chỉ định chưa được cấu hình hoặc chưa được tích chọn kích hoạt (Enable). |
+| `5089H` | Không thể sử dụng cổng `502` cho TCP Server cấu hình tự do vì cổng `502` đã được bật mặc định cho hệ thống. |
+
+---
+
+### SOCCLOSE — Đóng liên kết Socket
+
+Đóng liên kết Socket được chỉ định bởi `(s)`.
+
+`-[SOCCLOSE (s)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Toán hạng | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Mã định danh Socket (Socket ID) | `0` đến `5` | BIN 16-bit có dấu | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | K | H | Biến đổi chỉ mục `[D]` | Xung cạnh `XXP` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `SOCCLOSE` | Tham số 1 `(s)` | ● | ● | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Đóng liên kết Socket được chỉ định trong `(s)`.
+- Khi đóng máy chủ TCP (TCP Server), yêu cầu đặt lại kết nối (Reset) sẽ được gửi tới máy khách từ xa. Ngay tại thời điểm đó, trong vùng nhớ bit đã khai báo ở lệnh `SOCOPEN`, cờ trạng thái hoàn tất đóng kết nối sẽ được bật lên. Tài nguyên Socket thực sự được giải phóng hoàn toàn sau khi trạng thái đóng được xác lập và sẵn sàng cho lần mở kết nối tiếp theo.
+- Nếu Socket chỉ định bởi `(s)` hiện chưa kết nối với đầu xa thì không thể thực hiện đóng và lệnh sẽ báo lỗi.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `5081H` | Socket được chỉ định hiện chưa kết nối nên không thể đóng. |
+| `5082H` | Dữ liệu chỉ định trong `(s)` vượt quá phạm vi từ `0` đến `5`. |
+
+---
+
+### SOCSEND — Gửi dữ liệu truyền thông tự do qua Ethernet
+
+Gửi khối dữ liệu bắt đầu từ `(s2)` qua liên kết Socket được chỉ định bởi `(s1)` với độ dài gửi xác định bởi `(s3)`.
+
+`-[SOCSEND (s1) (s2) (s3)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Toán hạng | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Mã định danh Socket (Socket ID) | `0` đến `5` | BIN 16-bit có dấu | `ANY16` |
+| `(s2)` | Thiết bị bắt đầu lưu dữ liệu cần gửi đi | — | BIN 16-bit có dấu | `ANY_ELEMENTARY` |
+| `(s3)` | Độ dài dữ liệu gửi (số byte) | `1` đến `256` | BIN 16-bit (ghi trong tài liệu gốc: Bit / `ANY16`) | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | SD | K | H | Biến đổi chỉ mục `[D]` | Xung cạnh `XXP` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `SOCSEND` | Tham số 1 `(s1)` | | | | | | ● | ● | | |
+| `SOCSEND` | Tham số 2 `(s2)` | ● | ● | ● | ● | ● | | | | |
+| `SOCSEND` | Tham số 3 `(s3)` | ● | ● | ● | ● | ● | ● | ● | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Gửi dữ liệu lưu từ thanh ghi bắt đầu `(s2)` thông qua kênh Socket đã kết nối tại `(s1)` với độ dài gửi là `(s3)`.
+- Dựa trên các vùng nhớ trạng thái đã khai báo trong lệnh `SOCOPEN`, người dùng có thể truy vấn trạng thái đang gửi, hoàn tất gửi và các thông tin liên quan (tham khảo chi tiết tại lệnh `SOCOPEN`).
+- Lệnh này bắt buộc phải sử dụng kết hợp với lệnh `SOCOPEN`, và chỉ có thể gửi dữ liệu sau khi liên kết Socket đã được thiết lập hoàn chỉnh.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị độ dài trong `(s3)` vượt quá phạm vi quy định (`1` đến `256`). |
+| `5081H` | Socket được chỉ định chưa kết nối nên không thể gửi dữ liệu. |
+| `5082H` | Mã Socket chỉ định trong `(s1)` vượt quá phạm vi từ `0` đến `5`. |
+
+---
+
+### SOCRECV — Nhận dữ liệu truyền thông tự do qua Ethernet
+
+Nhận dữ liệu từ liên kết Socket chỉ định tại `(s1)` và lưu vào vùng nhớ bắt đầu từ `(s2)` với độ dài nhận tối đa `(s3)`.
+
+`-[SOCRECV (s1) (s2) (s3)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Toán hạng | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Mã định danh Socket (Socket ID) | `0` đến `5` | BIN 16-bit có dấu | `ANY16` |
+| `(s2)` | Thiết bị bắt đầu lưu dữ liệu nhận về | — | BIN 16-bit có dấu | `ANY_ELEMENTARY` |
+| `(s3)` | Độ dài dữ liệu nhận (số byte) | `1` đến `256` | BIN 16-bit (ghi trong tài liệu gốc: Bit / `ANY16`) | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | SD | K | H | Biến đổi chỉ mục `[D]` | Xung cạnh `XXP` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `SOCRECV` | Tham số 1 `(s1)` | | | | | | ● | ● | | |
+| `SOCRECV` | Tham số 2 `(s2)` | ● | ● | ● | ● | ● | | | | |
+| `SOCRECV` | Tham số 3 `(s3)` | ● | ● | ● | ● | ● | ● | ● | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Nhận dữ liệu từ liên kết Socket trong `(s1)` và lưu trữ vào vùng nhớ bắt đầu từ `(s2)` theo độ dài `(s3)`.
+- Thông qua các thiết bị đã khai báo ở lệnh `SOCOPEN`, có thể kiểm tra trạng thái nhận dữ liệu và tổng độ dài byte thực tế nhận được (tham khảo chi tiết tại lệnh `SOCOPEN`).
+- Bắt buộc phải sử dụng kết hợp với lệnh `SOCOPEN`, và chỉ thực hiện truyền nhận sau khi liên kết đã được thiết lập đầy đủ.
+
+:::warning[Cảnh báo]
+Khi sử dụng chung trên cùng một kênh Socket với lệnh `SOCSEND`, tuyệt đối **không được kích hoạt đồng thời** cả `SOCRECV` và `SOCSEND` cùng lúc.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị độ dài trong `(s3)` vượt quá phạm vi quy định (`1` đến `256`). |
+| `5081H` | Socket được chỉ định chưa kết nối nên không thể thực hiện nhận dữ liệu. |
+| `5082H` | Mã Socket chỉ định trong `(s1)` vượt quá phạm vi từ `0` đến `5`. |
+| `5087H` | Quá thời gian chờ nhận dữ liệu (Receiving data timeout). |
+
+---
+
+### SOCMTCP — Truyền thông Ethernet Modbus TCP Client
+
+Lệnh thực thi truyền thông máy khách Ethernet Modbus TCP (Modbus TCP Client).
+
+`-[SOCMTCP (s1) (s2) (s3) (s4) (s5)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Toán hạng | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (nhãn biến) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Mã định danh Socket (Socket ID) | `0` đến `5` | BIN 16-bit có dấu | `ANY16` |
+| `(s2)` | Byte cao là địa chỉ trạm (Station No.), byte thấp là mã chức năng (Function Code) | — | BIN 16-bit có dấu | `ANY_ELEMENTARY` |
+| `(s3)` | Địa chỉ thanh ghi/bit Modbus cần đọc hoặc ghi | `1` đến `65536` | BIN 16-bit không dấu | `ANY16` |
+| `(s4)` | Độ dài dữ liệu gửi hoặc nhận | — | BIN 16-bit có dấu | `ANY16` |
+| `(s5)` | Thiết bị bắt đầu chứa dữ liệu gửi đi hoặc lưu dữ liệu đọc về | — | BIN 16-bit có dấu | `ANY_ELEMENTARY` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | SD | K | H | Biến đổi chỉ mục `[D]` | Xung cạnh `XXP` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `SOCMTCP` | Tham số 1 `(s1)` | | | | | | ● | ● | | |
+| `SOCMTCP` | Tham số 2 `(s2)` | ● | ● | ● | ● | ● | ● | ● | | |
+| `SOCMTCP` | Tham số 3 `(s3)` | ● | ● | ● | ● | ● | ● | ● | | |
+| `SOCMTCP` | Tham số 4 `(s4)` | ● | ● | ● | ● | ● | ● | ● | | |
+| `SOCMTCP` | Tham số 5 `(s5)` | ● | ● | ● | ● | ● | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- `(s1)` chỉ định kênh liên kết Socket. Các tham số còn lại tương thích hoàn toàn với cấu trúc tham số giao thức Modbus Master của lệnh truyền thông nối tiếp.
+- Byte cao của `(s2)` là số hiệu trạm (Unit ID / Station number). Đối với giao thức Modbus TCP trực tiếp, số trạm có thể đặt tùy ý (hoặc theo yêu cầu của gateway/thiết bị đích).
+- Byte thấp của `(s2)` là mã chức năng Modbus (Function Code) — xem chi tiết tại phần **Mô tả giao thức Modbus (Chương 10)**.
+- `(s3)` là địa chỉ truyền thông Modbus trên máy chủ Modbus TCP Server cần đọc hoặc ghi.
+- `(s4)` là số lượng phần tử (độ dài) cần đọc hoặc ghi qua Modbus.
+- `(s5)` là thanh ghi/thiết bị bắt đầu trên PLC dùng để lưu dữ liệu đọc về hoặc chứa dữ liệu cần ghi xuống Server.
+- Bắt buộc phải sử dụng kết hợp với lệnh `SOCOPEN`, và chỉ được gửi khung truyền sau khi liên kết đã kết nối thành công.
+- Lệnh này **chỉ sử dụng được khi liên kết Socket được cấu hình ở chế độ TCP Client**.
+- Cờ báo hoàn tất truyền thông `(d2+8)` và thông tin số lượng truyền/nhận có thể theo dõi trong khối vùng nhớ đã khai báo ở lệnh `SOCOPEN`.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `5081H` | Socket được chỉ định chưa kết nối nên không thể truyền thông. |
+| `5082H` | Mã Socket chỉ định trong `(s1)` vượt quá phạm vi từ `0` đến `5`. |
+| `5086H` | Socket chỉ định bởi `(s1)` chưa được cấu hình trên phần mềm máy tính hoặc chưa được kích hoạt. |
+| `5088H` | Lệnh `SOCMTCP` chỉ hỗ trợ kênh Socket ở chế độ TCP Client. |
+
+---
+
+## Ví dụ ứng dụng truyền thông Ethernet
+
+### Trao đổi dữ liệu giữa hai PLC thông qua Modbus TCP
+
+| Thông số | PLC số 1 (PLC No.1) | PLC số 2 (PLC No.2) |
+| :--- | :--- | :--- |
+| Số hiệu cổng (Port) | Hệ thống tự động cấp phát nội bộ | `502` |
+| Địa chỉ IP | `192.168.8.10` | `192.168.8.8` |
+| Loại giao thức | Modbus TCP Client | Modbus TCP Server |
+
+**Cấu hình Socket của PLC số 1:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_202f1d4e5f1733c8.png?rev=1.1)
+
+**Nguyên lý chương trình Ladder:** Sau khi cấp nguồn được `1 giây`, tự động mở kết nối Socket `0`. Khi liên kết thành công, đọc `20` thanh ghi bắt đầu từ địa chỉ `0` của PLC số 2 lưu vào vùng `D100` đến `D119`; ngay khi lệnh đọc hoàn tất thành công, ghi tiếp dữ liệu từ `D100` đến `D119` xuống vùng địa chỉ `100` của PLC số 2. Sau khi lệnh ghi hoàn tất thành công, đóng liên kết Socket, chờ `1 giây` rồi kết nối lại từ đầu và lặp lại chu trình trên.
+
+**Chương trình Ladder của PLC số 1:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_4206400d31f134fa.png?rev=1.1)
+
+:::tip[Điểm chính]
+Đóng vai trò là **Modbus TCP Server**, PLC số 2 không cần viết bất kỳ lệnh truyền thông nào (mặc định mở sẵn 2 kết nối và có thể thay đổi trong mục **[PLC parameters]** → **[Ethernet settings]**, hỗ trợ tối đa 8 kết nối đồng thời).
+:::
+
+---
+
+### Trao đổi dữ liệu giữa hai PLC thông qua giao thức tự do TCP (Free TCP)
+
+| Thông số | PLC số 1 (PLC No.1) | PLC số 2 (PLC No.2) |
+| :--- | :--- | :--- |
+| Số hiệu cổng (Port) | Hệ thống tự động cấp phát nội bộ | `520` |
+| Địa chỉ IP | `192.168.8.10` | `192.168.8.8` |
+| Loại giao thức | Free TCP Client | Free TCP Server |
+
+**Cài đặt địa chỉ IP của PLC số 1:**
+
+Truy cập **[Project manager]** → **[Parameter]** → **[PLC parameter]** → **[Ethernet settings]**:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_c4654ab7a5c4ee36.png?rev=1.1)
+
+**Cấu hình Socket của PLC số 1:**
+
+Truy cập **[Project manager]** → **[Extended function]** → **[Ethernet]**, nhấp chuột phải để tạo mới:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_ec9300bfd59ac79f.png?rev=1.1)
+
+**Chương trình Ladder của PLC số 1:**
+
+- **Nguyên lý chương trình Ladder:** Tự động kết nối Socket `1` sau khi cấp nguồn. Ngay khi kết nối thành công, chủ động gửi chuỗi ký tự `"hello word"` sang PLC số 2.
+- Sau khi PLC số 2 nhận được chuỗi `"hello word"` và kiểm tra khớp chính xác, PLC số 2 sẽ phản hồi lại chuỗi `"abcdefghijklmnopqrstuvwxyz"`. Khi PLC số 1 nhận được dữ liệu phản hồi từ PLC số 2 thì tiến hành đóng liên kết.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_3e51e79948c709b.png?rev=1.1)
+
+**Cài đặt địa chỉ IP của PLC số 2:**
+
+Truy cập **[Project manager]** → **[Parameter]** → **[PLC parameter]** → **[Ethernet settings]**:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_4d60262e7d7e6978.png?rev=1.1)
+
+**Cấu hình Socket của PLC số 2:**
+
+Truy cập **[Project manager]** → **[Extended function]** → **[Ethernet]**, nhấp chuột phải để tạo mới:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_1e0fa43741d0ea96.png?rev=1.1)
+
+**Chương trình Ladder của PLC số 2:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_309dfbea85ed7f7c.png?rev=1.1)
+
+- **Nguyên lý chương trình Ladder:** Tự động mở liên kết máy chủ lắng nghe trên Socket `1` sau khi cấp nguồn. Khi có máy khách kết nối thành công, liên tục đọc dữ liệu do máy khách gửi tới; ngay khi nhận đúng chuỗi `"hello word"`, PLC số 2 gửi phản hồi lại chuỗi `"abcdefghijklmnopqrstuvwxyz"`.
+
+---
+
+### Trao đổi dữ liệu giữa hai PLC thông qua giao thức tự do UDP (Free UDP)
+
+| Thông số | PLC số 1 (PLC No.1) | PLC số 2 (PLC No.2) |
+| :--- | :--- | :--- |
+| Số hiệu cổng (Port) | `666` | `666` |
+| Địa chỉ IP | `192.168.8.10` | `192.168.8.8` |
+| Loại giao thức | Free UDP | Free UDP |
+
+**Cài đặt địa chỉ IP của PLC số 1:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_4d60262e7d7e6978.png?rev=1.1)
+
+**Cấu hình Socket của PLC số 1:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_d26f36ecd7d82039.png?rev=1.1)
+
+**Chương trình Ladder của PLC số 1:**
+
+- **Nguyên lý chương trình Ladder:** Sau khi cờ trạng thái kết nối card mạng (NIC) được xác lập, mở Socket UDP. Khi thiết lập liên kết thành công, gửi khối dữ liệu `20 byte` bắt đầu từ `D100` tới địa chỉ đích (cổng `666`). Sau khi gửi dữ liệu thành công, chuyển sang chờ nhận dữ liệu phản hồi từ phía đối tác; khi nhận phản hồi thành công, tiếp tục lặp lại chu trình truyền nhận.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_dbd3907c288c9523.png?rev=1.1)
+
+**Cài đặt địa chỉ IP của PLC số 2:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_4d60262e7d7e6978.png?rev=1.1)
+
+**Cấu hình Socket của PLC số 2:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_5db18357d06716af.png?rev=1.1)
+
+**Chương trình Ladder của PLC số 2:**
+
+- **Nguyên lý chương trình Ladder:** Sau khi cờ trạng thái kết nối card mạng (NIC) được xác lập, mở Socket UDP. Khi thiết lập liên kết thành công, gửi khối dữ liệu `20 byte` bắt đầu từ `D300` tới địa chỉ đích (`192.168.8.10:666`). Sau khi gửi thành công, chờ nhận dữ liệu phản hồi từ phía đối tác và lặp lại tuần tự chu trình.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/14/WebHome/14_html_4a93f07f5fdbe522.png?rev=1.1)
+
+---
+
+## Bảng ánh xạ địa chỉ máy chủ Modbus TCP (Server Address Table)
+
+### Địa chỉ thanh ghi từ (Word Address)
+
+| Vùng nhớ thiết bị | Dung lượng chiếm dụng | Dải địa chỉ Hex | Địa chỉ thập phân bắt đầu | Tổng kích thước vùng địa chỉ dự phòng |
+| :--- | :--- | :--- | :--- | :--- |
+| `T0` đến `T511` | `512 WORD` | `0x0000`–`0x01FF` | `0` | `1536` |
+| `C0` đến `C255` | `256 WORD` | `0x0600`–`0x06FF` | `1536` | `1024` |
+| `LC0` đến `LC255` | `512 WORD` | `0x0A00`–`0x0BFF` | `2560` | `1024` |
+| `HSC0` đến `HSC15` | `32 WORD` | `0x0E00`–`0x0E1F` | `3584` | `512` |
+| `D0` đến `D7999` | `8000 WORD` | `0x1000`–`0x2F3F` | `4096` | `16384` |
+| `SD0` đến `SD4095` | `4096 WORD` | `0x5000`–`0x5FFF` | `20480` | `12288` |
+| `R0` đến `R29999` | `30000 WORD` | `0x8000`–`0xF52F` | `32768` | `30000` |
+
+### Địa chỉ bit (Bit Address)
+
+| Vùng nhớ thiết bị | Dung lượng chiếm dụng | Dải địa chỉ Hex | Địa chỉ thập phân bắt đầu | Tổng kích thước vùng địa chỉ dự phòng |
+| :--- | :--- | :--- | :--- | :--- |
+| `T0` đến `T511` | `512 bit` | `0x0000`–`0x01FF` | `0` | `1536` |
+| `C0` đến `C255` | `256 bit` | `0x0600`–`0x06FF` | `1536` | `1024` |
+| `LC0` đến `LC255` | `256 bit` | `0x0A00`–`0x0AFF` | `2560` | `1024` |
+| `HSC0` đến `HSC15` | `16 bit` | `0x0E00`–`0x0E0F` | `3584` | `512` |
+| `M0` đến `M7999` | `8000 bit` | `0x1000`–`0x2F3F` | `4096` | `16384` |
+| `SM0` đến `SM4095` | `4096 bit` | `0x5000`–`0x5FFF` | `20480` | `12288` |
+| Dự phòng (Reserved) | — | `0x8000`–`0xBFFF` | — | `16383` |
+| `S0` đến `S4095` | `4096 bit` | `0xC000`–`0xCFFF` | `49152` | `8192` |
+| `X0` đến `X1777` | `1024 bit` | `0xE000`–`0xE3FF` | `57344` | `4096` |
+| `Y0` đến `Y1777` | `1024 bit` | `0xF000`–`0xF3FF` | `61440` | `4096` |
+
+---
+
+## Danh sách thiết bị đặc biệt liên quan đến Ethernet
+
+### Bảng rơ-le đặc biệt (`SM`)
+
+| Địa chỉ SM | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu giữ khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| `SM2681` | Hiển thị thông tin mạng hiện tại | Làm mới thông tin IP, Gateway và Subnet mask hiện tại khi bật lên `ON`.<br/>Tự động tắt về `OFF` sau khi hoàn tất làm mới. | R/W | × |
+| `SM2682` | Hiển thị thông tin địa chỉ MAC hiện tại | Làm mới địa chỉ MAC hiện tại khi bật lên `ON`.<br/>Tự động tắt về `OFF` sau khi hoàn tất làm mới. | R/W | × |
+| `SM2683` | Cờ cho phép sửa đổi IP, Subnet mask và Gateway | `ON`: Cho phép sửa đổi<br/>`OFF`: Không cho phép sửa đổi<br/>(Sau khi đặt lên `ON`, thực hiện cập nhật khi chuyển `STOP -> RUN`, và tự động tắt về `OFF` sau khi sửa đổi) | R/W | √ |
+| `SM2684` | Trạng thái kết nối vật lý của card mạng (NIC) | `ON`: Đã kết nối mạng<br/>`OFF`: Chưa kết nối mạng. Vui lòng kiểm tra xem cáp mạng đã cắm chắc chắn chưa. | R | √ |
+| `SM2692` | Cờ cho phép sửa đổi địa chỉ MAC | `ON`: Cho phép sửa đổi<br/>`OFF`: Không cho phép sửa đổi<br/>(Sau khi đặt lên `ON`, thực hiện cập nhật khi chuyển `STOP -> RUN`, và tự động tắt về `OFF` sau khi sửa đổi) | R/W | √ |
+| `SM2700` | Cơ chế duy trì kết nối (Keep-alive) cho Modbus TCP | `ON`: Bật<br/>`OFF`: Tắt (mặc định) | R/W | √ |
+| `SM2701` | Đóng cưỡng bức kết nối máy chủ Modbus TCP Server | `ON`: Kích hoạt đóng<br/>`OFF`: Ngắt (mặc định)<br/>(Sau khi bật lên `ON`, sẽ tự động trở về `OFF` ngay khi đóng thành công) | R/W | × |
+| `SM2710` | Cờ báo lỗi Ethernet | `ON`: Xuất hiện lỗi Ethernet. Vui lòng kiểm tra thanh ghi `SD2710` và `SD2711`<br/>`OFF`: Không có lỗi Ethernet. | R | × |
+| `SM2740` | Trạng thái kết nối máy chủ Modbus TCP — Kênh 1 | `ON`: Máy khách (Client) đã kết nối<br/>`OFF`: Máy khách chưa kết nối | R | × |
+| `SM2760` | Trạng thái kết nối máy chủ Modbus TCP — Kênh 2 | `ON`: Máy khách (Client) đã kết nối<br/>`OFF`: Máy khách chưa kết nối | R | × |
+| `SM2780` | Trạng thái kết nối máy chủ Modbus TCP — Kênh 3 | `ON`: Máy khách (Client) đã kết nối<br/>`OFF`: Máy khách chưa kết nối | R | × |
+| `SM2800` | Trạng thái kết nối máy chủ Modbus TCP — Kênh 4 | `ON`: Máy khách (Client) đã kết nối<br/>`OFF`: Máy khách chưa kết nối | R | × |
+| `SM2820` | Trạng thái kết nối máy chủ Modbus TCP — Kênh 5 | `ON`: Máy khách (Client) đã kết nối<br/>`OFF`: Máy khách chưa kết nối | R | × |
+| `SM2840` | Trạng thái kết nối máy chủ Modbus TCP — Kênh 6 | `ON`: Máy khách (Client) đã kết nối<br/>`OFF`: Máy khách chưa kết nối | R | × |
+| `SM2860` | Trạng thái kết nối máy chủ Modbus TCP — Kênh 7 | `ON`: Máy khách (Client) đã kết nối<br/>`OFF`: Máy khách chưa kết nối | R | × |
+| `SM2880` | Trạng thái kết nối máy chủ Modbus TCP — Kênh 8 | `ON`: Máy khách (Client) đã kết nối<br/>`OFF`: Máy khách chưa kết nối | R | × |
+
+### Bảng thanh ghi đặc biệt (`SD`)
+
+| Địa chỉ SD | Tên gọi | Nội dung chi tiết | Đọc/Ghi | Lưu giữ khi mất điện |
+| :--- | :--- | :--- | :--- | :--- |
+| `SD2680` | Byte thứ 1 của địa chỉ IP | Địa chỉ IP cục bộ của PLC | R/W | √ |
+| `SD2681` | Byte thứ 2 của địa chỉ IP | Địa chỉ IP cục bộ của PLC | R/W | √ |
+| `SD2682` | Byte thứ 3 của địa chỉ IP | Địa chỉ IP cục bộ của PLC | R/W | √ |
+| `SD2683` | Byte thứ 4 của địa chỉ IP | Địa chỉ IP cục bộ của PLC | R/W | √ |
+| `SD2684` | Byte thứ 1 của mặt nạ mạng con (Subnet mask) | Mặt nạ mạng con cục bộ | R/W | √ |
+| `SD2685` | Byte thứ 2 của mặt nạ mạng con (Subnet mask) | Mặt nạ mạng con cục bộ | R/W | √ |
+| `SD2686` | Byte thứ 3 của mặt nạ mạng con (Subnet mask) | Mặt nạ mạng con cục bộ | R/W | √ |
+| `SD2687` | Byte thứ 4 của mặt nạ mạng con (Subnet mask) | Mặt nạ mạng con cục bộ | R/W | √ |
+| `SD2688` | Byte thứ 1 của cổng mặc định (Default gateway) | Cổng mặc định cục bộ | R/W | √ |
+| `SD2689` | Byte thứ 2 của cổng mặc định (Default gateway) | Cổng mặc định cục bộ | R/W | √ |
+| `SD2690` | Byte thứ 3 của cổng mặc định (Default gateway) | Cổng mặc định cục bộ | R/W | √ |
+| `SD2691` | Byte thứ 4 của cổng mặc định (Default gateway) | Cổng mặc định cục bộ | R/W | √ |
+| `SD2692` | Byte thứ 1 của địa chỉ MAC | Địa chỉ MAC cục bộ | R/W | √ |
+| `SD2693` | Byte thứ 2 của địa chỉ MAC | Địa chỉ MAC cục bộ | R/W | √ |
+| `SD2694` | Byte thứ 3 của địa chỉ MAC | Địa chỉ MAC cục bộ | R/W | √ |
+| `SD2695` | Byte thứ 4 của địa chỉ MAC | Địa chỉ MAC cục bộ | R/W | √ |
+| `SD2696` | Byte thứ 5 của địa chỉ MAC | Địa chỉ MAC cục bộ | R/W | √ |
+| `SD2697` | Byte thứ 6 của địa chỉ MAC | Địa chỉ MAC cục bộ | R/W | √ |
+| `SD2700` | Hiển thị tốc độ truyền thông mạng | `0`: `100Mbps` / Bán song công (Half-duplex)<br/>`1`: `100Mbps` / Song công toàn phần (Full-duplex)<br/>`2`: `10Mbps` / Bán song công (Half-duplex)<br/>`3`: `10Mbps` / Song công toàn phần (Full-duplex) | R | × |
+| `SD2702` | Số kết nối tối đa hỗ trợ bởi Modbus TCP Server | Số lượng liên kết máy khách đồng thời tối đa mà máy chủ Modbus TCP cục bộ cho phép | R/W | × |
+| `SD2703` | Số kết nối hiện tại của Modbus TCP | Số lượng liên kết máy khách hiện đang kết nối vào Modbus TCP cục bộ | R | × |
+| `SD2710` | Mã lỗi (Error code) | Mã lỗi truyền thông Ethernet hiện hành | R | × |
+| `SD2711` | Mã Socket ID đang phát sinh lỗi | `-1`: Máy chủ Modbus TCP mặc định<br/>`0` đến `5`: Lỗi trên kênh Socket cấu hình tự do tương ứng | R | × |
+| `SD2720` | Word thấp số lượng yêu cầu Ping nhận vào | Số lần nhận lệnh Ping từ thiết bị bên ngoài gửi tới | R | × |
+| `SD2721` | Word cao số lượng yêu cầu Ping nhận vào | Số lần nhận lệnh Ping từ thiết bị bên ngoài gửi tới | R | × |
+| `SD2722` | Word thấp số lượng phản hồi Ping trả lời | Số lần gửi gói phản hồi sau khi nhận lệnh Ping từ bên ngoài | R | × |
+| `SD2723` | Word cao số lượng phản hồi Ping trả lời | Số lần gửi gói phản hồi sau khi nhận lệnh Ping từ bên ngoài | R | × |
+| `SD2724` | Word thấp số lượng yêu cầu Ping gửi đi | Số lần PLC chủ động gửi lệnh Ping ra ngoài | R | × |
+| `SD2725` | Word cao số lượng yêu cầu Ping gửi đi | Số lần PLC chủ động gửi lệnh Ping ra ngoài | R | × |
+| `SD2726` | Word thấp số lượng phản hồi Ping nhận về | Số lần nhận được phản hồi cho lệnh Ping mà PLC đã gửi đi | R | × |
+| `SD2727` | Word cao số lượng phản hồi Ping nhận về | Số lần nhận được phản hồi cho lệnh Ping mà PLC đã gửi đi | R | × |
+| `SD2728` | Số lượng gói tin ARP đã gửi | Bộ đếm số gói tin ARP đã gửi đi | R | × |
+| `SD2729` | Số lượng gói tin ARP đã nhận | Bộ đếm số gói tin ARP đã nhận về | R | × |
+| `SD2730` | Số lượng gói tin IP đã gửi | Bộ đếm số gói tin IP đã gửi đi | R | × |
+| `SD2731` | Số lượng gói tin IP đã nhận | Bộ đếm số gói tin IP đã nhận về | R | × |
+| `SD2732` | Số lượng gói tin TCP đã gửi | Bộ đếm số gói tin TCP đã gửi đi | R | × |
+| `SD2733` | Số lượng gói tin TCP đã nhận | Bộ đếm số gói tin TCP đã nhận về | R | × |
+| `SD2734` | Số lượng gói tin UDP đã gửi | Bộ đếm số gói tin UDP đã gửi đi | R | × |
+| `SD2735` | Số lượng gói tin UDP đã nhận | Bộ đếm số gói tin UDP đã nhận về | R | × |
+| `SD2740` | Kết nối 1 — Số hiệu cổng cục bộ | Khối thông tin kết nối và thông tin lỗi của máy khách Modbus TCP thứ 1 kết nối vào PLC này | R | × |
+| `SD2741` | Kết nối 1 — Byte thứ 1 địa chỉ IP | — | R | × |
+| `SD2742` | Kết nối 1 — Byte thứ 2 địa chỉ IP | — | R | × |
+| `SD2743` | Kết nối 1 — Byte thứ 3 địa chỉ IP | — | R | × |
+| `SD2744` | Kết nối 1 — Byte thứ 4 địa chỉ IP | — | R | × |
+| `SD2745` | Kết nối 1 — Số hiệu cổng phía đối tác | — | R | × |
+| `SD2746` | Dự phòng (Reserved) | — | R | × |
+| `SD2747` | Dự phòng (Reserved) | — | — | — |
+| `SD2748` | Kết nối 1 — Mã lỗi | — | R | × |
+| `SD2749` | Kết nối 1 — Số lần lỗi truyền thông (Word thấp) | — | R | × |
+| `SD2750` | Kết nối 1 — Số lần lỗi truyền thông (Word cao) | — | R | × |
+| `SD2760` | Kết nối 2 — Số hiệu cổng cục bộ | Khối thông tin kết nối và thông tin lỗi của máy khách Modbus TCP thứ 2 kết nối vào PLC này | R | × |
+| `SD2761` | Kết nối 2 — Byte thứ 1 địa chỉ IP | — | R | × |
+| `SD2762` | Kết nối 2 — Byte thứ 2 địa chỉ IP | — | R | × |
+| `SD2763` | Kết nối 2 — Byte thứ 3 địa chỉ IP | — | R | × |
+| `SD2764` | Kết nối 2 — Byte thứ 4 địa chỉ IP | — | R | × |
+| `SD2765` | Kết nối 2 — Số hiệu cổng phía đối tác | — | R | × |
+| `SD2766` | Dự phòng (Reserved) | — | R | × |
+| `SD2767` | Dự phòng (Reserved) | — | — | — |
+| `SD2768` | Kết nối 2 — Mã lỗi | — | R | × |
+| `SD2769` | Kết nối 2 — Số lần lỗi truyền thông (Word thấp) | — | R | × |
+| `SD2770` | Kết nối 2 — Số lần lỗi truyền thông (Word cao) | — | R | × |
+| `SD2780` | Kết nối 3 — Số hiệu cổng cục bộ | Khối thông tin kết nối và thông tin lỗi của máy khách Modbus TCP thứ 3 kết nối vào PLC này | R | × |
+| `SD2781` | Kết nối 3 — Byte thứ 1 địa chỉ IP | — | R | × |
+| `SD2782` | Kết nối 3 — Byte thứ 2 địa chỉ IP | — | R | × |
+| `SD2783` | Kết nối 3 — Byte thứ 3 địa chỉ IP | — | R | × |
+| `SD2784` | Kết nối 3 — Byte thứ 4 địa chỉ IP | — | R | × |
+| `SD2785` | Kết nối 3 — Số hiệu cổng phía đối tác | — | R | × |
+| `SD2786` | Dự phòng (Reserved) | — | R | × |
+| `SD2787` | Dự phòng (Reserved) | — | — | — |
+| `SD2788` | Kết nối 3 — Mã lỗi | — | R | × |
+| `SD2789` | Kết nối 3 — Số lần lỗi truyền thông (Word thấp) | — | R | × |
+| `SD2780` `(*1)` | Kết nối 3 — Số lần lỗi truyền thông (Word cao) | — | R | × |
+| `SD2800` | Kết nối 4 — Số hiệu cổng cục bộ | Khối thông tin kết nối và thông tin lỗi của máy khách Modbus TCP thứ 4 kết nối vào PLC này | R | × |
+| `SD2801` | Kết nối 4 — Byte thứ 1 địa chỉ IP | — | R | × |
+| `SD2802` | Kết nối 4 — Byte thứ 2 địa chỉ IP | — | R | × |
+| `SD2803` | Kết nối 4 — Byte thứ 3 địa chỉ IP | — | R | × |
+| `SD2804` | Kết nối 4 — Byte thứ 4 địa chỉ IP | — | R | × |
+| `SD2805` | Kết nối 4 — Số hiệu cổng phía đối tác | — | R | × |
+| `SD2806` | Dự phòng (Reserved) | — | R | × |
+| `SD2807` | Dự phòng (Reserved) | — | — | — |
+| `SD2808` | Kết nối 4 — Mã lỗi | — | R | × |
+| `SD2809` | Kết nối 4 — Số lần lỗi truyền thông (Word thấp) | — | R | × |
+| `SD2810` | Kết nối 4 — Số lần lỗi truyền thông (Word cao) | — | R | × |
+| `SD2820` | Kết nối 5 — Số hiệu cổng cục bộ | Khối thông tin kết nối và thông tin lỗi của máy khách Modbus TCP thứ 5 kết nối vào PLC này | R | × |
+| `SD2821` | Kết nối 5 — Byte thứ 1 địa chỉ IP | — | R | × |
+| `SD2822` | Kết nối 5 — Byte thứ 2 địa chỉ IP | — | R | × |
+| `SD2823` | Kết nối 5 — Byte thứ 3 địa chỉ IP | — | R | × |
+| `SD2824` | Kết nối 5 — Byte thứ 4 địa chỉ IP | — | R | × |
+| `SD2825` | Kết nối 5 — Số hiệu cổng phía đối tác | — | R | × |
+| `SD2826` | Dự phòng (Reserved) | — | R | × |
+| `SD2827` | Dự phòng (Reserved) | — | — | — |
+| `SD2828` | Kết nối 5 — Mã lỗi | — | R | × |
+| `SD2829` | Kết nối 5 — Số lần lỗi truyền thông (Word thấp) | — | R | × |
+| `SD2830` | Kết nối 5 — Số lần lỗi truyền thông (Word cao) | — | R | × |
+| `SD2840` | Kết nối 6 — Số hiệu cổng cục bộ | Khối thông tin kết nối và thông tin lỗi của máy khách Modbus TCP thứ 6 kết nối vào PLC này | R | × |
+| `SD2841` | Kết nối 6 — Byte thứ 1 địa chỉ IP | — | R | × |
+| `SD2842` | Kết nối 6 — Byte thứ 2 địa chỉ IP | — | R | × |
+| `SD2843` | Kết nối 6 — Byte thứ 3 địa chỉ IP | — | R | × |
+| `SD2844` | Kết nối 6 — Byte thứ 4 địa chỉ IP | — | R | × |
+| `SD2845` | Kết nối 6 — Số hiệu cổng phía đối tác | — | R | × |
+| `SD2846` | Dự phòng (Reserved) | — | R | × |
+| `SD2847` | Dự phòng (Reserved) | — | — | — |
+| `SD2848` | Kết nối 6 — Mã lỗi | — | R | × |
+| `SD2849` | Kết nối 6 — Số lần lỗi truyền thông (Word thấp) | — | R | × |
+| `SD2850` | Kết nối 6 — Số lần lỗi truyền thông (Word cao) | — | R | × |
+| `SD2860` | Kết nối 7 — Số hiệu cổng cục bộ | Khối thông tin kết nối và thông tin lỗi của máy khách Modbus TCP thứ 7 kết nối vào PLC này | R | × |
+| `SD2861` | Kết nối 7 — Byte thứ 1 địa chỉ IP | — | R | × |
+| `SD2862` | Kết nối 7 — Byte thứ 2 địa chỉ IP | — | R | × |
+| `SD2863` | Kết nối 7 — Byte thứ 3 địa chỉ IP | — | R | × |
+| `SD2864` | Kết nối 7 — Byte thứ 4 địa chỉ IP | — | R | × |
+| `SD2865` | Kết nối 7 — Số hiệu cổng phía đối tác | — | R | × |
+| `SD2866` | Dự phòng (Reserved) | — | R | × |
+| `SD2867` | Dự phòng (Reserved) | — | — | — |
+| `SD2868` | Kết nối 7 — Mã lỗi | — | R | × |
+| `SD2869` | Kết nối 7 — Số lần lỗi truyền thông (Word thấp) | — | R | × |
+| `SD2870` | Kết nối 7 — Số lần lỗi truyền thông (Word cao) | — | R | × |
+| `SD2880` | Kết nối 8 — Số hiệu cổng cục bộ | Khối thông tin kết nối và thông tin lỗi của máy khách Modbus TCP thứ 8 kết nối vào PLC này | R | × |
+| `SD2881` | Kết nối 8 — Byte thứ 1 địa chỉ IP | — | R | × |
+| `SD2882` | Kết nối 8 — Byte thứ 2 địa chỉ IP | — | R | × |
+| `SD2883` | Kết nối 8 — Byte thứ 3 địa chỉ IP | — | R | × |
+| `SD2884` | Kết nối 8 — Byte thứ 4 địa chỉ IP | — | R | × |
+| `SD2885` | Kết nối 8 — Số hiệu cổng phía đối tác | — | R | × |
+| `SD2866` `(*2)` | Dự phòng (Reserved) | — | — | — |
+| `SD2867` `(*2)` | Dự phòng (Reserved) | — | R | × |
+| `SD2888` | Kết nối 8 — Mã lỗi | — | R | × |
+| `SD2889` | Kết nối 8 — Số lần lỗi truyền thông (Word thấp) | — | R | × |
+| `SD2890` | Kết nối 8 — Số lần lỗi truyền thông (Word cao) | — | R | × |
+
+:::note[Chú thích]
+- `(*1)` Theo quy luật phân bổ khối 11 thanh ghi cho Kết nối 3, thanh ghi Word cao tương ứng tuần tự là `SD2790` (tài liệu gốc tiếng Anh của hãng in là `SD2780`).
+- `(*2)` Theo quy luật phân bổ khối cho Kết nối 8, hai thanh ghi dự phòng tuần tự là `SD2886` và `SD2887` (tài liệu gốc tiếng Anh của hãng in là `SD2866` và `SD2867`).
+:::
+
+---
+
+## Bảng mã lỗi truyền thông Ethernet
+
+### Lỗi vận hành (Operational Error)
+
+| Mã lỗi | Mô tả lỗi | Trạng thái PLC | Phương án xử lý khắc phục | Thời điểm kiểm tra |
+| :--- | :--- | :--- | :--- | :--- |
+| `3680` | Lỗi nhận dữ liệu Ethernet | Tiếp tục chạy | Kiểm tra nhiễu điện từ trong môi trường lắp đặt. | Khi thực thi lệnh |
+| `3681` | Quá thời gian chờ nhận dữ liệu Ethernet (Timeout) | Tiếp tục chạy | - Kiểm tra cáp mạng có bị lỏng không.<br/>- Kiểm tra thiết bị đầu xa có bị lỗi không thể gửi dữ liệu hay không.<br/>- Kiểm tra xem thiết bị đầu xa có phản hồi chậm làm dữ liệu đến trễ không; nếu có, hãy thử tăng thời gian chờ nhận (Receive timeout) trong cấu hình Socket. | Khi thực thi lệnh |
+| `3684` | Lỗi cấu hình số hiệu trạm (Station number) Modbus TCP | Tiếp tục chạy | - Kiểm tra lại cài đặt địa chỉ trạm tớ (Slave station).<br/>- Kiểm tra cơ chế thu phát của trạm tớ có gặp sự cố hay không. | Khi thực thi lệnh |
+| `3685` | Tràn bộ đệm gửi Modbus TCP | Tiếp tục chạy | Liên hệ bộ phận hỗ trợ kỹ thuật để kiểm tra lỗi. | Khi thực thi lệnh |
+| `3686` | Lỗi mã chức năng (Function code) Modbus TCP | Tiếp tục chạy | Kiểm tra xem mã chức năng đã cài đặt có được PLC hỗ trợ hay không. | Khi thực thi lệnh |
+| `3687` | Lỗi địa chỉ Modbus TCP | Tiếp tục chạy | Kiểm tra xem trạm tớ có tồn tại vùng địa chỉ đó hay không (tham khảo mã ngoại lệ Modbus `02`). | Khi thực thi lệnh |
+| `3688` | Lỗi độ dài truyền thông Modbus TCP | Tiếp tục chạy | Kiểm tra độ dài truyền thông có vượt quá giới hạn cho phép của chuẩn Modbus hay không. | Khi thực thi lệnh |
+| `3689` | Lỗi dữ liệu Modbus TCP | Tiếp tục chạy | - Kiểm tra tham số của lệnh có bị sai không.<br/>- Kiểm tra giá trị ghi xuống có được trạm tớ chấp nhận hay không (tham khảo mã ngoại lệ Modbus `03`). | Khi thực thi lệnh |
+| `368A` | Trạm tớ Modbus TCP đang bận | Tiếp tục chạy | Trạm tớ trả về bản tin báo bận (tham khảo mã ngoại lệ Modbus `06`). | Khi thực thi lệnh |
+| `368B` | Trạm tớ Modbus TCP không hỗ trợ mã chức năng | Tiếp tục chạy | Kiểm tra xem mã chức năng có được thiết bị trạm tớ hỗ trợ không (tham khảo mã ngoại lệ Modbus `01`). | Khi thực thi lệnh |
+| `368C` | Lỗi thiết bị tại trạm tớ Modbus TCP | Tiếp tục chạy | Trạm tớ trả về bản tin báo lỗi thiết bị (tham khảo mã ngoại lệ Modbus `04`). | Khi thực thi lệnh |
+| `368D` | Xác nhận từ trạm tớ Modbus TCP | Tiếp tục chạy | Trạm tớ trả về bản tin xác nhận đã tiếp nhận yêu cầu nhưng cần thời gian xử lý (tham khảo mã ngoại lệ Modbus `05`). | Khi thực thi lệnh |
+| `368E` | Giao thức Modbus TCP hiện tại không hỗ trợ lệnh này | Tiếp tục chạy | Không thể thực thi lệnh truyền thông chủ khi kênh đang đặt ở giao thức trạm tớ (Slave). Vui lòng đổi giao thức hoặc ngắt tiếp điểm điều kiện trước lệnh. | Khi thực thi lệnh |
+| `368F` | Quá thời gian chờ gửi trên cổng mạng | Tiếp tục chạy | Liên hệ bộ phận hỗ trợ kỹ thuật để kiểm tra lỗi. | Khi thực thi lệnh |
+| `3690` | Tràn bộ nhớ đệm nhận (Receive cache overflow) | Tiếp tục chạy | Kiểm tra xem thiết bị đầu kia có đang gửi dữ liệu dồn dập liên tục không ngừng hay không. | Khi thực thi lệnh |
+| `36A0` | Cổng chuyển đổi (Gateway) Modbus TCP không khả dụng | Tiếp tục chạy | Trạm tớ trả về bản tin báo đường dẫn Gateway không khả dụng (tham khảo mã ngoại lệ Modbus `0A`). | Khi thực thi lệnh |
+| `36A1` | Không nhận được phản hồi từ thiết bị đích Modbus TCP (thường do thiết bị không có mặt trên mạng) | Tiếp tục chạy | Trạm tớ/Gateway trả về bản tin báo thiết bị đích không phản hồi trên mạng (tham khảo mã ngoại lệ Modbus `0B`). | Khi thực thi lệnh |
+| `36C0` | Lỗi mã định danh giao dịch (Transaction Identifier) Modbus TCP | Tiếp tục chạy | Kiểm tra mạng có bị nghẽn làm thất lạc hoặc sai lệch thứ tự gói tin nhận về hay không. | Khi thực thi lệnh |
+| `36C1` | Máy chủ Modbus TCP đã đầy số kết nối khả dụng | Tiếp tục chạy | Kiểm tra `SD2702` và `SD2703` xem có quá nhiều máy khách đang kết nối vượt giới hạn hay không. | Khi thực thi lệnh |
+| `36C8` | Ngăn xếp giao thức Ethernet hết dung lượng bộ nhớ | Tiếp tục chạy | Liên hệ bộ phận hỗ trợ kỹ thuật để kiểm tra lỗi. | Khi thực thi lệnh |
+| `36C9` | Số lượng liên kết vượt quá giới hạn cho phép | Tiếp tục chạy | Kiểm tra tổng số liên kết đang mở có vượt quá giới hạn tối đa hay không. | Khi thực thi lệnh |
+| `36CA` | Lần gửi dữ liệu trước đó chưa hoàn tất | Tiếp tục chạy | Sử dụng cờ báo hoàn tất gửi để kiểm tra chắc chắn lần gửi hiện tại đã xong trước khi kích hoạt lần gửi tiếp theo. | Khi thực thi lệnh |
+| `36CB` | Ghi dữ liệu TCP bất thường | Tiếp tục chạy | Sử dụng bit cờ trạng thái để kiểm tra kết nối còn bình thường hay không trước khi gửi (ví dụ: không gửi dữ liệu sau khi cờ đóng kết nối đã bật). | Khi thực thi lệnh |
+| `36CC` | Xuất dữ liệu TCP bất thường | Tiếp tục chạy | Liên hệ bộ phận hỗ trợ kỹ thuật để kiểm tra lỗi. | Khi thực thi lệnh |
+| `36CD` | Địa chỉ IP hoặc cổng kết nối đã được sử dụng | Tiếp tục chạy | Kiểm tra xem đã tồn tại kết nối nào đang dùng trùng thông tin địa chỉ đó hay chưa. | Khi thực thi lệnh |
+| `36CE` | Lỗi liên kết tiếp nhận phía máy chủ (Server) | Tiếp tục chạy | Liên hệ bộ phận hỗ trợ kỹ thuật để kiểm tra lỗi. | Khi thực thi lệnh |
+| `36CF` | Tràn bộ đệm nhận TCP | Tiếp tục chạy | Liên hệ bộ phận hỗ trợ kỹ thuật để kiểm tra lỗi. | Khi thực thi lệnh |
+| `36D0` | Kết nối TCP thất bại | Tiếp tục chạy | Có thể TCP Client được kích hoạt khi cáp mạng chưa cắm hoặc thiết bị đích chưa sẵn sàng. | Khi thực thi lệnh |
+| `36D1` | Bất thường khi chủ động đóng liên kết | Tiếp tục chạy | Liên hệ bộ phận hỗ trợ kỹ thuật để kiểm tra lỗi. | Khi thực thi lệnh |
+| `36D2` | Ngắt kết nối bất thường bên trong ngăn xếp giao thức | Tiếp tục chạy | Liên kết có thể đã bị đóng do không có phản hồi trong thời gian dài. Kiểm tra thiết bị đầu xa còn trực tuyến và có `ping` thông hay không. | Khi thực thi lệnh |
+| `36D3` | Thiết bị đầu xa chủ động gửi cờ `RST` đặt lại liên kết | Tiếp tục chạy | - Kiểm tra xem thiết bị đầu xa có chủ động ngắt kết nối bất thường không.<br/>- Khi PLC đóng vai trò Client, kiểm tra xem số kết nối trên Server đầu xa đã đầy hoặc cổng trên đầu xa chưa được mở hay không. | Khi thực thi lệnh |
+| `36D4` | Đóng đơn phương ngăn xếp giao thức | Tiếp tục chạy | Liên hệ bộ phận hỗ trợ kỹ thuật để kiểm tra lỗi. | Khi thực thi lệnh |
+| `36D5` | Xung đột địa chỉ IP (IP address conflict) | Tiếp tục chạy | Có thiết bị khác trùng địa chỉ IP trong mạng LAN, vui lòng đổi sang địa chỉ IP khác. | Khi thực thi lệnh |
+| `36D6` | Xung đột địa chỉ MAC (MAC address conflict) | Tiếp tục chạy | Có thiết bị khác trùng địa chỉ MAC trong mạng LAN, vui lòng đổi địa chỉ MAC. | Khi thực thi lệnh |
+| `36D7` | Tràn bộ đệm gửi TCP | Tiếp tục chạy | Liên hệ bộ phận hỗ trợ kỹ thuật để kiểm tra lỗi. | Khi thực thi lệnh |
+| `36D8` | Kết nối UDP bất thường | Tiếp tục chạy | Địa chỉ IP và số hiệu cổng có thể đã được sử dụng bởi liên kết khác. | Khi thực thi lệnh |
+| `36D9` | Tràn bộ đệm gửi UDP | Tiếp tục chạy | Liên hệ bộ phận hỗ trợ kỹ thuật để kiểm tra lỗi. | Khi thực thi lệnh |
+| `36DA` | Không đủ dung lượng bộ nhớ khi gửi UDP | Tiếp tục chạy | Liên hệ bộ phận hỗ trợ kỹ thuật để kiểm tra lỗi. | Khi thực thi lệnh |
+| `36DB` | Gửi gói tin UDP thất bại | Tiếp tục chạy | Liên hệ bộ phận hỗ trợ kỹ thuật để kiểm tra lỗi. | Khi thực thi lệnh |
+| `36DC` | Giải phóng bộ nhớ UDP thất bại | Tiếp tục chạy | Liên hệ bộ phận hỗ trợ kỹ thuật để kiểm tra lỗi. | Khi thực thi lệnh |
+| `36DD` | Tràn bộ đệm nhận UDP | Tiếp tục chạy | Độ dài gói dữ liệu UDP nhận được vượt quá giới hạn tối đa `512 byte`. | Khi thực thi lệnh |
+| `4084` | Dữ liệu đầu vào trong lệnh ứng dụng vượt quá phạm vi cho phép | Tiếp tục chạy | Chỉnh sửa lại tham số của lệnh ứng dụng. | Khi thực thi lệnh ứng dụng |
+| `4085` | Kết quả xuất ra khi đọc lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị | Tiếp tục chạy | Chỉnh sửa lại tham số vùng nhớ của lệnh ứng dụng. | Khi thực thi lệnh ứng dụng |
+| `4086` | Kết quả xuất ra khi đọc lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị | Tiếp tục chạy | Chỉnh sửa lại tham số vùng nhớ của lệnh ứng dụng. | Khi thực thi lệnh ứng dụng |
+| `5080` | Kênh Ethernet Socket đã được kết nối sẵn nên không thể mở lại lần nữa | Tiếp tục chạy | Kiểm tra xem lệnh `SOCOPEN` có đang bị gọi lặp lại nhiều lần khi đã kết nối hay không. | Khi thực thi lệnh ứng dụng |
+| `5081` | Kênh Ethernet Socket chưa được mở nên không thể thao tác truyền nhận/đóng | Tiếp tục chạy | Kiểm tra bit báo hoàn tất kết nối `(d2+1)` của tham số `(d2)` trong lệnh `SOCOPEN` đã lên `ON` chưa. | Khi thực thi lệnh ứng dụng |
+| `5082` | Mã Socket ID nhập vào lệnh Ethernet vượt quá phạm vi hợp lệ | Tiếp tục chạy | Chỉnh sửa lại tham số Socket ID (`0` đến `5`) của lệnh ứng dụng. | Khi thực thi lệnh ứng dụng |
+| `5083` | Khởi tạo máy chủ TCP (TCP Server) thất bại | Tiếp tục chạy | Kiểm tra xem tổng số liên kết đang mở đã đầy hay chưa. | Khi thực thi lệnh ứng dụng |
+| `5084` | Khởi tạo liên kết thất bại | Tiếp tục chạy | Kiểm tra xem tổng số liên kết đang mở đã đầy hay chưa. | Khi thực thi lệnh ứng dụng |
+| `5086` | Mã Socket ID dùng trong lệnh Ethernet chưa được cấu hình trên phần mềm máy tính hoặc chưa tích chọn kích hoạt | Tiếp tục chạy | Kiểm tra lại bảng cấu hình Ethernet Socket trên phần mềm lập trình. | Khi thực thi lệnh ứng dụng |
+| `5087` | Quá thời gian chờ nhận dữ liệu của lệnh `SOCRECV` | Tiếp tục chạy | - Kiểm tra kết nối mạng vật lý có bình thường không.<br/>- Kiểm tra thiết bị đối tác đầu xa có thực sự gửi dữ liệu sang hay không. | Khi thực thi lệnh ứng dụng |
+| `5088` | Kênh Socket chỉ định cho lệnh `SOCMTCP` không được cấu hình ở chế độ TCP Client | Tiếp tục chạy | Kiểm tra và đặt lại chế độ TCP Client trong cấu hình Ethernet trên phần mềm lập trình. | Khi thực thi lệnh ứng dụng |
+| `5089` | Khi cấu hình Ethernet Socket làm TCP Server, cổng cục bộ đang đặt trùng cổng `502` | Tiếp tục chạy | Cổng `502` đã được hệ thống chiếm dụng mặc định. Vui lòng đổi sang số hiệu cổng cục bộ khác. | Khi thực thi lệnh ứng dụng |
+| `508A` | Cổng UDP đang được đặt trùng cổng `1092` | Tiếp tục chạy | Cổng UDP `1092` đã được hệ thống chiếm dụng nên không thể sử dụng. Vui lòng đổi sang số hiệu cổng cục bộ khác. | Khi thực thi lệnh ứng dụng |
+| `5090` | Kết nối cáp mạng vật lý bất thường | Tiếp tục chạy | Kiểm tra xem cáp mạng RJ45 đã được cắm tốt hay chưa. | Khi thực thi lệnh ứng dụng |

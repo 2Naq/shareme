@@ -11,8 +11,7 @@ const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
 const TARGET_DIRS = [
-  path.join(ROOT, "apps/tools/src"),
-  path.join(ROOT, "apps/docs/src"),
+  path.join(ROOT, "src"),
 ];
 const EXTENSIONS = new Set([".js", ".jsx", ".ts", ".tsx"]);
 const STRICT = process.argv.includes("--strict");

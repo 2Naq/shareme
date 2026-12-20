@@ -1,0 +1,2439 @@
+---
+title: 7.04 Lệnh phép toán logic và bù dữ liệu (Logic Operation)
+description: >-
+  Hướng dẫn chi tiết nhóm lệnh phép toán logic (NEG, DNEG, WOR, DOR, WAND, DAND,
+  WXOR, DXOR, PRUN) và nhóm lệnh xử lý dữ liệu trên PLC WECON LX5V / LX5S.
+sidebar_label: 7.04 Logic Operation
+sidebar_position: 4
+tags:
+  - wecon
+  - lx5v
+  - lx5s
+  - plc-editor-2
+  - manual
+brand: wecon
+source_path: docs/plc/wecon-lx5/07-basic-instructions/7.04-logic-operation.mdx
+---
+## Nhóm lệnh phép toán logic và bù dữ liệu
+
+### NEG — Lấy bù hai dữ liệu 16-bit (Đảo dấu)
+
+**NEG(P)**
+
+Sau khi đảo dấu dữ liệu nhị phân (BIN) 16-bit của thiết bị chỉ định trong `(D)`, kết quả được lưu trở lại vào chính thiết bị chỉ định trong `(D)`.
+
+`-[NEG (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(D)` | Thiết bị bắt đầu lưu kết quả lấy bù hai của dữ liệu | -32768 đến 32767 | BIN 16-bit có dấu | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| NEG | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Đảo dấu dữ liệu BIN 16-bit của thiết bị được chỉ định trong `(D)` và lưu kết quả vào lại thiết bị được chỉ định trong `(D)`.
+- Được sử dụng khi cần đảo dấu dương và âm của số nguyên.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_e312c1e31069e2d4.gif?height=234&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Nếu sử dụng lệnh thực thi liên tục (`NEG`), giá trị sẽ bị đảo dấu ở mỗi chu kỳ quét (operation cycle), vì vậy cần đặc biệt lưu ý (thường ưu tiên dùng dạng xung `NEGP`).
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4085H` | Địa chỉ thiết bị đọc của `(D)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+| `4086H` | Địa chỉ thiết bị ghi kết quả của `(D)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+
+#### Ví dụ minh họa
+
+Trong hai ví dụ dưới đây, nếu `D2 = K4` và `D4 = K8`, hoặc `D2 = K8` và `D4 = K4` thì kết quả tại `D10` luôn bằng `K4`.
+
+Mỗi lần `M0` chuyển sang ON, giá trị trong thiết bị `D0` sẽ bị đảo dấu.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_2132585087342c30.png?height=101&rev=1.1)
+
+Lấy giá trị tuyệt đối của hiệu số trong phép trừ:
+
+Nếu `D2 > D4` thì `M10 = ON`. Nếu `D2 = D4` thì `M11 = ON`. Nếu `D2 < D4` thì `M12 = ON`. Cách này đảm bảo giá trị trong `D10` luôn là số dương.
+
+Chương trình trên cũng có thể được viết theo cách sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_556a8b0e76d56e69.png?rev=1.1)
+
+Khi bit 15 của `D10` bằng `"1"` (cho biết `D10` đang là số âm), `M10 = ON`, chương trình sử dụng lệnh `NEG` để lấy bù hai cho `D10` nhằm thu được giá trị tuyệt đối của `D10`.
+
+Trong cả hai ví dụ trên, dù `D2 = K4, D4 = K8` hay `D2 = K8, D4 = K4`, kết quả lưu tại `D10` đều là `K4`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_7f069b4614002759.png?rev=1.1)
+
+---
+
+### DNEG — Lấy bù hai dữ liệu 32-bit (Đảo dấu)
+
+**DNEG(P)**
+
+Sau khi đảo dấu dữ liệu nhị phân (BIN) 32-bit của thiết bị chỉ định trong `(D)`, kết quả được lưu trở lại vào thiết bị chỉ định trong `(D)`.
+
+`-[DNEG (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(D)` | Thiết bị bắt đầu lưu kết quả lấy bù hai của dữ liệu | -2147483648 đến 2147483647 | BIN 32-bit có dấu (gốc thanh ghi 16-bit) | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DNEG | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Đảo dấu dữ liệu BIN 32-bit của thiết bị chỉ định trong `(D)` và lưu kết quả vào lại thiết bị chỉ định trong `(D)`.
+- Được sử dụng khi cần đảo dấu dương và âm của số nguyên 32-bit.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_2c49bdf6350757d4.gif?height=231&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Nếu sử dụng lệnh thực thi liên tục (`DNEG`), dữ liệu sẽ bị đảo dấu ở mỗi chu kỳ quét, vì vậy cần đặc biệt lưu ý khi lập trình.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4085H` | Địa chỉ thiết bị đọc của `(D)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+| `4086H` | Địa chỉ thiết bị ghi kết quả của `(D)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_74a6d3ba81b63aee.png?height=74&rev=1.1)
+
+Mỗi lần `M0` chuyển sang ON, giá trị 32-bit trong cặp thanh ghi `(D1, D0)` sẽ bị đảo dấu.
+
+---
+
+### WOR — Phép toán logic OR dữ liệu 16-bit
+
+**WOR(P)**
+
+Thực hiện phép toán logic OR theo từng bit giữa dữ liệu BIN 16-bit của thiết bị chỉ định trong `(S1)` và dữ liệu BIN 16-bit của thiết bị chỉ định trong `(S2)`, sau đó lưu kết quả vào thiết bị chỉ định trong `(D)`.
+
+`-[WOR (S1) (S2) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Dữ liệu dùng cho phép toán logic OR hoặc thiết bị lưu trữ dữ liệu | -32768 đến 32767 | BIN 16-bit có dấu | ANY16_S |
+| `(S2)` | Dữ liệu dùng cho phép toán logic OR hoặc thiết bị lưu trữ dữ liệu | -32768 đến 32767 | BIN 16-bit có dấu | ANY16_S |
+| `(D)` | Thiết bị lưu trữ kết quả phép toán logic OR | - | BIN 16-bit có dấu | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| WOR | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| WOR | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| WOR | Tham số 3 |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Thực hiện phép toán logic OR giữa dữ liệu BIN 16-bit của thiết bị chỉ định trong `(S1)` và dữ liệu BIN 16-bit của thiết bị chỉ định trong `(S2)`, rồi lưu kết quả vào thiết bị chỉ định trong `(D)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_577fdb83f8f4ac27.png?rev=1.1)
+
+Đối với thiết bị bit ghép nhóm (`KnX`, `KnY`, `KnM`, `KnS`), các bit nằm ngoài số lượng điểm được chỉ định bởi hệ số `Kn` sẽ được tính là `0`.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4085H` | Địa chỉ thiết bị đọc của `(S1)` và `(S2)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+| `4086H` | Địa chỉ thiết bị ghi kết quả của `(D)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_5053e0a466bb7318.png?rev=1.1)
+
+Khi `M0` được kích hoạt ON, dữ liệu trong `(D0)` và `(D2)` được thực hiện phép toán logic OR và kết quả được lưu vào `(D4)`, tức là `(D0) ∨ (D2) → (D4)`.
+
+---
+
+### DOR — Phép toán logic OR dữ liệu 32-bit
+
+**DOR(P)**
+
+Thực hiện phép toán logic OR theo từng bit giữa dữ liệu BIN 32-bit của thiết bị chỉ định trong `(S1)` và dữ liệu BIN 32-bit của thiết bị chỉ định trong `(S2)`, sau đó lưu kết quả vào thiết bị chỉ định trong `(D)`.
+
+`-[DOR (S1) (S2) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Dữ liệu dùng cho phép toán logic OR hoặc thiết bị lưu trữ dữ liệu | -2147483648 đến 2147483647 | BIN 32-bit có dấu | ANY32_S |
+| `(S2)` | Dữ liệu dùng cho phép toán logic OR hoặc thiết bị lưu trữ dữ liệu | -2147483648 đến 2147483647 | BIN 32-bit có dấu | ANY32_S |
+| `(D)` | Thiết bị lưu trữ kết quả phép toán logic OR | - | BIN 32-bit có dấu | ANY32_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DOR | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DOR | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DOR | Tham số 3 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Thực hiện phép toán logic OR giữa dữ liệu BIN 32-bit của thiết bị chỉ định trong `(S1)` và dữ liệu BIN 32-bit của thiết bị chỉ định trong `(S2)`, sau đó lưu kết quả vào thiết bị chỉ định trong `(D)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_bb912c99e5c93989.png?rev=1.1)
+
+Đối với thiết bị bit ghép nhóm, các bit nằm ngoài số lượng điểm được chỉ định bởi hệ số chữ số `Kn` sẽ được tính là `0`.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4085H` | Địa chỉ thiết bị đọc của `(S1)` và `(S2)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+| `4086H` | Địa chỉ thiết bị ghi kết quả của `(D)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_423c26ee78752585.png?rev=1.1)
+
+Khi `M0` được kích hoạt ON, cặp thanh ghi `(D1, D0)` và `(D3, D2)` được thực hiện phép toán logic OR và giá trị kết quả được lưu vào `(D5, D4)`, tức là `(D1, D0) ∨ (D3, D2) → (D5, D4)`.
+
+---
+
+### WAND — Phép toán logic AND dữ liệu 16-bit
+
+**WAND(P)**
+
+Thực hiện phép toán logic AND trên từng bit của dữ liệu BIN 16-bit trong thiết bị chỉ định bởi `(S1)` và dữ liệu BIN 16-bit trong thiết bị chỉ định bởi `(S2)`, sau đó lưu kết quả vào thiết bị chỉ định bởi `(D)`.
+
+`-[WAND (S1) (S2) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Dữ liệu dùng cho phép toán logic AND hoặc thiết bị lưu trữ dữ liệu | -32768 đến 32767 | BIN 16-bit có dấu | ANY16_S |
+| `(S2)` | Dữ liệu dùng cho phép toán logic AND hoặc thiết bị lưu trữ dữ liệu | -32768 đến 32767 | BIN 16-bit có dấu | ANY16_S |
+| `(D)` | Thiết bị lưu trữ kết quả phép toán logic AND | - | BIN 16-bit có dấu | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| WAND | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| WAND | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| WAND | Tham số 3 |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Thực hiện phép toán logic AND trên từng bit của dữ liệu BIN 16-bit trong thiết bị chỉ định bởi `(S1)` và dữ liệu BIN 16-bit trong thiết bị chỉ định bởi `(S2)`, sau đó lưu kết quả vào thiết bị chỉ định bởi `(D)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_747116a5868e9cae.png?rev=1.1)
+
+Đối với thiết bị bit ghép nhóm, các bit nằm ngoài số lượng điểm được chỉ định bởi hệ số chữ số `Kn` sẽ được tính là `0`.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4085H` | Địa chỉ thiết bị đọc của `(S1)` và `(S2)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+| `4086H` | Địa chỉ thiết bị ghi kết quả của `(D)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_ec0f27d69e3af67c.png?rev=1.1)
+
+Khi `M0` được kích hoạt ON, phép toán logic AND giữa `(D0)` và `(D2)` được thực hiện và kết quả được lưu vào `(D4)`, tức là `(D0) ∧ (D2) → (D4)`.
+
+---
+
+### DAND — Phép toán logic AND dữ liệu 32-bit
+
+**DAND(P)**
+
+Thực hiện phép toán logic AND trên từng bit của dữ liệu BIN 32-bit trong thiết bị chỉ định bởi `(S1)` và dữ liệu BIN 32-bit trong thiết bị chỉ định bởi `(S2)`, sau đó lưu kết quả vào thiết bị chỉ định bởi `(D)`.
+
+`-[DAND (S1) (S2) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Dữ liệu dùng cho phép toán logic AND hoặc thiết bị lưu trữ dữ liệu | -2147483648 đến +2147483647 | BIN 32-bit có dấu | ANY32_S |
+| `(S2)` | Dữ liệu dùng cho phép toán logic AND hoặc thiết bị lưu trữ dữ liệu | -2147483648 đến +2147483647 | BIN 32-bit có dấu | ANY32_S |
+| `(D)` | Thiết bị lưu trữ kết quả phép toán logic AND | - | BIN 32-bit có dấu | ANY32_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DAND | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DAND | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DAND | Tham số 3 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Thực hiện phép toán logic AND trên từng bit của dữ liệu BIN 32-bit trong thiết bị chỉ định bởi `(S1)` và dữ liệu BIN 32-bit trong thiết bị chỉ định bởi `(S2)`, sau đó lưu kết quả vào thiết bị chỉ định bởi `(D)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_d9420065526258ca.png?rev=1.1)
+
+Đối với thiết bị bit ghép nhóm, các bit nằm ngoài số lượng điểm được chỉ định bởi hệ số chữ số `Kn` sẽ được tính là `0`.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4085H` | Địa chỉ thiết bị đọc của `(S1)` và `(S2)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+| `4086H` | Địa chỉ thiết bị ghi kết quả của `(D)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_e15899d53dfb9234.png?rev=1.1)
+
+Khi `M0` được kích hoạt ON, phép toán logic AND giữa `(D1, D0)` và `(D3, D2)` được thực hiện và kết quả được lưu vào `(D5, D4)`, tức là `(D1, D0) ∧ (D3, D2) → (D5, D4)`.
+
+---
+
+### WXOR — Phép toán logic XOR dữ liệu 16-bit
+
+**WXOR(P)**
+
+Thực hiện phép toán logic cộng loại trừ (XOR) giữa dữ liệu BIN 16-bit của thiết bị chỉ định trong `(S1)` và dữ liệu BIN 16-bit của thiết bị chỉ định trong `(S2)`, sau đó lưu kết quả vào thiết bị chỉ định trong `(D)`.
+
+`-[WXOR (S1) (S2) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Dữ liệu dùng cho phép toán XOR hoặc thiết bị lưu trữ dữ liệu | -32768 đến 32767 | BIN 16-bit có dấu | ANY16_S |
+| `(S2)` | Dữ liệu dùng cho phép toán XOR hoặc thiết bị lưu trữ dữ liệu | -32768 đến +32767 | BIN 16-bit có dấu | ANY16_S |
+| `(D)` | Thiết bị lưu trữ kết quả phép toán XOR | - | BIN 16-bit có dấu | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| WXOR | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| WXOR | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| WXOR | Tham số 3 |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Thực hiện phép toán logic XOR trên từng bit của dữ liệu BIN 16-bit trong thiết bị chỉ định bởi `(S1)` và dữ liệu BIN 16-bit trong thiết bị chỉ định bởi `(S2)`, rồi lưu kết quả vào thiết bị chỉ định bởi `(D)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_b773cd9541896655.png?rev=1.1)
+
+Đối với thiết bị bit ghép nhóm, các bit nằm ngoài số lượng điểm được chỉ định bởi hệ số chữ số `Kn` sẽ được tính là `0`.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4085H` | Địa chỉ thiết bị đọc của `(S1)` và `(S2)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+| `4086H` | Địa chỉ thiết bị ghi kết quả của `(D)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+
+#### Ví dụ minh họa
+
+- **Ví dụ 1:** Khi `M0` được kích hoạt ON, `(D0)` và `(D2)` thực hiện phép toán XOR và giá trị kết quả được lưu vào `(D4)`, tức là `(D0) ∀ (D2) → (D4)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_a370b8b6c3ff8c95.png?rev=1.1)
+
+- **Ví dụ 2:** Khi kết hợp cùng lệnh đảo bit `CML`, chương trình có thể thực hiện phép toán logic XNOR (XORNOT):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_298dc006a2888d78.png?rev=1.1)
+
+---
+
+### DXOR — Phép toán logic XOR dữ liệu 32-bit
+
+**DXOR(P)**
+
+Thực hiện phép toán logic cộng loại trừ (XOR) giữa dữ liệu BIN 32-bit của thiết bị chỉ định trong `(S1)` và dữ liệu BIN 32-bit của thiết bị chỉ định trong `(S2)`, sau đó lưu kết quả vào thiết bị chỉ định trong `(D)`.
+
+`-[DXOR (S1) (S2) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Dữ liệu dùng cho phép toán XOR hoặc thiết bị lưu trữ dữ liệu | -2147483648 đến 2147483647 | BIN 32-bit có dấu | ANY32_S |
+| `(S2)` | Dữ liệu dùng cho phép toán XOR hoặc thiết bị lưu trữ dữ liệu | -2147483648 đến 2147483647 | BIN 32-bit có dấu | ANY32_S |
+| `(D)` | Thiết bị lưu trữ kết quả phép toán XOR | - | BIN 32-bit có dấu | ANY32_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DXOR | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DXOR | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DXOR | Tham số 3 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Thực hiện phép toán logic XOR giữa dữ liệu BIN 32-bit của thiết bị chỉ định trong `(S1)` và dữ liệu BIN 32-bit của thiết bị chỉ định trong `(S2)`, sau đó lưu kết quả vào thiết bị chỉ định trong `(D)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_9cde57a858c39bd1.png?rev=1.1)
+
+Đối với thiết bị bit ghép nhóm, các bit nằm ngoài số lượng điểm được chỉ định bởi hệ số chữ số `Kn` sẽ được tính là `0`.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4085H` | Địa chỉ thiết bị đọc của `(S1)` và `(S2)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+| `4086H` | Địa chỉ thiết bị ghi kết quả của `(D)` trong lệnh ứng dụng vượt quá phạm vi vùng nhớ cho phép |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_4e59503bb60bc285.png?rev=1.1)
+
+Khi `M0` được kích hoạt ON, cặp thanh ghi `(D1, D0)` và `(D3, D2)` thực hiện phép toán XOR và giá trị kết quả được lưu vào `(D5, D4)`, tức là `(D1, D0) ∀ (D3, D2) → (D5, D4)`.
+
+---
+
+### PRUN — Truyền dữ liệu theo hệ bát phân (Dữ liệu 16-bit)
+
+**PRUN(P)**
+
+Sau khi xử lý đánh số thứ tự thiết bị của `(s)` và `(d)` có chỉ định số nhóm bit theo hệ bát phân (Octal), lệnh tiến hành truyền dữ liệu tương ứng.
+
+`-[PRUN (s) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Thiết bị nguồn có chỉ định nhóm chữ số `(*1)` | - | BIN 16-bit | ANY16 |
+| `(d)` | Thiết bị đích nhận dữ liệu truyền tới `(*1)` | - | BIN 16-bit | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| PRUN | Tham số 1 | ● |  | ● | ● | ● |
+| PRUN | Tham số 2 |  | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Truyền từ thiết bị đánh số hệ bát phân (8-digit/Octal) → thiết bị đánh số hệ thập phân (Decimal):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/image-20220614162329-1.jpeg?rev=1.1)
+
+- Truyền từ thiết bị đánh số hệ thập phân (Decimal) → thiết bị đánh số hệ bát phân (Octal):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/image-20220614162416-2.jpeg?rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4085H` | Phạm vi thiết bị chỉ định khi đọc vượt quá giới hạn của vùng nhớ thiết bị tương ứng |
+| `4086H` | Phạm vi thiết bị chỉ định khi ghi vượt quá giới hạn của vùng nhớ thiết bị tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/image-20220614162440-3.jpeg?rev=1.1)
+
+Như minh họa trong chương trình thang (Ladder) ở trên:
+
+Các ngõ vào từ `X0` đến `X17` lấy giá trị theo chỉ số hệ bát phân và truyền sang các bit tương ứng mang cùng số hiệu theo hệ bát phân trên vùng nhớ `M` (`M0` đến `M7`, `M10` đến `M17`).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/image-20220614162445-4.jpeg?rev=1.1)
+
+---
+
+## Nhóm lệnh xử lý dữ liệu (Data Processing Instructions)
+
+### BCC — Tính mã kiểm tra khối (Cộng, trừ và XOR trên dữ liệu BIN16 / BIN8)
+
+**BCC(P)**
+
+Chỉ định phương thức tính mã kiểm tra khối BCC tại `(S1)`, địa chỉ bắt đầu của dữ liệu cần tính tại `(S2)` và độ dài dữ liệu (số byte) tại `(S3)`, sau đó lưu kết quả tính toán vào thiết bị chỉ định tại `(D)`.
+
+`-[BCC (S1) (S2) (S3) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Hằng số 16-bit hoặc vùng nhớ 16-bit chỉ định phương thức tính mã kiểm tra khối (BCC) | 0 đến 2 | BIN 16-bit | ANY16_S |
+| `(S2)` | Vùng nhớ 16-bit đầu tiên bắt đầu tính toán mã BCC | - | BIN 16-bit | ANY16_S |
+| `(S3)` | Hằng số 16-bit hoặc vùng nhớ 16-bit chỉ định số lượng byte cần tính BCC | 0 đến 32767 | BIN 16-bit | ANY16_S |
+| `(D)` | Vùng nhớ 16-bit lưu trữ kết quả mã BCC | - | BIN 16-bit | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| BCC | `(S1)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| BCC | `(S2)` |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| BCC | `(S3)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| BCC | `(D)` |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Theo phương thức tính toán được chỉ định bởi `(S1)`, bắt đầu từ dữ liệu 16-bit tại `(S2)`, lệnh tiến hành tính mã kiểm tra khối ASCII (BCC - Block Check Code) cho số lượng byte chỉ định bởi `(S3)`, sau đó lưu kết quả mã BCC vào byte thấp của thanh ghi 16-bit chỉ định bởi `(D)`.
+
+- **`(S1)` — Chỉ định phương thức tính toán BCC:**
+  - `K0`: Phép cộng (Addition)
+  - `K1`: Phép trừ (Subtraction)
+  - `K2`: Phép cộng loại trừ (Exclusive OR - XOR)
+- **`(S2)` và `(S3)` — Chỉ định vùng dữ liệu đích cần tính:**
+  Ví dụ, nếu vùng dữ liệu cần tính gồm 12 byte bắt đầu từ `D0` thì thiết lập như sau:
+  - `(S2)`: `D0`
+  - `(S3)`: `K12` (chỉ định số lượng byte theo hệ thập phân)
+
+Lệnh này hoạt động theo hai chế độ là **chế độ chuyển đổi 16-bit** và **chế độ chuyển đổi 8-bit** tùy thuộc vào trạng thái cờ đặc biệt `SM161`:
+
+1. **Chế độ chuyển đổi 16-bit (Khi `SM161` = OFF):**
+   Tính toán trên cả byte cao (8-bit cao) và byte thấp (8-bit thấp) của từng thanh ghi bắt đầu từ `(S2)` với tổng số byte chỉ định bởi `(S3)`, rồi lưu kết quả vào 8-bit thấp của thiết bị chỉ định bởi `(D)`. Sơ đồ chuyển đổi như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_8cb7ada16163d6a7.png?rev=1.1)
+
+2. **Chế độ chuyển đổi 8-bit (Khi `SM161` = ON):**
+   Chỉ tính toán trên byte thấp (8-bit thấp) của từng thanh ghi bắt đầu từ `(S2)` với số lượng byte chỉ định bởi `(S3)`, rồi lưu kết quả vào 8-bit thấp của thiết bị chỉ định bởi `(D)`. Sơ đồ chuyển đổi như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_310b05f64338abad.png?rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu đầu vào tại `(S1)` và `(S3)` của lệnh đọc vượt quá phạm vi cho phép |
+| `4085H` | Thiết bị chỉ định tại `(S1)`, `(S2)` và `(S3)` của lệnh đọc vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định tại `(D)` của lệnh ghi vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_26b1cac4afae1305.png?rev=1.1)
+
+Khi tiếp điểm kích hoạt `M0` chuyển sang ON, lệnh tính mã kiểm tra khối (BCC) cho 12 byte dữ liệu ASCII bắt đầu từ thanh ghi `D0` bằng phương thức "phép toán XOR" (`K2`). Mã kiểm tra khối (BCC) thu được sẽ lưu vào byte thấp của thanh ghi dữ liệu `D6`.
+
+#### Ví dụ ứng dụng
+
+Trong ví dụ này, tính toán mã BCC và ghép thêm vào sau chuỗi ký tự `"%01#RC"` để truyền đi dưới dạng bức tin truyền thông.
+
+Quá trình truyền dữ liệu được thực hiện dưới dạng mã ASCII. Phép tính BCC có thể sử dụng phép XOR, phép cộng hoặc phép trừ. Dữ liệu bức tin được lưu trữ trong các thanh ghi như sau:
+
+| Thanh ghi dữ liệu | D6 | D2 | D1 | D0 |
+| :--- | :---: | :---: | :---: | :---: |
+| Mã thập lục phân ASCII (Hex) | - | `43 52` | `23 31` | `30 25` |
+| Ký tự ASCII | - | `C` `R` | `#` `1` | `0` `%` |
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_800b1f152ebd3c70.gif?rev=1.1)
+
+↑ **Mã kiểm tra BCC cho 6 byte dữ liệu**
+
+Lệnh `BCC` sử dụng phép toán XOR có bảng chân trị như sau:
+
+| a | b | Kết quả XOR |
+| :---: | :---: | :---: |
+| 0 | 0 | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 1 | 1 | 0 |
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_ec59337ad73345e4.gif?rev=1.1) ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_dedf1eee74413c2a.gif?rev=1.1) ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_6c451ef3b051808.gif?rev=1.1) ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_d2b694e8d9d82696.gif?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_495775c10e5895c7.png?rev=1.1)
+
+- `(S1)`: Chọn phép toán logic XOR (`K2`)
+- `(S2)`: Địa chỉ bắt đầu của vùng dữ liệu cần tính (`D0`)
+- `(S3)`: Độ dài dữ liệu cần tính (`K6` byte)
+- `(D)`: Thanh ghi lưu kết quả tính toán (`D6`)
+
+Sau khi thực thi, mã BCC được lưu vào byte thấp của `D6`.
+
+**Cách tính mã kiểm tra khối (BCC) chi tiết:**
+
+Thực hiện phép toán XOR lần lượt cho từng mã ASCII của các ký tự:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_632af1db3189c584.gif?height=411&rev=1.1)
+
+Kết quả mã BCC thu được:
+
+| Mã thập lục phân ASCII (Hex) | `1` | `6` |
+| :--- | :---: | :---: |
+| Mã nhị phân ASCII (Binary) | `0001` | `0110` |
+
+Kết quả tính toán (`16H`) được lưu vào byte thấp của thanh ghi `D6`.
+
+---
+
+### MAX — Tìm giá trị lớn nhất của dữ liệu BIN 16-bit
+
+**MAX(P)**
+
+Chỉ định địa chỉ bắt đầu vùng tìm kiếm tại `(S1)` và địa chỉ kết thúc tại `(S2)`, sau đó lưu kết quả tìm được vào thiết bị chỉ định tại `(D)`.
+
+`-[MAX (S1) (S2) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Thiết bị lưu địa chỉ bắt đầu khi tìm giá trị lớn nhất | -32768 đến 32767 | BIN 16-bit có dấu | ANY16_S |
+| `(S2)` | Thiết bị lưu địa chỉ kết thúc khi tìm giá trị lớn nhất | -32768 đến 32767 | BIN 16-bit có dấu | ANY16_S |
+| `(D)` | Thiết bị lưu giá trị lớn nhất trong dải dữ liệu từ `(S1)` đến `(S2)` | -32768 đến 32767 | BIN 16-bit có dấu | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | SD | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| MAX | `(S1)` | ● | ● | ● | ● | ● | ● | ● |
+| MAX | `(S2)` | ● | ● | ● | ● | ● | ● | ● |
+| MAX | `(D)` | ● | ● | ● | ● | ● | ● | ● |
+
+:::note[Lưu ý kỹ thuật]
+1. Các thiết bị chỉ định bởi `(S1)` và `(S2)` bắt buộc phải thuộc cùng một loại vùng nhớ. Loại thiết bị của `(D)` nhận kết quả có thể khác loại với `(S1)` và `(S2)`.
+2. Số thứ tự địa chỉ thiết bị chỉ định bởi `(S1)` không được lớn hơn địa chỉ thiết bị chỉ định bởi `(S2)`. Ví dụ: lệnh `MAX D1 D5 D10` hợp lệ, nhưng `MAX D5 D1 D10` không hợp lệ.
+:::
+
+#### Chức năng và nguyên lý hoạt động
+
+Sử dụng thanh ghi BIN 16-bit chỉ định trong `(S1)` làm địa chỉ bắt đầu và thanh ghi BIN 16-bit chỉ định trong `(S2)` làm địa chỉ kết thúc để tìm ra giá trị lớn nhất trong dải thiết bị từ `(S1)` đến `(S2)`.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu đầu vào tại `(S1)` và `(S2)` của lệnh đọc vượt quá phạm vi chỉ định |
+| `4085H` | Thiết bị chỉ định tại `(S1)` và `(S2)` của lệnh đọc vượt quá phạm vi vùng nhớ |
+| `4086H` | Thiết bị chỉ định tại `(D)` của lệnh ghi vượt quá phạm vi vùng nhớ |
+| `4093H` | Dải thiết bị chỉ định tại `(S1)` và `(S2)` không cùng loại vùng nhớ thiết bị |
+| `4094H` | Thứ tự địa chỉ dải chỉ định `(S1)` và `(S2)` bất thường (`(S1) > (S2)`) |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_a388b58f840bcae9.png?rev=1.1)
+
+Sử dụng `(D1)` làm địa chỉ bắt đầu và `(D5)` làm địa chỉ kết thúc để tìm giá trị lớn nhất giữa chúng rồi lưu kết quả vào `(D6)`. Như hình minh họa trên, giá trị lớn nhất trong dải từ `(D1)` đến `(D5)` là giá trị nằm tại `(D3)`, giá trị này được xuất ra lưu vào `(D6)`.
+
+---
+
+### DMAX — Tìm giá trị lớn nhất của dữ liệu BIN 32-bit
+
+**DMAX(P)**
+
+Chỉ định địa chỉ bắt đầu vùng tìm kiếm tại `(S1)` và địa chỉ kết thúc tại `(S2)`, sau đó lưu kết quả tìm được vào thiết bị chỉ định tại `(D)`.
+
+`-[DMAX (S1) (S2) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Thiết bị lưu địa chỉ bắt đầu khi tìm giá trị lớn nhất | -2147483648 đến 2147483647 | BIN 32-bit có dấu | ANY32_S |
+| `(S2)` | Thiết bị lưu địa chỉ kết thúc khi tìm giá trị lớn nhất | -2147483648 đến 2147483647 | BIN 32-bit có dấu | ANY32_S |
+| `(D)` | Thiết bị lưu giá trị lớn nhất trong dải dữ liệu từ `(S1)` đến `(S2)` | -2147483648 đến 2147483647 | BIN 32-bit có dấu | ANY32_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | SD | LC | HSC | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DMAX | `(S1)` | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DMAX | `(S2)` | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DMAX | `(D)` | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Sử dụng dữ liệu BIN 32-bit chỉ định trong `(S1)` làm địa chỉ bắt đầu và dữ liệu BIN 32-bit chỉ định trong `(S2)` làm địa chỉ kết thúc để tìm giá trị lớn nhất trong dải thiết bị từ `(S1)` đến `(S2)`.
+
+:::note[Lưu ý kỹ thuật]
+1. Các thiết bị chỉ định bởi `(S1)` và `(S2)` bắt buộc phải thuộc cùng một loại vùng nhớ. Loại thiết bị của `(D)` nhận kết quả có thể khác loại.
+2. Số thứ tự địa chỉ thiết bị chỉ định bởi `(S1)` không được vượt quá địa chỉ thiết bị chỉ định bởi `(S2)`. Ví dụ: lệnh `DMAX D1 D5 D10` hợp lệ, nhưng `DMAX D5 D1 D10` không hợp lệ.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu đầu vào tại `(S1)` và `(S2)` của lệnh đọc vượt quá phạm vi chỉ định |
+| `4085H` | Thiết bị chỉ định tại `(S1)` và `(S2)` của lệnh đọc vượt quá phạm vi vùng nhớ |
+| `4086H` | Thiết bị chỉ định tại `(D)` của lệnh ghi vượt quá phạm vi vùng nhớ |
+| `4093H` | Dải thiết bị chỉ định tại `(S1)` và `(S2)` không cùng loại vùng nhớ thiết bị |
+| `4094H` | Thứ tự địa chỉ dải chỉ định `(S1)` và `(S2)` bất thường (`(S1) > (S2)`) |
+
+#### Ví dụ minh họa
+
+Sử dụng `(D1)` làm địa chỉ bắt đầu và `(D7)` làm địa chỉ kết thúc để tìm giá trị 32-bit lớn nhất giữa chúng và lưu kết quả vào `(D9)`. Như hình minh họa bên dưới, giá trị lớn nhất trong dải từ `(D1)` đến `(D7)` là giá trị tại cặp thanh ghi bắt đầu từ `(D7)`, được lưu sang `(D9)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_48178d8f933d20cb.png?rev=1.1)
+
+---
+
+### MIN — Tìm giá trị nhỏ nhất của dữ liệu BIN 16-bit
+
+**MIN(P)**
+
+Chỉ định địa chỉ bắt đầu vùng tìm kiếm tại `(S1)` và địa chỉ kết thúc tại `(S2)`, sau đó lưu kết quả giá trị nhỏ nhất tìm được vào thiết bị chỉ định tại `(D)`.
+
+`-[MIN (S1) (S2) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Thiết bị lưu địa chỉ bắt đầu khi tìm giá trị nhỏ nhất | -32768 đến 32767 | BIN 16-bit có dấu | ANY16_S |
+| `(S2)` | Thiết bị lưu địa chỉ kết thúc khi tìm giá trị nhỏ nhất | -32768 đến 32767 | BIN 16-bit có dấu | ANY16_S |
+| `(D)` | Thiết bị lưu giá trị nhỏ nhất trong dải dữ liệu từ `(S1)` đến `(S2)` | -32768 đến 32767 | BIN 16-bit có dấu | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | SD | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| MIN | `(S1)` | ● | ● | ● | ● | ● | ● | ● |
+| MIN | `(S2)` | ● | ● | ● | ● | ● | ● | ● |
+| MIN | `(D)` | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Sử dụng dữ liệu BIN 16-bit chỉ định trong `(S1)` làm địa chỉ bắt đầu và dữ liệu BIN 16-bit chỉ định trong `(S2)` làm địa chỉ kết thúc để tìm ra giá trị nhỏ nhất trong dải thiết bị từ `(S1)` đến `(S2)`.
+
+:::note[Lưu ý kỹ thuật]
+1. Các thiết bị chỉ định bởi `(S1)` và `(S2)` bắt buộc phải thuộc cùng một loại vùng nhớ. Loại thiết bị của `(D)` nhận kết quả có thể khác loại.
+2. Số thứ tự địa chỉ thiết bị chỉ định bởi `(S1)` không được vượt quá địa chỉ thiết bị chỉ định bởi `(S2)`. Ví dụ: `MIN D1 D5 D10` hợp lệ, nhưng `MIN D5 D1 D10` không hợp lệ.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu đầu vào tại `(S1)` và `(S2)` của lệnh đọc vượt quá phạm vi chỉ định |
+| `4085H` | Thiết bị chỉ định tại `(S1)` và `(S2)` của lệnh đọc vượt quá phạm vi vùng nhớ |
+| `4086H` | Thiết bị chỉ định tại `(D)` của lệnh ghi vượt quá phạm vi vùng nhớ |
+| `4093H` | Dải thiết bị chỉ định tại `(S1)` và `(S2)` không cùng loại vùng nhớ thiết bị |
+| `4094H` | Thứ tự địa chỉ dải chỉ định `(S1)` và `(S2)` bất thường (`(S1) > (S2)`) |
+
+#### Ví dụ minh họa
+
+Sử dụng `(D1)` làm địa chỉ bắt đầu và `(D5)` làm địa chỉ kết thúc để tìm giá trị cực trị trong dải thanh ghi giữa chúng và lưu kết quả vào `(D6)` (tương tự cấu trúc truy xuất dải thanh ghi từ `(D1)` đến `(D5)` xuất ra `(D6)` ở sơ đồ minh họa dưới đây; với lệnh `MIN`, giá trị nhỏ nhất trong dải sẽ được trích xuất vào `(D6)`).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_a388b58f840bcae9.png?rev=1.1)
+
+---
+
+### DMIN — Tìm giá trị nhỏ nhất của dữ liệu BIN 32-bit
+
+**DMIN(P)**
+
+Chỉ định địa chỉ bắt đầu vùng tìm kiếm tại `(S1)` và địa chỉ kết thúc tại `(S2)`, sau đó lưu kết quả giá trị nhỏ nhất tìm được vào thiết bị chỉ định tại `(D)`.
+
+`-[DMIN (S1) (S2) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Thiết bị lưu địa chỉ bắt đầu khi tìm giá trị nhỏ nhất | -2147483648 đến 2147483647 | BIN 32-bit có dấu (gốc thanh ghi 16-bit) | ANY16_S |
+| `(S2)` | Thiết bị lưu địa chỉ kết thúc khi tìm giá trị nhỏ nhất | -2147483648 đến 2147483647 | BIN 32-bit có dấu (gốc thanh ghi 16-bit) | ANY16_S |
+| `(D)` | Thiết bị lưu giá trị nhỏ nhất trong dải dữ liệu từ `(S1)` đến `(S2)` | -2147483648 đến 2147483647 | BIN 32-bit có dấu (gốc thanh ghi 16-bit) | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | SD | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DMIN | `(S1)` | ● | ● | ● | ● | ● | ● | ● |
+| DMIN | `(S2)` | ● | ● | ● | ● | ● | ● | ● |
+| DMIN | `(D)` | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Sử dụng dữ liệu BIN 32-bit chỉ định trong `(S1)` làm địa chỉ bắt đầu và dữ liệu BIN 32-bit chỉ định trong `(S2)` làm địa chỉ kết thúc để tìm giá trị nhỏ nhất trong dải thiết bị từ `(S1)` đến `(S2)`.
+
+:::note[Lưu ý kỹ thuật]
+1. Các thiết bị chỉ định bởi `(S1)` và `(S2)` bắt buộc phải thuộc cùng một loại vùng nhớ. Loại thiết bị của `(D)` nhận kết quả có thể khác loại.
+2. Số thứ tự địa chỉ thiết bị chỉ định bởi `(S1)` không được vượt quá địa chỉ thiết bị chỉ định bởi `(S2)`. Ví dụ: `DMIN D1 D5 D10` hợp lệ, nhưng `DMIN D5 D1 D10` không hợp lệ.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu đầu vào tại `(S1)` và `(S2)` của lệnh đọc vượt quá phạm vi chỉ định |
+| `4085H` | Thiết bị chỉ định tại `(S1)` và `(S2)` của lệnh đọc vượt quá phạm vi vùng nhớ |
+| `4086H` | Thiết bị chỉ định tại `(D)` của lệnh ghi vượt quá phạm vi vùng nhớ |
+| `4093H` | Dải thiết bị chỉ định tại `(S1)` và `(S2)` không cùng loại vùng nhớ thiết bị |
+| `4094H` | Thứ tự địa chỉ dải chỉ định `(S1)` và `(S2)` bất thường (`(S1) > (S2)`) |
+
+#### Ví dụ minh họa
+
+Sử dụng dải địa chỉ từ thanh ghi bắt đầu đến thanh ghi kết thúc để trích xuất giá trị nhỏ nhất 32-bit sang thanh ghi đích (tham khảo sơ đồ nguyên lý quét dải thanh ghi dưới đây; với `DMIN`, giá trị 32-bit nhỏ nhất trong dải sẽ được lưu vào cặp thanh ghi đích).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_a388b58f840bcae9.png?rev=1.1)
+
+---
+
+### ANS — Thiết lập cảnh báo (Alarm Set)
+
+**ANS(P)**
+
+Được sử dụng để thiết lập bộ định thời kích hoạt cờ cảnh báo sự cố.
+
+`-[ANS (S) (N) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Số hiệu bộ định thời (Timer) dùng để phán đoán thời gian | `T0` đến `T199` | BIN 16-bit có dấu | ANY16 |
+| `(N)` | Giá trị cài đặt thời gian phán đoán | 1 đến 32767 | BIN 16-bit có dấu | ANY16 |
+| `(D)` | Thiết bị trạng thái cảnh báo được SET (`S900` đến `S999`) | - | Bit | ANY16_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | S | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ANS | Tham số 1 |  |  |  |  |  | ● |  |  |  |  |  |  | ● | ● |
+| ANS | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| ANS | Tham số 3 | ● |  |  |  |  |  |  |  |  |  |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Khi ngõ vào điều kiện của lệnh duy trì trạng thái ON liên tục đạt đến thời gian phán đoán `[(N) × 100 ms, sử dụng bộ định thời (S)]`, thiết bị cảnh báo `(D)` sẽ được SET lên ON. Nếu ngõ vào của lệnh chuyển sang OFF trước khi đủ thời gian phán đoán `[(N) × 100 ms]`, giá trị hiện hành của bộ định thời phán đoán `(S)` sẽ được xóa về 0 (reset) và `(D)` không được SET. Ngoài ra, bất cứ khi nào ngõ vào lệnh tắt về OFF, bộ định thời phán đoán cũng sẽ được reset.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_cc92e9a1f43558bd.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_e332fbc503049d2f.png?rev=1.1)
+
+1. Thời gian duy trì nhỏ hơn hoặc bằng thời gian phán đoán (`(N) × 100 ms` trở xuống).
+2. Thời gian duy trì đạt từ thời gian phán đoán trở lên (`(N) × 100 ms` trở lên).
+
+#### Thiết bị liên quan (Related Devices)
+
+| Thiết bị | Tên gọi | Nội dung |
+| :--- | :--- | :--- |
+| `SM249` | Cho phép giám sát cảnh báo tín hiệu | Sau khi `SM249` chuyển sang ON, cờ `SM248` và thanh ghi `SD249` bên dưới sẽ hoạt động. |
+| `SM248` | Trạng thái tác động cảnh báo tín hiệu | Khi `SM249` đang ON, nếu bất kỳ trạng thái nào từ `S900` đến `S999` được kích hoạt ON thì `SM248` chuyển sang ON. |
+| `SD249` | Số hiệu nhỏ nhất đang ON của cảnh báo tín hiệu | Lưu số thứ tự nhỏ nhất trong số các bit từ `S900` đến `S999` đang ở trạng thái tác động ON. |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Giá trị chỉ định tại `(N)` vượt quá phạm vi từ 0 đến 32767 |
+| `4084H` | Số hiệu bộ định thời không nằm trong phạm vi từ `T0` đến `T199` |
+| `4084H` | Thiết bị cảnh báo tín hiệu không nằm trong phạm vi từ `S900` đến `S999` |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` và `(N)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+Hiển thị mã số lỗi thông qua bộ cảnh báo tín hiệu:
+
+- Chức năng giám sát có hiệu lực sau khi `SM249` được bật sang ON.
+- Như chương trình bên dưới, khi viết chương trình chẩn đoán lỗi ngoại vi và giám sát nội dung thanh ghi `SD249` (khi `SM249` đang ON), số hiệu nhỏ nhất đang ở trạng thái ON trong dải `S900` đến `S999` sẽ được hiển thị. Khi nhiều lỗi xảy ra đồng thời, mã số lỗi tiếp theo sẽ tự động hiển thị sau khi lỗi có số hiệu nhỏ nhất hiện tại được khắc phục và xóa đi.
+  - Phát hiện `X1` duy trì ON trong 2 giây → SET `S900`.
+  - Phát hiện `X4` duy trì ON trong 1 giây → SET `S901`.
+  - `SM248` tác động ngay khi bất kỳ bit nào từ `S900` đến `S999` chuyển sang ON, kích hoạt ngõ ra báo lỗi `Y6`.
+  - Xuất số hiệu lỗi hiện tại ra thanh ghi `D0`.
+- Thông qua chương trình chẩn đoán lỗi ngoại vi, sử dụng nút nhấn xóa lỗi `M0` (kích lệnh `ANRP`) để tắt lần lượt các trạng thái cảnh báo đang kích hoạt. Mỗi lần `M0` chuyển sang ON, bit cảnh báo có số hiệu nhỏ nhất đang ON sẽ được reset, và thanh ghi giám sát chuyển sang hiển thị số hiệu cảnh báo tiếp theo.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_da49122879984485.png?rev=1.1)
+
+---
+
+### ANR — Xóa cảnh báo (Alarm Reset)
+
+**ANR(P)**
+
+Lệnh dùng để reset bit cảnh báo có số thứ tự nhỏ nhất đang ở trạng thái ON trong dải cảnh báo tín hiệu (`S900`–`S999`).
+
+`-[ANR]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| Không có | Không cần cài đặt tham số | - | - | - |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | X | Y | M | S | SM | T(bit) | C(bit) | LC(bit) | HSC(bit) | D.b | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | E | `[D]` | `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ANR | Không có | Không sử dụng toán hạng thiết bị | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Khi ngõ vào điều kiện của lệnh ở trạng thái ON, lệnh sẽ reset cảnh báo đang kích hoạt trong nhóm cảnh báo tín hiệu.
+- Nếu có nhiều cảnh báo đang đồng thời ON, lệnh sẽ ưu tiên reset cảnh báo có số hiệu nhỏ hơn trước. Khi ngõ vào điều kiện của lệnh được kích ON lần nữa, cảnh báo có số hiệu nhỏ tiếp theo đang hoạt động sẽ được reset.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_878efe4b5d9b7937.png?rev=1.1)
+
+#### Thiết bị liên quan (Related Devices)
+
+| Thiết bị | Tên gọi | Nội dung |
+| :--- | :--- | :--- |
+| `SM249` | Cho phép giám sát cảnh báo tín hiệu | Sau khi `SM249` chuyển sang ON, cờ `SM248` và thanh ghi `SD249` bên dưới sẽ hoạt động. |
+| `SM248` | Trạng thái tác động cảnh báo tín hiệu | Khi `SM249` đang ON, nếu bất kỳ trạng thái nào từ `S900` đến `S999` được kích hoạt ON thì `SM248` chuyển sang ON. |
+| `SD249` | Số hiệu nhỏ nhất đang ON của cảnh báo tín hiệu | Lưu số thứ tự nhỏ nhất trong số các bit từ `S900` đến `S999` đang ở trạng thái tác động ON. |
+
+:::note[Lưu ý kỹ thuật]
+- Nếu sử dụng lệnh thực thi liên tục `ANR`, các cờ cảnh báo sẽ bị reset tuần tự ở mỗi chu kỳ quét khi điều kiện dẫn vẫn còn ON.
+- Nếu sử dụng lệnh dạng xung `ANRP`, thao tác reset chỉ thực thi một lần duy nhất trong một chu kỳ quét tại sườn lên.
+:::
+
+#### Mã lỗi (Error Code)
+
+Không có lỗi thực thi phép toán.
+
+#### Ví dụ minh họa
+
+Hiển thị mã số lỗi thông qua bộ cảnh báo tín hiệu:
+
+- Khi lập trình chẩn đoán lỗi ngoại vi, bật `SM249` sang ON để kích hoạt giám sát; số hiệu nhỏ nhất đang ở trạng thái ON trong dải `S900` đến `S999` sẽ được lưu tại `SD249`. Khi nhiều lỗi xảy ra cùng lúc, mã lỗi kế tiếp sẽ thu được sau khi xóa lỗi có số hiệu nhỏ nhất.
+  - Chức năng giám sát có hiệu lực sau khi `SM249` bật ON.
+  - Phát hiện `X1` duy trì ON trong 2 giây → SET `S900`.
+  - Phát hiện `X4` duy trì ON trong 1 giây → SET `S901`.
+  - `SM248` tác động khi bất kỳ bit nào từ `S900` đến `S999` bằng ON, làm ngõ ra hiển thị lỗi `Y6` tác động.
+  - Hiển thị mã số lỗi ra thanh ghi `D0`.
+- Thông qua chương trình chẩn đoán lỗi ngoại vi, nhấn nút reset `M0` để tắt trạng thái cảnh báo đang kích hoạt. Mỗi lần `M0` chuyển sang ON, cảnh báo đang ON có số hiệu nhỏ nhất sẽ được reset theo thứ tự.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_da49122879984485.png?rev=1.1)
+
+---
+
+### BON — Kiểm tra trạng thái bit trong dữ liệu 16-bit
+
+**BON(P)**
+
+Kiểm tra trạng thái bit thứ `(N)` trong dữ liệu BIN 16-bit của thiết bị chỉ định tại `(S)` đang là ON (`1`) hay OFF (`0`), và xuất kết quả ra thiết bị bit chỉ định tại `(D)`.
+
+`-[BON (S) (D) (N)]` *(hoặc cú pháp hiển thị tham số `(S)`, `(D)`, `(N)` theo thứ tự toán hạng)*
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị thanh ghi (Word) lưu trữ dữ liệu cần kiểm tra | - | BIN 16-bit có dấu | ANY16 |
+| `(D)` | Thiết bị bit nhận kết quả xuất ra | - | Bit | ANY16_BOOL |
+| `(N)` | Vị trí thứ tự của bit cần kiểm tra | 0 đến 15 | BIN 16-bit có dấu | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| BON | Tham số 1 |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| BON | Tham số 2 | ● | ● | ● | ● | ● |  |  |  |  |  |  | ● | ● | ● |  |  | ● | ● |
+| BON | Tham số 3 |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Kiểm tra trạng thái bit thứ `(N)` của dữ liệu BIN 16-bit trong thiết bị chỉ định tại `(S)` đang là ON hay OFF, rồi xuất kết quả sang thiết bị bit chỉ định tại `(D)`.
+- Nếu bit được kiểm tra là `1` (ON) thì `(D) = ON`; nếu là `0` (OFF) thì `(D) = OFF`.
+- Nếu chỉ định hằng số thập phân (`K`) tại `(S)`, hằng số sẽ tự động được chuyển đổi sang dạng nhị phân (BIN) để kiểm tra.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_3b129068b54a368f.png?height=169&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Giá trị đầu vào tại `(N)` vượt quá phạm vi quy định từ 0 đến 15 |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` và `(N)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_901a83d57e680bcb.png?rev=1.1)
+
+Khi bit thứ `n = 3` (bit số 3 tính từ bit 0) trong `D0` bằng `1` (ON), bit `M0` sẽ được xuất lên `1` (ON).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_b667504fab3e5a62.png?rev=1.1)
+
+---
+
+### DBON — Kiểm tra trạng thái bit trong dữ liệu 32-bit
+
+**DBON(P)**
+
+Kiểm tra trạng thái bit thứ `(N)` trong dữ liệu BIN 32-bit của thiết bị chỉ định tại `(S)` đang là ON (`1`) hay OFF (`0`), và xuất kết quả ra thiết bị bit chỉ định tại `(D)`.
+
+`-[DBON (S) (D) (N)]` *(hoặc cú pháp hiển thị tham số `(S)`, `(D)`, `(N)` theo thứ tự toán hạng)*
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị thanh ghi (Double Word) lưu trữ dữ liệu cần kiểm tra | - | BIN 32-bit có dấu | ANY32 |
+| `(D)` | Thiết bị bit nhận kết quả xuất ra | - | Bit | ANY32_BOOL |
+| `(N)` | Vị trí thứ tự của bit cần kiểm tra | 0 đến 31 | BIN 32-bit có dấu | ANY32 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | `[D]` | `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DBON | Tham số 1 |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DBON | Tham số 2 | ● | ● | ● | ● | ● |  |  |  |  |  |  | ● | ● | ● |  |  |  |  | ● | ● |
+| DBON | Tham số 3 |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Kiểm tra trạng thái bit thứ `(N)` của dữ liệu BIN 32-bit trong thiết bị chỉ định tại `(S)` đang là ON hay OFF, rồi xuất kết quả sang thiết bị bit chỉ định tại `(D)`.
+- Nếu bit được kiểm tra là `1` (ON) thì `(D) = ON`; nếu là `0` (OFF) thì `(D) = OFF`.
+- Nếu chỉ định hằng số thập phân (`K`) tại `(S)`, hằng số sẽ tự động được chuyển đổi sang dạng nhị phân (BIN) 32-bit để kiểm tra.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_a2388083bdb6b3d7.png?height=187&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Giá trị đầu vào tại `(N)` vượt quá phạm vi quy định từ 0 đến 31 |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` và `(N)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+Khi bit thứ `n = 3` trong cặp thanh ghi 32-bit bắt đầu từ `D0` bằng `1` (ON), bit `M0` sẽ được xuất lên `1` (ON).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_5ea1a2a6191d7209.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_4191aeacce9b050e.png?rev=1.1)
+
+---
+
+### ENCO — Mã hóa dữ liệu (Encode)
+
+**ENCO(P)**
+
+Mã hóa vị trí bit có giá trị `1` trong dải `2^(N)` bit tính từ thiết bị bắt đầu `(S)` và lưu kết quả mã hóa vào `(D)`.
+
+`-[ENCO (S) (D) (N)]` *(hoặc cú pháp tham số `(S)`, `(D)`, `(N)`)*
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu lưu trữ dữ liệu cần mã hóa | - | Bit / BIN 16-bit có dấu | ANY_ELEMENTARY |
+| `(D)` | Thiết bị lưu trữ kết quả mã hóa | - | BIN 16-bit có dấu | ANY_ELEMENTARY |
+| `(N)` | Số mũ xác định độ dài bit hiệu lực (`2^(N)`) | 0 đến 8 | BIN 16-bit có dấu | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | X | Y | M | S | SM | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ENCO | Tham số 1 | ● | ● | ● | ● | ● |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| ENCO | Tham số 2 |  |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| ENCO | Tham số 3 |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Giá trị nhị phân (BIN) biểu thị vị trí thứ tự của bit bằng `1` trong dải `2^(N)` bit bắt đầu từ `(S)` sẽ được lưu vào `(D)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_32b79f884e7c01e0.png?rev=1.1)
+
+- Khi `(N) = 0`, lệnh không thực hiện xử lý và nội dung của thiết bị chỉ định trong `(D)` được giữ nguyên không đổi.
+- Thiết bị bit được tính theo đơn vị từng bit một, còn thiết bị thanh ghi (word) được tính theo đơn vị 16 bit mỗi thanh ghi.
+- Khi có đồng thời nhiều bit mang giá trị `1` trong dải quét, lệnh sẽ ưu tiên mã hóa theo vị trí bit cao nhất (bit có trọng số/thứ tự lớn nhất).
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Khi `(S)` là thiết bị bit mà giá trị `(N)` nằm ngoài phạm vi từ 0 đến 8 |
+| `4084H` | Khi `(S)` là thiết bị thanh ghi (word) mà giá trị `(N)` nằm ngoài phạm vi từ 0 đến 4 |
+| `4084H` | Khi toàn bộ dữ liệu trong dải `2^(N)` bit bắt đầu từ `(S)` đều bằng `0` |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` và `(N)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_e70340d3db54a0d6.png?rev=1.1)
+
+Khi `M20` chuyển sang ON (trong dải mã hóa tính từ `M4`), giá trị lưu trong thanh ghi `D0` sau khi thực thi mã hóa là `16`.
+
+---
+
+### DECO — Giải mã dữ liệu (Decode)
+
+**DECO(P)**
+
+Giải mã `(N)` bit thấp của thiết bị chỉ định trong `(S)`, và lưu kết quả bằng cách bật ON bit tương ứng trong dải `2^(N)` bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[DECO (S) (D) (N)]` *(hoặc cú pháp tham số `(S)`, `(D)`, `(N)`)*
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Dữ liệu cần giải mã hoặc thiết bị lưu trữ dữ liệu cần giải mã | - | Bit / BIN 16-bit có dấu | ANY_ELEMENTARY |
+| `(D)` | Thiết bị bắt đầu lưu trữ kết quả giải mã | - | BIN 16-bit có dấu | ANY_ELEMENTARY |
+| `(N)` | Số lượng bit hiệu lực dùng để giải mã | 0 đến 8 | BIN 16-bit có dấu | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | X | Y | M | S | SM | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DECO | Tham số 1 | ● | ● | ● | ● | ● |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DECO | Tham số 2 |  | ● | ● | ● | ● |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| DECO | Tham số 3 |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Bật ON vị trí bit tương ứng trong vùng `(D)` theo giá trị nhị phân (BIN) được biểu diễn bởi `(N)` bit thấp của `(S)` (trong phạm vi `2^(N)` bit tính từ `(D)`).
+- Khi `(N) = 0`, lệnh không thực hiện xử lý và nội dung của thiết bị chỉ định trong `(D)` không thay đổi.
+- Thiết bị bit được tính theo đơn vị 1 bit, còn thiết bị thanh ghi (word) được tính theo đơn vị 16 bit.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_676fed9d696c6525.png?rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Khi `(D)` là thiết bị bit mà giá trị `(N)` nằm ngoài phạm vi từ 0 đến 8 |
+| `4084H` | Khi `(D)` là thiết bị thanh ghi (word) mà giá trị `(N)` nằm ngoài phạm vi từ 0 đến 4 |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` và `(N)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_e0ad47112aecfe84.png?rev=1.1)
+
+Khi `M20` ở trạng thái ON, bit `M3` sẽ được bật sang ON.
+
+---
+
+### SUM — Đếm tổng số bit ON trong dữ liệu 16-bit
+
+**SUM(P)**
+
+Đếm tổng số lượng bit có giá trị bằng `1` (ON) trong dữ liệu BIN 16-bit của thiết bị chỉ định tại `(S)` và lưu kết quả vào thiết bị chỉ định tại `(D)`.
+
+`-[SUM (S) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu chứa dữ liệu cần đếm tổng số bit bằng `1` | - | BIN 16-bit có dấu | ANY16 |
+| `(D)` | Thiết bị lưu trữ kết quả tổng số lượng bit bằng `1` | - | BIN 16-bit có dấu | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| SUM | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| SUM | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Đếm tổng số lượng bit ở mức `1` trong dữ liệu BIN 16-bit của thiết bị chỉ định tại `(S)` rồi lưu vào thiết bị chỉ định tại `(D)`.
+- Khi toàn bộ 16 bit dữ liệu BIN của thiết bị chỉ định tại `(S)` đều bằng `0`, cờ Zero (`SM153`) sẽ bật sang ON.
+- Tổng số lượng bit bằng `1` (ON) được lưu dưới dạng nhị phân (BIN). Trong sơ đồ nguyên lý bên dưới có tổng cộng 8 bit bằng `1`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_d0ff863c8a916f52.png?height=279&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_604fe690248c20c4.png?rev=1.1)
+
+Khi `M0` ở trạng thái ON, số lượng bit đang ON trong `D0` được đếm và lưu vào `D1`. Giá trị của `D1` sau khi thực thi lệnh là `4`.
+
+---
+
+### DSUM — Đếm tổng số bit ON trong dữ liệu 32-bit
+
+**DSUM(P)**
+
+Đếm tổng số lượng bit có giá trị bằng `1` (ON) trong dữ liệu BIN 32-bit của thiết bị chỉ định tại `(S)` và lưu kết quả vào thiết bị chỉ định tại `(D)`.
+
+`-[DSUM (S) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu chứa dữ liệu 32-bit cần đếm tổng số bit bằng `1` | - | BIN 32-bit có dấu | ANY32 |
+| `(D)` | Thiết bị bắt đầu lưu trữ kết quả tổng số lượng bit bằng `1` | - | BIN 32-bit có dấu | ANY32 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DSUM | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DSUM | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Đếm tổng số lượng bit ở mức `1` trong dữ liệu BIN 32-bit của thiết bị chỉ định tại `(S)` rồi lưu vào thiết bị chỉ định tại `(D)`.
+- Khi toàn bộ 32 bit dữ liệu BIN của thiết bị chỉ định tại `(S)` đều bằng `0` (OFF), cờ Zero (`SM153`) sẽ bật sang ON.
+- Tổng số lượng bit bằng `1` (ON) được lưu dưới dạng số nhị phân (BIN). Trong sơ đồ nguyên lý bên dưới có tổng cộng 16 bit bằng `1`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_c50dbc953689f502.png?height=259&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Khi điều kiện ngõ vào của lệnh chuyển sang OFF, lệnh không được thực thi và giá trị đầu ra biểu thị số lượng bit ON sẽ giữ nguyên như trước đó.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_f362ddb84e2d24a2.png?rev=1.1)
+
+Khi `M0` ở trạng thái ON, số lượng bit đang ON trong cặp thanh ghi 32-bit bắt đầu từ `D0` được đếm và lưu vào cặp thanh ghi bắt đầu từ `D10`; giá trị tại `D10` sau khi thực thi lệnh là `4`.
+
+---
+
+### MEAN — Tính giá trị trung bình của dữ liệu 16-bit
+
+**MEAN(P)**
+
+Tính giá trị trung bình cộng của `(N)` điểm dữ liệu BIN 16-bit liên tiếp bắt đầu từ thiết bị chỉ định tại `(S)` và lưu kết quả vào thiết bị chỉ định tại `(D)`.
+
+`-[MEAN (S) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu lưu trữ chuỗi dữ liệu cần tính trung bình | - | BIN 16-bit có dấu | ANY16 |
+| `(D)` | Thiết bị bắt đầu lưu trữ giá trị trung bình tìm được | - | BIN 16-bit có dấu | ANY16 |
+| `(N)` | Số lượng phần tử dữ liệu hoặc thiết bị lưu trữ số lượng phần tử | 1 đến 32767 | BIN 16-bit có dấu | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| MEAN | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| MEAN | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| MEAN | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Tính giá trị trung bình của `(N)` điểm dữ liệu 16-bit liên tiếp bắt đầu từ thiết bị chỉ định trong `(S)` và lưu kết quả vào thiết bị chỉ định trong `(D)`.
+- Tổng được tính theo tổng đại số (có xét dấu âm/dương), sau đó chia cho `(N)`.
+- Phần dư sau phép chia sẽ bị lược bỏ (lấy phần nguyên).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_6d7059ace00e2f07.png?height=181&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu đầu vào tại `(N)` trong lệnh ứng dụng nằm ngoài phạm vi cho phép (`N <= 0`) |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` và `(N)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_13566d51340cd9ac.png?rev=1.1)
+
+Cộng dữ liệu của `D0`, `D1` và `D2`, sau đó chia cho `3` và lưu kết quả thu được vào `D10`. Giá trị trung bình tính được là `6`.
+
+---
+
+### DMEAN — Tính giá trị trung bình của dữ liệu 32-bit
+
+**DMEAN(P)**
+
+Tính giá trị trung bình cộng của `(N)` điểm dữ liệu BIN 32-bit liên tiếp bắt đầu từ thiết bị chỉ định tại `(S)` và lưu kết quả vào thiết bị chỉ định tại `(D)`.
+
+`-[DMEAN (S) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu lưu trữ chuỗi dữ liệu 32-bit cần tính trung bình | - | BIN 32-bit có dấu | ANY32 |
+| `(D)` | Thiết bị bắt đầu lưu trữ giá trị trung bình 32-bit | - | BIN 32-bit có dấu | ANY32 |
+| `(N)` | Số lượng phần tử dữ liệu hoặc thiết bị lưu trữ số lượng phần tử | 1 đến 2147483647 | BIN 32-bit có dấu | ANY32 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DMEAN | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| DMEAN | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| DMEAN | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Tính giá trị trung bình của `(N)` điểm dữ liệu BIN 32-bit liên tiếp bắt đầu từ thiết bị chỉ định trong `(S)` và lưu kết quả vào thiết bị chỉ định trong `(D)`.
+- Tổng được tính theo tổng đại số, sau đó chia cho `(N)`.
+- Phần dư sau phép chia sẽ bị lược bỏ (lấy phần nguyên).
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_ba33fd31e81f4c99.png?height=121&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Khi địa chỉ thiết bị vượt ngưỡng cuối vùng nhớ, `(N)` cần được giới hạn ở giá trị nhỏ hơn sao cho toàn bộ dải thanh ghi nằm trong phạm vi cho phép.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu đầu vào tại `(N)` nằm ngoài phạm vi cho phép (`N <= 0`) |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` và `(N)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_2c823dad156101dc.png?rev=1.1)
+
+Cộng dữ liệu 32-bit tại các cặp thanh ghi bắt đầu từ `D0`, `D2` và `D4`, sau đó chia cho `3` và lưu kết quả vào `(D11, D10)`; giá trị trung bình tính được là `6`.
+
+---
+
+### SQR — Tính căn bậc hai dữ liệu 16-bit
+
+**SQR(P)**
+
+Tính căn bậc hai của dữ liệu BIN 16-bit chỉ định trong `(S)` và lưu kết quả tính toán vào `(D)`.
+
+`-[SQR (S) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Dữ liệu hoặc thiết bị lưu dữ liệu cần tính căn bậc hai | 0 đến +32767 | BIN 16-bit có dấu | ANY16 |
+| `(D)` | Thiết bị lưu kết quả căn bậc hai | - | BIN 16-bit có dấu | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| SQR | Tham số 1 | ● | ● | ● | ● | ● | ● | ● |
+| SQR | Tham số 2 | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Tính căn bậc hai của dữ liệu BIN 16-bit chỉ định trong `(S)` và lưu kết quả tính toán vào `(D)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_3ee4c015d89635f5.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Phần thập phân của kết quả phép tính sẽ bị cắt bỏ để trở thành số nguyên. Nếu có phần lẻ bị lược bỏ, cờ mượn `SM152` (Borrow flag) sẽ bật sang ON.
+- Khi kết quả phép toán thực sự bằng `0`, cờ Zero `SM153` sẽ bật sang ON.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Chỉ định một giá trị số âm tại `(S)` |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_92245aa43f6ffa87.png?rev=1.1)
+
+Căn bậc hai của `D0` được lưu vào `D2`; vì giá trị của `D0` là `100` nên giá trị kết quả tại `D2` bằng `10`.
+
+---
+
+### DSQR — Tính căn bậc hai dữ liệu 32-bit
+
+**DSQR(P)**
+
+Tính căn bậc hai của dữ liệu BIN 32-bit chỉ định trong `(S)` và lưu kết quả tính toán vào `(D)`.
+
+`-[DSQR (S) (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Dữ liệu hoặc thiết bị lưu dữ liệu 32-bit cần tính căn bậc hai | 0 đến 2147483647 | BIN 32-bit có dấu | ANY32 |
+| `(D)` | Thiết bị lưu kết quả căn bậc hai 32-bit | - | BIN 32-bit có dấu | ANY32 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | D | R | SD | LC | HSC | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DSQR | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DSQR | Tham số 2 | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Tính căn bậc hai của dữ liệu BIN 32-bit chỉ định trong `(S)` và lưu kết quả tính toán vào `(D)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_51d10bf1ab821717.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Phần thập phân của kết quả phép tính sẽ bị cắt bỏ để trở thành số nguyên. Nếu có phần lẻ bị lược bỏ, cờ mượn `SM152` (Borrow flag) sẽ bật sang ON.
+- Khi kết quả phép toán thực sự bằng `0`, cờ Zero `SM153` sẽ bật sang ON.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Chỉ định một giá trị số âm tại `(S)` |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_d7c5cf75a5e766d2.png?rev=1.1)
+
+Căn bậc hai của cặp thanh ghi bắt đầu từ `D0` được lưu vào cặp thanh ghi bắt đầu từ `D2`. Do giá trị tại `D0` là `110`, giá trị lưu tại `D2` là `10` (phần thập phân bị lược bỏ) và cờ mượn `SM152` bật sang ON.
+
+---
+
+### WSUM — Tính tổng chuỗi dữ liệu 16-bit
+
+**WSUM(P)**
+
+Sau khi cộng tất cả `(N)` điểm dữ liệu BIN 16-bit liên tiếp bắt đầu từ thiết bị chỉ định trong `(S)`, kết quả tổng 32-bit được lưu vào thiết bị chỉ định trong `(D)`.
+
+`-[WSUM (S) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu lưu trữ dữ liệu cần tính tổng | - | BIN 16-bit có dấu | ANY16 |
+| `(D)` | Thiết bị bắt đầu lưu trữ kết quả tổng (32-bit) | - | BIN 32-bit có dấu | ANY32 |
+| `(N)` | Số lượng phần tử dữ liệu cần cộng | - | BIN 16-bit có dấu | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| WSUM | Tham số 1 |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| WSUM | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| WSUM | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Sau khi cộng dồn toàn bộ `(N)` điểm dữ liệu BIN 16-bit bắt đầu từ thiết bị chỉ định trong `(S)`, kết quả được lưu vào cặp thanh ghi 32-bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_7495632d1d596fe7.png?height=232&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Chỉ định một giá trị số âm tại `(N)` |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` và `(N)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_8e8f6bedc6333b2f.png?rev=1.1)
+
+Khi `M0 = ON`, tổng của dữ liệu 16-bit từ `D0` đến `D2` được lưu vào cặp thanh ghi `[D100, D101]`, kết quả tính tổng thu được là `18`.
+
+---
+
+### DWSUM — Tính tổng chuỗi dữ liệu 32-bit
+
+**DWSUM(P)**
+
+Cộng tất cả `(N)` điểm dữ liệu BIN 32-bit liên tiếp bắt đầu từ thiết bị chỉ định trong `(S)` và lưu kết quả tổng 64-bit vào thiết bị chỉ định trong `(D)`.
+
+`-[DWSUM (S) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu lưu trữ dữ liệu 32-bit cần tính tổng | - | BIN 32-bit có dấu | ANY32 |
+| `(D)` | Thiết bị bắt đầu lưu trữ kết quả tổng (64-bit) | - | BIN 64-bit có dấu | ANY64 |
+| `(N)` | Số lượng phần tử dữ liệu 32-bit cần cộng | - | BIN 32-bit có dấu | ANY32 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DWSUM | Tham số 1 |  |  |  |  | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| DWSUM | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| DWSUM | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Cộng dồn toàn bộ `(N)` điểm dữ liệu BIN 32-bit bắt đầu từ thiết bị chỉ định trong `(S)` và lưu kết quả tổng vào khối 4 thanh ghi (64-bit) bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_f752f81c0b00f696.png?height=175&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Khi chỉ định thiết bị bit ghép nhóm (`Kn`) tại `(D)`, hệ số `n` chỉ nằm trong phạm vi từ `1` đến `8`, ví dụ `K8` (tương ứng 32-bit như `K8M0`), không hỗ trợ khai báo `K16` (64-bit).
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Chỉ định một giá trị số âm tại `(N)` |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` và `(N)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_baf1223bd45a93dd.png?rev=1.1)
+
+Khi `M0 = ON`, tổng của chuỗi dữ liệu bắt đầu từ `D0` được lưu vào vùng đích bắt đầu từ `D100` (`[D100..D103]`), kết quả tính tổng thu được là `18`.
+
+---
+
+### SORT — Sắp xếp bảng dữ liệu 16-bit (Tăng dần)
+
+**SORT**
+
+Sắp xếp các hàng dữ liệu theo thứ tự tăng dần dựa trên dữ liệu nhóm của cột `(N3)` trong bảng dữ liệu BIN 16-bit (nguồn sắp xếp) gồm `(N1 × N2)` điểm được chỉ định tại `(S)`, và lưu kết quả vào bảng dữ liệu BIN 16-bit gồm `(N1 × N2)` điểm bắt đầu tại `(D)` (sau khi sắp xếp).
+
+`-[SORT (S) (N1) (N2) (D) (N3)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu lưu trữ bảng dữ liệu nguồn | - | BIN 16-bit có dấu | ANY16 |
+| `(N1)` | Số lượng hàng dữ liệu (Rows) | 1 đến 32 | BIN 16-bit có dấu | ANY16 |
+| `(N2)` | Số lượng nhóm dữ liệu / cột (Columns) | 1 đến 6 | BIN 16-bit có dấu | ANY16 |
+| `(D)` | Thiết bị bắt đầu lưu trữ bảng kết quả sau sắp xếp | - | BIN 16-bit có dấu | ANY16 |
+| `(N3)` | Số thứ tự cột dữ liệu nhóm dùng làm tiêu chí sắp xếp | 1 đến `N2` | BIN 16-bit có dấu | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| SORT | Tham số 1 |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● |  |
+| SORT | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |
+| SORT | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |
+| SORT | Tham số 4 |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● |  |
+| SORT | Tham số 5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |
+
+#### Chức năng và nguyên lý hoạt động
+
+Bảng dữ liệu BIN 16-bit (nguồn sắp xếp) có kích thước `(N1 × N2)` điểm bắt đầu từ `(S)` sẽ được sắp xếp các hàng theo thứ tự tăng dần dựa trên giá trị ở cột thứ `(N3)`, rồi lưu vào bảng dữ liệu BIN 16-bit kích thước `(N1 × N2)` điểm bắt đầu từ `(D)` (bảng sau sắp xếp).
+
+Lấy ví dụ bảng nguồn có `(N1) = K3`, `(N2) = K4`, cấu trúc lưu trữ bảng dữ liệu theo cột như sau (đối với bảng đích sau khi sắp xếp, thay `(S)` bằng `(D)`):
+
+| Quy mô hàng | Thứ tự hàng | Cột 1 (`N2 = K4`)<br/>Mã quản lý | Cột 2 (`N2 = K4`)<br/>Chiều cao | Cột 3 (`N2 = K4`)<br/>Cân nặng | Cột 4 (`N2 = K4`)<br/>Độ tuổi |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Khi số hàng `(N1) = 3` | Hàng 1 | `(S)` | `(S) + 3` | `(S) + 6` | `(S) + 9` |
+| Khi số hàng `(N1) = 3` | Hàng 2 | `(S) + 1` | `(S) + 4` | `(S) + 7` | `(S) + 10` |
+| Khi số hàng `(N1) = 3` | Hàng 3 | `(S) + 2` | `(S) + 5` | `(S) + 8` | `(S) + 11` |
+
+Quá trình sắp xếp dữ liệu bắt đầu khi ngõ vào điều kiện lệnh chuyển sang ON, kết thúc sau `(N1)` chu kỳ quét và cờ hoàn thành thực thi lệnh `SM229` sẽ được SET lên ON. Dựa trên bảng dữ liệu nguồn dưới đây, ví dụ minh họa kết quả hoạt động được trình bày kế tiếp. Ngoài ra, việc đặt trước số thứ tự chẳng hạn như mã số quản lý vào cột 1 giúp dễ dàng nhận biết vị trí hàng gốc sau khi sắp xếp.
+
+**Bảng dữ liệu nguồn trước khi sắp xếp (`(N1) = 5`, `(N2) = K4`):**
+
+| Quy mô hàng | Thứ tự hàng | Cột 1 (`N2 = K4`)<br/>Mã quản lý | Cột 2 (`N2 = K4`)<br/>Chiều cao | Cột 3 (`N2 = K4`)<br/>Cân nặng | Cột 4 (`N2 = K4`)<br/>Độ tuổi |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Khi `(N1) = 5` | Hàng 1 (Địa chỉ) | `(S)` | `(S) + 5` | `(S) + 10` | `(S) + 15` |
+| Khi `(N1) = 5` | Hàng 1 (Giá trị) | 1 | 150 | 45 | 20 |
+| Khi `(N1) = 5` | Hàng 2 (Địa chỉ) | `(S) + 1` | `(S) + 6` | `(S) + 11` | `(S) + 16` |
+| Khi `(N1) = 5` | Hàng 2 (Giá trị) | 2 | 180 | 50 | 40 |
+| Khi `(N1) = 5` | Hàng 3 (Địa chỉ) | `(S) + 2` | `(S) + 7` | `(S) + 12` | `(S) + 17` |
+| Khi `(N1) = 5` | Hàng 3 (Giá trị) | 3 | 160 | 70 | 30 |
+| Khi `(N1) = 5` | Hàng 4 (Địa chỉ) | `(S) + 3` | `(S) + 8` | `(S) + 13` | `(S) + 18` |
+| Khi `(N1) = 5` | Hàng 4 (Giá trị) | 4 | 100 | 20 | 8 |
+| Khi `(N1) = 5` | Hàng 5 (Địa chỉ) | `(S) + 4` | `(S) + 9` | `(S) + 14` | `(S) + 19` |
+| Khi `(N1) = 5` | Hàng 5 (Giá trị) | 5 | 150 | 50 | 45 |
+
+- **Kết quả khi chọn `(N3) = K2` (sắp xếp tăng dần theo cột số 2 — Chiều cao):**
+
+| Quy mô hàng | Thứ tự hàng | Cột 1 (`N2 = K4`)<br/>Mã quản lý | Cột 2 (`N2 = K4`)<br/>Chiều cao | Cột 3 (`N2 = K4`)<br/>Cân nặng | Cột 4 (`N2 = K4`)<br/>Độ tuổi |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Khi `(N1) = 5` | Hàng 1 (Địa chỉ) | `(D)` | `(D) + 5` | `(D) + 10` | `(D) + 15` |
+| Khi `(N1) = 5` | Hàng 1 (Giá trị) | 4 | 100 | 20 | 8 |
+| Khi `(N1) = 5` | Hàng 2 (Địa chỉ) | `(D) + 1` | `(D) + 6` | `(D) + 11` | `(D) + 16` |
+| Khi `(N1) = 5` | Hàng 2 (Giá trị) | 1 | 150 | 45 | 20 |
+| Khi `(N1) = 5` | Hàng 3 (Địa chỉ) | `(D) + 2` | `(D) + 7` | `(D) + 12` | `(D) + 17` |
+| Khi `(N1) = 5` | Hàng 3 (Giá trị) | 5 | 150 | 50 | 45 |
+| Khi `(N1) = 5` | Hàng 4 (Địa chỉ) | `(D) + 3` | `(D) + 8` | `(D) + 13` | `(D) + 18` |
+| Khi `(N1) = 5` | Hàng 4 (Giá trị) | 3 | 160 | 70 | 30 |
+| Khi `(N1) = 5` | Hàng 5 (Địa chỉ) | `(D) + 4` | `(D) + 9` | `(D) + 14` | `(D) + 19` |
+| Khi `(N1) = 5` | Hàng 5 (Giá trị) | 2 | 180 | 50 | 40 |
+
+- **Kết quả khi chọn `(N3) = K3` (sắp xếp tăng dần theo cột số 3 — Cân nặng):**
+
+| Quy mô hàng | Thứ tự hàng | Cột 1 (`N2 = K4`)<br/>Mã quản lý | Cột 2 (`N2 = K4`)<br/>Chiều cao | Cột 3 (`N2 = K4`)<br/>Cân nặng | Cột 4 (`N2 = K4`)<br/>Độ tuổi |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Khi `(N1) = 5` | Hàng 1 (Địa chỉ) | `(D)` | `(D) + 5` | `(D) + 10` | `(D) + 15` |
+| Khi `(N1) = 5` | Hàng 1 (Giá trị) | 4 | 100 | 20 | 8 |
+| Khi `(N1) = 5` | Hàng 2 (Địa chỉ) | `(D) + 1` | `(D) + 6` | `(D) + 11` | `(D) + 16` |
+| Khi `(N1) = 5` | Hàng 2 (Giá trị) | 1 | 150 | 45 | 20 |
+| Khi `(N1) = 5` | Hàng 3 (Địa chỉ) | `(D) + 2` | `(D) + 7` | `(D) + 12` | `(D) + 17` |
+| Khi `(N1) = 5` | Hàng 3 (Giá trị) | 2 | 180 | 50 | 40 |
+| Khi `(N1) = 5` | Hàng 4 (Địa chỉ) | `(D) + 3` | `(D) + 8` | `(D) + 13` | `(D) + 18` |
+| Khi `(N1) = 5` | Hàng 4 (Giá trị) | 5 | 150 | 50 | 45 |
+| Khi `(N1) = 5` | Hàng 5 (Địa chỉ) | `(D) + 4` | `(D) + 9` | `(D) + 14` | `(D) + 19` |
+| Khi `(N1) = 5` | Hàng 5 (Giá trị) | 3 | 160 | 70 | 30 |
+
+:::note[Lưu ý kỹ thuật]
+- Lệnh `SORT` chỉ hỗ trợ sắp xếp theo thứ tự tăng dần (Ascending).
+- Không thay đổi toán hạng và nội dung dữ liệu trong khi lệnh đang thực thi.
+- Khi muốn thực thi lại lệnh lần tiếp theo, cần tắt ngõ vào điều kiện của lệnh về OFF một lần rồi bật lại.
+- Trong toàn bộ chương trình chỉ được phép kích hoạt tối đa 1 lệnh `SORT` tại một thời điểm.
+- Khi chỉ định cùng một địa chỉ thiết bị cho cả `(S)` và `(D)`, dữ liệu nguồn sẽ được ghi đè thành thứ tự đã sắp xếp; đặc biệt lưu ý không làm thay đổi nội dung vùng `(S)` trước khi lệnh hoàn tất thực thi.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Giá trị chỉ định tại `(N1)` vượt quá phạm vi từ 1 đến 32 |
+| `4084H` | Giá trị chỉ định tại `(N2)` vượt quá phạm vi từ 1 đến 6 |
+| `4084H` | Giá trị chỉ định tại `(N3)` vượt quá phạm vi từ 1 đến `N2` |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)`, `(N1)`, `(N2)` và `(N3)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4087H` | Tham số `(D)` trong lệnh ứng dụng sử dụng thiết bị không được hỗ trợ |
+| `4089H` | Số lượng lệnh ứng dụng được kích hoạt vượt quá giới hạn cho phép |
+
+#### Ví dụ minh họa
+
+Tham khảo ví dụ mô tả chi tiết trong phần chức năng ở trên.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_2b87a0892241f0a3.png?rev=1.1)
+
+---
+
+### SORT2 — Sắp xếp bảng dữ liệu 16-bit (Tăng dần / Giảm dần theo hàng)
+
+**SORT2(P)**
+
+Sắp xếp các hàng dữ liệu theo thứ tự tăng dần hoặc giảm dần dựa trên dữ liệu nhóm ở cột `(N3)` của bảng dữ liệu BIN 16-bit (nguồn sắp xếp) gồm `(N1 × N2)` điểm chỉ định tại `(S)`, và lưu vào bảng dữ liệu BIN 16-bit gồm `(N1 × N2)` điểm chỉ định tại `(D)` (sau khi sắp xếp).
+
+`-[SORT2 (S) (N1) (N2) (D) (N3)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu lưu trữ bảng dữ liệu nguồn | - | BIN 16-bit có dấu | ANY16 |
+| `(N1)` | Số lượng hàng dữ liệu (Rows) | 1 đến 32 | BIN 16-bit có dấu | ANY16 |
+| `(N2)` | Số lượng nhóm dữ liệu / cột (Columns) | 1 đến 6 | BIN 16-bit có dấu | ANY16 |
+| `(D)` | Thiết bị bắt đầu lưu trữ bảng kết quả sau sắp xếp | - | BIN 16-bit có dấu | ANY16 |
+| `(N3)` | Số thứ tự cột dữ liệu nhóm dùng làm tiêu chí sắp xếp | 1 đến `N2` | BIN 16-bit có dấu | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| SORT2 | Tham số 1 |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● |  |
+| SORT2 | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |
+| SORT2 | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |
+| SORT2 | Tham số 4 |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● |  |
+| SORT2 | Tham số 5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |
+
+#### Chức năng và nguyên lý hoạt động
+
+Sắp xếp các hàng dữ liệu theo thứ tự tăng dần hoặc giảm dần dựa trên dữ liệu nhóm ở cột `(N3)` và lưu vào bảng dữ liệu BIN 16-bit gồm `(N1 × N2)` điểm chỉ định tại `(D)`.
+
+Lấy ví dụ bảng nguồn có `(N1) = K3`, `(N2) = K4`, cấu trúc lưu trữ bảng dữ liệu liên tiếp theo hàng như sau (đối với bảng sau khi sắp xếp, thay `(S)` bằng `(D)`):
+
+| Quy mô hàng | Thứ tự hàng | Cột 1 (`N2 = K4`)<br/>Mã quản lý | Cột 2 (`N2 = K4`)<br/>Chiều cao | Cột 3 (`N2 = K4`)<br/>Cân nặng | Cột 4 (`N2 = K4`)<br/>Độ tuổi |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Khi số hàng `(N1) = 3` | Hàng 1 | `(S)` | `(S) + 1` | `(S) + 2` | `(S) + 3` |
+| Khi số hàng `(N1) = 3` | Hàng 2 | `(S) + 4` | `(S) + 5` | `(S) + 6` | `(S) + 7` |
+| Khi số hàng `(N1) = 3` | Hàng 3 | `(S) + 8` | `(S) + 9` | `(S) + 10` | `(S) + 11` |
+
+Thứ tự chiều sắp xếp được thiết lập bởi trạng thái ON/OFF của cờ đặc biệt `SM165`:
+
+| Trạng thái cờ `SM165` | Chiều sắp xếp dữ liệu |
+| :--- | :--- |
+| `SM165 = ON` | Sắp xếp giảm dần (Descending) |
+| `SM165 = OFF` | Sắp xếp tăng dần (Ascending) |
+
+Quá trình sắp xếp dữ liệu bắt đầu khi ngõ vào điều kiện lệnh chuyển sang ON, kết thúc sau `(N1)` chu kỳ quét và cờ báo hoàn thành thực thi lệnh `SM229` được SET lên ON.
+
+Dựa theo bảng dữ liệu nguồn dưới đây, ví dụ minh họa hoạt động được trình bày kế tiếp. Việc đặt sẵn số sê-ri hoặc mã số quản lý ở cột 1 giúp tra cứu số thứ tự hàng ban đầu rất thuận tiện:
+
+**Bảng dữ liệu nguồn (`(N1) = 5`, `(N2) = K4`):**
+
+| Quy mô hàng | Thứ tự hàng | Cột 1 (`N2 = K4`)<br/>Mã quản lý | Cột 2 (`N2 = K4`)<br/>Chiều cao | Cột 3 (`N2 = K4`)<br/>Cân nặng | Cột 4 (`N2 = K4`)<br/>Độ tuổi |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Khi `(N1) = 5` | Hàng 1 (Địa chỉ) | `(S)` | `(S) + 1` | `(S) + 2` | `(S) + 3` |
+| Khi `(N1) = 5` | Hàng 1 (Giá trị) | 1 | 150 | 45 | 20 |
+| Khi `(N1) = 5` | Hàng 2 (Địa chỉ) | `(S) + 4` | `(S) + 5` | `(S) + 6` | `(S) + 7` |
+| Khi `(N1) = 5` | Hàng 2 (Giá trị) | 2 | 180 | 50 | 40 |
+| Khi `(N1) = 5` | Hàng 3 (Địa chỉ) | `(S) + 8` | `(S) + 9` | `(S) + 10` | `(S) + 11` |
+| Khi `(N1) = 5` | Hàng 3 (Giá trị) | 3 | 160 | 70 | 30 |
+| Khi `(N1) = 5` | Hàng 4 (Địa chỉ) | `(S) + 12` | `(S) + 13` | `(S) + 14` | `(S) + 15` |
+| Khi `(N1) = 5` | Hàng 4 (Giá trị) | 4 | 100 | 20 | 8 |
+| Khi `(N1) = 5` | Hàng 5 (Địa chỉ) | `(S) + 16` | `(S) + 17` | `(S) + 18` | `(S) + 19` |
+| Khi `(N1) = 5` | Hàng 5 (Giá trị) | 5 | 150 | 50 | 45 |
+
+- **Kết quả khi chọn `(N3) = K2` (cột số 2 — Chiều cao, `SM165 = OFF` sắp xếp tăng dần):**
+
+| Quy mô hàng | Thứ tự hàng | Cột 1 (`N2 = K4`)<br/>Mã quản lý | Cột 2 (`N2 = K4`)<br/>Chiều cao | Cột 3 (`N2 = K4`)<br/>Cân nặng | Cột 4 (`N2 = K4`)<br/>Độ tuổi |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Khi `(N1) = 5` | Hàng 1 (Địa chỉ) | `(D)` | `(D) + 1` | `(D) + 2` | `(D) + 3` |
+| Khi `(N1) = 5` | Hàng 1 (Giá trị) | 4 | 100 | 20 | 8 |
+| Khi `(N1) = 5` | Hàng 2 (Địa chỉ) | `(D) + 4` | `(D) + 5` | `(D) + 6` | `(D) + 7` |
+| Khi `(N1) = 5` | Hàng 2 (Giá trị) | 1 | 150 | 45 | 20 |
+| Khi `(N1) = 5` | Hàng 3 (Địa chỉ) | `(D) + 8` | `(D) + 9` | `(D) + 10` | `(D) + 11` |
+| Khi `(N1) = 5` | Hàng 3 (Giá trị) | 5 | 150 | 50 | 45 |
+| Khi `(N1) = 5` | Hàng 4 (Địa chỉ) | `(D) + 12` | `(D) + 13` | `(D) + 14` | `(D) + 15` |
+| Khi `(N1) = 5` | Hàng 4 (Giá trị) | 3 | 160 | 70 | 30 |
+| Khi `(N1) = 5` | Hàng 5 (Địa chỉ) | `(D) + 16` | `(D) + 17` | `(D) + 18` | `(D) + 19` |
+| Khi `(N1) = 5` | Hàng 5 (Giá trị) | 2 | 180 | 50 | 40 |
+
+- **Kết quả khi chọn `(N3) = K3` (cột số 3 — Cân nặng, `SM165 = ON` sắp xếp giảm dần):**
+
+| Quy mô hàng | Thứ tự hàng | Cột 1 (`N2 = K4`)<br/>Mã quản lý | Cột 2 (`N2 = K4`)<br/>Chiều cao | Cột 3 (`N2 = K4`)<br/>Cân nặng | Cột 4 (`N2 = K4`)<br/>Độ tuổi |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Khi `(N1) = 5` | Hàng 1 (Địa chỉ) | `(D)` | `(D) + 1` | `(D) + 2` | `(D) + 3` |
+| Khi `(N1) = 5` | Hàng 1 (Giá trị) | 3 | 160 | 70 | 30 |
+| Khi `(N1) = 5` | Hàng 2 (Địa chỉ) | `(D) + 4` | `(D) + 5` | `(D) + 6` | `(D) + 7` |
+| Khi `(N1) = 5` | Hàng 2 (Giá trị) | 2 | 180 | 50 | 40 |
+| Khi `(N1) = 5` | Hàng 3 (Địa chỉ) | `(D) + 8` | `(D) + 9` | `(D) + 10` | `(D) + 11` |
+| Khi `(N1) = 5` | Hàng 3 (Giá trị) | 5 | 150 | 50 | 45 |
+| Khi `(N1) = 5` | Hàng 4 (Địa chỉ) | `(D) + 12` | `(D) + 13` | `(D) + 14` | `(D) + 15` |
+| Khi `(N1) = 5` | Hàng 4 (Giá trị) | 1 | 150 | 45 | 20 |
+| Khi `(N1) = 5` | Hàng 5 (Địa chỉ) | `(D) + 16` | `(D) + 17` | `(D) + 18` | `(D) + 19` |
+| Khi `(N1) = 5` | Hàng 5 (Giá trị) | 4 | 100 | 20 | 8 |
+
+:::note[Lưu ý kỹ thuật]
+- Không thay đổi toán hạng và nội dung dữ liệu trong khi lệnh đang thực thi.
+- Khi muốn thực thi lại lệnh, ngõ vào điều kiện của lệnh phải được tắt sang OFF một lần.
+- Lệnh `SORT2` chỉ được phép lập trình kích hoạt tối đa 2 lệnh trong chương trình.
+- Khi chỉ định cùng một địa chỉ bắt đầu cho cả `(S)` và `(D)`, dữ liệu nguồn sẽ được ghi đè thành thứ tự đã sắp xếp; đặc biệt lưu ý không thay đổi nội dung vùng `(S)` trước khi lệnh kết thúc.
+- Không để vùng dữ liệu nguồn và vùng dữ liệu đích chồng lấn một phần lên nhau (trừ trường hợp trùng hoàn toàn địa chỉ bắt đầu như sơ đồ dưới đây).
+:::
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_d78408a5465eaf25.gif?height=485&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Giá trị chỉ định tại `(N1)` vượt quá phạm vi từ 1 đến 32 |
+| `4084H` | Giá trị chỉ định tại `(N2)` vượt quá phạm vi từ 1 đến 6 |
+| `4084H` | Giá trị chỉ định tại `(N3)` vượt quá phạm vi từ 1 đến `N2` |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)`, `(D)`, `(N1)`, `(N2)` và `(N3)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4089H` | Số lượng lệnh ứng dụng vượt quá giới hạn cho phép |
+
+#### Ví dụ minh họa
+
+Tham khảo ví dụ mô tả chi tiết trong phần chức năng ở trên.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_3a995438f23dce64.png?height=158&rev=1.1)
+
+---
+
+### DSORT2 — Sắp xếp bảng dữ liệu 32-bit (Tăng dần / Giảm dần theo hàng)
+
+**DSORT2(P)**
+
+Sắp xếp các hàng dữ liệu theo thứ tự tăng dần hoặc giảm dần dựa trên dữ liệu nhóm ở cột `(N3)` trong bảng dữ liệu BIN 32-bit (nguồn sắp xếp) gồm `(N1 × N2)` điểm chỉ định tại `(S)`, và lưu kết quả vào bảng dữ liệu BIN 32-bit gồm `(N1 × N2)` điểm chỉ định tại `(D)` (sau khi sắp xếp).
+
+`-[DSORT2 (S) (N1) (N2) (D) (N3)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu lưu trữ bảng dữ liệu nguồn 32-bit | - | BIN 32-bit có dấu | ANY32 |
+| `(N1)` | Số lượng hàng dữ liệu (Rows) | 1 đến 32 | BIN 32-bit có dấu | ANY32 |
+| `(N2)` | Số lượng nhóm dữ liệu / cột (Columns) | 1 đến 6 | BIN 32-bit có dấu | ANY32 |
+| `(D)` | Thiết bị bắt đầu lưu trữ bảng kết quả 32-bit sau sắp xếp | - | BIN 32-bit có dấu | ANY32 |
+| `(N3)` | Số thứ tự cột dữ liệu nhóm dùng làm tiêu chí sắp xếp | 1 đến `N2` | BIN 32-bit có dấu | ANY32 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DSORT2 | Tham số 1 |  |  |  |  | ● | ● | ● | ● | ● | ● | ● |  |  | ● |  |
+| DSORT2 | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |
+| DSORT2 | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |
+| DSORT2 | Tham số 4 |  |  |  |  | ● | ● | ● | ● | ● | ● | ● |  |  | ● |  |
+| DSORT2 | Tham số 5 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |
+
+#### Chức năng và nguyên lý hoạt động
+
+Sắp xếp các hàng dữ liệu theo thứ tự tăng dần hoặc giảm dần dựa trên cột `(N3)` của bảng dữ liệu BIN 32-bit gồm `(N1 × N2)` điểm chỉ định tại `(S)`, và lưu vào bảng dữ liệu BIN 32-bit gồm `(N1 × N2)` điểm chỉ định tại `(D)` (sau khi sắp xếp).
+
+Lấy ví dụ bảng nguồn có `(N1) = K3`, `(N2) = K4`, cấu trúc bảng dữ liệu 32-bit như sau (đối với bảng sau khi sắp xếp, thay `(S)` bằng `(D)`):
+
+| Quy mô hàng | Thứ tự hàng | Cột 1 (`N2 = K4`)<br/>Mã quản lý | Cột 2 (`N2 = K4`)<br/>Chiều cao | Cột 3 (`N2 = K4`)<br/>Cân nặng | Cột 4 (`N2 = K4`)<br/>Độ tuổi |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Khi số hàng `(N1) = 3` | Hàng 1 | `(S)+1, (S)` | `(S)+3, (S)+2` | `(S)+5, (S)+4` | `(S)+7, (S)+6` |
+| Khi số hàng `(N1) = 3` | Hàng 2 | `(S)+9, (S)+8` | `(S)+11, (S)+10` | `(S)+13, (S)+12` | `(S)+15, (S)+14` |
+| Khi số hàng `(N1) = 3` | Hàng 3 | `(S)+17, (S)+16` | `(S)+19, (S)+18` | `(S)+21, (S)+20` | `(S)+23, (S)+22` |
+
+Thứ tự chiều sắp xếp được thiết lập bởi trạng thái ON/OFF của cờ đặc biệt `SM165`:
+
+| Trạng thái cờ `SM165` | Chiều sắp xếp dữ liệu |
+| :--- | :--- |
+| `SM165 = ON` | Sắp xếp giảm dần (Descending) |
+| `SM165 = OFF` | Sắp xếp tăng dần (Ascending) |
+
+Quá trình sắp xếp dữ liệu bắt đầu khi ngõ vào điều kiện lệnh chuyển sang ON, kết thúc sau `(N1)` chu kỳ quét và cờ hoàn thành thực thi lệnh `SM229` được SET lên ON.
+
+Dựa theo bảng dữ liệu nguồn 32-bit dưới đây, ví dụ minh họa hoạt động được trình bày kế tiếp. Việc đặt sẵn mã số quản lý ở cột 1 giúp nhận diện số thứ tự hàng ban đầu rất thuận tiện:
+
+**Bảng dữ liệu nguồn (`(N1) = 5`, `(N2) = K4`):**
+
+| Quy mô hàng | Thứ tự hàng | Cột 1 (`N2 = K4`)<br/>Mã quản lý | Cột 2 (`N2 = K4`)<br/>Chiều cao | Cột 3 (`N2 = K4`)<br/>Cân nặng | Cột 4 (`N2 = K4`)<br/>Độ tuổi |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Khi `(N1) = 5` | Hàng 1 (Địa chỉ) | `(S)+1, (S)` | `(S)+3, (S)+2` | `(S)+5, (S)+4` | `(S)+7, (S)+6` |
+| Khi `(N1) = 5` | Hàng 1 (Giá trị) | 1 | 150 | 45 | 20 |
+| Khi `(N1) = 5` | Hàng 2 (Địa chỉ) | `(S)+9, (S)+8` | `(S)+11, (S)+10` | `(S)+13, (S)+12` | `(S)+15, (S)+14` |
+| Khi `(N1) = 5` | Hàng 2 (Giá trị) | 2 | 180 | 50 | 40 |
+| Khi `(N1) = 5` | Hàng 3 (Địa chỉ) | `(S)+17, (S)+16` | `(S)+19, (S)+18` | `(S)+21, (S)+20` | `(S)+23, (S)+22` |
+| Khi `(N1) = 5` | Hàng 3 (Giá trị) | 3 | 160 | 70 | 30 |
+| Khi `(N1) = 5` | Hàng 4 (Địa chỉ) | `(S)+25, (S)+24` | `(S)+27, (S)+26` | `(S)+29, (S)+28` | `(S)+31, (S)+30` |
+| Khi `(N1) = 5` | Hàng 4 (Giá trị) | 4 | 100 | 20 | 8 |
+| Khi `(N1) = 5` | Hàng 5 (Địa chỉ) | `(S)+33, (S)+32` | `(S)+35, (S)+34` | `(S)+37, (S)+36` | `(S)+39, (S)+38` |
+| Khi `(N1) = 5` | Hàng 5 (Giá trị) | 5 | 150 | 50 | 45 |
+
+- **Kết quả khi chọn `(N3) = K2` (cột số 2 — Chiều cao, `SM165 = OFF` sắp xếp tăng dần):**
+
+| Quy mô hàng | Thứ tự hàng | Cột 1 (`N2 = K4`)<br/>Mã quản lý | Cột 2 (`N2 = K4`)<br/>Chiều cao | Cột 3 (`N2 = K4`)<br/>Cân nặng | Cột 4 (`N2 = K4`)<br/>Độ tuổi |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Khi `(N1) = 5` | Hàng 1 (Địa chỉ) | `(D)+1, (D)` | `(D)+3, (D)+2` | `(D)+5, (D)+4` | `(D)+7, (D)+6` |
+| Khi `(N1) = 5` | Hàng 1 (Giá trị) | 4 | 100 | 20 | 8 |
+| Khi `(N1) = 5` | Hàng 2 (Địa chỉ) | `(D)+9, (D)+8` | `(D)+11, (D)+10` | `(D)+13, (D)+12` | `(D)+15, (D)+14` |
+| Khi `(N1) = 5` | Hàng 2 (Giá trị) | 1 | 150 | 45 | 20 |
+| Khi `(N1) = 5` | Hàng 3 (Địa chỉ) | `(D)+17, (D)+16` | `(D)+19, (D)+18` | `(D)+21, (D)+20` | `(D)+23, (D)+22` |
+| Khi `(N1) = 5` | Hàng 3 (Giá trị) | 5 | 150 | 50 | 45 |
+| Khi `(N1) = 5` | Hàng 4 (Địa chỉ) | `(D)+25, (D)+24` | `(D)+27, (D)+26` | `(D)+29, (D)+28` | `(D)+31, (D)+30` |
+| Khi `(N1) = 5` | Hàng 4 (Giá trị) | 3 | 160 | 70 | 30 |
+| Khi `(N1) = 5` | Hàng 5 (Địa chỉ) | `(D)+33, (D)+32` | `(D)+35, (D)+34` | `(D)+37, (D)+36` | `(D)+39, (D)+38` |
+| Khi `(N1) = 5` | Hàng 5 (Giá trị) | 2 | 180 | 50 | 40 |
+
+- **Kết quả khi chọn `(N3) = K3` (cột số 3 — Cân nặng, `SM165 = ON` sắp xếp giảm dần):**
+
+| Quy mô hàng | Thứ tự hàng | Cột 1 (`N2 = K4`)<br/>Mã quản lý | Cột 2 (`N2 = K4`)<br/>Chiều cao | Cột 3 (`N2 = K4`)<br/>Cân nặng | Cột 4 (`N2 = K4`)<br/>Độ tuổi |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Khi `(N1) = 5` | Hàng 1 (Địa chỉ) | `(D)+1, (D)` | `(D)+3, (D)+2` | `(D)+5, (D)+4` | `(D)+7, (D)+6` |
+| Khi `(N1) = 5` | Hàng 1 (Giá trị) | 3 | 160 | 70 | 30 |
+| Khi `(N1) = 5` | Hàng 2 (Địa chỉ) | `(D)+9, (D)+8` | `(D)+11, (D)+10` | `(D)+13, (D)+12` | `(D)+15, (D)+14` |
+| Khi `(N1) = 5` | Hàng 2 (Giá trị) | 2 | 180 | 50 | 40 |
+| Khi `(N1) = 5` | Hàng 3 (Địa chỉ) | `(D)+17, (D)+16` | `(D)+19, (D)+18` | `(D)+21, (D)+20` | `(D)+23, (D)+22` |
+| Khi `(N1) = 5` | Hàng 3 (Giá trị) | 5 | 150 | 50 | 45 |
+| Khi `(N1) = 5` | Hàng 4 (Địa chỉ) | `(D)+25, (D)+24` | `(D)+27, (D)+26` | `(D)+29, (D)+28` | `(D)+31, (D)+30` |
+| Khi `(N1) = 5` | Hàng 4 (Giá trị) | 1 | 150 | 45 | 20 |
+| Khi `(N1) = 5` | Hàng 5 (Địa chỉ) | `(D)+33, (D)+32` | `(D)+35, (D)+34` | `(D)+37, (D)+36` | `(D)+39, (D)+38` |
+| Khi `(N1) = 5` | Hàng 5 (Giá trị) | 4 | 100 | 20 | 8 |
+
+:::note[Lưu ý kỹ thuật]
+- Không thay đổi toán hạng và nội dung dữ liệu trong khi lệnh đang thực thi.
+- Khi thực thi lại lệnh, ngõ vào điều kiện của lệnh phải được tắt sang OFF một lần.
+- Lệnh `DSORT2` / `SORT2` chỉ được phép viết tối đa 2 lần trong chương trình.
+- Khi chỉ định cùng một địa chỉ thiết bị cho cả `(S)` và `(D)`, dữ liệu nguồn sẽ được ghi đè thành thứ tự đã sắp xếp; đặc biệt lưu ý không làm thay đổi nội dung vùng `(S)` trước khi lệnh hoàn tất thực thi.
+- Không để vùng dữ liệu nguồn và vùng dữ liệu đã sắp xếp chồng lấn một phần lên nhau.
+:::
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_d78408a5465eaf25.gif?height=518&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Giá trị chỉ định tại `(N1)` vượt quá phạm vi từ 1 đến 32 |
+| `4084H` | Giá trị chỉ định tại `(N2)` vượt quá phạm vi từ 1 đến 6 |
+| `4084H` | Giá trị chỉ định tại `(N3)` vượt quá phạm vi từ 1 đến `N2` |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)`, `(D)`, `(N1)`, `(N2)` và `(N3)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4089H` | Số lượng lệnh ứng dụng vượt quá giới hạn cho phép |
+
+#### Ví dụ minh họa
+
+Tham khảo ví dụ mô tả chi tiết trong phần chức năng ở trên.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_1f225b781e4ba2f.png?height=139&rev=1.1)
+
+---
+
+### SWAP — Hoán đổi byte cao và byte thấp của dữ liệu 16-bit
+
+**SWAP(P)**
+
+Hoán đổi vị trí giá trị 8-bit cao (byte cao) và 8-bit thấp (byte thấp) của thiết bị 16-bit chỉ định trong `(D)`.
+
+`-[SWAP (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(D)` | Thiết bị thanh ghi (Word) thực hiện hoán đổi byte cao và byte thấp | - | BIN 16-bit có dấu | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnY | KnM | KnS | T | C | D | R | SD | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| SWAP | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Hoán đổi giá trị 8-bit cao và 8-bit thấp của thanh ghi chỉ định trong `(D)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_3716816d1bf23d09.png?height=321&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_4955b8e80583b752.png?rev=1.1)
+
+Khi sườn lên của `M0` tác động, 8 bit thấp và 8 bit cao của `D0` được hoán đổi vị trí cho nhau để thu được giá trị `H8F2A`.
+
+---
+
+### DSWAP — Hoán đổi byte cao và byte thấp của dữ liệu 32-bit
+
+**DSWAP(P)**
+
+Hoán đổi riêng rẽ giá trị 8-bit cao và 8-bit thấp trong từng thanh ghi `(D)` và `(D)+1` tương ứng.
+
+`-[DSWAP (D)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(D)` | Thiết bị bắt đầu của cặp thanh ghi thực hiện hoán đổi byte cao và byte thấp | - | BIN 32-bit có dấu | ANY32 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DSWAP | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Hai thanh ghi chỉ định tại `(D)` và `(D)+1` sẽ lần lượt được hoán đổi giá trị 8-bit cao và 8-bit thấp bên trong từng thanh ghi.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_4d64dcd321d22f11.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Nếu sử dụng lệnh thực thi liên tục (`DSWAP`), thao tác hoán đổi byte sẽ được thực hiện lặp lại ở mỗi chu kỳ quét.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_81e3d6e4b87b8c93.png?rev=1.1)
+
+Khi sườn lên của `M0` tác động, 8 bit thấp và 8 bit cao của từng thanh ghi `D0` và `D1` được hoán đổi cho nhau, thu được kết quả `D0 = H8F2A` và `D1 = H3412`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_80e0730a6f8e691a.png?height=91&rev=1.1)
+
+
+---
+
+### BTOW — Gộp dữ liệu theo đơn vị byte
+
+**BTOW(P)**
+
+Gộp 8 bit thấp của `(N)` byte dữ liệu BIN 16-bit được lưu từ số hiệu thiết bị chỉ định tại `(S)` trở đi thành các đơn vị word (16-bit) và lưu từ số hiệu thiết bị chỉ định tại `(D)` trở đi.
+
+`-[BTOW (S) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu lưu dữ liệu trước khi gộp theo đơn vị byte | - | BIN 16-bit có dấu | ANY16 |
+| `(D)` | Thiết bị bắt đầu lưu kết quả sau khi gộp theo đơn vị byte | - | BIN 16-bit có dấu | ANY16 |
+| `(N)` | Số lượng dữ liệu byte cần gộp | 0–32767 | BIN 16-bit có dấu | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| BTOW | Tham số 1 `(S)` |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| BTOW | Tham số 2 `(D)` |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| BTOW | Tham số 3 `(N)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Từ số hiệu thiết bị chỉ định tại `(S)` trở đi, 8 bit thấp của dữ liệu BIN 16-bit lưu trong `(N)` byte được gộp thành các đơn vị word và lưu từ số hiệu thiết bị chỉ định tại `(D)` trở đi.
+
+8 bit cao của `(N)` dữ liệu word lưu sau thiết bị chỉ định tại `(S)` sẽ bị bỏ qua. Ngoài ra, khi `(N)` là số lẻ, giá trị `0` (`00H`) sẽ được lưu vào 8 bit cao của thiết bị lưu byte dữ liệu thứ `(N)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_f7abd03fc8a46b74.png?height=204&rev=1.1)
+
+- `n`: Dữ liệu byte thứ `n`.
+- `(1)`: Bỏ qua byte cao.
+- `(*1)`: Làm tròn lên phần thập phân (khi `(N)` lẻ).
+
+##### Ví dụ minh họa nguyên lý
+
+Khi `(N) = 5`, dữ liệu 8 bit thấp từ `(S)` đến `(S)+4` được lưu vào `(D)` đến `(D)+2`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_50df057d754891b2.png?height=163&rev=1.1)
+
+- `(1)`: Khi `(N) = 5`.
+- `(2)`: Đổi thành `00H`.
+
+Bằng cách đặt số lượng byte tại `(N)`, phạm vi thiết bị lưu dữ liệu byte chỉ định tại `(S)` và phạm vi thiết bị lưu dữ liệu đã gộp chỉ định tại `(D)` sẽ được xác định tự động.
+
+Khi số lượng byte chỉ định tại `(N)` bằng `0`, lệnh không thực hiện xử lý gì.
+
+8 bit cao của thiết bị lưu dữ liệu byte chỉ định tại `(S)` bị bỏ qua, chỉ 8 bit thấp được lấy làm đối tượng xử lý.
+
+Khi lưu 8 bit thấp của `D11` đến `D16` vào `D12` đến `D14`:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_9e8f8fd8cc532de.png?height=163&rev=1.1)
+
+Ngay cả khi phạm vi thiết bị lưu dữ liệu trước khi gộp bị chồng lấn với phạm vi thiết bị lưu dữ liệu sau khi gộp, lệnh vẫn xử lý bình thường.
+
+| Phạm vi thiết bị lưu dữ liệu trước khi gộp | Phạm vi thiết bị lưu dữ liệu sau khi gộp |
+| :--- | :--- |
+| `(S)+0` đến `(S)+(N)-1` | `(D)` đến `(D) + (N/2 - 1)` |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Giá trị chỉ định tại `(N)` vượt quá phạm vi `0` đến `32767` |
+| `4085H` | Thiết bị chỉ định trong lệnh ứng dụng `(S)`, `(D)` và `(N)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_5451ed9cd96c7f44.png?rev=1.1)
+
+Khi `M0` ở trạng thái ON, dữ liệu 8 bit thấp từ `D20` đến `D25` được gộp theo đơn vị byte và lưu vào `D10` đến `D12`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_952713e3b4e74083.png?height=195&rev=1.1)
+
+---
+
+### WTOB — Tách dữ liệu theo đơn vị byte
+
+**WTOB(P)**
+
+Sau khi tách dữ liệu BIN 16-bit lưu từ số hiệu thiết bị chỉ định tại `(S)` trở đi thành `(N)` byte, lưu kết quả từ số hiệu thiết bị chỉ định tại `(D)` trở đi.
+
+`-[WTOB (S) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu lưu dữ liệu trước khi tách theo đơn vị byte | - | BIN 16-bit có dấu | ANY16 |
+| `(D)` | Thiết bị bắt đầu lưu kết quả sau khi tách theo đơn vị byte | - | BIN 16-bit có dấu | ANY16 |
+| `(N)` | Số lượng dữ liệu byte được tách | 0–32767 | BIN 16-bit có dấu | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| WTOB | Tham số 1 `(S)` | ● | ● | ● | ● | ● |  |  | ● | ● |
+| WTOB | Tham số 2 `(D)` | ● | ● | ● | ● | ● |  |  | ● | ● |
+| WTOB | Tham số 3 `(N)` |  |  | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Sau khi tách dữ liệu BIN 16-bit lưu từ số hiệu thiết bị chỉ định tại `(S)` trở đi thành `(N)` byte, kết quả được lưu từ số hiệu thiết bị chỉ định tại `(D)` trở đi.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_7c0bf2832b8707c3.png?rev=1.1)
+
+- Byte cao (High byte);
+- Byte thấp (Low byte);
+- Dữ liệu byte cao;
+- Dữ liệu byte thấp;
+- `(*1)`: Làm tròn lên phần thập phân.
+
+##### Ví dụ minh họa nguyên lý
+
+Trong trường hợp `(N) = 5`, dữ liệu từ `(S)` đến `(S)+2` được tách và lưu vào 8 bit thấp từ `(D)` đến `(D)+4`:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_fe50c08e8ade2455.png?rev=1.1)
+
+- Với `(N) = 5`, byte cao của `(S)+2` bị bỏ qua.
+- Với `(N) = 5`.
+
+Bằng cách đặt số lượng byte tại `(N)`, phạm vi dữ liệu BIN 16-bit chỉ định tại `(S)` và phạm vi thiết bị lưu dữ liệu byte chỉ định tại `(D)` sẽ được xác định tự động.
+
+Khi số lượng byte chỉ định tại `(N)` bằng `0`, lệnh không thực hiện xử lý gì.
+
+Giá trị `00H` sẽ tự động được ghi vào 8 bit cao của các thiết bị lưu dữ liệu byte chỉ định tại `(D)`.
+
+Khi dữ liệu từ `D12` đến `D14` được tách và lưu vào 8 bit thấp của `D11` đến `D16`:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_e3a3ed7cb6d9e035.png?rev=1.1)
+
+Ngay cả khi phạm vi thiết bị lưu dữ liệu trước khi tách bị chồng lấn với phạm vi thiết bị lưu dữ liệu sau khi tách, lệnh vẫn xử lý bình thường.
+
+| Phạm vi thiết bị lưu dữ liệu trước khi tách | Phạm vi thiết bị lưu dữ liệu sau khi tách |
+| :--- | :--- |
+| `(S)` đến `(S) + (N/2 - 1)` | `(D)+0` đến `(D)+(N)-1` |
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Giá trị chỉ định tại `(N)` vượt quá phạm vi `0` đến `32767` |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` và `(N)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_da482b8ab5a3e35a.png?rev=1.1)
+
+Khi `M0` ở trạng thái ON, dữ liệu từ `D10` đến `D12` được tách theo đơn vị byte và lưu vào `D20` đến `D25`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_9da7a305c36b78d1.png?height=191&rev=1.1)
+
+---
+
+### DIS — Tách dữ liệu 16-bit theo nhóm 4 bit
+
+**DIS(P)**
+
+Lưu dữ liệu của `(N)` nhóm 4 bit thấp (mỗi nhóm 4 bit) trong dữ liệu BIN 16-bit chỉ định tại `(S)` vào 4 bit thấp của `(N)` điểm thanh ghi liên tiếp bắt đầu từ thiết bị chỉ định tại `(D)`.
+
+`-[DIS (S) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu lưu dữ liệu trước khi tách | - | BIN 16-bit có dấu | ANY16 |
+| `(D)` | Thiết bị bắt đầu lưu dữ liệu sau khi tách | - | BIN 16-bit có dấu | ANY16 |
+| `(N)` | Số lượng nhóm tách (`0` nghĩa là không xử lý) | 0–4 | BIN 16-bit có dấu | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DIS | Tham số 1 `(S)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DIS | Tham số 2 `(D)` |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| DIS | Tham số 3 `(N)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lưu `(N)` nhóm 4 bit thấp của dữ liệu BIN 16-bit chỉ định tại `(S)` vào 4 bit thấp của `(N)` điểm thanh ghi bắt đầu từ thiết bị chỉ định tại `(D)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_5938199acdc55dc1.png?height=180&rev=1.1)
+
+12 bit cao của `(N)` điểm thanh ghi bắt đầu từ thiết bị chỉ định tại `(D)` sẽ được đặt bằng `0`.
+
+Khi `(N) = 0`, lệnh không thực hiện xử lý gì và nội dung của `(N)` điểm bắt đầu từ thiết bị `(D)` không thay đổi.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu tại `(N)` vượt quá phạm vi `0` đến `4` |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` và `(N)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_c0329da3be0da41.png?rev=1.1)
+
+Khi `M0` ở trạng thái ON, `D0` được tách theo từng nhóm 4 bit và lưu vào `D10` đến `D12`. Kết quả thu được `D10 = HF`, `D11 = H8`, `D12 = HA`.
+
+---
+
+### UNI — Gộp dữ liệu 16-bit theo nhóm 4 bit
+
+**UNI(P)**
+
+Gộp 4 bit thấp của dữ liệu BIN 16-bit tại `(N)` điểm thanh ghi bắt đầu từ thiết bị chỉ định tại `(S)` vào thiết bị BIN 16-bit chỉ định tại `(D)`.
+
+`-[UNI (S) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Thiết bị bắt đầu lưu dữ liệu trước khi gộp | - | BIN 16-bit có dấu | ANY16 |
+| `(D)` | Thiết bị đích lưu dữ liệu sau khi gộp | - | BIN 16-bit có dấu | ANY16 |
+| `(N)` | Số lượng nhóm gộp | 0–4 | BIN 16-bit có dấu | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| UNI | Tham số 1 `(S)` |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| UNI | Tham số 2 `(D)` |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| UNI | Tham số 3 `(N)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Gộp 4 bit thấp của dữ liệu BIN 16-bit tại `(N)` điểm thanh ghi bắt đầu từ thiết bị chỉ định tại `(S)` vào thiết bị BIN 16-bit chỉ định tại `(D)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_ac539a0af5621485.png?height=170&rev=1.1)
+
+`(4 - N)` nhóm 4 bit cao của thiết bị chỉ định tại `(D)` sẽ được đặt bằng `0`.
+
+Khi `(N) = 0`, lệnh không thực hiện xử lý gì và nội dung của thiết bị `(D)` không thay đổi.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu tại `(N)` vượt quá phạm vi `0` đến `4` |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(S)` và `(N)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(D)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_c01aef986a0a77b0.png?height=195&rev=1.1)
+
+Khi `M0` ở trạng thái ON, 4 bit thấp của `D0` đến `D3` được gộp lại và lưu vào `D10`, thu được giá trị `H236F`.
+
+---
+
+### ZRST — Đặt lại (Reset) dữ liệu hàng loạt
+
+**ZRST(P)**
+
+Thực hiện đặt lại (Reset) hàng loạt giữa các thiết bị cùng loại được chỉ định từ `(d1)` đến `(d2)`. Lệnh này được sử dụng khi ngắt vận hành, thực hiện khởi tạo ban đầu hoặc đặt lại dữ liệu điều khiển.
+
+`-[ZRST (d1) (d2)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(d1)` | Số hiệu thiết bị bit hoặc word bắt đầu vùng reset hàng loạt | - | Bit / BIN 16-bit có dấu | ANY_ELEMENTARY |
+| `(d2)` | Số hiệu thiết bị bit hoặc word kết thúc vùng reset hàng loạt | - | Bit / BIN 16-bit có dấu | ANY_ELEMENTARY |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ZRST | Tham số 1 `(d1)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| ZRST | Tham số 2 `(d2)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Thực hiện reset hàng loạt giữa các thiết bị cùng loại được chỉ định từ `(d1)` đến `(d2)`.
+
+Khi `(d1)` và `(d2)` là thiết bị bit, ghi trạng thái OFF (reset) cho toàn bộ dải thiết bị từ `(d1)` đến `(d2)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_6a643f895dce5dcf.png?height=179&rev=1.1)
+
+Khi `(d1)` và `(d2)` là thiết bị word, ghi `K0` vào toàn bộ dải thiết bị từ `(d1)` đến `(d2)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_4e253e658fd251d8.png?height=186&rev=1.1)
+
+Để reset riêng lẻ từng thiết bị, có thể dùng lệnh `RST` cho thiết bị bit hoặc thiết bị word:
+- Reset `M0`
+- Reset `D0`
+- Reset giá trị hiện tại của `T0`
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_db7123fa756a328e.png?height=152&rev=1.1)
+
+Lệnh ghi hàng loạt hằng số (ví dụ `K0`) còn có lệnh `FMOV(P)`, cho phép ghi `0` vào các thiết bị word (bao gồm cả chỉ định nhóm bit). Ví dụ: ghi `K0` vào `D0` đến `D99`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_edf867a50a714481.png?height=64&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng chỉ định cùng một loại thiết bị cho `(d1)` và `(d2)`, đồng thời đảm bảo số hiệu `` `(d1) &lt; (d2)` ``. Khi số hiệu `` `(d1) >= (d2)` ``, chỉ duy nhất 1 điểm thiết bị chỉ định tại `(d1)` được reset.
+- `ZRST(P)` là lệnh 16-bit, có thể chỉ định thiết bị `(LC)` và `(HSC)` cho `(d1)` và `(d2)`.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Loại thiết bị chỉ định tại `(d1)` khác với loại thiết bị chỉ định tại `(d2)` |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(d1)` và `(d2)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(d1)` vượt quá phạm vi vùng nhớ tương ứng |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_f78d26cb1f6908b7.png?rev=1.1)
+
+Chức năng của đoạn chương trình Ladder trên là đặt giá trị các thanh ghi từ `D0` đến `D100` về `0`.
+
+---
+
+### ZSET — Bật (Set) dữ liệu hàng loạt
+
+**ZSET(P)**
+
+Thực hiện bật chốt (Set) hàng loạt giữa các thiết bị bit cùng loại được chỉ định từ `(d1)` đến `(d2)`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_da64e5c21415b34f.png?rev=1.1)
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(d1)` | Số hiệu thiết bị bit bắt đầu vùng bật hàng loạt | - | Bit | ANY_BOOL |
+| `(d2)` | Số hiệu thiết bị bit kết thúc vùng bật hàng loạt | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | Biến đổi chỉ số `[D]` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| ZSET | Tham số 1 `(d1)` | ● | ● | ● | ● | ● | ● |
+| ZSET | Tham số 2 `(d2)` | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Thực hiện bật chốt (Set) hàng loạt giữa các thiết bị bit cùng loại được chỉ định từ `(d1)` đến `(d2)`.
+- Ghi trạng thái ON (Set) cho toàn bộ dải thiết bị từ `(d1)` đến `(d2)`:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_6c035079ef5cc84b.png?rev=1.1)
+
+- Để bật riêng lẻ từng thiết bị bit, có thể sử dụng lệnh `SET`:
+  - Set `M1`
+  - Set `Y1`
+  - Set `S1`
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_e8901e24a4d0b868.png?rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Vui lòng chỉ định cùng một loại thiết bị cho `(d1)` và `(d2)`, đồng thời đảm bảo số hiệu `` `(d1) &lt; (d2)` ``. Khi số hiệu `` `(d1) >= (d2)` ``, chỉ duy nhất 1 điểm thiết bị chỉ định tại `(d1)` được bật ON.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Loại thiết bị chỉ định tại `(d1)` khác với loại thiết bị chỉ định tại `(d2)` |
+| `4085H` | Thiết bị chỉ định trong lệnh đọc `(d1)` và `(d2)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4086H` | Thiết bị chỉ định trong lệnh ghi `(d1)` vượt quá phạm vi vùng nhớ tương ứng |
+| `4087H` | Loại thiết bị chỉ định tại `(d1)` và `(d2)` không phải là thiết bị bit |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_b7756e9ffdc0d901.png?rev=1.1)
+
+Chức năng của lệnh Ladder trên là bật chốt toàn bộ các thiết bị từ `M1` đến `M4` lên trạng thái ON.
+
+---
+
+### CRC — Lệnh kiểm tra dư vòng (Cyclic Redundancy Check)
+
+**CRC(P)**
+
+Tính toán giá trị CRC (Cyclic Redundancy Check), một trong các phương pháp kiểm tra lỗi được sử dụng trong truyền thông. Ngoài CRC, các phương pháp kiểm tra lỗi khác còn có kiểm tra chẵn lẻ (parity) và tổng kiểm tra (checksum); việc tính giá trị kiểm tra chẵn lẻ ngang và giá trị checksum có thể sử dụng lệnh `CCD(P)`. Lệnh này sử dụng đa thức sinh tạo giá trị CRC (CRC-16) là `X^16 + X^15 + X^2 + 1`.
+
+`-[CRC(P) (S) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S)` | Số hiệu thiết bị bắt đầu lưu dữ liệu đối tượng cần tạo giá trị CRC | - | BIN 16-bit có dấu | ANY16 |
+| `(D)` | Số hiệu thiết bị đích lưu giá trị CRC được tạo | - | BIN 16-bit có dấu | ANY16 |
+| `(N)` | Số lượng dữ liệu 8-bit (byte) để tính giá trị CRC hoặc số hiệu thiết bị lưu số lượng dữ liệu | 1 đến 256 | BIN 16-bit không dấu | ANY16_U |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | Biến đổi chỉ số `[D]` | Dạng xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| CRC | Tham số 1 `(S)` | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| CRC | Tham số 2 `(D)` |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| CRC | Tham số 3 `(N)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Bắt đầu từ thiết bị chỉ định tại `(S)`, tạo giá trị CRC cho `(N)` điểm dữ liệu 8-bit (đơn vị byte) và lưu kết quả vào `(D)`.
+
+Chế độ tính toán của lệnh bao gồm chế độ chuyển đổi 16-bit và chế độ chuyển đổi 8-bit. Chi tiết hoạt động của từng chế độ như sau:
+
+1. **Chế độ chuyển đổi 16-bit (khi `SM161 = OFF`)**
+
+Tính toán trên cả 8 bit cao (byte cao) và 8 bit thấp (byte thấp) của thiết bị `(S)`. Kết quả được lưu vào 16 bit của 1 điểm thiết bị chỉ định tại `(D)`. Với chương trình minh họa dưới đây, quá trình chuyển đổi diễn ra như bảng sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_860919febd080a5a.gif?rev=1.1)
+
+| Hạng mục | Vị trí thiết bị | Byte | Ví dụ: `(s)=D100`, `(d)=D0`, `(n)=6` | Dữ liệu 8-bit | Dữ liệu 16-bit |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | `(s)` | Byte thấp | `D100` thấp | `01H` | `0301H` |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | `(s)` | Byte cao | `D100` cao | `03H` | — |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | `(s)+1` | Byte thấp | `D101` thấp | `03H` | `0203H` |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | `(s)+1` | Byte cao | `D101` cao | `02H` | — |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | `(s)+2` | Byte thấp | `D102` thấp | `00H` | `1400H` |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | `(s)+2` | Byte cao | `D102` cao | `14H` | — |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | ... | ... | — | — | — |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | `(S)+(N)/2-1` | Byte thấp | — | — | — |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | `(S)+(N)/2-1` | Byte cao | — | — | — |
+| Vùng lưu giá trị CRC kết quả | `(d)` | Byte thấp | `D0` thấp | `E4H` | `41E4H` |
+| Vùng lưu giá trị CRC kết quả | `(d)` | Byte cao | `D0` cao | `41H` | — |
+
+2. **Chế độ chuyển đổi 8-bit (khi `SM8161 = ON`)**
+
+Ở chế độ chuyển đổi 8-bit, chỉ có 8 bit thấp (byte thấp) của thiết bị `(s)` được đưa vào tính toán. Kết quả sử dụng 2 điểm thanh ghi bắt đầu từ thiết bị chỉ định tại `(d)`, trong đó 8 bit thấp (byte thấp) lưu vào `(d)` và 8 bit cao (byte cao) lưu vào `(d)+1`.
+
+Với chương trình minh họa dưới đây, quá trình chuyển đổi diễn ra như bảng sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_e6f8991549727060.gif?rev=1.1)
+
+| Hạng mục | Vị trí thiết bị | Byte | Ví dụ: `(s)=D100`, `(d)=D0`, `(n)=6` | Dữ liệu đối tượng |
+| :--- | :--- | :--- | :--- | :---: |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | `(s)` | Byte thấp | `D100` thấp | `01H` |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | `(s)+1` | Byte thấp | `D101` thấp | `03H` |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | `(s)+2` | Byte thấp | `D102` thấp | `03H` |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | `(s)+3` | Byte thấp | `D103` thấp | `02H` |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | `(s)+4` | Byte thấp | `D104` thấp | `00H` |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | `(s)+5` | Byte thấp | `D105` thấp | `14H` |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | ... | — | — | — |
+| Vùng lưu dữ liệu đối tượng tạo giá trị CRC | `(S)+(N)-1` | Byte thấp | — | — |
+| Vùng lưu giá trị CRC kết quả | `(d)` | Byte thấp | `D0` | `E4H` |
+| Vùng lưu giá trị CRC kết quả | `(d)+1` | Byte thấp | `D1` | `41H` |
+
+Trong lệnh `CRC(P)`, đa thức sinh của giá trị CRC (CRC-16) sử dụng `X^16 + X^15 + X^2 + 1`. Tuy nhiên, có nhiều đa thức sinh chuẩn hóa khác nhau cho giá trị CRC; nếu đa thức sinh khác nhau thì giá trị CRC tính được sẽ hoàn toàn khác nhau, cần lưu ý điều này. Các đa thức sinh giá trị CRC phổ biến được liệt kê dưới đây:
+
+| Tên chuẩn | Đa thức sinh |
+| :--- | :--- |
+| CRC-12 | `X^12 + X^11 + X^3 + X^2 + X + 1` |
+| CRC-16 | `X^16 + X^15 + X^2 + 1` |
+| CRC-32 | `X^32 + X^26 + X^23 + X^22 + X^16 + X^12 + X^11 + X^10 + X^8 + X^7 + X^5 + X^4 + X^2 + X + 1` |
+| CRC-CCITT | `X^16 + X^12 + X^5 + 1` |
+
+:::note[Lưu ý kỹ thuật]
+Khi `(s1)` sử dụng `KnX`, `KnY`, `KnM`, `KnS`, tham số `n` bắt buộc phải chỉ định là `4`.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Phạm vi của `(N)` vượt quá `1` đến `256` |
+| `4085H` | Địa chỉ dữ liệu cần chuyển đổi tại `(S)` vượt quá phạm vi vùng nhớ thiết bị |
+| `4086H` | Địa chỉ ghi tại `(D)` vượt quá phạm vi vùng nhớ thiết bị |
+| `4087H` | `(S)` hoặc `(D)` sử dụng loại thiết bị không được hỗ trợ |
+
+#### Ví dụ minh họa
+
+1. **Chế độ chuyển đổi 16-bit**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_8440fd092cae48b0.gif?rev=1.1)
+
+2. **Chế độ chuyển đổi 8-bit**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/04%20Logic%20operation/WebHome/07-2%20Basic%20instructions_html_b95cce31a754112b.gif?rev=1.1)

@@ -1,0 +1,1638 @@
+---
+title: 08 Phát xung tốc độ cao và Điều khiển định vị (High-Speed Pulse Output)
+description: >-
+  Tài liệu hướng dẫn chi tiết nhóm lệnh phát xung tốc độ cao, trở về gốc tọa độ,
+  định vị tương đối/tuyệt đối, phát xung đa cấp tốc độ và nội suy chuyển động
+  trên PLC WECON LX5V / LX5S.
+sidebar_label: 08 High-Speed Pulse Output
+sidebar_position: 8
+tags:
+  - wecon
+  - lx5v
+  - lx5s
+  - plc-editor-2
+  - manual
+brand: wecon
+source_path: docs/plc/wecon-lx5/08-high-speed-pulse-output.mdx
+---
+Chương này trình bày toàn bộ tập lệnh phát xung tốc độ cao, điều khiển định vị trục servo/step motor, trở về gốc tọa độ, thay đổi tốc độ và nội suy chuyển động trên dòng PLC WECON LX5.
+
+---
+
+## ZRN / DZRN — Trở về gốc tọa độ (Origin Return)
+
+**ZRN / DZRN**
+
+Lệnh này sử dụng tốc độ xung và cổng phát xung được chỉ định để điều khiển cơ cấu chấp hành di chuyển về điểm gốc tác động (DOG) khi PLC phối hợp làm việc cùng bộ điều khiển servo (servo drive), cho đến khi tín hiệu gốc thỏa mãn điều kiện dừng.
+
+Cú pháp: `-[ZRN/DZRN (s1) (s2) (s3) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Tốc độ khi bắt đầu trở về gốc (tốc độ tìm gốc) | 1 đến 32767<br/>1 đến 200000 | Signed BIN16 /<br/>Signed BIN32 | ANY16_S / ANY32_S |
+| `(s2)` | Tốc độ bò (Crawl speed) | 1 đến 32767<br/>1 đến 200000 | Signed BIN16 /<br/>Signed BIN32 | ANY16_S / ANY32_S |
+| `(s3)` | Địa chỉ bit ngõ vào của tín hiệu điểm lân cận gốc (DOG) | - | Bit | ANY_BOOL |
+| `(d)` | Địa chỉ ngõ ra (`Y`) phát xung | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | X | Y | M | S | KnX | KnY | KnM | KnS | T | C | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `ZRN` | Tham số 1 `(s1)` | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ZRN` | Tham số 2 `(s2)` | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `ZRN` | Tham số 3 `(s3)` | ● | ● | ● | ● | | | | | | | | | | | | |
+| `ZRN` | Tham số 4 `(d)` | | ● | | | | | | | | | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh này sử dụng tốc độ xung và cổng phát xung được chỉ định để đưa cơ cấu chấp hành di chuyển về điểm gốc tác động (DOG) khi PLC kết hợp điều khiển với servo drive, cho đến khi tín hiệu cảm biến gốc thỏa mãn điều kiện hoàn tất.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_abde218848583ae7.gif?height=352&rev=1.1)
+
+- Chỉ định tốc độ khi bắt đầu quá trình trở về gốc tại `(s1)` (nằm trong phạm vi từ `1` đến `200,000`).
+- Chỉ định tốc độ bò (dò gốc tốc độ thấp) tại `(s2)` (nằm trong phạm vi từ `1` đến `200,000`).
+- Chỉ định địa chỉ thiết bị nhận tín hiệu cảm biến điểm gần gốc (DOG) tại `(s3)`.
+- Chỉ định thiết bị ngõ ra phát xung tại `(d)`. Chỉ có thể chỉ định các ngõ ra `Y` có hỗ trợ tham số định vị.
+- Ngay sau khi tín hiệu tiếp điểm DOG của lệnh này ngắt (mất tín hiệu), ngõ ra xung sẽ dừng ngay lập tức.
+- Tần số xung có thể được thay đổi ngay trong quá trình lệnh đang vận hành.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/1652679761818-564.png?height=409&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+- Khi thiết kế cảm biến điểm gần gốc DOG, cần tính toán độ dài vùng tác động đủ thời gian giữ trạng thái `ON` để trục giảm tốc hoàn toàn xuống tốc độ bò (Crawl speed).
+- Vui lòng bố trí cảm biến điểm gần gốc DOG nằm giữa giới hạn nghịch 1 (`LSR`) và giới hạn thuận 1 (`LSF`). Nếu DOG, giới hạn nghịch 1 (`LSR`) và giới hạn thuận 1 (`LSF`) không tạo thành mối quan hệ vị trí như hình minh họa dưới đây, thao tác về gốc có thể không thực hiện được.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_e424715fa5809765.png?height=129&rev=1.1)
+
+- Hãy cài đặt tốc độ bò đủ chậm. Do trục dừng ngay lập tức mà không có quá trình giảm tốc ở bước cuối, nếu tốc độ bò quá nhanh, vị trí dừng thực tế sẽ bị trôi lệch do quán tính cơ khí.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(s3)` và `(d)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d)` đang bị trùng lặp và đã được khởi chạy trước đó |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_5398e9b5857a7283.png?height=366&rev=1.1)
+
+Thiết lập `Y1` làm trục phát xung với tốc độ tối đa `200K`, tốc độ nền (offset speed) là `500`, và thời gian tăng/giảm tốc là `100 ms`. Quá trình trở về gốc được thực hiện ở tần số `200 kHz`, sau khi nhận tín hiệu gốc `X0` trục giảm xuống chạy ở tốc độ bò, và dừng hẳn ngay khi tín hiệu `X0` ngắt (reset).
+
+---
+
+## DSZR / DDSZR — Trở về gốc tọa độ có chỉ định chiều (Origin Return with DOG Search)
+
+**DSZR / DDSZR**
+
+Khi PLC làm việc cùng bộ điều khiển servo, lệnh này sử dụng tốc độ xung, cổng phát xung và chân điều khiển chiều quay được chỉ định để đưa cơ cấu chấp hành di chuyển về điểm gốc tác động (DOG) cho đến khi tín hiệu gốc thỏa mãn điều kiện dừng.
+
+Cú pháp: `-[DSZR/DDSZR (s1) (s2) (s3) (d1) (d2)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Tốc độ khi bắt đầu trở về gốc | 1 đến 32767<br/>1 đến 200000 | Signed BIN16 /<br/>Signed BIN32 | ANY16_S / ANY32_S |
+| `(s2)` | Tốc độ bò (Crawling speed) | 1 đến 32767<br/>1 đến 200000 | Signed BIN16 /<br/>Signed BIN32 | ANY16_S / ANY32_S |
+| `(s3)` | Địa chỉ bit ngõ vào của tín hiệu điểm lân cận gốc (DOG) | - | Bit | ANY_BOOL |
+| `(d1)` | Địa chỉ ngõ ra (`Y`) phát xung | - | Bit | ANY_BOOL |
+| `(d2)` | Cổng ngõ ra chiều quay hoặc biến bit chỉ định chiều | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | X | Y | M | S | D.b | KnX | KnY | KnM | KnS | T | C | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DSZR` | Tham số 1 `(s1)` | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `DSZR` | Tham số 2 `(s2)` | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `DSZR` | Tham số 3 `(s3)` | ● | ● | ● | ● | | | | | | | | | | | | | |
+| `DSZR` | Tham số 4 `(d1)` | | ● | | | | | | | | | | | | | | | |
+| `DSZR` | Tham số 5 `(d2)` | | ● | ● | ● | ● | | | | | | | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Khi PLC phối hợp với bộ điều khiển servo, lệnh sử dụng tốc độ xung, cổng phát xung và trục điều khiển chiều được chỉ định để di chuyển cơ cấu chấp hành về điểm gốc tác động (DOG) cho đến khi tín hiệu gốc thỏa mãn điều kiện dừng.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_abde218848583ae7.gif?height=403&rev=1.1)
+
+- Chỉ định tốc độ khi bắt đầu trở về gốc tại `(s1)` (nằm trong phạm vi từ `1` đến `200000`).
+- Chỉ định tốc độ bò tại `(s2)` (nằm trong phạm vi từ `1` đến `200000`).
+- Chỉ định địa chỉ thiết bị nhận tín hiệu cảm biến điểm gần gốc (DOG) tại `(s3)`.
+- Chỉ định thiết bị phát xung tại `(d1)`. Chỉ có thể chỉ định các ngõ ra `Y` có tham số định vị.
+- Chỉ định thiết bị bit xuất tín hiệu chiều phát xung tại `(d2)`. Chỉ có thể chỉ định thiết bị được khai báo trong tham số trục và các ngõ ra đa năng (universal output).
+- Ngay sau khi tín hiệu tiếp điểm DOG của lệnh này mất đi, ngõ ra xung sẽ dừng ngay lập tức.
+- Tần số xung có thể được thay đổi trong quá trình lệnh đang chạy.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/1652679890567-504.png?height=406&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp các phần tử mềm (soft components) đã dùng cho các mạch điều khiển khác.
+- Khi thiết kế cảm biến điểm gần gốc DOG, cần đảm bảo thời gian giữ mức `ON` đủ dài để trục giảm tốc hoàn toàn xuống tốc độ bò.
+- Vui lòng đặt cảm biến điểm gần gốc DOG nằm giữa giới hạn nghịch 1 (`LSR`) và giới hạn thuận 1 (`LSF`). Khi cảm biến DOG, giới hạn nghịch 1 (`LSR`) và giới hạn thuận 1 (`LSF`) không tuân theo tương quan vị trí như sơ đồ dưới đây, thao tác về gốc có thể không thực hiện được.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_3152d1fc65e8de15.gif?height=128&rev=1.1)
+
+- Hãy cài đặt tốc độ bò đủ chậm. Vì trục không thực hiện giảm tốc khi dừng ở cuối hành trình dò gốc, nếu tốc độ bò quá lớn, vị trí dừng sẽ bị sai lệch do quán tính.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(s3)`, `(d1)` và `(d2)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_dd08d39552c03bd6.png?rev=1.1)
+
+Thiết lập `Y1` làm trục phát xung và `Y10` làm chân điều khiển chiều với tốc độ tối đa `200K`, tốc độ nền `500`, và thời gian tăng/giảm tốc `100 ms`. Lệnh trở về gốc chạy ở tần số `200 kHz`, chuyển sang chạy ở tốc độ bò sau khi gặp tín hiệu gốc `X0`, và dừng hẳn ngay sau khi tín hiệu `X0` ngắt (reset).
+
+---
+
+## DVIT / DDVIT — Định vị tương đối có ngắt (Interrupt Positioning)
+
+**DVIT / DDVIT**
+
+Lệnh này phát ra số lượng xung xác định theo cổng phát xung, tần số và chiều chạy đã cài đặt. Khi nhận được tín hiệu ngắt định vị (interrupt signal), PLC bắt đầu đếm và dừng lại sau khi phát đủ số lượng xung đã chỉ định tại `(s1)`.
+
+Cú pháp: `-[DVIT/DDVIT (s1) (s2) (d1) (d2) (d3)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định số lượng xung phát ra (sau khi có ngắt) | `-32768` đến `+32767`<br/>`-2147483648` đến `2147483647` | Signed BIN16 /<br/>Signed BIN32 | ANY16_S / ANY32_S |
+| `(s2)` | Chỉ định tần số xung ngõ ra | `1` đến `32767`<br/>`1` đến `200000` | Signed BIN16 /<br/>Signed BIN32 | ANY16_S / ANY32_S |
+| `(d1)` | Chỉ định cổng phát xung ngõ ra | - | Bit | ANY_BOOL |
+| `(d2)` | Cổng ngõ ra chiều quay hoặc biến bit chỉ định chiều | - | Bit | ANY_BOOL |
+| `(d3)` | Tín hiệu ngắt định vị (Interrupt signal) | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | X | Y | M | S | D.b | KnX | KnY | KnM | KnS | T | C | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DVIT` | Tham số 1 `(s1)` | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `DVIT` | Tham số 2 `(s2)` | | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `DVIT` | Tham số 3 `(d1)` | | ● | | | | | | | | | | | | | | | |
+| `DVIT` | Tham số 4 `(d2)` | | ● | ● | ● | ● | | | | | | | | | | | | |
+| `DVIT` | Tham số 5 `(d3)` | ● | | ● | ● | | | | | | | | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh này sử dụng chế độ truyền động tương đối để thực hiện định vị cấp tốc độ 1 (1st gear positioning) kết hợp tín hiệu ngắt. Địa chỉ định vị chỉ định áp dụng chế độ gia tăng (incremental mode), thực hiện định vị bằng cách xác định chiều di chuyển và lượng dịch chuyển (địa chỉ tương đối) tính từ vị trí nhận ngắt.
+
+- Chỉ định số lượng xung phát ra tại `(s1)` (phạm vi từ `-2,147,483,647` đến `+2,147,483,647`).
+- Chỉ định tốc độ lệnh theo đơn vị người dùng tại `(s2)` (phạm vi từ `1` đến `200,000`).
+- Chỉ định thiết bị phát xung tại `(d1)`. Chỉ có thể chỉ định các ngõ ra `Y` có hỗ trợ tham số định vị.
+- Chỉ định thiết bị bit xuất tín hiệu chiều phát xung tại `(d2)`. Chỉ có thể chỉ định thiết bị khai báo trong tham số và các ngõ ra tổng quát.
+- Chỉ định thiết bị bit của tín hiệu ngắt tại `(d3)`. Chỉ có thể chỉ định thiết bị khai báo trong tham số và các thiết bị hợp lệ.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_5f96163eb153efdb.gif?height=428&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+- Nếu địa chỉ định vị `(s1)` bằng `0` ngay tại thời điểm khởi chạy lệnh, lệnh sẽ kết thúc bất thường và báo mã lỗi `4084H`.
+- Trước khi phát hiện tín hiệu ngõ vào ngắt 1, nếu giá trị địa chỉ định vị `(s1)` bị thay đổi về `0`, quá trình chạy vẫn tiếp tục và ngõ ra xung sẽ dừng ngay khi có tín hiệu ngắt đưa vào, lệnh kết thúc bình thường.
+- Sau khi đã phát hiện tín hiệu ngõ vào ngắt 1, nếu giá trị địa chỉ định vị `(s1)` bị đổi về `0`, trục sẽ giảm tốc dừng lại, đảo chiều xuất xung và tiếp tục chạy quay ngược về đúng vị trí tại thời điểm nhận ngắt rồi kết thúc bình thường.
+- Khi số lượng xung cài đặt nhỏ hơn số lượng xung tối thiểu cần thiết cho quá trình giảm tốc dừng, trục sẽ dừng ngay lập tức khi đạt tới địa chỉ định vị.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(d1)`, `(d2)` và `(d3)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_5010ae7be265bf62.png?rev=1.1)
+
+Thiết lập `Y0` làm trục phát xung và `Y1` làm chân điều khiển chiều với tốc độ tối đa `200K`, tốc độ nền `500`, thời gian tăng/giảm tốc `100 ms`. Trục chạy ở tần số `200,000 Hz`, và sau khi nhận tín hiệu ngắt `X0` sẽ phát tiếp `200,000` xung rồi dừng.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_cbfdbddb08628e8c.gif?height=419&rev=1.1)
+
+---
+
+## DRVI / DDRVI — Định vị tương đối (Relative Positioning)
+
+**DRVI / DDRVI**
+
+Thực thi lệnh định vị một cấp tốc độ theo chế độ truyền động tương đối. Phương pháp chỉ định khoảng cách dịch chuyển tính từ vị trí hiện tại kèm theo dấu dương/âm (`+`/`-`) còn được gọi là chế độ truyền động gia tăng (incremental / relative drive mode).
+
+Cú pháp: `-[DRVI/DDRVI (s1) (s2) (d1) (d2)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định số lượng xung phát ra<br/>(địa chỉ tương đối) | `-32768` đến `32767`<br/>`-2147483648` đến `+2147483647` | Signed BIN16 /<br/>Signed BIN32 | ANY16_S /<br/>ANY32_S |
+| `(s2)` | Chỉ định tần số xung ngõ ra | `1` đến `32,767`<br/>`1` đến `200,000` | Signed BIN16 /<br/>Signed BIN32 | ANY16_S /<br/>ANY32_S |
+| `(d1)` | Chỉ định địa chỉ thiết bị phát xung ngõ ra | - | Bit | ANY_BOOL |
+| `(d2)` | Cổng ngõ ra chiều quay hoặc biến bit chỉ định chiều | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | D.b | KnX | KnY | KnM | KnS | T | C | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DRVI` | Tham số 1 `(s1)` | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `DRVI` | Tham số 2 `(s2)` | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `DRVI` | Tham số 3 `(d1)` | ● | | | | | | | | | | | | | | | |
+| `DRVI` | Tham số 4 `(d2)` | ● | ● | ● | ● | | | | | | | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh này sử dụng chế độ gia tăng (chỉ định vị trí bằng địa chỉ tương đối) để thực hiện định vị một cấp tốc độ.
+
+Lấy vị trí dừng hiện tại làm điểm xuất phát, người dùng chỉ định chiều di chuyển (thông qua dấu của số xung) và lượng dịch chuyển (địa chỉ tương đối) để thực hiện định vị.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_9e2927d44c64e0be.gif?height=323&rev=1.1)
+
+- Chỉ định địa chỉ định vị theo đơn vị người dùng dưới dạng địa chỉ tương đối tại `(s1)` (phạm vi từ `-2147483647` đến `+2147483647`).
+- Chỉ định tốc độ lệnh theo đơn vị người dùng tại `(s2)` (phạm vi từ `1` đến `200,000`).
+- Chỉ định thiết bị phát xung tại `(d1)`. Chỉ có thể chỉ định các ngõ ra `Y` có hỗ trợ tham số định vị.
+- Chỉ định thiết bị bit của tín hiệu chiều quay ngõ ra tại `(d2)`. Chỉ có thể chỉ định các thiết bị và ngõ ra tổng quát được khai báo trong tham số.
+- Cả tần số xung và vị trí xung đích đều có thể được thay đổi động ngay trong khi lệnh đang vận hành.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_50efa4160b140701.gif?height=418&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(d1)` và `(d2)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_df6686d0dd0322d.png?rev=1.1)
+
+Thiết lập `Y0` làm trục phát xung, `Y1` làm chân điều khiển chiều với tốc độ tối đa `200K`, tốc độ nền `500`, và thời gian tăng/giảm tốc `100 ms`. Phát chuỗi xung tốc độ cao có sườn tăng/giảm tốc ở tần số `200 kHz` với tổng số lượng xung dịch chuyển tương đối là `200K`.
+
+---
+
+## DRVA / DDRVA — Định vị tuyệt đối (Absolute Positioning)
+
+**DRVA / DDRVA**
+
+Thực thi lệnh định vị một cấp tốc độ theo chế độ truyền động tuyệt đối. Phương pháp chỉ định tọa độ vị trí đích tính từ gốc tọa độ (`0`) được gọi là phương pháp truyền động tuyệt đối (absolute drive method).
+
+Cú pháp: `-[DRVA/DDRVA (s1) (s2) (d1) (d2)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định tọa độ xung đích<br/>(địa chỉ tuyệt đối) | `-32768` đến `32767`<br/>`-2147483648` đến `2147483647` | Signed BIN16 /<br/>Signed BIN32 | ANY16_S /<br/>ANY32_S |
+| `(s2)` | Chỉ định tần số xung ngõ ra | `1` đến `32767`<br/>`1` đến `200000` | Signed BIN16 /<br/>Signed BIN32 | ANY16_S /<br/>ANY32_S |
+| `(d1)` | Chỉ định địa chỉ thiết bị phát xung ngõ ra | - | Bit | ANY_BOOL |
+| `(d2)` | Cổng ngõ ra chiều quay hoặc biến bit chỉ định chiều | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | D.b | KnX | KnY | KnM | KnS | T | C | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DRVA` | Tham số 1 `(s1)` | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `DRVA` | Tham số 2 `(s2)` | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `DRVA` | Tham số 3 `(d1)` | ● | | | | | | | | | | | | | | | |
+| `DRVA` | Tham số 4 `(d2)` | ● | ● | ● | ● | | | | | | | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh này sử dụng phương thức truyền động tuyệt đối để thực hiện định vị một cấp tốc độ. Địa chỉ định vị áp dụng hệ tọa độ tuyệt đối, lấy điểm gốc (`0`) làm chuẩn quy chiếu để di chuyển cơ cấu tới đúng tọa độ đích đã chỉ định.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/3q3.png?rev=1.1)
+
+- Chỉ định tọa độ định vị theo đơn vị người dùng dưới dạng địa chỉ tuyệt đối tại `(s1)` (phạm vi từ `-2,147,483,647` đến `+2,147,483,647`).
+- Chỉ định tốc độ lệnh theo đơn vị người dùng tại `(s2)` (phạm vi từ `1` đến `200,000`).
+- Chỉ định thiết bị phát xung tại `(d1)`. Chỉ có thể chỉ định các ngõ ra `Y` có hỗ trợ tham số định vị.
+- Chỉ định thiết bị bit của tín hiệu chiều quay ngõ ra tại `(d2)`. Chỉ có thể chỉ định các thiết bị và ngõ ra tổng quát được khai báo trong tham số.
+- Cả tần số xung và tọa độ đích đều có thể được thay đổi động ngay trong khi lệnh đang vận hành.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_620f348d2565adf2.gif?height=411&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(d1)` và `(d2)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_ded99163cc1edb.png?rev=1.1)
+
+Thiết lập `Y0` làm trục phát xung, `Y1` làm chân điều khiển chiều với tốc độ tối đa `200K`, tốc độ nền `500`, và thời gian tăng/giảm tốc `100 ms`. Phát xung tốc độ cao có tăng/giảm tốc ở tần số `200 kHz`, xuất phát từ vị trí gốc (`0`) và dừng tại tọa độ tuyệt đối `200,000`.
+
+---
+
+## PLSR / DPLSR — Phát xung có tăng tốc và giảm tốc (Pulse Output with Acceleration/Deceleration)
+
+**PLSR / DPLSR**
+
+Lệnh phát xung tốc độ cao tích hợp chức năng tăng tốc và giảm tốc tuyến tính.
+
+Cú pháp: `-[PLSR/DPLSR (s1) (s2) (s3) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định tần số xung ngõ ra | `1` đến `32767`<br/>`1` đến `+200000` | Signed BIN16 /<br/>Signed BIN32 | ANY16_S /<br/>ANY32_S |
+| `(s2)` | Chỉ định tổng số lượng xung phát ra | `0` đến `32767`<br/>`0` đến `+2147483647` | Signed BIN16 /<br/>Signed BIN32 | ANY16_S /<br/>ANY32_S |
+| `(s3)` | Thời gian tăng tốc và giảm tốc (ms) | `50` đến `32000`<br/>(`0`: Không tăng/giảm tốc) | Signed BIN16 /<br/>Signed BIN32 | ANY16_S /<br/>ANY32_S |
+| `(d)` | Địa chỉ thiết bị phát xung ngõ ra | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | KnX | KnY | KnM | KnS | T | C | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `PLSR` | Tham số 1 `(s1)` | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `PLSR` | Tham số 2 `(s2)` | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `PLSR` | Tham số 3 `(s3)` | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `PLSR` | Tham số 4 `(d)` | ● | | | | | | | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh phát xung tích hợp sườn tăng tốc và giảm tốc theo thời gian chỉ định.
+
+- Chỉ định tốc độ phát xung mục tiêu tại `(s1)` (phạm vi từ `1` đến `200,000`).
+- Chỉ định tổng số lượng xung ngõ ra tại `(s2)` (phạm vi từ `0` đến `+2,147,483,647`).
+- Chỉ định thời gian tăng tốc / giảm tốc tính bằng `ms` tại `(s3)` (phạm vi từ `50` đến `32,000`; nếu đặt bằng `0`, lệnh sẽ phát xung trực tiếp không qua tăng/giảm tốc).
+- Chỉ định thiết bị phát xung tại `(d)`. Chỉ có thể chỉ định các ngõ ra (`Y`) có hỗ trợ tham số định vị.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_1b0fa8d702052193.gif?height=382&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(s3)` và `(d)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d)` đang bị trùng lặp và đã được khởi chạy trước đó |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_8ef5d10712e2f0f5.png?rev=1.1)
+
+Thiết lập `Y0` làm trục phát xung với tốc độ tối đa `200K`, tốc độ nền `500`, và thời gian tăng/giảm tốc `100 ms`. Phát chuỗi xung tốc độ cao có sườn tăng/giảm tốc ở tần số `200 kHz` với số lượng xung là `200K`.
+
+---
+
+## PLSR2 — Định vị đa cấp tốc độ theo bảng (Multi-Speed Positioning)
+
+**PLSR2**
+
+Lệnh `PLSR2` thiết lập tham số dưới dạng bảng dữ liệu và phát ra các phân đoạn xung định vị tương đối hoặc tuyệt đối theo cổng phát xung, tần số, chiều chạy và thời gian tăng/giảm tốc được khai báo theo từng đoạn (segment), giúp cơ cấu chấp hành servo thực hiện chuỗi dịch chuyển liên hoàn dựa trên vị trí hiện tại.
+
+Cú pháp: `-[PLSR2 (s) (d1) (d2)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Địa chỉ vùng nhớ tham số bắt đầu từ thanh ghi `Dn` | - | Signed BIN16 /<br/>Signed BIN32 | ANY16_S /<br/>ANY32_S |
+| `(d1)` | Địa chỉ thiết bị (`Y`) phát xung ngõ ra | - | Bit | ANY_BOOL |
+| `(d2)` | Cổng ngõ ra chiều quay hoặc biến bit chỉ định chiều | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | D.b | D | R | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `PLSR2` | Tham số 1 `(s)` | | | | | ● | ● | ● | |
+| `PLSR2` | Tham số 2 `(d1)` | ● | | | | | | | |
+| `PLSR2` | Tham số 3 `(d2)` | ● | ● | ● | ● | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh `PLSR2` thiết lập tham số dưới dạng bảng và tạo các lệnh xung định vị tương đối hoặc tuyệt đối theo cổng phát xung, tần số, chiều chạy và thời gian tăng/giảm tốc theo từng phân đoạn, giúp cơ cấu chấp hành servo di chuyển các khoảng dịch chuyển xác định dựa trên vị trí hiện tại.
+
+- Chỉ định địa chỉ tham số tại `(s)`, là một vùng nhớ liên tiếp có địa chỉ bắt đầu là `Dn`.
+- Chỉ định thiết bị phát xung tại `(d1)`. Chỉ có thể chỉ định các ngõ ra `Y` có hỗ trợ tham số định vị.
+- Chỉ định thiết bị bit của tín hiệu chiều quay ngõ ra tại `(d2)`. Chỉ có thể chỉ định các thiết bị và ngõ ra tổng quát được khai báo trong tham số.
+- Trong khi lệnh đang vận hành, chỉ có thể thay đổi tần số xung và vị trí xung của **phân đoạn cuối cùng**. Nếu giá trị sửa đổi vượt quá phạm vi tham số cho phép, lệnh sẽ dừng và báo lỗi.
+- Không được phép thay đổi tổng số lượng phân đoạn xung khi lệnh đang chạy. Nếu sửa đổi số phân đoạn trong lúc chạy, lệnh sẽ dừng báo lỗi.
+- Khi lệnh có điều kiện chờ hoặc cần dừng để đảo chiều khởi động lại, hệ thống sử dụng cùng tần số khởi đầu và tần số kết thúc như phân đoạn đầu tiên.
+
+Bảng cấu hình tham số của lệnh `PLSR2`:
+
+| Độ lệch địa chỉ từ `(s)` | Nội dung | Giải thích / Phạm vi thiết lập |
+| :--- | :--- | :--- |
+| `(s) + 0` | Tổng số phân đoạn xung | `1` đến `n` |
+| `(s) + 1` | Định danh biểu mẫu (Form ID) | Dự phòng (Reserved) |
+| `(s) + 2` | Tần số xung phân đoạn thứ 1 (Word thấp) | `1 Hz` đến `200,000 Hz` (32-bit chiếm `(s)+2` và `(s)+3`) |
+| `(s) + 3` | Tần số xung phân đoạn thứ 1 (Word cao) | `1 Hz` đến `200,000 Hz` |
+| `(s) + 4` | Số lượng xung của phân đoạn thứ 1 (Word thấp) | Số xung 32-bit (chiếm `(s)+4` và `(s)+5`) |
+| `(s) + 5` | Số lượng xung của phân đoạn thứ 1 (Word cao) | - |
+| `(s) + 6` | Điều kiện chờ của phân đoạn thứ 1 | `0`: Hoàn tất phát xung (chuyển đoạn ngay)<br/>`1`: Thời gian chờ (Waiting time)<br/>`2`: Tín hiệu chờ mức cao (`ON` hợp lệ)<br/>`3`: Tín hiệu chờ mức thấp (`OFF` hợp lệ)<br/>`4`: Tín hiệu kích hoạt sườn lên (Rising edge)<br/>`5`: Tín hiệu kích hoạt sườn xuống (Falling edge)<br/>*(Sử dụng kết hợp với Loại thanh ghi chờ và Số hiệu thanh ghi chờ)* |
+| `(s) + 7` | Loại thanh ghi chờ của phân đoạn thứ 1 | Tương ứng giữa điều kiện chờ và loại thanh ghi chờ:<br/>- Hoàn tất phát xung (`0`): Không dùng<br/>- Thời gian chờ (`1`): `= 0`: Thanh ghi `D`; `= 1`: Hằng số<br/>- Tín hiệu chờ (`2`, `3`): `= 0`: Bit `X`; `= 1`: Bit `M`; `= 2`: Bit `S`; `= 3`: Bit `Y`<br/>- Tín hiệu kích hoạt (`4`, `5`): `= 0`: Bit `X`; `= 1`: Bit `M`; `= 2`: Bit `S`; `= 3`: Bit `Y` |
+| `(s) + 8` | Giá trị hằng số / Số hiệu thanh ghi chờ phân đoạn 1 (Word thấp) | Giá trị 32-bit (chiếm `(s)+8` và `(s)+9`) |
+| `(s) + 9` | Giá trị hằng số / Số hiệu thanh ghi chờ phân đoạn 1 (Word cao) | - |
+| `(s) + 10` | Chế độ vận hành của phân đoạn thứ 1 | `0`: Chế độ tương đối (Relative mode); `1`: Chế độ tuyệt đối (Absolute mode) |
+| `(s) + 11` | Dự phòng | Dự phòng (Reserved) |
+| `...` | `...` | `...` |
+| `(s) + 2 + (n-1)*10` | Tần số xung của phân đoạn thứ `n` (Word thấp) | `1 Hz` đến `200,000 Hz` |
+| `(s) + 3 + (n-1)*10` | Tần số xung của phân đoạn thứ `n` (Word cao) | `1 Hz` đến `200,000 Hz` |
+
+#### Mô tả chi tiết các tham số
+
+**(1) Số lượng phân đoạn xung:**
+
+Thanh ghi `(s) + 0` dùng để cài đặt tổng số phân đoạn xung (1 word / 16-bit), giá trị số phân đoạn phải lớn hơn `0`. Cần lưu ý kiểm tra tổng chiều dài bảng dữ liệu không được vượt quá giới hạn địa chỉ vùng nhớ thiết bị khả dụng của PLC.
+
+**(2) Định danh biểu mẫu (Form ID):**
+
+Thanh ghi `(s) + 1`: Dự phòng hệ thống.
+
+**(3) Chế độ phát xung (Pulse mode):**
+
+Thanh ghi `(s) + (n-1)*10 + 10` (1 word) là chế độ định vị của phân đoạn thứ `n`:
+- Khi đặt bằng `0`: Chế độ tương đối (Relative mode), nghĩa là số lượng xung khai báo là khoảng dịch chuyển tương đối so với vị trí hiện tại.
+- Khi đặt bằng `1`: Chế độ tuyệt đối (Absolute mode), nghĩa là giá trị xung khai báo là tọa độ vị trí tuyệt đối so với gốc.
+
+**(4) Điều kiện chờ chuyển đoạn (Waiting conditions):**
+
+- `(s) + (n-1)*10 + 6` (1 word): Điều kiện chờ của phân đoạn thứ `n`.
+- `(s) + (n-1)*10 + 7` (1 word): Loại thanh ghi chờ.
+- `(s) + (n-1)*10 + 8` (double word / 32-bit): Số hiệu thanh ghi chờ hoặc giá trị hằng số.
+
+Ý nghĩa mã điều kiện chờ: `= 0` là không có điều kiện chờ; `= 1` là chờ theo thời gian; `= 2` là chờ tín hiệu mức cao; `= 3` là chờ tín hiệu mức thấp; `= 4` là chờ tín hiệu kích hoạt sườn lên; `= 5` là chờ tín hiệu kích hoạt sườn xuống. Điều kiện chờ luôn được sử dụng phối hợp cùng loại thanh ghi chờ và số hiệu thanh ghi / hằng số tương ứng.
+
+##### 1) Không có điều kiện chờ (No waiting conditions)
+
+Khi `(s) + (n-1)*10 + 6 = 0`, phân đoạn không có điều kiện chờ; ngay sau khi phát đủ số lượng xung cài đặt trong phân đoạn hiện tại, lệnh sẽ lập tức chuyển sang thực thi phân đoạn xung kế tiếp.
+
+**Ví dụ 1:** Cần phát chuỗi 3 phân đoạn xung không có điều kiện chờ: phân đoạn 1 có tần số `20,000 Hz`, số xung `20,000` *(lưu ý: văn bản gốc ghi nhầm 2,000/4,000/6,000 ở câu dẫn nhưng bảng thông số và chương trình mẫu đặt 20,000/40,000/60,000)*; phân đoạn 2 có tần số `40,000 Hz`, số xung `40,000`; phân đoạn 3 có tần số `60,000 Hz`, số xung `60,000`, tất cả đều không có điều kiện chờ.
+
+| Phân đoạn | Tần số xung (Hz) | Số lượng xung | Chế độ chờ | Điều kiện |
+| :--- | :--- | :--- | :--- | :--- |
+| `1` | `20,000` | `20,000` | Không có điều kiện chờ | `K0` |
+| `2` | `40,000` | `40,000` | Không có điều kiện chờ | `K0` |
+| `3` | `60,000` | `60,000` | Không có điều kiện chờ | `K0` |
+
+Thiết lập tham số trong chương trình Ladder như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_ee55f00006990bc0.png?rev=1.1)
+
+Giản đồ dạng sóng xung như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_3117922fe2a20cac.gif?height=387&rev=1.1)
+
+##### 2) Chờ theo thời gian (Waiting time)
+
+Khi `(s) + (n-1)*10 + 6 = 1`, chế độ là chờ theo thời gian. Khi đó nếu `(s) + (n-1)*10 + 7 = 0` thì thời gian chờ lấy từ thanh ghi `D`, còn nếu `= 1` thì thời gian chờ là hằng số.
+
+Sau khi hoàn tất phát xung của phân đoạn hiện tại, bộ định thời bắt đầu đếm. Khi hết thời gian trễ, lệnh lập tức chuyển sang phân đoạn xung kế tiếp; thời gian chờ có thể đặt bằng hằng số hoặc thanh ghi `D`, đơn vị tính bằng `ms` (phạm vi: `1` đến `65,535 ms`).
+
+**Ví dụ 2:** Cần phát 3 phân đoạn xung: phân đoạn 1 có tần số `20,000 Hz`, số xung `20,000`, thời gian chờ `K100 ms`; phân đoạn 2 có tần số `40,000 Hz`, số xung `40,000`, thời gian chờ lấy từ `D100` (`100 ms`); phân đoạn 3 có tần số `60,000 Hz`, số xung `60,000`, không có điều kiện chờ.
+
+| Phân đoạn | Tần số xung (Hz) | Số lượng xung | Chế độ chờ | Điều kiện |
+| :--- | :--- | :--- | :--- | :--- |
+| `1` | `20,000` | `20,000` | Thời gian chờ | `K100` |
+| `2` | `40,000` | `40,000` | Thời gian chờ | `D100` |
+| `3` | `60,000` | `60,000` | Không có điều kiện chờ | `K0` |
+
+Thiết lập tham số trong chương trình Ladder như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_b92ad02f284c9758.png?rev=1.1)
+
+Giản đồ dạng sóng xung như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_6bc1d175fa4748a6.gif?height=372&rev=1.1)
+
+##### 3) Chờ mức tín hiệu (Waiting signal)
+
+Khi `(s) + (n-1)*10 + 6 = 2`, lệnh chờ tín hiệu mức cao (trạng thái `ON`). Khi `(s) + (n-1)*10 + 6 = 3`, lệnh chờ tín hiệu mức thấp (trạng thái `OFF`). Trong đó `(s) + (n-1)*10 + 7 = 0` là chờ tín hiệu `X`, `= 1` là chờ tín hiệu `M`, `= 2` là chờ tín hiệu `S`, và `= 3` là chờ tín hiệu `Y`.
+
+**Ví dụ 3:** Cần phát 3 phân đoạn xung: phân đoạn 1 có tần số `20,000 Hz`, số xung `20,000`, chờ tín hiệu mức cao `M2`; phân đoạn 2 có tần số `40,000 Hz`, số xung `40,000`, chờ tín hiệu mức thấp `X2`; phân đoạn 3 có tần số `60,000 Hz`, số xung `60,000`, không có điều kiện chờ.
+
+| Phân đoạn | Tần số xung (Hz) | Số lượng xung | Chế độ chờ | Điều kiện |
+| :--- | :--- | :--- | :--- | :--- |
+| `1` | `20,000` | `20,000` | Chờ tín hiệu mức cao | `M2` |
+| `2` | `40,000` | `40,000` | Chờ tín hiệu mức thấp | `X2` |
+| `3` | `60,000` | `60,000` | Không có điều kiện chờ | `K0` |
+
+Thiết lập tham số trong chương trình Ladder như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_40a3785e48620a2d.png?rev=1.1)
+
+Giản đồ dạng sóng xung như sau (nếu tín hiệu chờ đã thỏa mãn trước khi kết thúc phân đoạn hiện tại, trục sẽ không giảm tốc về dừng mà tăng/giảm tốc trực tiếp sang tốc độ chỉ định của phân đoạn tiếp theo — ví dụ nhận được mức thấp của `X2` ngay trong lúc đang chạy phân đoạn 2):
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_5599da81e80c2958.gif?height=413&rev=1.1)
+
+##### 4) Tín hiệu kích hoạt chuyển đoạn sớm (Trigger signal)
+
+Khi `(s) + (n-1)*10 + 6 = 4`, điều kiện là sườn lên của tín hiệu kích hoạt. Khi `(s) + (n-1)*10 + 6 = 5`, điều kiện là sườn xuống của tín hiệu kích hoạt.
+
+Thanh ghi `(s) + (n-1)*10 + 7 = 0` nghĩa là chờ tín hiệu `X`, `= 1` là chờ tín hiệu `M`, `= 2` là chờ tín hiệu `S`, và `= 3` là chờ tín hiệu `Y`.
+
+Sau khi phân đoạn xung hiện tại bắt đầu phát xung, nếu tín hiệu bit bên ngoài tác động kích hoạt trước khi phát hết số xung của phân đoạn hiện tại, lệnh sẽ lập tức cắt phân đoạn hiện tại để chuyển sang phát phân đoạn xung kế tiếp ngay. Nếu kết thúc quá trình phát xung của phân đoạn hiện tại mà tín hiệu kích hoạt vẫn chưa xuất hiện, lệnh vẫn tiếp tục chuyển sang phát phân đoạn xung kế tiếp như chế độ không có điều kiện chờ (nhưng nếu nhận được xung kích hoạt giữa chừng, trục sẽ tăng/giảm tốc trực tiếp sang tần số của phân đoạn kế tiếp).
+
+**Ví dụ 4:** Cần phát 3 phân đoạn xung: phân đoạn 1 có tần số `20,000 Hz`, số xung `20,000`, kích hoạt sườn lên `M2`; phân đoạn 2 có tần số `40,000 Hz`, số xung `40,000`, kích hoạt sườn xuống `X2`; phân đoạn 3 có tần số `60,000 Hz`, số xung `60,000`, không có điều kiện chờ.
+
+| Phân đoạn | Tần số xung (Hz) | Số lượng xung | Chế độ chờ | Điều kiện |
+| :--- | :--- | :--- | :--- | :--- |
+| `1` | `20,000` | `20,000` | Kích hoạt sườn lên | `M2` |
+| `2` | `40,000` | `40,000` | Kích hoạt sườn xuống | `X2` |
+| `3` | `60,000` | `60,000` | Không có điều kiện chờ | `K0` |
+
+Thiết lập tham số trong chương trình Ladder như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_333d8cff6d336d70.png?rev=1.1)
+
+Giản đồ dạng sóng xung như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_a84e97c5590c3f71.gif?height=371&rev=1.1)
+
+Nếu nhận được tín hiệu kích hoạt ngay trong giai đoạn đang tăng tốc (hoặc đang giảm tốc), trục sẽ trực tiếp tăng tốc (hoặc giảm tốc) từ tốc độ tức thời hiện tại tới tần số xung của phân đoạn kế tiếp.
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào trong bảng tham số vượt quá phạm vi cho phép |
+| `4085H` | Bảng tham số bắt đầu từ địa chỉ `(s)` vượt quá phạm vi vùng nhớ thiết bị, hoặc địa chỉ thiết bị tại `(s)`, `(d1)` và `(d2)` vượt quá phạm vi vùng nhớ |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+
+---
+
+## PLSV / DPLSV — Phát xung thay đổi tốc độ liên tục (Variable Speed Operation)
+
+**PLSV / DPLSV**
+
+Lệnh phát xung tốc độ thay đổi kèm theo tín hiệu điều khiển chiều quay. Lệnh này hỗ trợ thay đổi tốc độ mượt mà có quá trình tăng tốc và giảm tốc.
+
+Cú pháp: `-[PLSV/DPLSV (s) (d1) (d2)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Tần số xung ngõ ra (có dấu chỉ chiều) | `-200,000` đến `200,000` | Signed BIN16 /<br/>Signed BIN32 | ANY16_S / ANY32_S |
+| `(d1)` | Chỉ định địa chỉ thiết bị (`Y`) phát xung ngõ ra | - | Bit | ANY_BOOL |
+| `(d2)` | Cổng ngõ ra chiều quay hoặc biến bit chỉ định chiều | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | D.b | KnX | KnY | KnM | KnS | T | C | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `PLSV` | Tham số 1 `(s)` | | | | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `PLSV` | Tham số 2 `(d1)` | ● | | | | | | | | | | | | | | | |
+| `PLSV` | Tham số 3 `(d2)` | ● | ● | ● | ● | | | | | | | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh này dùng để phát xung liên tục với tốc độ có thể thay đổi linh hoạt kèm theo ngõ ra điều khiển chiều quay (thường dùng cho chế độ chạy JOG hoặc điều khiển vận tốc).
+
+- Chỉ định tốc độ lệnh theo đơn vị người dùng tại `(s)` (phạm vi từ `-200,000` đến `200,000`; khi đặt bằng `0`, trục sẽ dừng phát xung).
+- Chỉ định thiết bị phát xung tại `(d1)`. Chỉ có thể chỉ định các ngõ ra `Y` có hỗ trợ tham số định vị.
+- Chỉ định thiết bị bit của tín hiệu chiều quay ngõ ra tại `(d2)`. Chỉ có thể chỉ định các thiết bị và ngõ ra tổng quát được khai báo trong tham số.
+- Có thể thay đổi tần số xung trực tiếp ngay trong khi lệnh đang chạy.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_2521cc1e50e799ab.gif?height=394&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+- Nếu thời gian tăng tốc bằng `0`, quá trình tăng tốc sẽ không thực hiện mà tốc độ nhảy ngay lập tức lên tốc độ lệnh chỉ định.
+- Nếu thời gian giảm tốc bằng `0`, quá trình giảm tốc sẽ không thực hiện và trục dừng ngay lập tức khi tiếp điểm điều khiển lệnh chuyển sang `OFF`.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s)`, `(d1)` và `(d2)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+
+#### Ví dụ minh họa
+
+Thiết lập tần số tối đa `200,000 Hz`, tốc độ nền `500`, và thời gian tăng/giảm tốc `100 ms`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_b4702eafb893fc63.png?rev=1.1)
+
+Giản đồ phát xung thu được như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_ac71a602fee1445e.gif?height=387&rev=1.1)
+
+---
+
+## PLSY / DPLSY — Phát xung tần số cố định (Pulse Output)
+
+**PLSY / DPLSY**
+
+Phát chuỗi xung ở tần số chỉ định trong `(s)` qua thiết bị ngõ ra chỉ định tại `(d)` với tổng số lượng xung xác định trong `(n)`.
+
+Cú pháp: `-[PLSY/DPLSY (s) (n) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s)` | Chỉ định tần số xung ngõ ra | `1` đến `32767` / `1` đến `200000` | Signed BIN16 /<br/>Signed BIN32 | ANY16_S / ANY32_S |
+| `(n)` | Chỉ định số lượng xung phát ra (`0` = phát liên tục không giới hạn) | `0` đến `32767` / `0` đến `2147483647` | Signed BIN16 /<br/>Signed BIN32 | ANY16_S / ANY32_S |
+| `(d)` | Địa chỉ thiết bị (`Y`) phát xung ngõ ra | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | KnX | KnY | KnM | KnS | T | C | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `PLSY` | Tham số 1 `(s)` | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `PLSY` | Tham số 2 `(n)` | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `PLSY` | Tham số 3 `(d)` | ● | | | | | | | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+- Phát chuỗi xung với tốc độ chỉ định tại `(s)` ra cổng ngõ ra chỉ định tại `(d)` cho đến khi đủ số lượng xung chỉ định tại `(n)`.
+- Chỉ định tốc độ lệnh theo đơn vị người dùng tại `(s)` (phạm vi từ `1` đến `200,000`).
+- Chỉ định lượng xung phát ra (địa chỉ tương đối) tại `(n)` (phạm vi từ `0` đến `2,147,483,647`).
+- Chỉ định thiết bị phát xung tại `(d)`. Chỉ có thể chỉ định các ngõ ra `Y` có hỗ trợ tham số định vị.
+- Ngõ ra xung của lệnh `PLSY` / `DPLSY` **không có** quá trình tăng tốc hay giảm tốc.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_2c248b954bdddae3.gif?height=356&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác. Do lệnh này không có chân điều khiển chiều nên cực tính chiều (direction polarity) không có hiệu lực, và giá trị thanh ghi vị trí hiện tại luôn tăng lên.
+- Khi sử dụng tín hiệu giới hạn nghịch (reverse limit), nó sẽ tác động giống như giới hạn thuận (forward limit).
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s)` và `(n)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s)`, `(n)` và `(d)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d)` đang bị trùng lặp và đã được khởi chạy trước đó |
+
+#### Ví dụ minh họa
+
+**(1) Phát xung liên tục không giới hạn: Số lượng xung (toán hạng `(n) = 0`)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_ba12be0aaf3caf40.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_97583e8621e6ae69.png?height=143&rev=1.1)
+
+**(2) Phát xung định lượng hữu hạn: Số lượng xung (toán hạng `(n) > 0`)**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_87bd5854f06006b0.png?rev=1.1)
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_97583e8621e6ae69.png?height=143&rev=1.1)
+
+---
+
+## PWM — Điều chế độ rộng xung 16-bit (BIN 16-bit Pulse Width Modulation)
+
+**PWM**
+
+Xuất xung điều chế độ rộng xung với thời gian mức cao `ON` (dữ liệu 16-bit) được chỉ định trong `(s1)` và chu kỳ xung (dữ liệu 16-bit) được chỉ định trong `(s2)` ra ngõ ra chỉ định tại `(d)`.
+
+Cú pháp: `-[PWM (s1) (s2) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Thời gian `ON` (độ rộng xung) hoặc thanh ghi lưu thời gian `ON` | `0` đến `32,767` | Signed BIN16 | ANY16_S |
+| `(s2)` | Chu kỳ xung hoặc thanh ghi lưu chu kỳ xung | `1` đến `32,767` | Signed BIN16 | ANY16_S |
+| `(d)` | Số hiệu kênh và địa chỉ ngõ ra phát xung | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | KnX | KnY | KnM | KnS | T | C | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `PWM` | Tham số 1 `(s1)` | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `PWM` | Tham số 2 `(s2)` | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `PWM` | Tham số 3 `(d)` | ● | | | | | | | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Chế độ thông thường (Normal mode):
+
+- Xuất chuỗi xung có thời gian `ON` chỉ định tại `(s1)` và chu kỳ xung chỉ định tại `(s2)` tới ngõ ra chỉ định tại `(d)`.
+- Chỉ định độ rộng xung ngõ ra tại `(s1)` (phạm vi cài đặt từ `0` đến `32,767`).
+- Chỉ định chu kỳ xung ngõ ra tại `(s2)` (phạm vi cài đặt từ `1` đến `32,767`).
+- Chỉ định thiết bị phát xung tại `(d)`. Chỉ có thể chỉ định các ngõ ra `Y` hỗ trợ chức năng phát xung/định vị.
+- Có thể thay đổi độ rộng xung và chu kỳ xung ngay trong quá trình đang phát xung.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_b54cf8e0b0b86ddb.png?height=195&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+- Khi thiết lập độ rộng xung và chu kỳ, bắt buộc phải đảm bảo điều kiện `(s1) <= (s2)`.
+- Về ngõ ra xung: Lệnh này được thực thi theo cơ chế ngắt phần cứng. Khi dòng năng lượng điều khiển lệnh chuyển sang `OFF`, ngõ ra dừng phát xung; có thể thay đổi `(s1)` và `(s2)` trong lúc lệnh `PWM` đang chạy, nhưng nếu sửa thành thông số không hợp lệ, quá trình phát xung `PWM` sẽ dừng lại.
+- Hỗ trợ tối đa 16 ngõ ra PWM: từ `Y0` đến `Y7` và từ `Y10` đến `Y17`.
+- Khi sử dụng `Y10` đến `Y17` để phát xung, chế độ phần nghìn (permil mode) không có hiệu lực. *(Phần mềm PLC Editor2 phiên bản V2.3.1 trở lên hỗ trợ phát xung PWM trên `Y10` đến `Y17`).*
+- Độ phân giải của `Y0` đến `Y7` là `1 μs`, còn độ phân giải của `Y10` đến `Y17` là `100 μs`.
+- Chu kỳ ngõ ra và độ rộng xung của các cổng `Y10` đến `Y17` luôn được tính theo đơn vị mili-giây (`ms`).
+:::
+
+#### Các thanh ghi và cờ đặc biệt liên quan (Related Devices)
+
+| Trục ngõ ra | Y0 | Y1 | Y2 | Y3 | Y4 | Y5 | Y6 | Y7 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Cờ chế độ phần nghìn (Permil mode) | `SM897` | `SM957` | `SM1017` | `SM1077` | `SM1137` | `SM1197` | `SM1257` | `SM1317` |
+| Chọn đơn vị đo PWM (`ms` / `μs`) | `SM902` | `SM962` | `SM1022` | `SM1082` | `SM1142` | `SM1202` | `SM1262` | `SM1322` |
+
+*Ví dụ với `Y0`: Khi `SM902` ở trạng thái `OFF`, chu kỳ và độ rộng xung PWM của `Y0` tính theo đơn vị `ms`; khi `SM902` ở trạng thái `ON`, chu kỳ và độ rộng xung PWM của `Y0` tính theo đơn vị `μs`.*
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` vượt quá phạm vi cho phép hoặc `(s1) > (s2)` |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)` và `(d)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d)` đang bị trùng lặp và đã được khởi chạy trước đó |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_3ed5f1836c38d129.png?rev=1.1)
+
+Giản đồ dạng sóng ngõ ra như hình dưới đây:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_f38f59f98fdc96c0.png?height=174&rev=1.1)
+
+---
+
+## PWM — Chế độ phần nghìn (PWM Permil Mode)
+
+**PWM (Chế độ phần nghìn — Permil Mode)**
+
+Trong chế độ này, tham số chu kỳ `(s2)` được chia đều thành `1000` phần bằng nhau, `(s1)` đóng vai trò là hệ số lấp đầy xung (duty ratio theo phần nghìn `‰`), xuất tín hiệu PWM tới ngõ ra chỉ định tại `(d)`.
+
+Cú pháp: `-[PWM (s1) (s2) (d)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Cài đặt hệ số lấp đầy xung ngõ ra (theo phần nghìn) | `0` đến `1000` | Signed BIN16 | ANY16_S |
+| `(s2)` | Cài đặt chu kỳ phát xung | `1` đến `32767` | Signed BIN16 | ANY16_S |
+| `(d)` | Số hiệu kênh và địa chỉ thiết bị phát xung | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | KnX | KnY | KnM | KnS | T | C | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `PWM` | Tham số 1 `(s1)` | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `PWM` | Tham số 2 `(s2)` | | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | |
+| `PWM` | Tham số 3 `(d)` | ● | | | | | | | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Tham số chu kỳ `(s2)` được chia đều thành `1000` phần bằng nhau, `(s1)` là tỷ lệ độ rộng xung (duty ratio) tính theo phần nghìn để xuất ra thiết bị đích `(d)`.
+
+Để sử dụng chế độ này, cần bật cờ chế độ phần nghìn (Permil mode flag) tương ứng với trục phát xung của lệnh `PWM`:
+
+| Trục ngõ ra | Y0 | Y1 | Y2 | Y3 | Y4 | Y5 | Y6 | Y7 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Cờ chế độ phần nghìn | `SM897` | `SM957` | `SM1017` | `SM1077` | `SM1137` | `SM1197` | `SM1257` | `SM1317` |
+
+- Chỉ định tỷ lệ độ rộng xung ngõ ra tại `(s1)` (phạm vi cài đặt từ `0` đến `1000`).
+- Chỉ định chu kỳ xung ngõ ra tại `(s2)` (phạm vi cài đặt từ `1` đến `32,767`).
+- Chỉ định thiết bị phát xung tại `(d)`. Chỉ có thể chỉ định các ngõ ra `Y` có hỗ trợ tham số định vị.
+- Công thức tính toán thời gian xung:
+  - `t (ms) = T0 (ms) × K ÷ 1000`
+  - `Thời gian mức cao (ms) = Chu kỳ cài đặt (ms) × Hệ số duty ÷ 1000`
+  - `Thời gian mức thấp (ms) = Chu kỳ (ms) - Thời gian mức cao (ms)`
+- Ví dụ: Khi chu kỳ đặt là `100 ms`, nếu hệ số duty đặt là `500` thì ngõ ra ở mức cao `50 ms` và mức thấp `50 ms`; nếu đặt là `100` thì mức cao `10 ms` và mức thấp `90 ms`; nếu đặt là `900` thì mức cao `90 ms` và mức thấp `10 ms`. Phần lẻ thập phân của thời gian phát xung tính toán được sẽ được làm tròn khi xuất xung.
+- Có thể thay đổi cả chu kỳ và hệ số duty ngay trong quá trình đang phát xung.
+
+:::note[Lưu ý kỹ thuật]
+- Cẩn thận không để trùng lặp thiết bị với các lệnh điều khiển khác.
+- Về ngõ ra xung: Lệnh này được thực thi theo chế độ ngắt. Khi dòng năng lượng điều khiển lệnh chuyển sang `OFF`, ngõ ra dừng phát xung. Có thể thay đổi `(s1)` và `(s2)` trong khi lệnh `PWM` đang thực thi; nếu thay đổi thành thông số không hợp lệ, quá trình phát xung `PWM` sẽ dừng lại.
+:::
+
+#### Các thanh ghi và cờ đặc biệt liên quan (Related Devices)
+
+| Trục ngõ ra | Y0 | Y1 | Y2 | Y3 | Y4 | Y5 | Y6 | Y7 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Cờ chế độ phần nghìn | `SM897` | `SM957` | `SM1017` | `SM1077` | `SM1137` | `SM1197` | `SM1257` | `SM1317` |
+| Chọn đơn vị đo PWM (`ms` / `μs`) | `SM902` | `SM962` | `SM1022` | `SM1082` | `SM1142` | `SM1202` | `SM1262` | `SM1322` |
+
+*Ví dụ với `Y0`: Khi `SM902` ở trạng thái `OFF`, chu kỳ và độ rộng xung PWM của `Y0` tính theo đơn vị `ms`; khi `SM902` ở trạng thái `ON`, chu kỳ và độ rộng xung PWM của `Y0` tính theo đơn vị `μs`.*
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)` và `(d)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d)` đang bị trùng lặp và đã được khởi chạy trước đó |
+
+#### Ví dụ minh họa
+
+Khi chu kỳ được đặt là `100 ms`: nếu hệ số duty đặt là `500` thì ngõ ra ở mức cao `50 ms` và mức thấp `50 ms`; nếu đặt là `100` thì mức cao `10 ms` và mức thấp `90 ms`; nếu đặt là `900` thì mức cao `90 ms` và mức thấp `10 ms`.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_ace0b444319fb8c4.png?height=155&rev=1.1)
+
+Giản đồ dạng sóng dưới đây minh họa trường hợp chu kỳ `300 ms`, hệ số duty là `100`, ngõ ra có `30 ms` mức cao và `270 ms` mức thấp:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_13acf8747e8703ff.png?height=221&rev=1.1)
+
+---
+
+## G90G01 — Nội suy đường thẳng tọa độ tuyệt đối (Absolute Position Line Interpolation)
+
+**G90G01**
+
+Thực thi lệnh nội suy đường thẳng 2 trục / 3 trục theo chế độ truyền động tuyệt đối. Phương pháp chỉ định khoảng cách di chuyển tính từ điểm gốc (điểm không) được gọi là chế độ truyền động tuyệt đối.
+
+Cú pháp: `-[G90G01 (s1) (s2) (d1) (d2)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định tọa độ vị trí đích (địa chỉ tuyệt đối) | `-2147483648` đến `+2147483647` | Signed BIN32 | ANY32_S |
+| `(s2)` | Chỉ định tần số phát xung tổng hợp | `1` đến `141421` | Signed BIN32 | ANY32_S |
+| `(d1)` | Địa chỉ thiết bị (`Y`) phát xung ngõ ra bắt đầu | `Y0` / `Y2` | Bit | ANY_BOOL |
+| `(d2)` | Cổng ngõ ra chiều quay hoặc biến bit chỉ định chiều | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `G90G01` | Tham số 1 `(s1)` | | | ● | ● | | | | |
+| `G90G01` | Tham số 2 `(s2)` | | | ● | ● | ● | ● | | |
+| `G90G01` | Tham số 3 `(d1)` | ● | | | | | | | |
+| `G90G01` | Tham số 4 `(d2)` | ● | ● | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh này phát xung theo cổng, tần số tổng hợp và chiều chạy đã chỉ định để thực hiện nội suy đường thẳng 2 trục hoặc 3 trục, đưa cơ cấu chấp hành servo di chuyển thẳng tới vị trí đích theo quỹ đạo nội suy tuyến tính.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_af156a7b9cc09d34.jpg?height=324&rev=1.1)
+
+- `(s1)` là địa chỉ bắt đầu và chiếm `6` thanh ghi liên tiếp (3 số 32-bit): `(s1)` là tọa độ đích (định vị tuyệt đối) của trục X, `(s1)+2` là tọa độ đích (định vị tuyệt đối) của trục Y, và `(s1)+4` là tọa độ đích (định vị tuyệt đối) của trục Z. Phạm vi giá trị từ `-2147483648` đến `+2147483647`.
+- Chỉ định tần số phát xung tổng hợp tại `(s2)`. Phạm vi từ `1` đến `141421`.
+- Chỉ định thiết bị phát xung bắt đầu tại `(d1)`: chỉ có thể chỉ định `Y0` hoặc `Y2`, và lệnh sẽ chiếm các địa chỉ ngõ ra liên tiếp (`Y0`, `Y1`, `Y2`, `Y3`).
+- Cờ `SM345`: Chọn chế độ chuyển đổi số trục nội suy đường thẳng. Khi `SM345 = 0` là chế độ nội suy đường thẳng 2 trục; khi `SM345 = 1` là chế độ nội suy đường thẳng 3 trục:
+  - Nếu `(d1)` chỉ định `Y0` và `SM345 = 0`, lệnh chiếm `Y0` và `Y1`. Nếu `SM345 = 1`, lệnh chiếm `Y0`, `Y1` và `Y2`.
+  - Nếu `(d1)` chỉ định `Y2` và `SM345 = 0`, lệnh chiếm `Y2` và `Y3`. Nếu `SM345 = 1`, phần mềm sẽ báo lỗi.
+- Chỉ định thiết bị bit xuất tín hiệu chiều quay tại `(d2)`, chiếm `3` địa chỉ bit liên tiếp biểu thị lần lượt chiều quay của các trục X, Y và Z.
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+- Khi sử dụng lệnh nội suy, các thiết lập tham số định vị (như thời gian tăng/giảm tốc và các thông số khác) được áp dụng theo trục bắt đầu chỉ định bởi `(d1)`.
+- Chỉ hỗ trợ dạng tăng tốc và giảm tốc hình thang (trapezoidal acceleration/deceleration).
+- Tần số tổng hợp thực tế `S` (giá trị tần số tối thiểu) là tần số nền thấp nhất của tần số phát xung tổng hợp, công thức tính toán như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921172417-2.png?rev=1.1)
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(d1)` và `(d2)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921163523-1.jpeg?rev=1.1)
+
+Thiết lập `Y0` làm trục bắt đầu nội suy, `Y5` làm chân bắt đầu điều khiển chiều, tốc độ tối đa là `2000`, tốc độ nền là `500`, và thời gian tăng/giảm tốc là `500 ms`. Phát xung nội suy đường thẳng tọa độ tuyệt đối có tăng/giảm tốc tính từ vị trí gốc, với tọa độ đích trục X (`Y0`) là `100`, trục Y (`Y1`) là `100`, và tần số tổng hợp xung là `1000`.
+
+---
+
+## G91G01 — Nội suy đường thẳng tọa độ tương đối (Relative Position Line Interpolation)
+
+**G91G01**
+
+Thực thi lệnh nội suy đường thẳng 2 trục / 3 trục theo chế độ truyền động tương đối. Phương pháp chỉ định khoảng dịch chuyển tính từ vị trí hiện tại còn được gọi là chế độ truyền động gia tăng (incremental / relative drive mode).
+
+Cú pháp: `-[G91G01 (s1) (s2) (d1) (d2)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định khoảng dịch chuyển đích (địa chỉ tương đối) | `-2147483648` đến `2147483647` | Signed BIN32 | ANY32_S |
+| `(s2)` | Chỉ định tần số phát xung tổng hợp | `1` đến `141421` | Signed BIN32 | ANY32_S |
+| `(d1)` | Địa chỉ thiết bị (`Y`) phát xung ngõ ra bắt đầu | `Y0` / `Y2` | Bit | ANY_BOOL |
+| `(d2)` | Cổng ngõ ra chiều quay hoặc biến bit chỉ định chiều | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `G91G01` | Tham số 1 `(s1)` | | | ● | ● | | | | |
+| `G91G01` | Tham số 2 `(s2)` | | | ● | ● | ● | ● | | |
+| `G91G01` | Tham số 3 `(d1)` | ● | | | | | | | |
+| `G91G01` | Tham số 4 `(d2)` | ● | ● | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh này phát xung theo cổng, tần số và chiều chạy đã chỉ định, thực hiện nội suy đường thẳng 2 trục / 3 trục để đưa cơ cấu chấp hành servo di chuyển thẳng một lượng dịch chuyển tương đối tính từ vị trí hiện tại.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_b587806f5f71987d.jpg?height=371&rev=1.1)
+
+- `(s1)` là địa chỉ bắt đầu và chiếm `6` thanh ghi liên tiếp: `(s1)` là lượng dịch chuyển đích (định vị tương đối) của trục X, `(s1)+2` là lượng dịch chuyển đích (định vị tương đối) của trục Y, và `(s1)+4` là lượng dịch chuyển đích (định vị tương đối) của trục Z. Phạm vi giá trị từ `-2147483648` đến `+2147483647`.
+- Chỉ định tần số phát xung tổng hợp tại `(s2)`. Phạm vi từ `1` đến `141421`.
+- Chỉ định thiết bị phát xung bắt đầu tại `(d1)`: chỉ có thể chỉ định `Y0` hoặc `Y2`, và lệnh sẽ chiếm các địa chỉ liên tiếp (`Y0`, `Y1`, `Y2`, `Y3`).
+- Cờ `SM345`: Thiết lập chế độ chuyển đổi số trục nội suy đường thẳng. Khi `SM345 = 0` là chế độ nội suy đường thẳng 2 trục; khi `SM345 = 1` là chế độ nội suy đường thẳng 3 trục:
+  - Nếu `(d1)` chỉ định `Y0` và `SM345 = 0`, lệnh chiếm `Y0` và `Y1`. Nếu `SM345 = 1`, lệnh chiếm `Y0`, `Y1` và `Y2`.
+  - Nếu `(d1)` chỉ định `Y2` và `SM345 = 0`, lệnh chiếm `Y2` và `Y3`. Nếu `SM345 = 1`, phần mềm sẽ báo lỗi.
+- Chỉ định thiết bị bit xuất tín hiệu chiều quay tại `(d2)`, chiếm `3` địa chỉ liên tiếp biểu thị lần lượt chiều quay của các trục X, Y và Z.
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+- Khi sử dụng lệnh nội suy, các thiết lập tham số (như thời gian tăng/giảm tốc và các thông số khác) được lấy theo trục bắt đầu chỉ định bởi `(d1)`.
+- Chỉ hỗ trợ dạng tăng tốc và giảm tốc hình thang.
+- Tần số tổng hợp thực tế `S` (giá trị tần số tối thiểu) là tần số nền thấp nhất của tần số phát xung tổng hợp, công thức tính toán như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921172437-3.png?rev=1.1)
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(d1)` và `(d2)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921163600-2.png?rev=1.1)
+
+Thiết lập `Y0` làm trục bắt đầu nội suy, `Y5` làm chân bắt đầu điều khiển chiều, tốc độ tối đa là `2000`, tốc độ nền là `500`, và thời gian tăng/giảm tốc là `500 ms`. Phát xung nội suy đường thẳng tọa độ tương đối có tăng/giảm tốc với lượng dịch chuyển gia tăng trục X (`Y0`) là `100`, trục Y (`Y1`) là `100`, và tần số tổng hợp xung là `1000`.
+
+---
+
+## G90G02 — Nội suy cung tròn cùng chiều kim đồng hồ tọa độ tuyệt đối (Absolute Position CW Circular Interpolation)
+
+**G90G02**
+
+Thực thi lệnh nội suy cung tròn 2 trục cùng chiều kim đồng hồ (CW) theo chế độ truyền động tuyệt đối. Phương pháp chỉ định khoảng cách di chuyển tính từ điểm gốc (điểm không) được gọi là chế độ truyền động tuyệt đối.
+
+Cú pháp: `-[G90G02 (s1) (s2) (s3) (d1) (d2)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định tọa độ vị trí đích (địa chỉ tuyệt đối) | `-2147483648` đến `2147483647` | Signed BIN32 | ANY32_S |
+| `(s2)` | Thông số chế độ Bán kính (`R`) / Tâm cung tròn (`IJ`) | - | Signed BIN32 | ANY32_S |
+| `(s3)` | Chỉ định tần số phát xung tổng hợp | `1` đến `100000` | Signed BIN32 | ANY32_S |
+| `(d1)` | Địa chỉ thiết bị (`Y`) phát xung ngõ ra | `Y0` | Bit | ANY_BOOL |
+| `(d2)` | Cổng ngõ ra chiều quay hoặc biến bit chỉ định chiều | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `G90G02` | Tham số 1 `(s1)` | | | ● | ● | | | | |
+| `G90G02` | Tham số 2 `(s2)` | | | ● | ● | | | | |
+| `G90G02` | Tham số 3 `(s3)` | | | ● | ● | ● | ● | | |
+| `G90G02` | Tham số 4 `(d1)` | ● | | | | | | | |
+| `G90G02` | Tham số 5 `(d2)` | ● | ● | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh này phát xung theo cổng, tần số và chiều chạy được chỉ định, thực hiện nội suy cung tròn 2 trục cùng chiều kim đồng hồ để điều khiển cơ cấu chấp hành servo bám theo cung tròn thuận chiều kim đồng hồ tới điểm đích tuyệt đối.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_ca40f9fe262dab7.jpg?height=482&rev=1.1)
+
+- `(s1)` là địa chỉ bắt đầu và chiếm `6` thanh ghi liên tiếp *(4 thanh ghi đầu cho X, Y và 2 thanh ghi dự phòng Z)*: `(s1)` là tọa độ đích (định vị tuyệt đối) của trục X, `(s1)+2` là tọa độ đích (định vị tuyệt đối) của trục Y, và `(s1)+4` là tọa độ đích của trục Z. Phạm vi giá trị từ `-2147483648` đến `+2147483647`.
+- Chỉ định chế độ bán kính hoặc chế độ tâm tại `(s2)`, chiếm `4` thanh ghi liên tiếp:
+  - `(s2)+0` lưu độ lệch tọa độ tâm theo trục X so với vị trí hiện tại (số xung chênh lệch), hoặc lưu số xung của bán kính `R`.
+  - `(s2)+2` lưu độ lệch tọa độ tâm theo trục Y so với vị trí hiện tại. Khi sử dụng chế độ bán kính `R`, giá trị tại `(s2)+2` bắt buộc phải đặt bằng `0x7FFFFFFF`.
+- Chỉ định tần số phát xung tổng hợp tại `(s3)`, phạm vi từ `1` đến `100000` *(một số ghi chú cũ ghi 141421 ở phần mô tả `(s2)`, nhưng giới hạn tần số tổng hợp nội suy tròn tại `(s3)` là `1` đến `100000`)*.
+- Chỉ định thiết bị phát xung tại `(d1)`: chỉ có thể chỉ định `Y0`, và lệnh sẽ chiếm 2 địa chỉ liên tiếp (`Y0`, `Y1`).
+- Chỉ định thiết bị bit xuất tín hiệu chiều quay tại `(d2)`, chiếm `2` địa chỉ liên tiếp biểu thị lần lượt chiều quay của trục X và trục Y.
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+- Khi sử dụng lệnh nội suy, các thông số cài đặt (như thời gian tăng/giảm tốc và các tham số khác) được áp dụng theo trục bắt đầu chỉ định bởi `(d1)` — tức trục X (`Y0`).
+- Bán kính tối đa hỗ trợ bởi nội suy cung tròn là `±800,000` xung, và bán kính không được phép bằng `0`.
+- Có hai chế độ cài đặt cho `(s2)`: **Chế độ `IJ`** (tọa độ tâm đường tròn) và **Chế độ `R`** (bán kính). Khi giá trị của `(s2)+2` được đặt bằng `0x7FFFFFFF`, lệnh hoạt động ở chế độ `R` (bán kính); ngược lại là chế độ `IJ` (tọa độ tâm).
+- **Chế độ `IJ`:** Bất kể là nội suy tọa độ tuyệt đối hay tương đối, `(s2)` luôn biểu thị độ lệch số xung từ vị trí hiện tại tới tọa độ tâm đường tròn trên hai trục X, Y (`Y0`/`Y1`), tức luôn ở dạng giá trị độ lệch tương đối (offset).
+- **Chế độ `R` (bán kính):** Khi `R > 0`, quỹ đạo là cung tròn nhỏ hơn hoặc bằng `180°`. Khi `R < 0`, quỹ đạo là cung tròn lớn hơn hoặc bằng `180°`. Không thể vẽ một đường tròn khép kín `360°` trong chế độ `R` vì có vô số nghiệm hình học.
+- Khi thiết lập tọa độ đích `(s1)`, cần nhập tọa độ hợp lý để quỹ đạo cung tròn có thể nội suy chính xác. Trong chế độ tâm `IJ`, khi điểm đích trùng điểm xuất phát (độ lệch tương đối bằng `0`), lệnh sẽ nội suy trọn một đường tròn khép kín `360°`.
+- Tần số tổng hợp thực tế `S` (giá trị tần số thấp nhất) là tần số nền thấp nhất của tần số phát xung tổng hợp, công thức tính như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921172524-4.png?rev=1.1)
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(d1)` và `(d2)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+| `4F90H` | Trong chế độ bán kính (`R`), giá trị bán kính nằm ngoài phạm vi cho phép |
+| `4F92H` | Trong chế độ tâm/bán kính, lỗi tính toán góc phần tư do độ sai lệch quá lớn giữa tọa độ điểm cuối cài đặt và điểm cuối lý thuyết của đường tròn |
+| `4F93H` | Trong chế độ bán kính (`R`), độ dài dây cung lớn hơn đường kính (`2R`) |
+| `4F95H` | Trong chế độ tâm (`IJ`), hiệu khoảng cách từ tâm tới điểm đầu và khoảng cách từ tâm tới điểm cuối vượt ngoài dung sai cho phép `[-10, 10]` xung |
+| `4F96H` | Trong chế độ bán kính (`R`), điểm xuất phát trùng với tọa độ đích nên không thể tạo đường tròn khép kín |
+| `4F97H` | Trong chế độ tâm (`IJ`), bán kính tính toán được vượt quá giới hạn bán kính tối đa (`±800,000` xung) |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921163619-3.png?rev=1.1)
+
+Thiết lập `Y0` làm trục bắt đầu nội suy, `Y5` làm chân bắt đầu điều khiển chiều, tốc độ tối đa `2000`, tốc độ nền `500`, và thời gian tăng/giảm tốc `500 ms`. Phát xung nội suy cung tròn cùng chiều kim đồng hồ tọa độ tuyệt đối có tăng/giảm tốc, với tọa độ đích trục X (`Y0`) là `100`, trục Y (`Y1`) là `100`, bán kính `1000` xung theo chế độ bán kính `R`, và tần số tổng hợp xung là `1000`.
+
+---
+
+## G91G02 — Nội suy cung tròn cùng chiều kim đồng hồ tọa độ tương đối (Relative Position CW Circular Interpolation)
+
+**G91G02**
+
+Thực thi lệnh nội suy cung tròn 2 trục cùng chiều kim đồng hồ (CW) theo chế độ truyền động tương đối. Phương pháp chỉ định khoảng dịch chuyển tính từ vị trí hiện tại còn được gọi là chế độ truyền động gia tăng (incremental / relative drive mode).
+
+Cú pháp: `-[G91G02 (s1) (s2) (s3) (d1) (d2)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định khoảng dịch chuyển đích (địa chỉ tương đối) | `-2147483648` đến `2147483647` | Signed BIN32 | ANY32_S |
+| `(s2)` | Thông số chế độ Bán kính (`R`) / Tâm cung tròn (`IJ`) | - | Signed BIN32 | ANY32_S |
+| `(s3)` | Chỉ định tần số phát xung tổng hợp | `1` đến `100000` | Signed BIN32 | ANY32_S |
+| `(d1)` | Địa chỉ thiết bị (`Y`) phát xung ngõ ra | `Y0` | Bit | ANY_BOOL |
+| `(d2)` | Cổng ngõ ra chiều quay hoặc biến bit chỉ định chiều | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `G91G02` | Tham số 1 `(s1)` | | | ● | ● | | | | |
+| `G91G02` | Tham số 2 `(s2)` | | | ● | ● | | | | |
+| `G91G02` | Tham số 3 `(s3)` | | | ● | ● | ● | ● | | |
+| `G91G02` | Tham số 4 `(d1)` | ● | | | | | | | |
+| `G91G02` | Tham số 5 `(d2)` | ● | ● | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh này phát xung theo cổng, tần số và chiều chạy được chỉ định, thực hiện nội suy cung tròn 2 trục cùng chiều kim đồng hồ để đưa cơ cấu chấp hành servo di chuyển theo cung tròn thuận chiều kim đồng hồ một lượng dịch chuyển tương đối so với vị trí hiện tại.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_af9751b2294f613b.jpg?height=482&rev=1.1)
+
+- `(s1)` là địa chỉ bắt đầu và chiếm `4` thanh ghi liên tiếp: `(s1)` là lượng dịch chuyển đích của trục X (định vị tương đối), `(s1)+2` là lượng dịch chuyển đích của trục Y (định vị tương đối). Phạm vi từ `-2147483648` đến `+2147483647`.
+- Chỉ định chế độ bán kính hoặc tâm tại `(s2)`, chiếm `4` thanh ghi liên tiếp: `(s2)+0` lưu độ lệch tọa độ tâm trục X so với vị trí hiện tại, hoặc lưu số xung bán kính `R`; `(s2)+2` lưu độ lệch tọa độ tâm trục Y so với vị trí hiện tại (khi dùng chế độ bán kính `R`, bắt buộc đặt `(s2)+2 = 0x7FFFFFFF`).
+- Chỉ định tần số phát xung tổng hợp tại `(s3)`, phạm vi từ `1` đến `100000`.
+- Chỉ định thiết bị phát xung tại `(d1)`: chỉ có thể chỉ định `Y0`, và chiếm 2 địa chỉ liên tiếp (`Y0`, `Y1`).
+- Chỉ định thiết bị bit xuất tín hiệu chiều quay tại `(d2)`, chiếm `2` địa chỉ liên tiếp biểu thị lần lượt chiều quay của trục X và trục Y.
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+- Khi sử dụng lệnh nội suy, các thông số cài đặt (như thời gian tăng/giảm tốc và các tham số khác) được lấy theo trục bắt đầu chỉ định bởi `(d1)` — tức trục X (`Y0`).
+- Bán kính tối đa hỗ trợ bởi nội suy cung tròn là `±800,000` xung, và bán kính không được bằng `0`.
+- Có hai chế độ cài đặt cho `(s2)`: **Chế độ `IJ`** (tọa độ tâm) và **Chế độ `R`** (bán kính). Khi `(s2)+2 = 0x7FFFFFFF` là chế độ `R`, ngược lại là chế độ `IJ`.
+- **Chế độ `IJ`:** Dù là nội suy tuyệt đối hay tương đối, `(s2)` luôn biểu thị độ lệch số xung từ vị trí hiện tại tới tâm đường tròn trên hai trục X, Y (`Y0`/`Y1`).
+- **Chế độ `R`:** Khi `R > 0` là cung tròn `<= 180°`; khi `R < 0` là cung tròn `>= 180°`. Không thể vẽ trọn một đường tròn khép kín trong chế độ `R` do có vô số nghiệm.
+- Khi `(s1)` chỉ định vị trí tương đối của điểm đích, cần đặt giá trị hợp lý để tạo được cung tròn hợp lệ. Trong chế độ `IJ`, khi `(s1)+0 = 0` và `(s1)+2 = 0`, lệnh sẽ nội suy trọn một đường tròn khép kín `360°`.
+- Tần số tổng hợp thực tế `S` (giá trị tần số thấp nhất) là tần số nền thấp nhất của tần số phát xung tổng hợp, công thức tính như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921172550-5.png?rev=1.1)
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(d1)` và `(d2)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+| `4F90H` | Trong chế độ bán kính (`R`), giá trị bán kính nằm ngoài phạm vi cho phép |
+| `4F92H` | Trong chế độ tâm/bán kính, lỗi tính toán góc phần tư do độ sai lệch quá lớn giữa tọa độ điểm cuối cài đặt và điểm cuối lý thuyết của đường tròn |
+| `4F93H` | Trong chế độ bán kính (`R`), độ dài dây cung lớn hơn đường kính (`2R`) |
+| `4F95H` | Trong chế độ tâm (`IJ`), hiệu khoảng cách từ tâm tới điểm đầu và khoảng cách từ tâm tới điểm cuối không nằm trong phạm vi `[-10, 10]` |
+| `4F96H` | Trong chế độ bán kính (`R`), điểm xuất phát trùng với vị trí đích nên không thể tạo đường tròn khép kín |
+| `4F97H` | Trong chế độ tâm (`IJ`), bán kính tính toán được lớn hơn phạm vi bán kính tối đa (`±800,000` xung) |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921163641-4.png?rev=1.1)
+
+Thiết lập `Y0` làm trục bắt đầu nội suy, `Y5` làm chân bắt đầu điều khiển chiều, tốc độ tối đa `2000`, tốc độ nền `500`, và thời gian tăng/giảm tốc `500 ms`. Phát xung nội suy cung tròn cùng chiều kim đồng hồ tọa độ tương đối có tăng/giảm tốc, với lượng dịch chuyển gia tăng trục X (`Y0`) là `100`, trục Y (`Y1`) là `100`, bán kính `1000` xung theo chế độ bán kính `R`, và tần số tổng hợp xung là `1000`.
+
+---
+
+## G90G03 — Nội suy cung tròn ngược chiều kim đồng hồ tọa độ tuyệt đối (Absolute Position CCW Circular Interpolation)
+
+**G90G03**
+
+Thực thi lệnh nội suy cung tròn 2 trục ngược chiều kim đồng hồ (CCW) theo chế độ truyền động tuyệt đối. Phương pháp chỉ định khoảng cách di chuyển tính từ điểm gốc (điểm không) được gọi là phương pháp truyền động tuyệt đối.
+
+Cú pháp: `-[G90G03 (s1) (s2) (s3) (d1) (d2)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định tọa độ vị trí đích (địa chỉ tuyệt đối) | `-2147483648` đến `2147483647` | Signed BIN32 | ANY32_S |
+| `(s2)` | Thông số chế độ Bán kính (`R`) / Tâm cung tròn (`IJ`) | - | Signed BIN32 | ANY32_S |
+| `(s3)` | Chỉ định tần số phát xung tổng hợp | `1` đến `100000` | Signed BIN32 | ANY32_S |
+| `(d1)` | Địa chỉ thiết bị (`Y`) phát xung ngõ ra | `Y0` | Bit | ANY_BOOL |
+| `(d2)` | Cổng ngõ ra chiều quay hoặc biến bit chỉ định chiều | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `G90G03` | Tham số 1 `(s1)` | | | ● | ● | | | | |
+| `G90G03` | Tham số 2 `(s2)` | | | ● | ● | | | | |
+| `G90G03` | Tham số 3 `(s3)` | | | ● | ● | ● | ● | | |
+| `G90G03` | Tham số 4 `(d1)` | ● | | | | | | | |
+| `G90G03` | Tham số 5 `(d2)` | ● | ● | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh này phát xung theo cổng, tần số và chiều chạy được chỉ định, thực hiện nội suy cung tròn 2 trục ngược chiều kim đồng hồ để điều khiển cơ cấu chấp hành servo di chuyển ngược chiều kim đồng hồ tới điểm tọa độ đích tuyệt đối.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_7ad9ac91f5066720.jpg?height=491&rev=1.1)
+
+- `(s1)` là địa chỉ bắt đầu và chiếm `4` thanh ghi liên tiếp: `(s1)` là tọa độ đích của trục X (định vị tuyệt đối), `(s1)+2` là tọa độ đích của trục Y (định vị tuyệt đối). Phạm vi từ `-2147483648` đến `+2147483647`.
+- Chỉ định chế độ bán kính hoặc tâm tại `(s2)`, chiếm `4` thanh ghi liên tiếp: `(s2)+0` lưu độ lệch tọa độ tâm trục X so với vị trí hiện tại, hoặc lưu số xung bán kính `R`; `(s2)+2` lưu độ lệch tọa độ tâm trục Y so với vị trí hiện tại (khi dùng chế độ bán kính `R`, bắt buộc đặt `(s2)+2 = 0x7FFFFFFF`).
+- Chỉ định tần số phát xung tổng hợp tại `(s3)`, phạm vi từ `1` đến `100000`.
+- Chỉ định thiết bị phát xung tại `(d1)`: chỉ có thể chỉ định `Y0`, và chiếm 2 địa chỉ liên tiếp (`Y0`, `Y1`).
+- Chỉ định thiết bị bit xuất tín hiệu chiều quay tại `(d2)`, chiếm `2` địa chỉ liên tiếp biểu thị lần lượt chiều quay của trục X và trục Y.
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+- Khi sử dụng lệnh nội suy, các thông số cài đặt (như thời gian tăng/giảm tốc và các tham số khác) được lấy theo trục bắt đầu chỉ định bởi `(d1)` — tức trục X (`Y0`).
+- Bán kính tối đa hỗ trợ bởi nội suy cung tròn là `±800,000` xung, và bán kính không được bằng `0`.
+- Có hai chế độ cài đặt cho `(s2)`: **Chế độ `IJ`** (tọa độ tâm) và **Chế độ `R`** (bán kính). Khi `(s2)+2 = 0x7FFFFFFF` là chế độ `R`, ngược lại là chế độ `IJ`.
+- **Chế độ `IJ`:** Dù là nội suy tuyệt đối hay tương đối, `(s2)` luôn biểu thị độ lệch số xung từ vị trí hiện tại tới tâm đường tròn trên hai trục X, Y (`Y0`/`Y1`).
+- **Chế độ `R`:** Khi `R > 0` là cung tròn `<= 180°`; khi `R < 0` là cung tròn `>= 180°`. Không thể vẽ trọn một đường tròn khép kín trong chế độ `R` do có vô số nghiệm.
+- Khi thiết lập tọa độ đích, cần đặt giá trị hợp lý để tạo được cung tròn hợp lệ. Trong chế độ `IJ`, khi tọa độ đích trùng vị trí xuất phát, lệnh sẽ nội suy trọn một đường tròn khép kín `360°`.
+- Tần số tổng hợp thực tế `S` (giá trị tần số thấp nhất) là tần số nền thấp nhất của tần số phát xung tổng hợp, công thức tính như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921172606-6.png?rev=1.1)
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(d1)` và `(d2)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+| `4F90H` | Trong chế độ bán kính (`R`), giá trị bán kính nằm ngoài phạm vi cho phép |
+| `4F92H` | Trong chế độ tâm/bán kính, lỗi tính toán góc phần tư do độ sai lệch quá lớn giữa tọa độ điểm cuối cài đặt và điểm cuối lý thuyết của đường tròn |
+| `4F93H` | Trong chế độ bán kính (`R`), độ dài dây cung lớn hơn đường kính (`2R`) |
+| `4F95H` | Trong chế độ tâm (`IJ`), hiệu khoảng cách từ tâm tới điểm đầu và khoảng cách từ tâm tới điểm cuối không nằm trong phạm vi `[-10, 10]` |
+| `4F96H` | Trong chế độ bán kính (`R`), điểm xuất phát trùng với vị trí đích nên không thể tạo đường tròn khép kín |
+| `4F97H` | Trong chế độ tâm (`IJ`), bán kính tính toán được lớn hơn phạm vi bán kính tối đa (`±800,000` xung) |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921163737-5.png?rev=1.1)
+
+Thiết lập `Y0` làm trục bắt đầu nội suy, `Y5` làm chân bắt đầu điều khiển chiều, tốc độ tối đa `2000`, tốc độ nền `500`, và thời gian tăng/giảm tốc `500 ms`. Phát xung nội suy cung tròn ngược chiều kim đồng hồ tọa độ tuyệt đối có tăng/giảm tốc, với tọa độ đích trục X (`Y0`) là `100`, trục Y (`Y1`) là `100`, bán kính `1000` xung theo chế độ bán kính `R`, và tần số tổng hợp xung là `1000`.
+
+---
+
+## G91G03 — Nội suy cung tròn ngược chiều kim đồng hồ tọa độ tương đối (Relative Position CCW Circular Interpolation)
+
+**G91G03**
+
+Thực thi lệnh nội suy cung tròn 2 trục ngược chiều kim đồng hồ (CCW) theo chế độ truyền động tương đối. Phương pháp chỉ định khoảng cách di chuyển tính từ vị trí hiện tại còn được gọi là phương pháp truyền động tương đối (gia tăng).
+
+Cú pháp: `-[G91G03 (s1) (s2) (s3) (d1) (d2)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định khoảng dịch chuyển đích (địa chỉ tương đối) | `-2147483648` đến `2147483647` | Signed BIN32 | ANY32_S |
+| `(s2)` | Thông số chế độ Bán kính (`R`) / Tâm cung tròn (`IJ`) | - | Signed BIN32 | ANY32_S |
+| `(s3)` | Chỉ định tần số phát xung tổng hợp | `1` đến `100000` | Signed BIN32 | ANY32_S |
+| `(d1)` | Địa chỉ thiết bị (`Y`) phát xung ngõ ra | `Y0` | Bit | ANY_BOOL |
+| `(d2)` | Cổng ngõ ra chiều quay hoặc biến bit chỉ định chiều | - | Bit | ANY_BOOL |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | D | R | K | H | Offset `[D]` | Xung `XXP` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `G91G03` | Tham số 1 `(s1)` | | | ● | ● | | | | |
+| `G91G03` | Tham số 2 `(s2)` | | | ● | ● | | | | |
+| `G91G03` | Tham số 3 `(s3)` | | | ● | ● | ● | ● | | |
+| `G91G03` | Tham số 4 `(d1)` | ● | | | | | | | |
+| `G91G03` | Tham số 5 `(d2)` | ● | ● | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh này phát xung theo cổng, tần số và chiều chạy được chỉ định, thực hiện nội suy cung tròn 2 trục ngược chiều kim đồng hồ để điều khiển cơ cấu chấp hành servo di chuyển theo cung tròn ngược chiều kim đồng hồ một lượng dịch chuyển tương đối so với vị trí hiện tại.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_445649f805e910a5.jpg?height=491&rev=1.1)
+
+- `(s1)` là địa chỉ bắt đầu và chiếm `4` thanh ghi liên tiếp: `(s1)` là lượng dịch chuyển đích của trục X (định vị tương đối), `(s1)+2` là lượng dịch chuyển đích của trục Y (định vị tương đối). Phạm vi từ `-2147483648` đến `+2147483647`.
+- Chỉ định chế độ bán kính hoặc tâm tại `(s2)`, chiếm `4` thanh ghi liên tiếp: `(s2)+0` lưu độ lệch tọa độ tâm trục X so với vị trí hiện tại, hoặc lưu số xung bán kính `R`; `(s2)+2` lưu độ lệch tọa độ tâm trục Y so với vị trí hiện tại (khi dùng chế độ bán kính `R`, bắt buộc đặt `(s2)+2 = 0x7FFFFFFF`).
+- Chỉ định tần số phát xung tổng hợp tại `(s3)`, phạm vi từ `1` đến `100000`.
+- Chỉ định thiết bị phát xung tại `(d1)`: chỉ có thể chỉ định `Y0`, và chiếm 2 địa chỉ liên tiếp (`Y0`, `Y1`).
+- Chỉ định thiết bị bit xuất tín hiệu chiều quay tại `(d2)`, chiếm `2` địa chỉ liên tiếp biểu thị lần lượt chiều quay của trục X và trục Y.
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+- Khi sử dụng lệnh nội suy, các thông số cài đặt (như thời gian tăng/giảm tốc và các tham số khác) được lấy theo trục bắt đầu chỉ định bởi `(d1)` — tức trục X (`Y0`).
+- Bán kính tối đa hỗ trợ bởi nội suy cung tròn là `±800,000` xung, và bán kính không được bằng `0`.
+- Có hai chế độ cài đặt cho `(s2)`: **Chế độ `IJ`** (tọa độ tâm) và **Chế độ `R`** (bán kính). Khi `(s2)+2 = 0x7FFFFFFF` là chế độ `R`, ngược lại là chế độ `IJ`.
+- **Chế độ `IJ`:** Dù là nội suy tuyệt đối hay tương đối, `(s2)` luôn biểu thị độ lệch số xung từ vị trí hiện tại tới tâm đường tròn trên hai trục X, Y (`Y0`/`Y1`).
+- **Chế độ `R`:** Khi `R > 0` là cung tròn `<= 180°`; khi `R < 0` là cung tròn `>= 180°`. Không thể vẽ trọn một đường tròn khép kín trong chế độ `R` do có vô số nghiệm.
+- Khi `(s1)` chỉ định vị trí tương đối của điểm đích, cần đặt giá trị hợp lý để tạo được cung tròn hợp lệ. Trong chế độ `IJ`, khi `(s1)+0 = 0` và `(s1)+2 = 0`, lệnh sẽ nội suy trọn một đường tròn khép kín `360°`.
+- Tần số tổng hợp thực tế `S` (giá trị tần số thấp nhất) là tần số nền thấp nhất của tần số phát xung tổng hợp, công thức tính như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921172617-7.png?rev=1.1)
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(d1)` và `(d2)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+| `4F90H` | Trong chế độ bán kính (`R`), giá trị bán kính nằm ngoài phạm vi cho phép |
+| `4F92H` | Trong chế độ tâm/bán kính, lỗi tính toán góc phần tư do độ sai lệch quá lớn giữa tọa độ điểm cuối cài đặt và điểm cuối lý thuyết của đường tròn |
+| `4F93H` | Trong chế độ bán kính (`R`), độ dài dây cung lớn hơn đường kính (`2R`) |
+| `4F95H` | Trong chế độ tâm (`IJ`), hiệu khoảng cách từ tâm tới điểm đầu và khoảng cách từ tâm tới điểm cuối không nằm trong phạm vi `[-10, 10]` |
+| `4F96H` | Trong chế độ bán kính (`R`), điểm xuất phát trùng với vị trí đích nên không thể tạo đường tròn khép kín |
+| `4F97H` | Trong chế độ tâm (`IJ`), bán kính tính toán được lớn hơn phạm vi bán kính tối đa (`±800,000` xung) |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921163754-6.png?rev=1.1)
+
+Thiết lập `Y0` làm trục bắt đầu nội suy, `Y5` làm chân bắt đầu điều khiển chiều, tốc độ tối đa `2000`, tốc độ nền `500`, và thời gian tăng/giảm tốc `500 ms`. Phát xung nội suy cung tròn ngược chiều kim đồng hồ tọa độ tương đối có tăng/giảm tốc, với lượng dịch chuyển gia tăng trục X (`Y0`) là `100`, trục Y (`Y1`) là `100`, bán kính `1000` xung theo chế độ bán kính `R`, và tần số tổng hợp xung là `1000`.
+
+
+## G90G02H — Nội suy xoắn ốc cung tròn theo chiều kim đồng hồ vị trí tuyệt đối
+
+**G90G02H**
+
+Thực hiện lệnh nội suy cung tròn 3 trục theo chiều kim đồng hồ ở chế độ truyền động tuyệt đối. Phương pháp chỉ định khoảng cách di chuyển tính từ điểm gốc (điểm 0) còn được gọi là chế độ truyền động tuyệt đối.
+
+`-[G90G02H (s1) (s2) (s3) (d1) (d2) ]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (IEC) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định vị trí đích (địa chỉ tuyệt đối) | `-2147483648` đến `+2147483647` | Signed BIN32 | `ANY32_S` |
+| `(s2)` | Chế độ bán kính / tâm đường tròn | - | Signed BIN32 | `ANY32_S` |
+| `(s3)` | Chỉ định tần số phát xung tổng hợp | `1` đến `100000` | Signed BIN32 | `ANY32_S` |
+| `(d1)` | Thiết bị (`Y`) xuất xung | `Y0` | Bit | `ANY_BOOL` |
+| `(d2)` | Ngõ ra tín hiệu chiều quay hoặc biến bit | - | Bit | `ANY_BOOL` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | D | R | K | H | Biến chỉ số `[D]` | Xung `XXP` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `G90G02H` | Tham số 1 `(s1)` | | | ● | ● | | | | |
+| `G90G02H` | Tham số 2 `(s2)` | | | ● | ● | | | | |
+| `G90G02H` | Tham số 3 `(s3)` | | | ● | ● | ● | ● | | |
+| `G90G02H` | Tham số 4 `(d1)` | ● | | | | | | | |
+| `G90G02H` | Tham số 5 `(d2)` | ● | ● | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh này phát xung theo cổng, tần số và chiều quay được chỉ định, thực hiện nội suy xoắn ốc cung tròn 3 trục theo chiều kim đồng hồ, giúp cơ cấu chấp hành servo chạy theo quỹ đạo xoắn ốc thuận chiều kim đồng hồ đến vị trí đích.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_769e3269fb4c782e.png?rev=1.1)
+
+- `(s1)` là địa chỉ bắt đầu và chiếm `8` thanh ghi liên tiếp: `(s1)` là vị trí đích (định vị tuyệt đối) của trục X, `(s1)+2` là vị trí đích (định vị tuyệt đối) của trục Y, `(s1)+4` là vị trí đích (định vị tuyệt đối) của trục Z, và `(s1)+6` là bước xoắn (lead) của trục Z. Phạm vi bước xoắn là `` `0 &lt; K &lt;= 4*√2*|R|` `` (giá trị nằm trong khoảng `-2147483648` đến `+2147483647`).
+- Chỉ định chế độ bán kính hoặc tâm tại `(s2)`, chiếm `4` thanh ghi liên tiếp: `(s2)+0` lưu độ lệch tọa độ tâm trục X so với vị trí hiện tại, hoặc lưu số xung bán kính `R`; `(s2)+2` lưu độ lệch tọa độ tâm trục Y so với vị trí hiện tại (khi dùng chế độ bán kính `R`, bắt buộc đặt `(s2)+2 = 0x7FFFFFFF`, phạm vi bán kính từ `1` đến `141421`).
+- Chỉ định tần số phát xung tổng hợp tại `(s3)`, phạm vi từ `1` đến `100000`. Nội suy xoắn ốc có thể chuyển đổi cách tính tần số tổng hợp bằng cách thiết lập `SM901`: giá trị `0` (mặc định) nghĩa là tần số tổng hợp là vận tốc dài dọc theo đường xoắn ốc; giá trị `1` nghĩa là tần số tổng hợp là vận tốc dài của cung tròn trên mặt phẳng cung, tức tần số tổng hợp thực tế sẽ lớn hơn tần số cài đặt.
+- Chỉ định thiết bị phát xung tại `(d1)`: chỉ có thể chỉ định `Y0`, và chiếm 3 địa chỉ liên tiếp (`Y0`, `Y1`, `Y2`).
+- Chỉ định thiết bị bit xuất tín hiệu chiều quay tại `(d2)`, chiếm `3` địa chỉ liên tiếp biểu thị lần lượt chiều quay của trục X, Y và Z. Khuyến nghị chỉ định tín hiệu chiều quay trong vùng `Y00–Y07`.
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+- Khi sử dụng lệnh nội suy, các thông số cài đặt (như thời gian tăng/giảm tốc và các tham số khác) được lấy theo trục bắt đầu chỉ định bởi `(d1)` — tức trục X (`Y0`).
+- Bán kính tối đa hỗ trợ bởi nội suy xoắn ốc là `±800,000` xung, và bán kính không được bằng `0`.
+- Có hai chế độ cài đặt cho `(s2)`: **Chế độ `IJ`** (tọa độ tâm) và **Chế độ `R`** (bán kính). Khi `(s2)+2 = 0x7FFFFFFF` là chế độ `R`, ngược lại là chế độ `IJ`.
+- **Chế độ `IJ`:** Dù là nội suy tuyệt đối hay tương đối, `(s2)` luôn biểu thị độ lệch số xung từ vị trí hiện tại tới tâm đường tròn trên hai trục XY (`Y0`/`Y1`).
+- **Chế độ `R` trong nội suy xoắn ốc:** Khi `R > 0`, cung tròn từ điểm đầu đến điểm cuối trên mặt phẳng XY là cung `<= 180°`; khi `R < 0`, cung tròn trên mặt phẳng XY là cung `>= 180°`, và góc quay thực tế được quyết định bởi điểm cuối trục Z và bước xoắn `K`. (Ví dụ nếu `Ze = 75`, bước xoắn `K = 50`, góc radian thực tế: ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921171348-2.png?height=47&rev=1.1))
+- Tần số tổng hợp thực tế `S` (giá trị tần số thấp nhất) là tần số nền thấp nhất của tần số phát xung tổng hợp, công thức tính như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921172637-8.png?rev=1.1)
+
+- **Khớp chính xác bước ren (lead) `K` và `Ze`:**
+  - Tọa độ điểm xuất phát của nội suy xoắn ốc là `(0, 0, 0)`, đặt tọa độ điểm đích là `(Xe, Ye, Ze)`. Số vòng quay nội suy xoắn ốc ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_f1878c8190771c9b.gif?rev=1.1) được xác định theo công thức (1), từ đó tính lại tọa độ điểm cuối `(Xe', Ye')` của trục X và trục Y theo số vòng nội suy.
+  - Kết quả nội suy cuối cùng đảm bảo bước xoắn bằng `K` và điểm cuối trục Z bằng `Ze`. Vị trí điểm cuối thực tế của trục X và Y `(Xe', Ye')` có thể không bằng giá trị đặt `(Xe, Ye)`, nhưng quỹ đạo chắc chắn đi qua điểm đặt `(Xe, Ye)` trên đường tròn nguyên vòng.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921171411-3.png?height=62&rev=1.1)
+
+- Trong chế độ bán kính nội suy xoắn ốc, bảng phân bố tọa độ tâm của đường tròn nguyên vòng như sau (ví dụ điểm đầu `(0, 0, 0)`, điểm cuối `(0, 0, Ze)`):
+
+| Chiều nội suy xoắn ốc | Giá trị bán kính `R` | Tọa độ tâm | Chiều nội suy xoắn ốc | Giá trị bán kính `R` | Tọa độ tâm |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Thuận chiều kim đồng hồ | `R > 0` | `(0, R)` | Ngược chiều kim đồng hồ | `R > 0` | `(0, -R)` |
+| Thuận chiều kim đồng hồ | `-R < 0` | `(0, -R)` | Ngược chiều kim đồng hồ | `-R < 0` | `(0, R)` |
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(d1)` và `(d2)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+| `4F90H` | Trong chế độ bán kính (`R`), giá trị bán kính nằm ngoài phạm vi cho phép |
+| `4F92H` | Trong chế độ tâm/bán kính, lỗi tính toán góc phần tư do độ sai lệch quá lớn giữa tọa độ điểm cuối cài đặt và điểm cuối lý thuyết của đường tròn |
+| `4F93H` | Trong chế độ bán kính (`R`), độ dài dây cung lớn hơn đường kính (`2R`) |
+| `4F95H` | Trong chế độ tâm (`IJ`), hiệu khoảng cách từ tâm tới điểm đầu và khoảng cách từ tâm tới điểm cuối không nằm trong phạm vi `[-10, 10]` |
+| `4F97H` | Trong chế độ tâm (`IJ`), bán kính tính toán được lớn hơn phạm vi bán kính tối đa (`±800,000` xung) |
+| `4F98H` | Lỗi nội suy xoắn ốc, trục Z đang là trục chính (tọa độ trục Z lớn hơn số xung của trục chính ảo trên mặt phẳng tròn) |
+| `4F99H` | Lỗi nội suy xoắn ốc, tọa độ trục Z bằng `0` |
+| `4F9BH` | Cài đặt bước xoắn (Lead) vượt quá phạm vi (Bước xoắn ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921171529-5.png?height=32&rev=1.1)) |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921163843-7.png?rev=1.1)
+
+Thiết lập `Y0` làm trục bắt đầu nội suy, `Y4` làm chân bắt đầu điều khiển chiều, tốc độ tối đa `2000`, tốc độ nền `500`, và thời gian tăng/giảm tốc `500 ms`. Phát xung nội suy xoắn ốc cung tròn thuận chiều kim đồng hồ theo tọa độ tuyệt đối có tăng/giảm tốc, với vị trí đích trục X (`Y0`) là `0`, trục Y (`Y1`) là `0`, trục Z (`Y2`) là `5000`, bước xoắn `5000`, bán kính `5000` xung theo chế độ bán kính `R`, và tần số tổng hợp `1000`.
+
+## G91G02H — Nội suy xoắn ốc cung tròn theo chiều kim đồng hồ vị trí tương đối
+
+**G91G02H**
+
+Thực hiện lệnh nội suy cung tròn 3 trục theo chiều kim đồng hồ ở chế độ truyền động tương đối. Phương pháp chỉ định khoảng cách di chuyển tính từ điểm hiện tại còn được gọi là chế độ truyền động gia tăng (tương đối).
+
+`-[G91G02H (s1) (s2) (s3) (d1) (d2) ]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (IEC) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định vị trí đích (địa chỉ tương đối) | `-2147483648` đến `2147483647` | Signed BIN32 | `ANY32_S` |
+| `(s2)` | Chế độ bán kính / tâm đường tròn | - | Signed BIN32 | `ANY32_S` |
+| `(s3)` | Chỉ định tần số phát xung tổng hợp | `1` đến `100000` | Signed BIN32 | `ANY32_S` |
+| `(d1)` | Thiết bị (`Y`) xuất xung | `Y0` | Bit | `ANY_BOOL` |
+| `(d2)` | Ngõ ra tín hiệu chiều quay hoặc biến bit | - | Bit | `ANY_BOOL` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | D | R | K | H | Biến chỉ số `[D]` | Xung `XXP` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `G91G02H` | Tham số 1 `(s1)` | | | ● | ● | | | | |
+| `G91G02H` | Tham số 2 `(s2)` | | | ● | ● | | | | |
+| `G91G02H` | Tham số 3 `(s3)` | | | ● | ● | ● | ● | | |
+| `G91G02H` | Tham số 4 `(d1)` | ● | | | | | | | |
+| `G91G02H` | Tham số 5 `(d2)` | ● | ● | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh này phát xung theo cổng, tần số và chiều quay được chỉ định, thực hiện nội suy xoắn ốc cung tròn 3 trục theo chiều kim đồng hồ, giúp cơ cấu chấp hành servo chạy theo quỹ đạo xoắn ốc thuận chiều kim đồng hồ đến vị trí đích.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_769e3269fb4c782e.png?rev=1.1)
+
+- `(s1)` là địa chỉ bắt đầu và chiếm `8` thanh ghi liên tiếp: `(s1)` là lượng dịch chuyển đích (định vị tương đối) của trục X, `(s1)+2` là của trục Y, `(s1)+4` là của trục Z, và `(s1)+6` là bước xoắn (lead) của trục Z. Phạm vi bước xoắn là ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921171628-6.png?height=29&rev=1.1) (giá trị nằm trong khoảng `-2147483648` đến `+2147483647`).
+- Chỉ định chế độ bán kính hoặc tâm tại `(s2)`, chiếm `4` thanh ghi liên tiếp: `(s2)+0` lưu độ lệch tọa độ tâm trục X so với vị trí hiện tại, hoặc lưu số xung bán kính `R`; `(s2)+2` lưu độ lệch tọa độ tâm trục Y so với vị trí hiện tại (khi dùng chế độ bán kính `R`, bắt buộc đặt `(s2)+2 = 0x7FFFFFFF`, phạm vi bán kính từ `1` đến `141421`).
+- Chỉ định tần số phát xung tổng hợp tại `(s3)`, phạm vi từ `1` đến `100000`. Có thể chuyển đổi cách tính tần số tổng hợp bằng `SM901` (`0`: vận tốc dài đường xoắn ốc; `1`: vận tốc dài cung tròn trên mặt phẳng cung).
+- Chỉ định thiết bị phát xung tại `(d1)`: chỉ có thể chỉ định `Y0`, và chiếm 3 địa chỉ liên tiếp (`Y0`, `Y1`, `Y2`).
+- Chỉ định thiết bị bit xuất tín hiệu chiều quay tại `(d2)`, chiếm `3` địa chỉ liên tiếp biểu thị lần lượt chiều quay của trục X, Y và Z. Khuyến nghị chỉ định tín hiệu chiều quay trong vùng `Y00–Y07`.
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+- Khi sử dụng lệnh nội suy, các thông số cài đặt (như thời gian tăng/giảm tốc và các tham số khác) được lấy theo trục bắt đầu chỉ định bởi `(d1)` — tức trục X (`Y0`).
+- Bán kính tối đa hỗ trợ bởi nội suy xoắn ốc là `±800,000` xung, và bán kính không được bằng `0`.
+- Có hai chế độ cài đặt cho `(s2)`: **Chế độ `IJ`** (tọa độ tâm) và **Chế độ `R`** (bán kính). Khi `(s2)+2 = 0x7FFFFFFF` là chế độ `R`, ngược lại là chế độ `IJ`.
+- **Chế độ `IJ`:** Dù là nội suy tuyệt đối hay tương đối, `(s2)` luôn biểu thị độ lệch số xung từ vị trí hiện tại tới tâm đường tròn trên hai trục XY (`Y0`/`Y1`).
+- **Chế độ `R` trong nội suy xoắn ốc:** Khi `R > 0`, cung tròn trên mặt phẳng XY là cung `<= 180°`; khi `R < 0`, cung tròn trên mặt phẳng XY là cung `>= 180°`, và góc quay thực tế được quyết định bởi điểm cuối trục Z và bước xoắn `K`. (Nếu `Ze = 75`, bước xoắn `K = 50`, góc radian thực tế: ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/1713320377624-876.png?rev=1.1))
+- Tần số tổng hợp thực tế `S` (giá trị tần số thấp nhất) là tần số nền thấp nhất của tần số phát xung tổng hợp, công thức tính như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921172651-9.png?rev=1.1)
+
+- **Khớp chính xác bước ren (lead) `K` và `Ze`:**
+  - Tọa độ điểm xuất phát của nội suy xoắn ốc là `(0, 0, 0)`, đặt tọa độ điểm đích là `(Xe, Ye, Ze)`. Số vòng quay nội suy xoắn ốc ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_f1878c8190771c9b.gif?rev=1.1) được xác định theo công thức (1), từ đó tính lại tọa độ điểm cuối `(Xe', Ye')` của trục X và trục Y theo số vòng nội suy.
+  - Kết quả nội suy cuối cùng đảm bảo bước xoắn bằng `K` và điểm cuối trục Z bằng `Ze`. Vị trí điểm cuối thực tế của trục X và Y `(Xe', Ye')` có thể không bằng giá trị đặt `(Xe, Ye)`, nhưng quỹ đạo chắc chắn đi qua điểm đặt `(Xe, Ye)` trên đường tròn nguyên vòng.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921171703-8.png?height=58&rev=1.1)
+
+- Trong chế độ bán kính nội suy xoắn ốc, bảng phân bố tọa độ tâm của đường tròn nguyên vòng như sau (ví dụ điểm đầu `(0, 0, 0)`, điểm cuối `(0, 0, Ze)`):
+
+| Chiều nội suy xoắn ốc | Giá trị bán kính `R` | Tọa độ tâm | Chiều nội suy xoắn ốc | Giá trị bán kính `R` | Tọa độ tâm |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Thuận chiều kim đồng hồ | `R > 0` | `(0, R)` | Ngược chiều kim đồng hồ | `R > 0` | `(0, -R)` |
+| Thuận chiều kim đồng hồ | `-R < 0` | `(0, -R)` | Ngược chiều kim đồng hồ | `-R < 0` | `(0, R)` |
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(d1)` và `(d2)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+| `4F90H` | Trong chế độ bán kính (`R`), giá trị bán kính nằm ngoài phạm vi cho phép |
+| `4F92H` | Trong chế độ tâm/bán kính, lỗi tính toán góc phần tư do độ sai lệch quá lớn giữa tọa độ điểm cuối cài đặt và điểm cuối lý thuyết của đường tròn |
+| `4F93H` | Trong chế độ bán kính (`R`), độ dài dây cung lớn hơn đường kính (`2R`) |
+| `4F95H` | Trong chế độ tâm (`IJ`), hiệu khoảng cách từ tâm tới điểm đầu và khoảng cách từ tâm tới điểm cuối không nằm trong phạm vi `[-10, 10]` |
+| `4F97H` | Trong chế độ tâm (`IJ`), bán kính tính toán được lớn hơn phạm vi bán kính tối đa (`±800,000` xung) |
+| `4F98H` | Lỗi nội suy xoắn ốc, trục Z đang là trục chính (tọa độ trục Z lớn hơn số xung của trục chính ảo trên mặt phẳng tròn) |
+| `4F99H` | Lỗi nội suy xoắn ốc, tọa độ trục Z bằng `0` |
+| `4F9BH` | Cài đặt bước xoắn (Lead) vượt quá phạm vi (Bước xoắn ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921171735-9.png?height=28&rev=1.1)) |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921163904-8.png?rev=1.1)
+
+Thiết lập `Y0` làm trục bắt đầu nội suy, `Y4` làm chân bắt đầu điều khiển chiều, tốc độ tối đa `2000`, tốc độ nền `500`, và thời gian tăng/giảm tốc `500 ms`. Phát xung nội suy xoắn ốc cung tròn thuận chiều kim đồng hồ theo tọa độ tương đối có tăng/giảm tốc, với lượng dịch chuyển trục X (`Y0`) là `0`, trục Y (`Y1`) là `0`, trục Z (`Y2`) là `5000`, bước xoắn `5000`, bán kính `5000` xung theo chế độ bán kính `R`, và tần số tổng hợp `1000`.
+
+## G90G03H — Nội suy xoắn ốc cung tròn ngược chiều kim đồng hồ vị trí tuyệt đối
+
+**G90G03H**
+
+Thực hiện lệnh nội suy cung tròn 3 trục ngược chiều kim đồng hồ ở chế độ truyền động tuyệt đối. Phương pháp chỉ định khoảng cách di chuyển tính từ điểm gốc (điểm 0) còn được gọi là chế độ truyền động tuyệt đối.
+
+`-[G90G03H (s1) (s2) (s3) (d1) (d2) ]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (IEC) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định vị trí đích (địa chỉ tuyệt đối) | `-2147483648` đến `2147483647` | Signed BIN32 | `ANY32_S` |
+| `(s2)` | Chế độ bán kính / tâm đường tròn | - | Signed BIN32 | `ANY32_S` |
+| `(s3)` | Chỉ định tần số phát xung tổng hợp | `1` đến `100000` | Signed BIN32 | `ANY32_S` |
+| `(d1)` | Thiết bị (`Y`) xuất xung | `Y0` | Bit | `ANY_BOOL` |
+| `(d2)` | Ngõ ra tín hiệu chiều quay hoặc biến bit | - | Bit | `ANY_BOOL` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | D | R | K | H | Biến chỉ số `[D]` | Xung `XXP` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `G90G03H` | Tham số 1 `(s1)` | | | ● | ● | | | | |
+| `G90G03H` | Tham số 2 `(s2)` | | | ● | ● | | | | |
+| `G90G03H` | Tham số 3 `(s3)` | | | ● | ● | ● | ● | | |
+| `G90G03H` | Tham số 4 `(d1)` | ● | | | | | | | |
+| `G90G03H` | Tham số 5 `(d2)` | ● | ● | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh này phát xung theo cổng, tần số và chiều quay được chỉ định, thực hiện nội suy xoắn ốc cung tròn 3 trục ngược chiều kim đồng hồ, giúp cơ cấu chấp hành servo chạy theo quỹ đạo xoắn ốc ngược chiều kim đồng hồ đến vị trí đích.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/CCW%20circular%20helical%20interpolation.png?height=350&rev=1.1)
+
+- `(s1)` là địa chỉ bắt đầu và chiếm `8` thanh ghi liên tiếp: `(s1)` là vị trí đích (định vị tuyệt đối) của trục X, `(s1)+2` là của trục Y, `(s1)+4` là của trục Z, và `(s1)+6` là bước xoắn (lead) của trục Z.
+- Phạm vi bước xoắn là ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921171807-10.png?height=35&rev=1.1) (giá trị nằm trong khoảng `-2147483648` đến `+2147483647`).
+- Chỉ định chế độ bán kính hoặc tâm tại `(s2)`, chiếm `4` thanh ghi liên tiếp: `(s2)+0` lưu độ lệch tọa độ tâm trục X so với vị trí hiện tại, hoặc lưu số xung bán kính `R`; `(s2)+2` lưu độ lệch tọa độ tâm trục Y so với vị trí hiện tại (khi dùng chế độ bán kính `R`, bắt buộc đặt `(s2)+2 = 0x7FFFFFFF`, phạm vi bán kính từ `1` đến `141421`).
+- Chỉ định tần số phát xung tổng hợp tại `(s3)`, phạm vi từ `1` đến `100000`. Có thể chuyển đổi cách tính tần số tổng hợp bằng `SM901` (`0`: vận tốc dài đường xoắn ốc; `1`: vận tốc dài cung tròn trên mặt phẳng cung).
+- Chỉ định thiết bị phát xung tại `(d1)`: chỉ có thể chỉ định `Y0`, và chiếm 3 địa chỉ liên tiếp (`Y0`, `Y1`, `Y2`).
+- Chỉ định thiết bị bit xuất tín hiệu chiều quay tại `(d2)`, chiếm `3` địa chỉ liên tiếp biểu thị lần lượt chiều quay của trục X, Y và Z. Khuyến nghị chỉ định tín hiệu chiều quay trong vùng `Y00–Y07`.
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+- Khi sử dụng lệnh nội suy, các thông số cài đặt (như thời gian tăng/giảm tốc và các tham số khác) được lấy theo trục bắt đầu chỉ định bởi `(d1)` — tức trục X (`Y0`).
+- Bán kính tối đa hỗ trợ bởi nội suy xoắn ốc là `±800,000` xung, và bán kính không được bằng `0`.
+- Có hai chế độ cài đặt cho `(s2)`: **Chế độ `IJ`** (tọa độ tâm) và **Chế độ `R`** (bán kính). Khi `(s2)+2 = 0x7FFFFFFF` là chế độ `R`, ngược lại là chế độ `IJ`.
+- **Chế độ `IJ`:** Dù là nội suy tuyệt đối hay tương đối, `(s2)` luôn biểu thị độ lệch số xung từ vị trí hiện tại tới tâm đường tròn trên hai trục XY (`Y0`/`Y1`).
+- **Chế độ `R` trong nội suy xoắn ốc:** Khi `R > 0`, cung tròn trên mặt phẳng XY là cung `<= 180°`; khi `R < 0`, cung tròn trên mặt phẳng XY là cung `>= 180°`, và góc quay thực tế được quyết định bởi điểm cuối trục Z và bước xoắn `K`. Nếu `Ze = 75`, bước xoắn `K = 50`, góc radian thực tế: ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921171852-11.png?height=65&rev=1.1)
+- Tần số tổng hợp thực tế `S` (giá trị tần số thấp nhất) là tần số nền thấp nhất của tần số phát xung tổng hợp, công thức tính như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921172744-10.png?rev=1.1)
+
+- **Khớp chính xác bước ren (lead) `K` và `Ze`:**
+  - Tọa độ điểm xuất phát của nội suy xoắn ốc là `(0, 0, 0)`, đặt tọa độ điểm đích là `(Xe, Ye, Ze)`. Số vòng quay nội suy xoắn ốc ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_f1878c8190771c9b.gif?rev=1.1) được xác định theo công thức (1), từ đó tính lại tọa độ điểm cuối của trục X và trục Y theo số vòng nội suy.
+  - Kết quả nội suy cuối cùng đảm bảo bước xoắn bằng `K` và điểm cuối trục Z bằng `Ze`. Vị trí điểm cuối thực tế của trục X và Y `(Xe', Ye')` có thể không bằng giá trị đặt `(Xe, Ye)`, nhưng quỹ đạo chắc chắn đi qua điểm đặt `(Xe, Ye)` trên đường tròn nguyên vòng.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921171930-12.png?height=74&rev=1.1)
+
+- Trong chế độ bán kính nội suy xoắn ốc, bảng phân bố tọa độ tâm của đường tròn nguyên vòng như sau (ví dụ điểm đầu `(0, 0, 0)`, điểm cuối `(0, 0, Ze)`):
+
+| Chiều nội suy xoắn ốc | Giá trị bán kính `R` | Tọa độ tâm | Chiều nội suy xoắn ốc | Giá trị bán kính `R` | Tọa độ tâm |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Thuận chiều kim đồng hồ | `R > 0` | `(0, R)` | Ngược chiều kim đồng hồ | `R > 0` | `(0, -R)` |
+| Thuận chiều kim đồng hồ | `-R < 0` | `(0, -R)` | Ngược chiều kim đồng hồ | `-R < 0` | `(0, R)` |
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(d1)` và `(d2)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+| `4F90H` | Trong chế độ bán kính (`R`), giá trị bán kính nằm ngoài phạm vi cho phép |
+| `4F92H` | Trong chế độ tâm/bán kính, lỗi tính toán góc phần tư do độ sai lệch quá lớn giữa tọa độ điểm cuối cài đặt và điểm cuối lý thuyết của đường tròn |
+| `4F93H` | Trong chế độ bán kính (`R`), độ dài dây cung lớn hơn đường kính (`2R`) |
+| `4F95H` | Trong chế độ tâm (`IJ`), hiệu khoảng cách từ tâm tới điểm đầu và khoảng cách từ tâm tới điểm cuối không nằm trong phạm vi `[-10, 10]` |
+| `4F97H` | Trong chế độ tâm (`IJ`), bán kính tính toán được lớn hơn phạm vi bán kính tối đa (`±800,000` xung) |
+| `4F98H` | Lỗi nội suy xoắn ốc, trục Z đang là trục chính (tọa độ trục Z lớn hơn số xung của trục chính ảo trên mặt phẳng tròn) |
+| `4F99H` | Lỗi nội suy xoắn ốc, tọa độ trục Z bằng `0` |
+| `4F9BH` | Cài đặt bước xoắn (Lead) vượt quá phạm vi (Bước xoắn ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921171956-13.png?height=29&rev=1.1)) |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921163935-9.png?rev=1.1)
+
+Thiết lập `Y0` làm trục bắt đầu nội suy, `Y4` làm chân bắt đầu điều khiển chiều, tốc độ tối đa `2000`, tốc độ nền `500`, và thời gian tăng/giảm tốc `500 ms`. Phát xung nội suy xoắn ốc cung tròn ngược chiều kim đồng hồ theo tọa độ tuyệt đối có tăng/giảm tốc, với vị trí đích trục X (`Y0`) là `0`, trục Y (`Y1`) là `0`, trục Z (`Y2`) là `5000`, bước xoắn `5000`, bán kính `5000` xung theo chế độ bán kính `R`, và tần số tổng hợp `1000`.
+
+## G91G03H — Nội suy xoắn ốc cung tròn ngược chiều kim đồng hồ vị trí tương đối
+
+**G91G03H**
+
+Thực hiện lệnh nội suy cung tròn 3 trục ngược chiều kim đồng hồ ở chế độ truyền động tương đối. Phương pháp chỉ định khoảng cách di chuyển tính từ điểm hiện tại còn được gọi là chế độ truyền động gia tăng (tương đối).
+
+`-[G91G03H (s1) (s2) (s3) (d1) (d2) ]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Kiểu dữ liệu (IEC) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(s1)` | Chỉ định vị trí đích (địa chỉ tương đối) | `-2147483648` đến `2147483647` | Signed BIN32 | `ANY32_S` |
+| `(s2)` | Chế độ bán kính / tâm đường tròn | - | Signed BIN32 | `ANY32_S` |
+| `(s3)` | Chỉ định tần số phát xung tổng hợp | `1` đến `100000` | Signed BIN32 | `ANY32_S` |
+| `(d1)` | Thiết bị (`Y`) xuất xung | `Y0` | Bit | `ANY_BOOL` |
+| `(d2)` | Ngõ ra tín hiệu chiều quay hoặc biến bit | - | Bit | `ANY_BOOL` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | D | R | K | H | Biến chỉ số `[D]` | Xung `XXP` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `G91G03H` | Tham số 1 `(s1)` | | | ● | ● | | | | |
+| `G91G03H` | Tham số 2 `(s2)` | | | ● | ● | | | | |
+| `G91G03H` | Tham số 3 `(s3)` | | | ● | ● | ● | ● | | |
+| `G91G03H` | Tham số 4 `(d1)` | ● | | | | | | | |
+| `G91G03H` | Tham số 5 `(d2)` | ● | ● | | | | | | |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh này phát xung theo cổng, tần số và chiều quay được chỉ định, thực hiện nội suy xoắn ốc cung tròn 3 trục ngược chiều kim đồng hồ, giúp cơ cấu chấp hành servo chạy theo quỹ đạo xoắn ốc ngược chiều kim đồng hồ đến vị trí đích.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/CCW%20circular%20helical%20interpolation.png?height=350&rev=1.1)
+
+- `(s1)` là địa chỉ bắt đầu và chiếm `8` thanh ghi liên tiếp: `(s1)` là lượng dịch chuyển đích (định vị tương đối) của trục X, `(s1)+2` là của trục Y, `(s1)+4` là của trục Z, và `(s1)+6` là bước xoắn (lead) của trục Z. Phạm vi bước xoắn là ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_8d829d6ac7cb190d.gif?rev=1.1) (giá trị nằm trong khoảng `-2147483648` đến `+2147483647`).
+- Chỉ định chế độ bán kính hoặc tâm tại `(s2)`, chiếm `4` thanh ghi liên tiếp: `(s2)+0` lưu độ lệch tọa độ tâm trục X so với vị trí hiện tại, hoặc lưu số xung bán kính `R`; `(s2)+2` lưu độ lệch tọa độ tâm trục Y so với vị trí hiện tại (khi dùng chế độ bán kính `R`, bắt buộc đặt `(s2)+2 = 0x7FFFFFFF`, phạm vi bán kính từ `1` đến `141421`).
+- Chỉ định tần số phát xung tổng hợp tại `(s3)`, phạm vi từ `1` đến `100000`. Có thể chuyển đổi cách tính tần số tổng hợp bằng `SM901` (`0`: vận tốc dài đường xoắn ốc; `1`: vận tốc dài cung tròn trên mặt phẳng cung).
+- Chỉ định thiết bị phát xung tại `(d1)`: chỉ có thể chỉ định `Y0`, và chiếm 3 địa chỉ liên tiếp (`Y0`, `Y1`, `Y2`).
+- Chỉ định thiết bị bit xuất tín hiệu chiều quay tại `(d2)`, chiếm `3` địa chỉ liên tiếp biểu thị lần lượt chiều quay của trục X, Y và Z. Khuyến nghị chỉ định tín hiệu chiều quay trong vùng `Y00–Y07`.
+
+:::note[Lưu ý kỹ thuật]
+- Vui lòng không sử dụng trùng lặp thiết bị đang dùng cho các lệnh điều khiển khác.
+- Khi sử dụng lệnh nội suy, các thông số cài đặt (như thời gian tăng/giảm tốc và các tham số khác) được lấy theo trục bắt đầu chỉ định bởi `(d1)` — tức trục X (`Y0`).
+- Bán kính tối đa hỗ trợ bởi nội suy xoắn ốc là `±800,000` xung, và bán kính không được bằng `0`.
+- Có hai chế độ cài đặt cho `(s2)`: **Chế độ `IJ`** (tọa độ tâm) và **Chế độ `R`** (bán kính). Khi `(s2)+2 = 0x7FFFFFFF` là chế độ `R`, ngược lại là chế độ `IJ`.
+- **Chế độ `IJ`:** Dù là nội suy tuyệt đối hay tương đối, `(s2)` luôn biểu thị độ lệch số xung từ vị trí hiện tại tới tâm đường tròn trên hai trục XY (`Y0`/`Y1`).
+- **Chế độ `R` trong nội suy xoắn ốc:** Khi `R > 0`, cung tròn trên mặt phẳng XY là cung `<= 180°`; khi `R < 0`, cung tròn trên mặt phẳng XY là cung `>= 180°`, và góc quay thực tế được quyết định bởi điểm cuối trục Z và bước xoắn `K`. Nếu `Ze = 75`, bước xoắn `K = 50`, góc radian thực tế: ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921172134-15.png?height=68&rev=1.1)
+- Tần số tổng hợp thực tế `S` (giá trị tần số thấp nhất) là tần số nền thấp nhất của tần số phát xung tổng hợp, công thức tính như sau:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921172803-11.png?rev=1.1)
+
+- **Khớp chính xác bước ren (lead) `K` và `Ze`:**
+  - Tọa độ điểm xuất phát của nội suy xoắn ốc là `(0, 0, 0)`, đặt tọa độ điểm đích là `(Xe, Ye, Ze)`. Số vòng quay nội suy xoắn ốc ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/08_html_f1878c8190771c9b.gif?rev=1.1) được xác định theo công thức (1), từ đó tính lại tọa độ điểm cuối của trục X và trục Y theo số vòng nội suy.
+  - Kết quả nội suy cuối cùng đảm bảo bước xoắn bằng `K` và điểm cuối trục Z bằng `Ze`. Vị trí điểm cuối thực tế của trục X và Y `(Xe', Ye')` có thể không bằng giá trị đặt `(Xe, Ye)`, nhưng quỹ đạo chắc chắn đi qua điểm đặt `(Xe, Ye)` trên đường tròn nguyên vòng.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921172159-16.png?height=72&rev=1.1)
+
+- Trong chế độ bán kính nội suy xoắn ốc, bảng phân bố tọa độ tâm của đường tròn nguyên vòng như sau (ví dụ điểm đầu `(0, 0, 0)`, điểm cuối `(0, 0, Ze)`):
+
+| Chiều nội suy xoắn ốc | Giá trị bán kính `R` | Tọa độ tâm | Chiều nội suy xoắn ốc | Giá trị bán kính `R` | Tọa độ tâm |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Thuận chiều kim đồng hồ | `R > 0` | `(0, R)` | Ngược chiều kim đồng hồ | `R > 0` | `(0, -R)` |
+| Thuận chiều kim đồng hồ | `-R < 0` | `(0, -R)` | Ngược chiều kim đồng hồ | `-R < 0` | `(0, R)` |
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| `4084H` | Dữ liệu nhập vào tại tham số `(s1)` và `(s2)` của lệnh ứng dụng vượt quá phạm vi cho phép |
+| `4085H` | Địa chỉ thiết bị đọc/xuất tại `(s1)`, `(s2)`, `(d1)` và `(d2)` của lệnh ứng dụng vượt quá phạm vi vùng nhớ thiết bị |
+| `4088H` | Trục ngõ ra phát xung `(d1)` đang bị trùng lặp và đã được khởi chạy trước đó |
+| `4F90H` | Trong chế độ bán kính (`R`), giá trị bán kính nằm ngoài phạm vi cho phép |
+| `4F92H` | Trong chế độ tâm/bán kính, lỗi tính toán góc phần tư do độ sai lệch quá lớn giữa tọa độ điểm cuối cài đặt và điểm cuối lý thuyết của đường tròn |
+| `4F93H` | Trong chế độ bán kính (`R`), độ dài dây cung lớn hơn đường kính (`2R`) |
+| `4F95H` | Trong chế độ tâm (`IJ`), hiệu khoảng cách từ tâm tới điểm đầu và khoảng cách từ tâm tới điểm cuối không nằm trong phạm vi `[-10, 10]` |
+| `4F97H` | Trong chế độ tâm (`IJ`), bán kính tính toán được lớn hơn phạm vi bán kính tối đa (`±800,000` xung) |
+| `4F98H` | Lỗi nội suy xoắn ốc, trục Z đang là trục chính (tọa độ trục Z lớn hơn số xung của trục chính ảo trên mặt phẳng tròn) |
+| `4F99H` | Lỗi nội suy xoắn ốc, tọa độ trục Z bằng `0` |
+| `4F9BH` | Cài đặt bước xoắn (Lead) vượt quá phạm vi (Bước xoắn ![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921172255-17.png?height=29&rev=1.1)) |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/08%20High-speed%20pulse%20output/WebHome/image-20220921163953-10.png?rev=1.1)
+
+Thiết lập `Y0` làm trục bắt đầu nội suy, `Y4` làm chân bắt đầu điều khiển chiều, tốc độ tối đa `2000`, tốc độ nền `500`, và thời gian tăng/giảm tốc `500 ms`. Phát xung nội suy xoắn ốc cung tròn ngược chiều kim đồng hồ theo tọa độ tương đối có tăng/giảm tốc, với lượng dịch chuyển trục X (`Y0`) là `0`, trục Y (`Y1`) là `0`, trục Z (`Y2`) là `5000`, bước xoắn `5000`, bán kính `5000` xung theo chế độ bán kính `R`, và tần số tổng hợp `1000`.

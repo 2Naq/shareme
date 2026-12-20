@@ -1,0 +1,40 @@
+import React from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { myData } from "@/constants/my-data";
+import { withBasePath } from "@/lib/base-path";
+import { ClassicNavbar } from "@/components/classic/ClassicNavbar";
+
+/** Trang chủ giữ nguyên giao diện cũ (Docusaurus): chào mừng + gif + nút "Get started". */
+export default function HomePage() {
+  return (
+    <>
+      <ClassicNavbar />
+      <div className="custom-layout-wrapper bg-background">
+        <main className="container mx-auto flex min-h-[calc(100vh-60px)] flex-col items-center justify-center px-4 text-center">
+          <h1 className="text-6xl font-bold text-primary">
+            Welcom to {myData.brand_name}
+          </h1>
+          <p className="mt-2 text-xl text-muted-foreground">
+            Practice - Challenge - Persevere
+          </p>
+
+          <div className="w-full sm:max-w-112.5">
+            <img
+              src={withBasePath("/img/dribbble_1.gif")}
+              alt="hello"
+              className="w-full rounded-2xl"
+            />
+          </div>
+          <Link
+            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-black py-3 pr-4 pl-6 font-semibold text-white no-underline transition-opacity hover:opacity-90 sm:w-auto"
+            href="/docs"
+          >
+            <span className="mb-0.5 leading-none">Get started</span>
+            <ArrowRight className="size-5" />
+          </Link>
+        </main>
+      </div>
+    </>
+  );
+}

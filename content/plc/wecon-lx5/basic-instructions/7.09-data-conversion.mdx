@@ -1,0 +1,910 @@
+---
+title: 7.09 Lệnh chuyển đổi kiểu dữ liệu (Data Conversion)
+description: >-
+  BCD(P) Chuyển đổi dữ liệu BIN của thiết bị được chỉ định tại (s) sang dạng
+  BCD, lưu kết quả vào thiết bị (d). Lệnh này được dùng để hiển thị giá trị trên
+  màn hình 7 đoạn trang bị bộ giải mã BCD (CPU module xử lý nội bộ bằng số nhị
+  phân BIN)…
+sidebar_label: 7.09 Data Conversion
+sidebar_position: 9
+tags:
+  - wecon
+  - lx5v
+  - lx5s
+  - plc-editor-2
+  - manual
+brand: wecon
+source_path: docs/plc/wecon-lx5/07-basic-instructions/7.09-data-conversion.mdx
+---
+## BCD — BIN sang BCD
+
+**BCD(P)**
+
+Chuyển đổi dữ liệu BIN của thiết bị được chỉ định tại `(s)` sang dạng BCD, lưu kết quả vào thiết bị `(d)`.
+
+Lệnh này được dùng để hiển thị giá trị trên màn hình 7 đoạn trang bị bộ giải mã BCD (CPU module xử lý nội bộ bằng số nhị phân BIN).
+
+```
+BCD (s) (d)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Dữ liệu BIN hoặc thiết bị lưu dữ liệu BIN cần chuyển đổi | 0 đến 9999 | Signed BIN16 | ANY16 |
+| (d) | Thiết bị lưu kết quả BCD | - | BCD 4 chữ số | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| BCD | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| BCD | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu BIN 16-bit (từ 0 đến 9999) của thiết bị được chỉ định tại `(s)` được chuyển đổi sang dữ liệu BCD 4 chữ số và lưu vào thiết bị `(d)`.
+
+Phạm vi cho phép của `(s)` là từ 0 đến 9999 (theo BCD).
+
+![Bảng chuyển đổi BIN sang BCD 16-bit](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_60d682f7d62a0273.png?height=192&rev=1.1)
+
+![Sơ đồ kỹ thuật BCD](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_c5510424f376f967.png?rev=1.1)
+
+Khi `(d)` là thiết bị bit với chỉ định chữ số:
+
+| (d) | Số chữ số | Phạm vi dữ liệu |
+| :--- | :--- | :--- |
+| K1Y0 | 1 chữ số | 0 đến 9 |
+| K2Y0 | 2 chữ số | 00 đến 99 |
+| K3Y0 | 3 chữ số | 000 đến 999 |
+| K4Y0 | 4 chữ số | 0000 đến 9999 |
+
+:::note[Lưu ý kỹ thuật]
+Các phép tính (cộng, trừ, nhân, chia), tăng/giảm trong CPU module đều thực hiện bằng số nhị phân BIN. Do đó:
+- Khi nhận dữ liệu từ công tắc số BCD vào CPU, hãy dùng lệnh `BIN(P)` để chuyển đổi BCD → BIN.
+- Khi xuất ra màn hình 7 đoạn BCD, hãy dùng lệnh `BCD(P)` để chuyển đổi BIN → BCD.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4084H | Dữ liệu đầu vào tại `(s)` vượt ngoài phạm vi cho phép |
+| 4085H | Kết quả đọc từ `(s)` vượt ngoài phạm vi thiết bị |
+| 4086H | Kết quả ghi vào `(d)` vượt ngoài phạm vi thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh BCD](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_6928ca1c58786081.png?rev=1.1)
+
+Khi M0 = ON, giá trị BIN trong D200 được chuyển đổi sang BCD và lưu vào K1Y0.
+
+---
+
+## BIN — BCD 4 chữ số sang BIN
+
+**BIN(P)**
+
+Chuyển đổi dữ liệu BCD của thiết bị `(s)` sang dữ liệu BIN, lưu vào thiết bị `(d)`.
+
+Dùng để đọc giá trị từ công tắc số BCD (decimal), chuyển sang BIN để CPU module xử lý.
+
+```
+BIN (s) (d)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Dữ liệu BCD hoặc thiết bị lưu dữ liệu BCD | 0 đến 9999 | BCD 4 chữ số | ANY16 |
+| (d) | Thiết bị lưu kết quả BIN | - | Signed BIN16 | ANY16 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| BIN | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| BIN | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu BCD 4 chữ số (0 đến 9999) tại `(s)` được chuyển đổi sang dữ liệu BIN 16-bit và lưu vào `(d)`.
+
+![Bảng chuyển đổi BCD sang BIN](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_e50b96acd9fbf853.png?height=258&rev=1.1)
+
+![Sơ đồ kỹ thuật BIN](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_aee0a24ea566ee4a.png?height=286&rev=1.1)
+
+Khi `(s)` là thiết bị bit với chỉ định chữ số:
+
+| (s) | Số chữ số | Phạm vi dữ liệu |
+| :--- | :--- | :--- |
+| K1X0 | 1 chữ số | 0 đến 9 |
+| K2X0 | 2 chữ số | 00 đến 99 |
+| K3X0 | 3 chữ số | 000 đến 999 |
+| K4X0 | 4 chữ số | 0000 đến 9999 |
+
+:::note[Lưu ý kỹ thuật]
+Các phép tính trong CPU module đều thực hiện bằng BIN. Khi nhận dữ liệu từ công tắc số BCD, hãy dùng lệnh `BIN(P)` (BCD → BIN). Khi xuất ra màn hình 7 đoạn BCD, hãy dùng lệnh `BCD(P)` (BIN → BCD).
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4084H | Dữ liệu đầu vào tại `(s)` vượt ngoài phạm vi cho phép |
+| 4085H | Kết quả đọc từ `(s)` vượt ngoài phạm vi thiết bị |
+| 4086H | Kết quả ghi vào `(d)` vượt ngoài phạm vi thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh BIN](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_6ba5c12c1cca40ef.png?height=90&rev=1.1)
+
+Khi M0 = ON, giá trị BCD tại K1Y0 được chuyển đổi sang BIN và lưu vào D200.
+
+---
+
+## DBIN — BCD 8 chữ số sang BIN 32-bit
+
+**DBIN(P)**
+
+Chuyển đổi dữ liệu BCD 8 chữ số tại `(s)` sang dữ liệu BIN 32-bit, lưu vào thiết bị `(d)`.
+
+```
+DBIN (s) (d)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Dữ liệu BCD hoặc thiết bị lưu dữ liệu BCD | 0 đến 99999999 | BCD 8 chữ số | ANY32 |
+| (d) | Thiết bị lưu kết quả BIN | - | Signed BIN32 | ANY32 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| DBIN | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DBIN | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu BCD 8 chữ số (0 đến 99.999.999) tại `(s)` được chuyển đổi sang dữ liệu BIN 32-bit và lưu vào `(d)`.
+
+![Bảng chuyển đổi DBIN](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_f29af8020e49ee52.png?height=292&rev=1.1)
+
+![Sơ đồ kỹ thuật DBIN](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_b2a9765d684738a.png?height=206&rev=1.1)
+
+Khi `(s)` là thiết bị bit với chỉ định chữ số:
+
+| (s) | Số bit | Phạm vi dữ liệu |
+| :--- | :--- | :--- |
+| K1X0 | 1 bit | 0 đến 9 |
+| K2X0 | 2 bit | 00 đến 99 |
+| K3X0 | 3 bit | 000 đến 999 |
+| K4X0 | 4 bit | 0000 đến 9999 |
+| K5X0 | 5 bit | 00000 đến 99999 |
+| K6X0 | 6 bit | 000000 đến 999999 |
+| K7X0 | 7 bit | 0000000 đến 9999999 |
+| K8X0 | 8 bit | 00000000 đến 99999999 |
+
+:::note[Lưu ý kỹ thuật]
+Các phép tính trong CPU module đều thực hiện bằng BIN. Khi nhận dữ liệu từ công tắc số BCD, hãy dùng lệnh `BIN(P)` (BCD → BIN). Khi xuất ra màn hình 7 đoạn BCD, hãy dùng lệnh `BCD(P)` (BIN → BCD).
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4084H | Dữ liệu đầu vào tại `(s)` vượt ngoài phạm vi cho phép |
+| 4085H | Kết quả đọc từ `(s)` vượt ngoài phạm vi thiết bị |
+| 4086H | Kết quả ghi vào `(d)` vượt ngoài phạm vi thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh DBIN](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_5f1bfd7d87654823.png?height=83&rev=1.1)
+
+Khi M0 = ON, giá trị BCD tại K8Y0 được chuyển đổi sang BIN và lưu vào D200.
+
+---
+
+## FLT — Số nguyên BIN 16-bit sang số thực dấu phẩy động nhị phân
+
+**FLT(P)**
+
+Chuyển đổi giá trị số nguyên BIN 16-bit tại `(s)` sang số dấu phẩy động nhị phân (số thực), lưu vào `(d)`.
+
+```
+FLT (s) (d)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Số thanh ghi lưu giá trị số nguyên BIN | - | Signed BIN 16 bit | ANY16 |
+| (d) | Số thanh ghi lưu số dấu phẩy động nhị phân (số thực) | - | Số thực đơn | ANYREAL_32 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| FLT | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● | ● | ● |
+| FLT | Tham số 2 |  |  |  |  | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu có dấu BIN 16-bit tại `(s)` được chuyển đổi sang dữ liệu dấu phẩy động nhị phân và lưu vào `(d)+1`, `(d)`.
+
+![Sơ đồ kỹ thuật FLT](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_b641c90fc891da0f.png?height=79&rev=1.1)
+
+![Cấu trúc số thực FLT](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_ac7b8ff0fc346d22.png?height=129&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Trong các lệnh tính toán dấu phẩy động nhị phân (số thực), các giá trị hằng số K và H được tự động chuyển đổi sang số thực — do đó không cần dùng lệnh `FLT` để chuyển đổi trước.
+
+Lệnh nghịch của `FLT` là lệnh `INT` (chuyển số dấu phẩy động nhị phân về số nguyên BIN).
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Thiết bị được chỉ định trong `(s)` vượt ngoài phạm vi thiết bị tương ứng |
+| 4086H | Thiết bị được chỉ định trong `(d)` vượt ngoài phạm vi thiết bị tương ứng |
+
+#### Ví dụ minh họa
+
+Phép tính bốn phép toán sử dụng dấu phẩy động nhị phân:
+
+![Ví dụ tính toán FLT](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/image-20220609135337-1.png?rev=1.1)
+
+![Chương trình ladder FLT](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_534a499aa3aff2bd.png?rev=1.1)
+
+Các bước tính toán:
+- `(D0) → (D21, D20)` — Chuyển BIN sang số thực
+- `(X17 đến X10) → (D22)` — Đọc BCD
+- `BCD→BIN: (D22) → (D25, D24)` — Chuyển BIN sang số thực
+- `K345 ÷ K10 → (D27, D26)` — Phép chia số thực
+- `(D29, D28) × (D27, D26) → (D11, D10)` — Phép nhân số thực
+- `(D21, D20) ÷ (D25, D24) → (D29, D28)` — Phép chia số thực
+- `(D11, D10) → (D13, D12)` — Giám sát dấu phẩy động thập phân
+
+---
+
+## DFLT — Số nguyên BIN 32-bit sang số thực dấu phẩy động nhị phân
+
+**DFLT(P)**
+
+Chuyển đổi giá trị số nguyên BIN 32-bit tại `(s)` sang số dấu phẩy động nhị phân (số thực), lưu vào `(d)`.
+
+```
+DFLT (s) (d)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Số thanh ghi lưu giá trị số nguyên BIN 32-bit | - | Signed BIN 32 bit | ANY32 |
+| (d) | Số thanh ghi lưu số dấu phẩy động nhị phân (số thực) | - | Số thực đơn | ANYREAL_32 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| DFLT | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DFLT | Tham số 2 |  |  |  |  | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu có dấu BIN 32-bit tại `(s)` được chuyển đổi sang dữ liệu dấu phẩy động nhị phân và lưu vào `(d)+1`, `(d)`.
+
+![Sơ đồ kỹ thuật DFLT](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_ad1ab086d88e414d.png?height=70&rev=1.1)
+
+![Cấu trúc số thực DFLT](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_d28bfd0b2e180da8.png?height=102&rev=1.1)
+
+:::note[Lưu ý kỹ thuật]
+Trong các lệnh tính toán dấu phẩy động nhị phân, các giá trị K và H được tự động chuyển đổi sang số thực — không cần dùng lệnh `DFLT` để chuyển đổi trước. Lệnh nghịch của `DFLT` là lệnh `INT`.
+:::
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Thiết bị được chỉ định trong `(s)` vượt ngoài phạm vi thiết bị tương ứng |
+| 4086H | Thiết bị được chỉ định trong `(d)` vượt ngoài phạm vi thiết bị tương ứng |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh DFLT](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_59e1ee5a835ee37b.png?height=73&rev=1.1)
+
+Khi M2 = ON, chuyển số nguyên BIN 32-bit -7963590 trong `[D1, D0]` sang số thực đơn -7963590.0 và lưu vào `[D101, D100]`.
+
+---
+
+## VAL — Chuỗi ký tự sang dữ liệu BIN 16-bit
+
+**VAL(P)**
+
+Chuyển đổi chuỗi ký tự lưu từ thiết bị `(s)` sang dữ liệu BIN 16-bit; lưu số chữ số vào `(d1)` và dữ liệu BIN vào `(d2)`.
+
+```
+VAL (s) (d1) (d2)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Chuỗi ký tự cần chuyển đổi hoặc thiết bị lưu chuỗi đó | - | String | ANYSTRING_SINGLE |
+| (d1) | Thiết bị lưu số chữ số của dữ liệu BIN sau chuyển đổi | - | Signed BIN 16 bit | ANY16_S_ARRAY |
+| (d2) | Thiết bị lưu dữ liệu BIN sau chuyển đổi | - | Signed BIN 16 bit | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnY | KnM | KnS | T | C | D | R | SD | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| VAL | Tham số 1 |  |  |  | ● | ● | ● | ● | ● | ● | ● |
+| VAL | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| VAL | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Chuỗi ký tự từ thiết bị `(s)` đến thiết bị lưu ký tự 00H được chuyển đổi sang dữ liệu BIN 16-bit:
+- **Tổng số chữ số** lưu trong `(d1)` — số lượng toàn bộ ký tự (kể cả dấu và dấu chấm thập phân).
+- **Số chữ số thập phân** lưu trong `(d1)+1` — số ký tự phần thập phân sau dấu chấm `2EH(.)`.
+- **Dữ liệu BIN 16-bit** lưu trong `(d2)` — chuỗi được chuyển đổi sang giá trị BIN bỏ qua dấu chấm thập phân.
+
+![Sơ đồ kỹ thuật VAL](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_2f217e076dad911.png?rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4082H | Chuỗi ký tự tại `(s)` không thể chuyển đổi thành giá trị số (ví dụ: ký tự đầu không phải dấu âm hoặc khoảng trắng; khoảng trắng xuất hiện giữa số; dấu chấm thập phân xuất hiện hai lần; giá trị sau khi bỏ dấu chấm vượt ngoài phạm vi -32768 đến 32767) |
+| 4085H | Địa chỉ đọc từ `(s)` vượt ngoài phạm vi thiết bị |
+| 408AH | Số ký tự chuỗi tại `(s)` không nằm trong khoảng 2 đến 8 |
+| 408BH | Đã đọc đến cuối phạm vi thiết bị nhưng không tìm thấy ký tự kết thúc 00H |
+| 4086H | Địa chỉ offset của `(d)` vượt ngoài phạm vi thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh VAL](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_6a37a91af926ad4a.png?height=84&rev=1.1)
+
+Kết quả nhận được:
+- D0 → độ dài chuỗi = 7
+- D1 → số chữ số thập phân = 3
+
+![Sơ đồ kết quả VAL](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_c246a80634805a0f.png?rev=1.1)
+
+- D10 → -12356 (giá trị BIN bỏ qua dấu chấm)
+
+![Minh họa chuyển đổi VAL](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_1d720a7ec20fcbd0.png?rev=1.1)
+
+---
+
+## DVAL — Chuỗi ký tự sang dữ liệu BIN 32-bit
+
+**DVAL(P)**
+
+Chuyển đổi chuỗi ký tự lưu từ thiết bị `(s)` sang dữ liệu BIN 32-bit; lưu số chữ số vào `(d1)` và dữ liệu BIN vào `(d2)`.
+
+```
+DVAL (s) (d1) (d2)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Chuỗi ký tự cần chuyển đổi hoặc thiết bị lưu chuỗi đó | - | String | ANYSTRING_SINGLE |
+| (d1) | Thiết bị lưu số chữ số của dữ liệu BIN sau chuyển đổi | - | Signed BIN 16 bit | ANY16_S_ARRAY |
+| (d2) | Thiết bị lưu dữ liệu BIN sau chuyển đổi | - | Signed BIN 32 bit | ANY32_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| DVAL | Tham số 1 |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| DVAL | Tham số 2 | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| DVAL | Tham số 3 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Tương tự lệnh `VAL` nhưng dữ liệu BIN kết quả lưu trong `(d2)` là 32-bit. Phạm vi hợp lệ: -2147483648 đến 2147483647.
+
+![Sơ đồ kỹ thuật DVAL](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_deb43c301584a495.png?rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4082H | Chuỗi tại `(s)` không thể chuyển đổi thành số (ví dụ: vượt phạm vi -2147483648 đến 2147483647 sau khi bỏ dấu chấm) |
+| 4085H | Địa chỉ đọc từ `(s)` vượt ngoài phạm vi thiết bị |
+| 408AH | Số ký tự chuỗi tại `(s)` không nằm trong khoảng 2 đến 13 |
+| 408BH | Đã đọc đến cuối phạm vi thiết bị nhưng không tìm thấy ký tự kết thúc 00H |
+| 4086H | Địa chỉ offset của `(d)` vượt ngoài phạm vi thiết bị |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh DVAL](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_bd7d0c8fcdf2ac04.png?rev=1.1)
+
+Kết quả nhận được:
+- D0 → độ dài chuỗi = 7
+- D1 → số chữ số thập phân = 3
+
+![Sơ đồ kết quả DVAL 1](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_c246a80634805a0f.png?rev=1.1)
+
+- D10 → -12356 (giá trị BIN bỏ qua dấu chấm)
+
+![Sơ đồ kết quả DVAL 2](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_a33cef1638ad885e.png?rev=1.1)
+
+---
+
+## ASCI — Dữ liệu mã HEX sang ASCII
+
+**ASCI(P)**
+
+Chuyển đổi `(N)` ký tự (chữ số) trong dữ liệu mã HEX tại `(S)` sang mã ASCII, lưu vào từ thiết bị `(D)` trở đi.
+
+```
+ASCI (S) (D) (N)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (S) | Thiết bị đầu lưu mã HEX cần chuyển đổi | - | BIN16 bit | ANY16 |
+| (D) | Thiết bị đầu lưu mã ASCII sau chuyển đổi | - | String | ANYSTRING_SINGLE |
+| (N) | Số ký tự (chữ số) mã HEX cần chuyển đổi | 1 đến 256 | BIN16 bit | ANY16_U |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | E | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| ASCI | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  | ● | ● |
+| ASCI | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  |  | ● | ● |
+| ASCI | Tham số 3 |  |  |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Số ký tự `(N)` trong dữ liệu mã HEX tại `(S)` được chuyển đổi sang mã ASCII và lưu vào từ thiết bị `(D)` trở đi.
+
+Lệnh `ASCI(P)` hỗ trợ 2 chế độ chuyển đổi:
+
+**Chế độ 16-bit (SM8161 = OFF)**
+
+Chuyển đổi các chữ số HEX thành ASCII và truyền vào byte cao và thấp của `(D)`. Khi dùng chế độ này, SM161 phải luôn ở trạng thái OFF.
+
+![Ví dụ chương trình ASCI 16-bit](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/image-20220609140410-2.png?rev=1.1)
+
+Bảng kết quả chuyển đổi theo giá trị `(N)`:
+
+| (N) | K1 | K2 | K3 | K4 | K5 | K6 | K7 | K8 | K9 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| (D) | K1 | K2 | K3 | K4 | K5 | K6 | K7 | K8 | K9 |
+| Byte thấp D200 | C | B | C | 0 | 4 | 3 | 2 | 1 | 8 |
+| Byte cao D200 |  | C | B | C | 0 | 4 | 3 | 2 | 1 |
+| Byte thấp D201 |  |  | C | B | C | 0 | 4 | 3 | 2 |
+| Byte cao D201 |  |  |  | C | B | C | 0 | 4 | 3 |
+
+Tham chiếu mã ASCII: `"0"=30H` `"1"=31H` `"A"=41H` `"B"=42H` `"C"=43H`
+
+![Cấu trúc bit ASCI (N)=K4](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_4dfde77feda27887.png?rev=1.1)
+
+**Chế độ 8-bit (SM161 = ON)**
+
+Chuyển đổi các chữ số HEX sang ASCII và truyền chỉ vào byte thấp 8-bit của `(D)`. SM161 phải luôn ở trạng thái ON khi dùng chế độ này.
+
+![Ví dụ chương trình ASCI 8-bit](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/image-20220609140635-3.png?rev=1.1)
+
+![Chế độ 8-bit ASCI](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/image-20220609140723-4.png?rev=1.1)
+
+![Cấu trúc bit ASCI 8-bit (N)=K2](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_923610a5469a8c3d.png?rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Phạm vi thiết bị được chỉ định để đọc vượt ngoài phạm vi tương ứng |
+| 4086H | Phạm vi thiết bị được chỉ định để ghi vượt ngoài phạm vi tương ứng |
+| 4084H | Giá trị `(N)` vượt ngoài phạm vi 1 đến 256 |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh ASCI](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_3bfe1060c232ee52.png?rev=1.1)
+
+Chuyển đổi các chữ số HEX từ d100 sang ASCII (chế độ 16-bit, SM161=OFF), truyền vào byte cao và thấp của thiết bị từ d200.
+
+---
+
+## HEX — Dữ liệu ASCII sang mã HEX
+
+**HEX(P)**
+
+Chuyển đổi `(N)` ký tự dữ liệu ASCII lưu từ thiết bị `(S)` sang mã HEX, lưu vào từ thiết bị `(D)` trở đi.
+
+```
+HEX (S) (D) (N)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (S) | Thiết bị đầu lưu dữ liệu ASCII cần chuyển sang HEX | - | String | ANYSTRING_SINGLE |
+| (D) | Thiết bị đầu lưu mã HEX sau chuyển đổi | - | BIN16 bit | ANY16 |
+| (N) | Số ký tự (byte) ASCII cần chuyển đổi | 1 đến 256 | BIN16 bit | ANY16_U |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| HEX | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| HEX | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| HEX | Tham số 3 |  |  |  |  |  |  | ● | ● | ● | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu ASCII lưu từ thiết bị `(S)` với số ký tự `(N)` được chuyển đổi sang mã HEX và lưu vào từ thiết bị `(D)` trở đi. Lệnh `HEX(P)` hỗ trợ 2 chế độ:
+
+**Chế độ 16-bit (SM161 = OFF)**
+
+Dữ liệu ASCII lưu ở byte cao và thấp của `(S)` được chuyển thành HEX, truyền 4 chữ số mỗi lần sang `(D)`. SM161 phải luôn ở OFF. SM161 được xóa khi chuyển RUN → STOP.
+
+![Ví dụ chương trình HEX 16-bit](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/image-20220609141021-5.png?rev=1.1)
+
+Dữ liệu nguồn chuyển đổi:
+
+| (S) | Dữ liệu ASCII | Giá trị HEX |
+| :--- | :--- | :--- |
+| Byte thấp D200 | 30H | 0 |
+| Byte cao D200 | 41H | A |
+| Byte thấp D201 | 42H | B |
+| Byte cao D201 | 43H | C |
+| Byte thấp D202 | 31H | 1 |
+| Byte cao D202 | 32H | 2 |
+
+![Cấu trúc bit HEX (N)=K4](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_304e7b8deb433792.png?height=392&rev=1.1)
+
+**Chế độ 8-bit (SM161 = ON)**
+
+Dữ liệu ASCII chỉ lấy byte thấp 8-bit của `(S)`, chuyển thành HEX và truyền 4 chữ số mỗi lần sang `(D)`. SM161 phải luôn ở ON. SM161 được xóa khi chuyển RUN → STOP.
+
+![Ví dụ chương trình HEX 8-bit](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_e3b417a86a19aa3e.png?rev=1.1)
+
+![Cấu trúc bit HEX 8-bit (N)=K2](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_98ddbde13d1ca597.png?height=385&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4084H | Giá trị `(N)` vượt ngoài phạm vi cho phép |
+| 4084H | Giá trị ASCII tại `(s)` không nằm trong 30H–39H và 41H–46H |
+| 4085H | Phạm vi thiết bị được chỉ định để đọc vượt ngoài phạm vi tương ứng |
+| 4086H | Phạm vi thiết bị được chỉ định để ghi vượt ngoài phạm vi tương ứng |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh HEX](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_3261e16130b75547.png?height=88&rev=1.1)
+
+---
+
+## CCD — Mã kiểm tra (Check Code)
+
+**CCD(P)**
+
+Tính giá trị kiểm tra ngang (horizontal parity) và tổng kiểm tra (sum check) — phương pháp kiểm tra lỗi dùng trong truyền thông. (Để tính giá trị CRC, dùng lệnh `CRC(P)`.)
+
+```
+CCD (S) (D) (N)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (S) | Thiết bị đầu của dữ liệu cần kiểm tra | - | BIN16 bit | ANY16 |
+| (D) | Thiết bị đầu lưu kết quả tính toán | - | BIN16 bit | ANY16_ARRAY (2 phần tử) |
+| (N) | Số lượng dữ liệu | 1 đến 256 | BIN16 bit | ANY16_U |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| CCD | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| CCD | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| CCD | Tham số 3 |  |  |  |  |  |  | ● | ● | ● | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Tính dữ liệu tổng và dữ liệu kiểm tra ngang của dữ liệu từ `(S)` đến `(S)+(N)-1`:
+- **Dữ liệu tổng** lưu trong `(D)`.
+- **Dữ liệu kiểm tra ngang (parity)** lưu trong `(D)+1`.
+
+Lệnh này hỗ trợ 2 chế độ:
+
+**Chế độ 16-bit (SM161 = OFF)**
+
+Tính tổng và kiểm tra ngang trên dữ liệu 8-bit cao và thấp từ điểm `(S)` với `(N)` điểm, lưu vào `(D)` và `(D)+1`. SM161 phải luôn ở OFF.
+
+![Ví dụ chương trình CCD 16-bit](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_e166d8d8585d88b8.png?rev=1.1)
+
+- Nếu số bit 1 là lẻ → Parity = 1
+- Nếu số bit 1 là chẵn → Parity = 0
+
+![Bảng kết quả CCD 16-bit](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_943ba845ed8ba622.png?height=537&rev=1.1)
+
+![Giá trị parity CCD 16-bit](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_a09695e96b475e1b.png?height=120&rev=1.1)
+
+**Chế độ 8-bit (SM161 = ON)**
+
+Chỉ tính trên byte thấp (8-bit) của `(N)` dữ liệu từ `(S)`. SM161 phải luôn ở ON.
+
+![Ví dụ chương trình CCD 8-bit](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_7131045570d715c5.png?rev=1.1)
+
+![Bảng kết quả CCD 8-bit](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_8297d8c2a3152ba1.png?height=553&rev=1.1)
+
+![Giá trị parity CCD 8-bit](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_ee059d50f21ceb6f.png?height=109&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4084H | Giá trị `(N)` vượt ngoài phạm vi 1 đến 256 |
+| 4085H | Phạm vi thiết bị được chỉ định để đọc vượt ngoài phạm vi tương ứng |
+| 4086H | Phạm vi thiết bị được chỉ định để ghi vượt ngoài phạm vi tương ứng |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh CCD](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_ae409f8be1106eae.png?height=83&rev=1.1)
+
+Với D10 là điểm khởi đầu 10 điểm dữ liệu, tính dữ liệu tổng và kiểm tra ngang của byte cao và thấp 8-bit, lưu vào D0 và D0+1 (SM161=OFF, chế độ 16-bit).
+
+---
+
+## GBIN — Gray code 16-bit sang dữ liệu BIN 16-bit
+
+**GBIN(P)**
+
+Chuyển đổi dữ liệu Gray code BIN 16-bit lưu tại thiết bị `(s)` sang dữ liệu BIN 16-bit, lưu vào thiết bị `(d)`.
+
+```
+GBIN (s) (d)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Dữ liệu Gray code hoặc thiết bị lưu Gray code | 0 đến 32767 | BIN16 bit | ANY16_S |
+| (d) | Thiết bị lưu kết quả BIN sau chuyển đổi | - | BIN16 bit | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| GBIN | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| GBIN | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu Gray code BIN 16-bit tại `(s)` được chuyển đổi sang dữ liệu BIN 16-bit và lưu vào `(d)`.
+
+![Sơ đồ kỹ thuật GBIN](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_43a1f4febbb3924a.png?height=157&rev=1.1)
+
+**Thuật toán GRY → BIN**: Bắt đầu từ bit thứ hai từ trái sang phải, thực hiện phép XOR mỗi bit với giá trị đã giải mã của bit bên trái, lấy kết quả làm giá trị giải mã của bit đó (bit trái nhất giữ nguyên).
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4084H | Giá trị `(s)` vượt ngoài phạm vi cho phép |
+| 4085H | Phạm vi thiết bị được chỉ định để đọc vượt ngoài phạm vi tương ứng |
+| 4086H | Phạm vi thiết bị được chỉ định để ghi vượt ngoài phạm vi tương ứng |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh GBIN](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/1763457347407-859.png?height=157&rev=1.1)
+
+Lệnh thường được dùng khi encoder phương pháp Gray code để phát hiện vị trí tuyệt đối. Giá trị `(s)` hợp lệ trong phạm vi 0 đến 32767.
+
+---
+
+## DGBIN — Gray code 32-bit sang dữ liệu BIN 32-bit
+
+**DGBIN(P)**
+
+Chuyển đổi dữ liệu Gray code BIN 32-bit lưu tại thiết bị `(s)` sang dữ liệu BIN 32-bit, lưu vào thiết bị `(d)`.
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Dữ liệu Gray code hoặc thiết bị lưu Gray code | 0 đến 2147483647 | BIN32 bit | ANY32_S |
+| (d) | Thiết bị lưu kết quả BIN sau chuyển đổi | - | BIN32 bit | ANY32_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| DGBIN | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DGBIN | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu Gray code BIN 32-bit tại `(s)` được chuyển đổi sang dữ liệu BIN 32-bit và lưu vào `(d)`.
+- `(s)+1`: 16 bit cao
+- `(s)`: 16 bit thấp
+
+![Sơ đồ kỹ thuật DGBIN](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_cb8880def5bf48e5.png?height=249&rev=1.1)
+
+**Thuật toán GRY → BIN**: Bắt đầu từ bit thứ hai từ trái, thực hiện XOR mỗi bit với giá trị giải mã của bit bên trái (bit trái nhất giữ nguyên).
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4084H | Giá trị `(s)` vượt ngoài phạm vi cho phép |
+| 4085H | Phạm vi thiết bị được chỉ định để đọc vượt ngoài phạm vi tương ứng |
+| 4086H | Phạm vi thiết bị được chỉ định để ghi vượt ngoài phạm vi tương ứng |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh DGBIN 1](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_3514e3bead2910b7.png?rev=1.1)
+
+![Ví dụ lệnh DGBIN 2](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_cb8880def5bf48e5.png?height=249&rev=1.1)
+
+---
+
+## GRY — Dữ liệu BIN 16-bit sang Gray code
+
+**GRY(P)**
+
+Chuyển đổi dữ liệu BIN 16-bit tại `(s)` sang dữ liệu Gray code BIN 16-bit, lưu vào thiết bị `(d)`.
+
+```
+GRY (s) (d)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Dữ liệu BIN hoặc thiết bị lưu BIN | 0 đến 32767 | BIN16 bit | ANY16_S |
+| (d) | Thiết bị lưu kết quả Gray code sau chuyển đổi | - | BIN16 bit | ANY16_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| GRY | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| GRY | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu BIN 16-bit tại `(s)` được chuyển đổi sang dữ liệu Gray code BIN 16-bit và lưu vào `(d)`.
+
+![Sơ đồ kỹ thuật GRY](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_26b717f7fa6bab76.png?rev=1.1)
+
+**Thuật toán BIN → GRY**: Bắt đầu từ bit phải nhất, thực hiện XOR mỗi bit với bit bên trái, lấy kết quả làm giá trị bit GRY tương ứng (bit trái nhất giữ nguyên — tương đương có số 0 ở bên trái).
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4084H | Giá trị `(s)` vượt ngoài phạm vi cho phép |
+| 4085H | Phạm vi thiết bị được chỉ định để đọc vượt ngoài phạm vi tương ứng |
+| 4086H | Phạm vi thiết bị được chỉ định để ghi vượt ngoài phạm vi tương ứng |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh GRY](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_6127738ab3840b44.png?height=48&rev=1.1)
+
+![Kết quả GRY](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/1763457670781-755.png?height=128&rev=1.1)
+
+Giá trị `(s)` hợp lệ trong phạm vi 0 đến 32767.
+
+---
+
+## DGRY — Dữ liệu BIN 32-bit sang Gray code
+
+**DGRY(P)**
+
+Chuyển đổi dữ liệu BIN 32-bit tại `(s)` sang dữ liệu Gray code BIN 32-bit, lưu vào thiết bị `(d)`.
+
+```
+GRY (s) (d)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Dữ liệu BIN hoặc thiết bị lưu BIN | 0 đến 2147483647 | BIN32 bit | ANY32_S |
+| (d) | Thiết bị lưu kết quả Gray code sau chuyển đổi | - | BIN32 bit | ANY32_S |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | KnS | T | C | D | R | SD | LC | HSC | K | H | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| DGRY | Tham số 1 | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| DGRY | Tham số 2 |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Dữ liệu BIN 32-bit tại `(s)` được chuyển đổi sang Gray code BIN 32-bit và lưu vào `(d)`.
+- `(s)+1`: 16 bit cao
+- `(s)`: 16 bit thấp
+
+![Sơ đồ kỹ thuật DGRY](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_269731957bf0d6a1.png?rev=1.1)
+
+**Thuật toán BIN → GRY**: Bắt đầu từ bit phải nhất, thực hiện XOR mỗi bit với bit bên trái, lấy kết quả làm giá trị bit GRY tương ứng (bit trái nhất giữ nguyên).
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4084H | Giá trị `(s)` vượt ngoài phạm vi cho phép |
+| 4085H | Phạm vi thiết bị được chỉ định để đọc vượt ngoài phạm vi tương ứng |
+| 4086H | Phạm vi thiết bị được chỉ định để ghi vượt ngoài phạm vi tương ứng |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh DGRY](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_f8f05dd202518dde.png?height=42&rev=1.1)
+
+![Kết quả DGRY](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_b41b41fe792eece7.png?rev=1.1)
+
+---
+
+## DPRUN — Truyền dữ liệu dạng bát phân 32-bit (Octal Digit Transfer)
+
+**DPRUN(P)**
+
+Xử lý số thiết bị `(s)` và `(d)` theo số chỉ định chữ số (digit specification) dưới dạng số bát phân (octal), sau đó thực hiện truyền dữ liệu.
+
+```
+PRUN (s) (d)
+```
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung | Phạm vi | Kiểu dữ liệu | Nhãn kiểu |
+| :--- | :--- | :--- | :--- | :--- |
+| (s) | Chỉ định chữ số (*1) | - | BIN32 bit | ANY32 |
+| (d) | Số thiết bị đích truyền dữ liệu (*1) | - | BIN32 bit | ANY32 |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | KnX | KnY | KnM | `[D]` | XXP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| DPRUN | Tham số 1 | ● |  | ● | ● | ● |
+| DPRUN | Tham số 2 |  | ● | ● | ● | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+- **Thiết bị bát phân → Thiết bị thập phân**:
+
+![Sơ đồ DPRUN Octal → Decimal](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_3ab0bebbf73a2eab.png?rev=1.1)
+
+- **Thiết bị thập phân → Thiết bị bát phân**:
+
+![Sơ đồ DPRUN Decimal → Octal](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_3ab0bebbf73a2eab.png?rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung |
+| :--- | :--- |
+| 4085H | Phạm vi thiết bị được chỉ định để đọc vượt ngoài phạm vi tương ứng |
+| 4086H | Phạm vi thiết bị được chỉ định để ghi vượt ngoài phạm vi tương ứng |
+
+#### Ví dụ minh họa
+
+![Ví dụ lệnh DPRUN](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/09%20Data%20conversion/WebHome/07-4%20Basic%20instructions_html_aaa4427d97f8cb5b.png?rev=1.1)
+
+X0 đến X27 lấy giá trị theo chữ số bát phân và truyền sang các thiết bị M tương ứng.

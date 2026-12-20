@@ -1,0 +1,1060 @@
+---
+title: 7.14 Lệnh xử lý khối dữ liệu (Data Block)
+description: >-
+  Tài liệu kỹ thuật hướng dẫn chi tiết nhóm lệnh cộng, trừ và so sánh khối dữ
+  liệu 16-bit/32-bit (BK+, DBK+, BK-, DBK-, BKCMP, DBKCMP) trên PLC WECON
+  LX5V/LX5S.
+sidebar_label: 7.14 Data Block
+sidebar_position: 14
+tags:
+  - wecon
+  - lx5v
+  - lx5s
+  - plc-editor-2
+  - manual
+brand: wecon
+source_path: docs/plc/wecon-lx5/07-basic-instructions/7.14-data-block.mdx
+---
+Nhóm lệnh xử lý khối dữ liệu (Data Block) trên PLC WECON LX5V/LX5S cho phép thực hiện đồng loạt các phép toán số học (cộng, trừ) và các phép toán so sánh trên một dãy liên tiếp gồm `(N)` phần tử dữ liệu nhị phân 16-bit hoặc 32-bit chỉ trong một câu lệnh duy nhất.
+
+---
+
+## Phép toán số học khối dữ liệu (Cộng / Trừ khối)
+
+### `BK+` / Phép cộng khối dữ liệu nhị phân 16-bit
+
+**Ký hiệu lệnh:** `BK+(P)`
+
+Thực hiện cộng khối dữ liệu nhị phân (BIN) 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với khối dữ liệu nhị phân 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)` (hoặc một hằng số), sau đó lưu kết quả phép toán vào vùng gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[BK+ (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Thiết bị đầu tiên lưu trữ khối dữ liệu hạng tử cộng thứ nhất | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(S2)` | Hằng số cộng thêm hoặc thiết bị đầu tiên lưu trữ khối dữ liệu cộng thêm | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(D)` | Thiết bị đầu tiên lưu trữ kết quả phép cộng khối | - | BIN 16-bit | `ANY16_S` |
+| `(N)` | Số lượng phần tử dữ liệu thực hiện phép cộng | 0 đến 65,535 | BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | SD | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `BK+` | Tham số 1 `(S1)` | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `BK+` | Tham số 2 `(S2)` | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `BK+` | Tham số 3 `(D)` | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `BK+` | Tham số 4 `(N)` |  |  | ● | ● | ● | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh cộng từng cặp dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, rồi lưu kết quả tương ứng vào vùng nhớ bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+- Phép cộng khối dữ liệu được thực hiện theo từng đơn vị 16-bit.
+- **Trường hợp chỉ định thiết bị vùng nhớ trong `(S2)` (khi tính toán có dấu):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_6b6a60ea2802d71f.png?rev=1.1)
+
+- **Trường hợp chỉ định hằng số trực tiếp trong `(S2)` (khi tính toán có dấu):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_fb332c9095921605.png?rev=1.1)
+
+- Khi xảy ra hiện tượng tràn dưới (underflow) hoặc tràn trên (overflow) trong kết quả phép toán, giá trị sẽ xoay vòng theo quy tắc dưới đây. Trong trường hợp này, cờ nhớ tràn (Carry flag) **không** bật lên ON:
+
+**Khi xử lý số có dấu (Signed):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_6b828c64ce6d11ab.png?height=158&rev=1.1)
+
+**Khi xử lý số không dấu (Unsigned):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_247603879b44929b.png?height=94&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Phạm vi vùng nhớ gồm `(N)` điểm bắt đầu từ `(S1)` hoặc `(S2)` bị trùng lặp một phần với phạm vi vùng nhớ gồm `(N)` điểm bắt đầu từ `(D)`. |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_b96a46611d19ac0b.png?height=76&rev=1.1)
+
+Theo chương trình Ladder ở trên: Khi `X0` chuyển sang ON, PLC thực hiện cộng khối dữ liệu bắt đầu từ `D100` (số lượng điểm thiết bị là giá trị lưu trong `D0`) với khối dữ liệu bắt đầu từ `D150` (số lượng điểm thiết bị là giá trị lưu trong `D0`), sau đó lưu kết quả vào dãy thanh ghi bắt đầu từ `D200` trở đi.
+
+---
+
+### `DBK+` / Phép cộng khối dữ liệu nhị phân 32-bit
+
+**Ký hiệu lệnh:** `DBK+(P)`
+
+Thực hiện cộng khối dữ liệu nhị phân (BIN) 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với khối dữ liệu nhị phân 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)` (hoặc hằng số), sau đó lưu kết quả phép toán vào vùng nhớ bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[DBK+ (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Thiết bị đầu tiên lưu trữ khối dữ liệu hạng tử cộng thứ nhất | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(S2)` | Hằng số cộng thêm hoặc thiết bị đầu tiên lưu trữ khối dữ liệu cộng thêm | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(D)` | Thiết bị đầu tiên lưu trữ kết quả phép cộng khối | - | BIN 32-bit | `ANY32_S` |
+| `(N)` | Số lượng phần tử dữ liệu 32-bit thực hiện phép cộng | 0 đến 65,535 | BIN 32-bit | `ANY32_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | SD | LC | HSC | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DBK+` | Tham số 1 `(S1)` | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `DBK+` | Tham số 2 `(S2)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DBK+` | Tham số 3 `(D)` | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `DBK+` | Tham số 4 `(N)` |  |  | ● | ● | ● |  |  | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh cộng từng cặp dữ liệu BIN 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với dữ liệu BIN 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, rồi lưu kết quả vào vùng nhớ bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+- Phép cộng khối dữ liệu được thực hiện theo từng đơn vị 32-bit (2 thanh ghi liên tiếp cho mỗi phần tử).
+- **Trường hợp chỉ định thiết bị vùng nhớ trong `(S2)` (khi tính toán có dấu):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_e9bb4b685c6653d5.png?rev=1.1)
+
+- **Trường hợp chỉ định hằng số trực tiếp trong `(S2)` (khi tính toán có dấu):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_7d46745bad4502d.png?rev=1.1)
+
+- Khi `(S1)` hoặc `(S2)` và `(D)` được chỉ định cùng một địa chỉ bắt đầu (trùng khớp hoàn toàn 100%), phép toán vẫn được thực thi hợp lệ. Tuy nhiên, nếu dãy thiết bị gồm `(N)` điểm bắt đầu từ `(S1)` hoặc `(S2)` chỉ trùng khớp một phần (gối đầu vùng nhớ) với dãy thiết bị gồm `(N)` điểm bắt đầu từ `(D)`, PLC sẽ báo lỗi thực thi.
+
+**Minh họa kiểm tra vùng nhớ trùng lặp:**
+
+1. Khi 4 điểm phần tử đầu tiên của `(S2)` và `(D)` trùng khớp hoàn toàn:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_3cf982a31863e4e.png?height=218&rev=1.1)
+
+Do vùng nhớ trùng khớp hoàn toàn nên phép toán được thực thi bình thường.
+
+2. Khi 4 điểm phần tử đầu tiên của `(S2)` và `(D)` chỉ trùng khớp một phần:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_77e31229115d156d.png?height=257&rev=1.1)
+
+Do vùng nhớ bị gối đầu một phần nên xảy ra lỗi vận hành (`4084H`).
+
+- Nếu giá trị chỉ định trong `(N)` bằng `0`, lệnh không thực hiện xử lý (No processing).
+- Khi xảy ra tràn dưới (underflow) hoặc tràn trên (overflow) trong kết quả phép toán, điều kiện biến đổi giá trị như sau (cờ nhớ tràn Carry flag không bật lên ON):
+
+**Khi xử lý số có dấu (Signed):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_65cf2c3d3ac52ef6.png?height=176&rev=1.1)
+
+**Khi xử lý số không dấu (Unsigned):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_68242698432a6d24.png?height=105&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Phạm vi vùng nhớ gồm `(N)` điểm bắt đầu từ `(S1)` hoặc `(S2)` bị trùng lặp một phần với phạm vi vùng nhớ gồm `(N)` điểm bắt đầu từ `(D)`. |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_aad86d746ae5afa8.png?height=47&rev=1.1)
+
+Theo chương trình Ladder ở trên: Khi `X0` chuyển sang ON, PLC thực hiện cộng khối dữ liệu 32-bit bắt đầu từ `D100` (số lượng phần tử là giá trị lưu trong `D0`) với khối dữ liệu 32-bit bắt đầu từ `D150` (số lượng phần tử là giá trị lưu trong `D0`), sau đó lưu kết quả vào vùng thiết bị từ `D200` trở đi.
+
+---
+
+### `BK-` / Phép trừ khối dữ liệu nhị phân 16-bit
+
+**Ký hiệu lệnh:** `BK-(P)`
+
+Thực hiện trừ khối dữ liệu nhị phân (BIN) 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` cho khối dữ liệu nhị phân 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)` (hoặc hằng số), sau đó lưu kết quả phép toán vào vùng nhớ bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[BK- (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Thiết bị đầu tiên lưu trữ khối dữ liệu số bị trừ | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(S2)` | Hằng số trừ hoặc thiết bị đầu tiên lưu trữ khối dữ liệu số trừ | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(D)` | Thiết bị đầu tiên lưu trữ kết quả phép trừ khối | - | BIN 16-bit | `ANY16_S` |
+| `(N)` | Số lượng phần tử dữ liệu thực hiện phép trừ | 0 đến 65,535 | BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | SD | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `BK-` | Tham số 1 `(S1)` | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `BK-` | Tham số 2 `(S2)` | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `BK-` | Tham số 3 `(D)` | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `BK-` | Tham số 4 `(N)` |  |  | ● | ● | ● | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh lấy từng phần tử dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` trừ đi dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, rồi lưu kết quả vào thiết bị chỉ định từ `(D)`.
+
+- Phép trừ khối dữ liệu được thực hiện theo từng đơn vị 16-bit.
+- **Trường hợp chỉ định thiết bị vùng nhớ trong `(S2)`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_1c6a39da6cd172d5.png?rev=1.1)
+
+- **Trường hợp chỉ định hằng số trực tiếp trong `(S2)`:**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_fd51f072c76b9864.png?rev=1.1)
+
+- Khi xảy ra hiện tượng tràn dưới (underflow) hoặc tràn trên (overflow) trong kết quả phép toán, điều kiện biến đổi giá trị như sau (cờ nhớ tràn Carry flag không bật lên ON):
+
+**Khi xử lý số có dấu (Signed):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_1799d3933ba73836.png?height=171&rev=1.1)
+
+**Khi xử lý số không dấu (Unsigned):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_647445018560c4af.png?height=101&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Phạm vi vùng nhớ gồm `(N)` điểm bắt đầu từ `(S1)` hoặc `(S2)` bị trùng lặp một phần với phạm vi vùng nhớ gồm `(N)` điểm bắt đầu từ `(D)`. |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_bfe41540664d3200.png?height=52&rev=1.1)
+
+Theo chương trình Ladder ở trên: Khi `X010` chuyển sang ON, PLC lấy 3 điểm dữ liệu 16-bit bắt đầu từ `D100` trừ đi hằng số `8765`, sau đó lưu kết quả vào vùng thiết bị từ `D200` trở đi.
+
+---
+
+### `DBK-` / Phép trừ khối dữ liệu nhị phân 32-bit
+
+**Ký hiệu lệnh:** `DBK-(P)`
+
+Thực hiện trừ khối dữ liệu nhị phân (BIN) 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` cho khối dữ liệu nhị phân 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)` (hoặc hằng số), sau đó lưu kết quả phép toán vào vùng nhớ bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[DBK- (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Thiết bị đầu tiên lưu trữ khối dữ liệu số bị trừ | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(S2)` | Hằng số trừ hoặc thiết bị đầu tiên lưu trữ khối dữ liệu số trừ | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(D)` | Thiết bị đầu tiên lưu trữ kết quả phép trừ khối | - | BIN 32-bit | `ANY32_S` |
+| `(N)` | Số lượng phần tử dữ liệu 32-bit thực hiện phép trừ | 0 đến 65,535 | BIN 32-bit | `ANY32_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | T | C | D | R | SD | LC | HSC | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DBK-` | Tham số 1 `(S1)` | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `DBK-` | Tham số 2 `(S2)` | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DBK-` | Tham số 3 `(D)` | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `DBK-` | Tham số 4 `(N)` |  |  | ● | ● | ● |  |  | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh lấy từng phần tử dữ liệu BIN 32-bit gồm `(N)` điểm từ thiết bị chỉ định trong `(S1)` trừ đi dữ liệu BIN 32-bit gồm `(N)` điểm từ thiết bị chỉ định trong `(S2)`, rồi lưu kết quả vào vùng nhớ bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+- Phép trừ khối dữ liệu được thực hiện theo từng đơn vị 32-bit.
+- **Trường hợp chỉ định thiết bị vùng nhớ trong `(S2)` (khi tính toán có dấu):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_e66654e9782ed3e9.png?rev=1.1)
+
+- **Trường hợp chỉ định hằng số trực tiếp trong `(S2)` (khi tính toán có dấu):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_339a1d5f528196c3.png?rev=1.1)
+
+- Khi `(S1)` hoặc `(S2)` và `(D)` được chỉ định cùng một thiết bị bắt đầu (trùng khớp hoàn toàn), phép toán vẫn được thực hiện hợp lệ. Tuy nhiên, nếu phạm vi thiết bị gồm `(N)` điểm bắt đầu từ `(S1)` hoặc `(S2)` chỉ trùng khớp một phần (gối đầu) với phạm vi thiết bị gồm `(N)` điểm bắt đầu từ `(D)`, PLC sẽ báo lỗi.
+
+**Minh họa kiểm tra vùng nhớ trùng lặp:**
+
+1. Khi 4 điểm phần tử đầu tiên của `(S2)` và `(D)` trùng khớp hoàn toàn:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_969828b9a6e77d68.png?height=235&rev=1.1)
+
+Do vùng nhớ trùng khớp hoàn toàn nên phép toán được thực thi bình thường.
+
+2. Khi 4 điểm phần tử đầu tiên của `(S2)` và `(D)` chỉ trùng khớp một phần:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_1ccae6c038a23e17.png?height=258&rev=1.1)
+
+Do vùng nhớ bị gối đầu một phần nên xảy ra lỗi vận hành (`4084H`).
+
+- Nếu giá trị chỉ định trong `(N)` bằng `0`, lệnh không thực hiện xử lý.
+- Khi xảy ra tràn dưới (underflow) hoặc tràn trên (overflow) trong kết quả phép toán, điều kiện biến đổi giá trị như sau (cờ nhớ tràn Carry flag không bật lên ON):
+
+**Khi xử lý số có dấu (Signed):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_4660ca8fd410f36d.png?height=176&rev=1.1)
+
+**Khi xử lý số không dấu (Unsigned):**
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_dc3b2059db008311.png?height=117&rev=1.1)
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Phạm vi vùng nhớ gồm `(N)` điểm bắt đầu từ `(S1)` hoặc `(S2)` bị trùng lặp một phần với phạm vi vùng nhớ gồm `(N)` điểm bắt đầu từ `(D)`. |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_5958f8b81ad92567.png?rev=1.1)
+
+Theo chương trình Ladder ở trên: Khi `X010` chuyển sang ON, PLC lấy 3 phần tử dữ liệu 32-bit bắt đầu từ `D100` trừ đi hằng số `987,654,321`, sau đó lưu kết quả vào vùng thiết bị bắt đầu từ `D200` trở đi.
+
+---
+
+## Phép toán so sánh khối dữ liệu (Block Data Comparison)
+
+### `BKCMP=` / So sánh bằng khối dữ liệu nhị phân 16-bit
+
+**Ký hiệu lệnh:** `BKCMP=(P)`
+
+So sánh khối dữ liệu nhị phân (BIN) 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với khối dữ liệu nhị phân 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả so sánh của từng phần tử vào dãy bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[BKCMP= (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Giá trị so sánh (hằng số) hoặc thiết bị đầu tiên lưu trữ dữ liệu so sánh | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(S2)` | Thiết bị đầu tiên lưu trữ dữ liệu nguồn cần so sánh | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(D)` | Thiết bị bit đầu tiên lưu trữ kết quả so sánh khối | - | Bit | `ANY_BOOL` |
+| `(N)` | Số lượng phần tử dữ liệu thực hiện so sánh | 0 đến 65,535 | BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | T | C | D | R | SD | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `BKCMP=` | Tham số 1 `(S1)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `BKCMP=` | Tham số 2 `(S2)` |  |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `BKCMP=` | Tham số 3 `(D)` | ● | ● | ● | ● | ● |  |  |  |  |  |  |  | ● | ● |
+| `BKCMP=` | Tham số 4 `(N)` |  |  |  |  |  |  |  | ● | ● |  | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh so sánh từng cặp dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, đồng thời xuất kết quả so sánh tương ứng vào `(N)` điểm bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+- Bit tương ứng trong `(N)` điểm bắt đầu từ `(D)` sẽ bật ON (`1`) khi thỏa mãn điều kiện bằng nhau, và tắt OFF (`0`) khi không thỏa mãn điều kiện.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_c0c86cfe9899c68.png?rev=1.1)
+
+- Phép toán so sánh được thực hiện theo đơn vị 16-bit có dấu.
+- Tham số `(S1)` có thể chỉ định trực tiếp một hằng số không đổi để so sánh với toàn bộ khối `(S2)`:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_b63ff9031d3c83e9.png?rev=1.1)
+
+| Ký hiệu lệnh | Điều kiện thỏa mãn | Kết quả so sánh tại `(D)` |
+| :--- | :--- | :--- |
+| `BKCMP=` | `(S1) = (S2)` | ON |
+
+- Khi **tất cả** kết quả phép so sánh lưu trong `(N)` điểm bắt đầu từ `(D)` đều bằng ON (`1`), rơ-le đặc biệt `SM156` (tín hiệu đồng nhất so sánh khối) sẽ tự động bật lên ON.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_5dafe5333db7ca8.png?height=62&rev=1.1)
+
+Khi `X020` ở trạng thái ON, lệnh `BKCMP=` thực hiện so sánh 4 điểm dữ liệu nhị phân 16-bit bắt đầu từ `D100` với 4 điểm dữ liệu 16-bit bắt đầu từ `D200`, và lưu kết quả vào 4 điểm bit bắt đầu từ `M10`. Ngoài ra, khi cả 4 kết quả so sánh (4 điểm từ `M10` đến `M13`) đều bằng ON (`1`), ngõ ra `Y000` sẽ bật ON.
+
+---
+
+### `DBKCMP=` / So sánh bằng khối dữ liệu nhị phân 32-bit
+
+**Ký hiệu lệnh:** `DBKCMP=(P)`
+
+So sánh khối dữ liệu nhị phân (BIN) 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với khối dữ liệu nhị phân 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả so sánh vào dãy bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[DBKCMP= (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Giá trị so sánh (hằng số) hoặc thiết bị đầu tiên lưu trữ dữ liệu so sánh | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(S2)` | Thiết bị đầu tiên lưu trữ dữ liệu nguồn cần so sánh | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(D)` | Thiết bị bit đầu tiên lưu trữ kết quả so sánh khối | - | Bit | `ANY_BOOL` |
+| `(N)` | Số lượng phần tử dữ liệu 32-bit thực hiện so sánh | 0 đến 65,535 | BIN 32-bit | `ANY32_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | T | C | D | R | SD | LC | HSC | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DBKCMP=` | Tham số 1 `(S1)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DBKCMP=` | Tham số 2 `(S2)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `DBKCMP=` | Tham số 3 `(D)` | ● | ● | ● | ● | ● |  |  |  |  |  |  |  |  |  | ● | ● |
+| `DBKCMP=` | Tham số 4 `(N)` |  |  |  |  |  |  |  | ● | ● |  |  |  | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh so sánh từng cặp dữ liệu BIN 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với dữ liệu BIN 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào `(N)` điểm bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+- Thiết bị bit tương ứng tại điểm thứ `(N)` bắt đầu từ `(D)` bật ON khi điều kiện so sánh thỏa mãn và tắt OFF khi điều kiện không thỏa mãn.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_e959a356b716a376.png?rev=1.1)
+
+- Phép toán so sánh được thực hiện theo đơn vị 32-bit.
+- Tham số `(S1)` có thể chỉ định trực tiếp một hằng số 32-bit:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_d48b1d64df929040.png?rev=1.1)
+
+- Cần chỉ định `(D)` nằm ngoài phạm vi vùng nhớ của `(N)` điểm bắt đầu từ `(S1)` và `(S2)`.
+- Điều kiện xuất kết quả của lệnh như sau:
+
+| Ký hiệu lệnh | Điều kiện thỏa mãn | Kết quả so sánh tại `(D)` |
+| :--- | :--- | :--- |
+| `DBKCMP=` | `(S1) = (S2)` | ON |
+
+- Khi tất cả kết quả phép so sánh lưu trong `(N)` điểm bắt đầu từ `(D)` đều bằng ON (`1`), rơ-le đặc biệt `SM156` (tín hiệu so sánh khối) sẽ bật lên ON.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị tham số `(N)` nằm ngoài phạm vi cho phép. |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_d2d8709c082035c1.png?height=66&rev=1.1)
+
+Khi `X020` ở trạng thái ON, lệnh `DBKCMP=` so sánh 4 phần tử dữ liệu 32-bit (BIN) bắt đầu từ `D100` với 4 phần tử dữ liệu 32-bit bắt đầu từ `D200`, và lưu kết quả vào 4 điểm bit bắt đầu từ `M10`. Khi cả 4 kết quả so sánh bắt đầu từ `M10` đều bằng ON (`1`), ngõ ra `Y000` bật ON.
+
+---
+
+### `BKCMP<>` / So sánh khác nhau khối dữ liệu nhị phân 16-bit
+
+**Ký hiệu lệnh:** `BKCMP<>(P)`
+
+So sánh khối dữ liệu nhị phân (BIN) 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với khối dữ liệu nhị phân 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả so sánh khác nhau vào dãy bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[BKCMP<> (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Giá trị so sánh (hằng số) hoặc thiết bị đầu tiên lưu trữ dữ liệu so sánh | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(S2)` | Thiết bị đầu tiên lưu trữ dữ liệu nguồn cần so sánh | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(D)` | Thiết bị bit đầu tiên lưu trữ kết quả so sánh khối | - | Bit | `ANY_BOOL` |
+| `(N)` | Số lượng phần tử dữ liệu thực hiện so sánh | 0 đến 65,535 | BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | T | C | D | R | SD | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `BKCMP<>` | Tham số 1 `(S1)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `BKCMP<>` | Tham số 2 `(S2)` |  |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `BKCMP<>` | Tham số 3 `(D)` | ● | ● | ● | ● | ● |  |  |  |  |  |  |  | ● | ● |
+| `BKCMP<>` | Tham số 4 `(N)` |  |  |  |  |  |  |  | ● | ● |  | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh so sánh từng cặp dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào `(N)` điểm bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+- Thiết bị bit tương ứng trong `(N)` điểm bắt đầu từ `(D)` bật ON khi thỏa mãn điều kiện khác nhau (`≠`), và tắt OFF khi hai giá trị bằng nhau.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_9fdd993ffef7c68e.png?rev=1.1)
+
+- Phép toán so sánh được thực hiện theo đơn vị 16-bit.
+- Tham số `(S1)` có thể chỉ định trực tiếp một hằng số:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_a681c105a32d23c.png?rev=1.1)
+
+| Ký hiệu lệnh | Điều kiện thỏa mãn | Kết quả so sánh tại `(D)` |
+| :--- | :--- | :--- |
+| `BKCMP<>` | `(S1)` ≠ `(S2)` | ON |
+
+- Khi tất cả kết quả phép so sánh lưu trong `(N)` điểm bắt đầu từ `(D)` đều bằng ON (`1`), rơ-le đặc biệt `SM156` (tín hiệu so sánh khối) sẽ bật lên ON.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_84b162bf7cf6c5ba.png?height=76&rev=1.1)
+
+Khi `X020` ở trạng thái ON, lệnh `BKCMP<>` so sánh 4 điểm dữ liệu 16-bit (BIN) bắt đầu từ `D100` với 4 điểm dữ liệu 16-bit bắt đầu từ `D200`, và lưu kết quả vào 4 điểm bit bắt đầu từ `M10`. Khi cả 4 kết quả so sánh bắt đầu từ `M10` đều bằng ON (`1`), ngõ ra `Y000` bật ON.
+
+---
+
+### `DBKCMP<>` / So sánh khác nhau khối dữ liệu nhị phân 32-bit
+
+**Ký hiệu lệnh:** `DBKCMP<>(P)`
+
+So sánh khối dữ liệu nhị phân (BIN) 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với khối dữ liệu nhị phân 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào dãy bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[DBKCMP<> (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Giá trị so sánh (hằng số) hoặc thiết bị đầu tiên lưu trữ dữ liệu so sánh | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(S2)` | Thiết bị đầu tiên lưu trữ dữ liệu nguồn cần so sánh | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(D)` | Thiết bị bit đầu tiên lưu trữ kết quả so sánh khối | - | Bit | `ANY_BOOL` |
+| `(N)` | Số lượng phần tử dữ liệu 32-bit thực hiện so sánh | 0 đến 65,535 | BIN 32-bit | `ANY32_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | T | C | D | R | SD | LC | HSC | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DBKCMP<>` | Tham số 1 `(S1)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DBKCMP<>` | Tham số 2 `(S2)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `DBKCMP<>` | Tham số 3 `(D)` | ● | ● | ● | ● | ● |  |  |  |  |  |  |  |  |  | ● | ● |
+| `DBKCMP<>` | Tham số 4 `(N)` |  |  |  |  |  |  |  | ● | ● |  |  |  | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh so sánh từng cặp dữ liệu BIN 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với dữ liệu BIN 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào `(N)` điểm bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+- Thiết bị bit tương ứng trong `(N)` điểm bắt đầu từ `(D)` bật ON khi thỏa mãn điều kiện khác nhau, và tắt OFF khi không thỏa mãn.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_a7329beeba6b9fbf.png?rev=1.1)
+
+- Phép toán so sánh được thực hiện theo đơn vị 32-bit.
+- Tham số `(S1)` có thể chỉ định trực tiếp một hằng số:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_95c919a7261393ac.png?rev=1.1)
+
+- Cần chỉ định `(D)` nằm ngoài phạm vi vùng nhớ của `(N)` điểm bắt đầu từ `(S1)` và `(S2)`.
+- Điều kiện xuất kết quả của lệnh như sau:
+
+| Ký hiệu lệnh | Điều kiện thỏa mãn | Kết quả so sánh tại `(D)` |
+| :--- | :--- | :--- |
+| `DBKCMP<>` | `(S1)` ≠ `(S2)` | ON |
+
+- Khi tất cả kết quả phép so sánh lưu trong `(N)` điểm bắt đầu từ `(D)` đều bằng ON (`1`), rơ-le đặc biệt `SM156` (tín hiệu so sánh khối) sẽ bật lên ON.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị tham số `(N)` nằm ngoài phạm vi cho phép. |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_aca9d8a3b03c6e1e.png?height=74&rev=1.1)
+
+Khi `X020` ở trạng thái ON, lệnh `DBKCMP<>` so sánh 4 phần tử dữ liệu 32-bit (BIN) bắt đầu từ `D100` với 4 phần tử dữ liệu 32-bit bắt đầu từ `D200`, và lưu kết quả vào 4 điểm bit bắt đầu từ `M10`. Khi cả 4 kết quả so sánh bắt đầu từ `M10` đều bằng ON (`1`), ngõ ra `Y000` bật ON.
+
+---
+
+### `BKCMP>` / So sánh lớn hơn khối dữ liệu nhị phân 16-bit
+
+**Ký hiệu lệnh:** `BKCMP>(P)`
+
+So sánh khối dữ liệu nhị phân (BIN) 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với khối dữ liệu nhị phân 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào dãy bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[BKCMP> (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Giá trị so sánh (hằng số) hoặc thiết bị đầu tiên lưu trữ dữ liệu so sánh | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(S2)` | Thiết bị đầu tiên lưu trữ dữ liệu nguồn cần so sánh | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(D)` | Thiết bị bit đầu tiên lưu trữ kết quả so sánh khối | - | Bit | `ANY_BOOL` |
+| `(N)` | Số lượng phần tử dữ liệu thực hiện so sánh | 0 đến 65,535 | BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | T | C | D | R | SD | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `BKCMP>` | Tham số 1 `(S1)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `BKCMP>` | Tham số 2 `(S2)` |  |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `BKCMP>` | Tham số 3 `(D)` | ● | ● | ● | ● | ● |  |  |  |  |  |  |  | ● | ● |
+| `BKCMP>` | Tham số 4 `(N)` |  |  |  |  |  |  |  | ● | ● |  | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh so sánh từng cặp dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào `(N)` điểm bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+- Thiết bị bit tương ứng trong `(N)` điểm bắt đầu từ `(D)` bật ON khi thỏa mãn điều kiện `(S1) > (S2)`, và tắt OFF khi không thỏa mãn.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_4ca431fcc772b09.png?rev=1.1)
+
+- Phép toán so sánh được thực hiện theo đơn vị 16-bit.
+- Tham số `(S1)` có thể chỉ định trực tiếp một hằng số:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_28f9651c6f8fbd7a.png?rev=1.1)
+
+| Ký hiệu lệnh | Điều kiện thỏa mãn | Kết quả so sánh tại `(D)` |
+| :--- | :--- | :--- |
+| `BKCMP>` | `(S1) > (S2)` | ON |
+
+- Khi tất cả kết quả phép so sánh lưu trong `(N)` điểm bắt đầu từ `(D)` đều bằng ON (`1`), rơ-le đặc biệt `SM156` (tín hiệu so sánh khối) sẽ bật lên ON.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_4b8834ef508d9983.png?height=77&rev=1.1)
+
+Khi `X020` ở trạng thái ON, lệnh `BKCMP>` so sánh 4 điểm dữ liệu 16-bit (BIN) bắt đầu từ `D100` với 4 điểm dữ liệu 16-bit bắt đầu từ `D200`, và lưu kết quả vào 4 điểm bit bắt đầu từ `M10`. Khi cả 4 kết quả so sánh bắt đầu từ `M10` đều bằng ON (`1`), ngõ ra `Y000` bật ON.
+
+---
+
+### `DBKCMP>` / So sánh lớn hơn khối dữ liệu nhị phân 32-bit
+
+**Ký hiệu lệnh:** `DBKCMP>(P)`
+
+So sánh khối dữ liệu nhị phân (BIN) 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với khối dữ liệu nhị phân 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào dãy bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[DBKCMP> (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Giá trị so sánh (hằng số) hoặc thiết bị đầu tiên lưu trữ dữ liệu so sánh | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(S2)` | Thiết bị đầu tiên lưu trữ dữ liệu nguồn cần so sánh | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(D)` | Thiết bị bit đầu tiên lưu trữ kết quả so sánh khối | - | Bit | `ANY_BOOL` |
+| `(N)` | Số lượng phần tử dữ liệu 32-bit thực hiện so sánh | 0 đến 65,535 | BIN 32-bit | `ANY32_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | T | C | D | R | SD | LC | HSC | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DBKCMP>` | Tham số 1 `(S1)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DBKCMP>` | Tham số 2 `(S2)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `DBKCMP>` | Tham số 3 `(D)` | ● | ● | ● | ● | ● |  |  |  |  |  |  |  |  |  | ● | ● |
+| `DBKCMP>` | Tham số 4 `(N)` |  |  |  |  |  |  |  | ● | ● |  |  |  | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh so sánh từng cặp dữ liệu BIN 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với dữ liệu BIN 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào `(N)` điểm bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+- Thiết bị bit tương ứng trong `(N)` điểm bắt đầu từ `(D)` bật ON khi thỏa mãn điều kiện `(S1) > (S2)`, và tắt OFF khi không thỏa mãn.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_87e201bca95c8c24.png?rev=1.1)
+
+- Phép toán so sánh được thực hiện theo đơn vị 32-bit.
+- Tham số `(S1)` có thể chỉ định trực tiếp một hằng số:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_392656447602d376.png?rev=1.1)
+
+- Cần chỉ định `(D)` nằm ngoài phạm vi vùng nhớ của `(N)` điểm bắt đầu từ `(S1)` và `(N)` điểm bắt đầu từ `(S2)`.
+- Điều kiện xuất kết quả của lệnh như sau:
+
+| Ký hiệu lệnh | Điều kiện thỏa mãn | Kết quả so sánh tại `(D)` |
+| :--- | :--- | :--- |
+| `DBKCMP>` | `(S1) > (S2)` | ON |
+
+- Khi tất cả kết quả phép so sánh lưu trong `(N)` điểm bắt đầu từ `(D)` đều bằng ON (`1`), rơ-le đặc biệt `SM156` (tín hiệu so sánh khối) sẽ bật lên ON.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị tham số `(N)` nằm ngoài phạm vi cho phép. |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_21161bc6c3daecbf.png?height=72&rev=1.1)
+
+Khi `X020` ở trạng thái ON, lệnh `DBKCMP>` so sánh 4 phần tử dữ liệu 32-bit (BIN) bắt đầu từ `D100` với 4 phần tử dữ liệu 32-bit bắt đầu từ `D200`, và lưu kết quả vào 4 điểm bit bắt đầu từ `M10`. Khi cả 4 kết quả so sánh bắt đầu từ `M10` đều bằng ON (`1`), ngõ ra `Y000` bật ON.
+
+---
+
+### `BKCMP>=` / So sánh lớn hơn hoặc bằng khối dữ liệu nhị phân 16-bit
+
+**Ký hiệu lệnh:** `BKCMP>=(P)`
+
+So sánh khối dữ liệu nhị phân (BIN) 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với khối dữ liệu nhị phân 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào dãy bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[BKCMP>= (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Giá trị so sánh (hằng số) hoặc thiết bị đầu tiên lưu trữ dữ liệu so sánh | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(S2)` | Thiết bị đầu tiên lưu trữ dữ liệu nguồn cần so sánh | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(D)` | Thiết bị bit đầu tiên lưu trữ kết quả so sánh khối | - | Bit | `ANY_BOOL` |
+| `(N)` | Số lượng phần tử dữ liệu thực hiện so sánh | 0 đến 65,535 | BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | T | C | D | R | SD | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `BKCMP>=` | Tham số 1 `(S1)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `BKCMP>=` | Tham số 2 `(S2)` |  |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `BKCMP>=` | Tham số 3 `(D)` | ● | ● | ● | ● | ● |  |  |  |  |  |  |  | ● | ● |
+| `BKCMP>=` | Tham số 4 `(N)` |  |  |  |  |  |  |  | ● | ● |  | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh so sánh từng cặp dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào `(N)` điểm bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+- Thiết bị bit tương ứng trong `(N)` điểm bắt đầu từ `(D)` bật ON khi thỏa mãn điều kiện `(S1) >= (S2)`, và tắt OFF khi không thỏa mãn.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_2514c7a10381a845.png?rev=1.1)
+
+- Phép toán so sánh được thực hiện theo đơn vị 16-bit.
+- Tham số `(S1)` có thể chỉ định trực tiếp một hằng số:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_7ce5f6425173b7da.png?rev=1.1)
+
+| Ký hiệu lệnh | Điều kiện thỏa mãn | Kết quả so sánh tại `(D)` |
+| :--- | :--- | :--- |
+| `BKCMP>=` | `(S1) >= (S2)` | ON |
+
+- Khi tất cả kết quả phép so sánh lưu trong `(N)` điểm bắt đầu từ `(D)` đều bằng ON (`1`), rơ-le đặc biệt `SM156` (tín hiệu so sánh khối) sẽ bật lên ON.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_da15ad6571d2be61.png?height=67&rev=1.1)
+
+Khi `X020` ở trạng thái ON, lệnh `BKCMP>=` so sánh 4 điểm dữ liệu 16-bit (BIN) bắt đầu từ `D100` với 4 điểm dữ liệu 16-bit bắt đầu từ `D200`, và lưu kết quả vào 4 điểm bit bắt đầu từ `M10`. Khi cả 4 kết quả so sánh bắt đầu từ `M10` đều bằng ON (`1`), ngõ ra `Y000` bật ON.
+
+---
+
+### `DBKCMP>=` / So sánh lớn hơn hoặc bằng khối dữ liệu nhị phân 32-bit
+
+**Ký hiệu lệnh:** `DBKCMP>=(P)`
+
+So sánh khối dữ liệu nhị phân (BIN) 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với khối dữ liệu nhị phân 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào dãy bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[DBKCMP>= (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Giá trị so sánh (hằng số) hoặc thiết bị đầu tiên lưu trữ dữ liệu so sánh | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(S2)` | Thiết bị đầu tiên lưu trữ dữ liệu nguồn cần so sánh | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(D)` | Thiết bị bit đầu tiên lưu trữ kết quả so sánh khối | - | Bit | `ANY_BOOL` |
+| `(N)` | Số lượng phần tử dữ liệu 32-bit thực hiện so sánh | 0 đến 65,535 | BIN 32-bit | `ANY32_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | T | C | D | R | SD | LC | HSC | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DBKCMP>=` | Tham số 1 `(S1)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DBKCMP>=` | Tham số 2 `(S2)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `DBKCMP>=` | Tham số 3 `(D)` | ● | ● | ● | ● | ● |  |  |  |  |  |  |  |  |  | ● | ● |
+| `DBKCMP>=` | Tham số 4 `(N)` |  |  |  |  |  |  |  | ● | ● |  |  |  | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh so sánh từng cặp dữ liệu BIN 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với dữ liệu BIN 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào `(N)` điểm bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+- Thiết bị bit tương ứng trong `(N)` điểm bắt đầu từ `(D)` bật ON khi thỏa mãn điều kiện `(S1) >= (S2)`, và tắt OFF khi không thỏa mãn.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_6e90939e6284ca78.png?rev=1.1)
+
+- Phép toán so sánh được thực hiện theo đơn vị 32-bit.
+- Tham số `(S1)` có thể chỉ định trực tiếp một hằng số:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_6a6ae2a66682b4ec.png?rev=1.1)
+
+- Cần chỉ định `(D)` nằm ngoài phạm vi vùng nhớ của `(N)` điểm bắt đầu từ `(S1)` và `(N)` điểm bắt đầu từ `(S2)`.
+- Điều kiện xuất kết quả của lệnh như sau:
+
+| Ký hiệu lệnh | Điều kiện thỏa mãn | Kết quả so sánh tại `(D)` |
+| :--- | :--- | :--- |
+| `DBKCMP>=` | `(S1) >= (S2)` | ON |
+
+- Khi tất cả kết quả phép so sánh lưu trong `(N)` điểm bắt đầu từ `(D)` đều bằng ON (`1`), cờ tín hiệu so sánh khối `SM156` (trong một số bản mô tả ghi `SM349`, trên dòng LX5V/LX5S sử dụng cờ chuẩn `SM156`) sẽ bật lên ON.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị tham số `(N)` nằm ngoài phạm vi cho phép. |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_e0e889e3900e6027.png?height=62&rev=1.1)
+
+Khi `X020` ở trạng thái ON, lệnh `DBKCMP>=` so sánh 4 phần tử dữ liệu 32-bit (BIN) bắt đầu từ `D100` với 4 phần tử dữ liệu 32-bit bắt đầu từ `D200`, và lưu kết quả vào 4 điểm bit bắt đầu từ `M10`. Khi cả 4 kết quả so sánh bắt đầu từ `M10` đều bằng ON (`1`), ngõ ra `Y000` bật ON.
+
+---
+
+### `BKCMP<` / So sánh nhỏ hơn khối dữ liệu nhị phân 16-bit
+
+**Ký hiệu lệnh:** `BKCMP<(P)`
+
+So sánh khối dữ liệu nhị phân (BIN) 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với khối dữ liệu nhị phân 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào dãy bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[BKCMP< (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Giá trị so sánh (hằng số) hoặc thiết bị đầu tiên lưu trữ dữ liệu so sánh | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(S2)` | Thiết bị đầu tiên lưu trữ dữ liệu nguồn cần so sánh | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(D)` | Thiết bị bit đầu tiên lưu trữ kết quả so sánh khối | - | Bit | `ANY_BOOL` |
+| `(N)` | Số lượng phần tử dữ liệu thực hiện so sánh | 0 đến 65,535 | BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | T | C | D | R | SD | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `BKCMP<` | Tham số 1 `(S1)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `BKCMP<` | Tham số 2 `(S2)` |  |  |  |  |  | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `BKCMP<` | Tham số 3 `(D)` | ● | ● | ● | ● | ● |  |  |  |  |  |  |  | ● | ● |
+| `BKCMP<` | Tham số 4 `(N)` |  |  |  |  |  |  |  | ● | ● |  | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh so sánh từng cặp dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào `(N)` điểm bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+- Thiết bị bit tương ứng trong `(N)` điểm bắt đầu từ `(D)` bật ON khi thỏa mãn điều kiện `(S1) < (S2)`, và tắt OFF khi không thỏa mãn.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_762088105d0f740c.png?rev=1.1)
+
+- Phép toán so sánh được thực hiện theo đơn vị 16-bit.
+- Tham số `(S1)` có thể chỉ định trực tiếp một hằng số:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_e175e2036f953e60.png?rev=1.1)
+
+| Ký hiệu lệnh | Điều kiện thỏa mãn | Kết quả so sánh tại `(D)` |
+| :--- | :--- | :--- |
+| `BKCMP<` | `(S1) < (S2)` | ON |
+
+- Khi tất cả kết quả phép so sánh lưu trong `(N)` điểm bắt đầu từ `(D)` đều bằng ON (`1`), rơ-le đặc biệt `SM156` (tín hiệu so sánh khối) sẽ bật lên ON.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_dea4e9519edea88f.png?height=71&rev=1.1)
+
+Khi `X020` ở trạng thái ON, lệnh `BKCMP<` so sánh 4 điểm dữ liệu 16-bit (BIN) bắt đầu từ `D100` với 4 điểm dữ liệu 16-bit bắt đầu từ `D200`, và lưu kết quả vào 4 điểm bit bắt đầu từ `M10`. Khi cả 4 kết quả so sánh bắt đầu từ `M10` đều bằng ON (`1`), ngõ ra `Y000` bật ON.
+
+---
+
+### `DBKCMP<` / So sánh nhỏ hơn khối dữ liệu nhị phân 32-bit
+
+**Ký hiệu lệnh:** `DBKCMP<(P)`
+
+So sánh khối dữ liệu nhị phân (BIN) 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với khối dữ liệu nhị phân 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào dãy bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[DBKCMP< (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Giá trị so sánh (hằng số) hoặc thiết bị đầu tiên lưu trữ dữ liệu so sánh | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(S2)` | Thiết bị đầu tiên lưu trữ dữ liệu nguồn cần so sánh | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(D)` | Thiết bị bit đầu tiên lưu trữ kết quả so sánh khối | - | Bit | `ANY_BOOL` |
+| `(N)` | Số lượng phần tử dữ liệu 32-bit thực hiện so sánh | 0 đến 65,535 | BIN 32-bit | `ANY32_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | T | C | D | R | SD | LC | HSC | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DBKCMP<` | Tham số 1 `(S1)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DBKCMP<` | Tham số 2 `(S2)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `DBKCMP<` | Tham số 3 `(D)` | ● | ● | ● | ● | ● |  |  |  |  |  |  |  |  |  | ● | ● |
+| `DBKCMP<` | Tham số 4 `(N)` |  |  |  |  |  |  |  | ● | ● |  |  |  | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh so sánh từng cặp dữ liệu BIN 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với dữ liệu BIN 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào `(N)` điểm bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+- Thiết bị bit tương ứng trong `(N)` điểm bắt đầu từ `(D)` bật ON khi thỏa mãn điều kiện `(S1) < (S2)`, và tắt OFF khi không thỏa mãn.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_2cf9cc636684f8a.png?rev=1.1)
+
+- Phép toán so sánh được thực hiện theo đơn vị 32-bit.
+- Tham số `(S1)` có thể chỉ định trực tiếp một hằng số:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_94ba906db7e46c54.png?rev=1.1)
+
+- Cần chỉ định `(D)` nằm ngoài phạm vi vùng nhớ của `(N)` điểm bắt đầu từ `(S1)` và `(N)` điểm bắt đầu từ `(S2)`.
+- Điều kiện xuất kết quả của lệnh như sau:
+
+| Ký hiệu lệnh | Điều kiện thỏa mãn | Kết quả so sánh tại `(D)` |
+| :--- | :--- | :--- |
+| `DBKCMP<` | `(S1) < (S2)` | ON |
+
+- Khi tất cả kết quả phép so sánh lưu trong `(N)` điểm bắt đầu từ `(D)` đều bằng ON (`1`), cờ tín hiệu so sánh khối `SM156` (trong một số bản mô tả ghi `SM349`, trên dòng LX5V/LX5S sử dụng cờ chuẩn `SM156`) sẽ bật lên ON.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị tham số `(N)` nằm ngoài phạm vi cho phép. |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_e63a07ab2082557.png?height=65&rev=1.1)
+
+Khi `X020` ở trạng thái ON, lệnh `DBKCMP<` so sánh 4 phần tử dữ liệu 32-bit (BIN) bắt đầu từ `D100` với 4 phần tử dữ liệu 32-bit bắt đầu từ `D200`, và lưu kết quả vào 4 điểm bit bắt đầu từ `M10`. Khi cả 4 kết quả so sánh bắt đầu từ `M10` đều bằng ON (`1`), ngõ ra `Y000` bật ON.
+
+---
+
+### `BKCMP<=` / So sánh nhỏ hơn hoặc bằng khối dữ liệu nhị phân 16-bit
+
+**Ký hiệu lệnh:** `BKCMP<=(P)`
+
+So sánh khối dữ liệu nhị phân (BIN) 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với khối dữ liệu nhị phân 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào dãy bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[BKCMP<= (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Giá trị so sánh (hằng số) hoặc thiết bị đầu tiên lưu trữ dữ liệu so sánh | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(S2)` | Thiết bị đầu tiên lưu trữ dữ liệu nguồn cần so sánh | -32,768 đến +32,767 | BIN 16-bit | `ANY16_S` |
+| `(D)` | Thiết bị bit đầu tiên lưu trữ kết quả so sánh khối | - | Bit | `ANY_BOOL` |
+| `(N)` | Số lượng phần tử dữ liệu thực hiện so sánh | 0 đến 65,535 | BIN 16-bit | `ANY16` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | T | C | D | R | SD | K | H | E | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `BKCMP<=` | Tham số 1 `(S1)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● |  | ● | ● |
+| `BKCMP<=` | Tham số 2 `(S2)` |  |  |  |  |  | ● | ● | ● | ● | ● |  |  |  | ● | ● |
+| `BKCMP<=` | Tham số 3 `(D)` | ● | ● | ● | ● | ● |  |  |  |  |  |  |  |  | ● | ● |
+| `BKCMP<=` | Tham số 4 `(N)` |  |  |  |  |  |  |  | ● | ● |  | ● | ● |  |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh so sánh từng cặp dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với dữ liệu BIN 16-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào `(N)` điểm bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+- Thiết bị bit tương ứng trong `(N)` điểm bắt đầu từ `(D)` bật ON khi thỏa mãn điều kiện `(S1) <= (S2)`, và tắt OFF khi không thỏa mãn.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_49c348f9cd9c8f63.png?rev=1.1)
+
+- Phép toán so sánh được thực hiện theo đơn vị 16-bit.
+- Tham số `(S1)` có thể chỉ định trực tiếp một hằng số:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_3c21c60e8a984564.png?rev=1.1)
+
+| Ký hiệu lệnh | Điều kiện thỏa mãn | Kết quả so sánh tại `(D)` |
+| :--- | :--- | :--- |
+| `BKCMP<=` | `(S1) <= (S2)` | ON |
+
+- Khi tất cả kết quả phép so sánh lưu trong `(N)` điểm bắt đầu từ `(D)` đều bằng ON (`1`), rơ-le đặc biệt `SM156` (tín hiệu so sánh khối) sẽ bật lên ON.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_73cfb67319ad3fa.png?height=99&rev=1.1)
+
+Khi `X020` ở trạng thái ON, lệnh `BKCMP<=` so sánh 4 điểm dữ liệu 16-bit (BIN) bắt đầu từ `D100` với 4 điểm dữ liệu 16-bit bắt đầu từ `D200`, và lưu kết quả vào 4 điểm bit bắt đầu từ `M10`. Khi cả 4 kết quả so sánh bắt đầu từ `M10` đều bằng ON (`1`), ngõ ra `Y000` bật ON.
+
+---
+
+### `DBKCMP<=` / So sánh nhỏ hơn hoặc bằng khối dữ liệu nhị phân 32-bit
+
+**Ký hiệu lệnh:** `DBKCMP<=(P)`
+
+So sánh khối dữ liệu nhị phân (BIN) 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với khối dữ liệu nhị phân 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào dãy bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+`-[DBKCMP<= (S1) (S2) (D) (N)]`
+
+#### Nội dung, phạm vi và kiểu dữ liệu
+
+| Tham số | Nội dung mô tả | Phạm vi giá trị | Kiểu dữ liệu | Kiểu dữ liệu (Nhãn) |
+| :--- | :--- | :--- | :--- | :--- |
+| `(S1)` | Giá trị so sánh (hằng số) hoặc thiết bị đầu tiên lưu trữ dữ liệu so sánh | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(S2)` | Thiết bị đầu tiên lưu trữ dữ liệu nguồn cần so sánh | -2,147,483,648 đến +2,147,483,647 | BIN 32-bit | `ANY32_S` |
+| `(D)` | Thiết bị bit đầu tiên lưu trữ kết quả so sánh khối | - | Bit | `ANY_BOOL` |
+| `(N)` | Số lượng phần tử dữ liệu 32-bit thực hiện so sánh | 0 đến 65,535 | BIN 32-bit | `ANY32_S` |
+
+#### Vùng nhớ thiết bị hỗ trợ (Device Used)
+
+| Lệnh | Tham số | Y | M | S | SM | D.b | T | C | D | R | SD | LC | HSC | K | H | Dịch địa chỉ (`[D]`) | Mở rộng xung (`XXP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DBKCMP<=` | Tham số 1 `(S1)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| `DBKCMP<=` | Tham số 2 `(S2)` |  |  |  |  |  | ● | ● | ● | ● | ● | ● | ● |  |  | ● | ● |
+| `DBKCMP<=` | Tham số 3 `(D)` | ● | ● | ● | ● | ● |  |  |  |  |  |  |  |  |  | ● | ● |
+| `DBKCMP<=` | Tham số 4 `(N)` |  |  |  |  |  |  |  | ● | ● |  |  |  | ● | ● |  | ● |
+
+#### Chức năng và nguyên lý hoạt động
+
+Lệnh so sánh từng cặp dữ liệu BIN 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S1)` với dữ liệu BIN 32-bit gồm `(N)` điểm bắt đầu từ thiết bị chỉ định trong `(S2)`, và lưu kết quả vào `(N)` điểm bit bắt đầu từ thiết bị chỉ định trong `(D)`.
+
+- Thiết bị bit tương ứng trong `(N)` điểm bắt đầu từ `(D)` bật ON khi thỏa mãn điều kiện `(S1) <= (S2)`, và tắt OFF khi không thỏa mãn.
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_f77d4db986b5cfe4.png?rev=1.1)
+
+- Phép toán so sánh được thực hiện theo đơn vị 32-bit.
+- Tham số `(S1)` có thể chỉ định trực tiếp một hằng số:
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_79e4472e1fc52414.png?rev=1.1)
+
+- Cần chỉ định `(D)` nằm ngoài phạm vi vùng nhớ của `(N)` điểm bắt đầu từ `(S1)` và `(N)` điểm bắt đầu từ `(S2)`.
+- Điều kiện xuất kết quả của lệnh như sau:
+
+| Ký hiệu lệnh | Điều kiện thỏa mãn | Kết quả so sánh tại `(D)` |
+| :--- | :--- | :--- |
+| `DBKCMP<=` | `(S1) <= (S2)` | ON |
+
+- Khi tất cả kết quả phép so sánh lưu trong `(N)` điểm bắt đầu từ `(D)` đều bằng ON (`1`), rơ-le đặc biệt `SM156` (tín hiệu so sánh khối) sẽ bật lên ON.
+
+#### Mã lỗi (Error Code)
+
+| Mã lỗi | Nội dung mô tả |
+| :--- | :--- |
+| `4084H` | Giá trị tham số `(N)` nằm ngoài phạm vi cho phép. |
+| `4085H` | Phạm vi vùng nhớ thiết bị chỉ định để đọc vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+| `4086H` | Phạm vi vùng nhớ thiết bị chỉ định để ghi vượt quá giới hạn vùng nhớ tương ứng của hệ thống. |
+
+#### Ví dụ minh họa
+
+![Sơ đồ kỹ thuật](https://docs.we-con.com.cn/bin/download/PLC%20Editor2/07%20Basic%20instructions/14%20Data%20block/WebHome/07-6%20Basic%20instructions_html_8a81563a60e9ef1.png?height=63&rev=1.1)
+
+Khi `X020` ở trạng thái ON, lệnh `DBKCMP<=` so sánh 4 phần tử dữ liệu 32-bit (BIN) bắt đầu từ `D100` với 4 phần tử dữ liệu 32-bit bắt đầu từ `D200`, và lưu kết quả vào 4 điểm bit bắt đầu từ `M10`. Khi cả 4 kết quả so sánh bắt đầu từ `M10` đều bằng ON (`1`), ngõ ra `Y000` bật ON.
