@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useMemo, useRef, useState } from "react";
 
@@ -114,18 +114,18 @@ export default function TimingOscilloscope({
       : null;
 
   return (
-    <div className="bg-card border-border overflow-hidden rounded-2xl border shadow-sm">
-      <div className="border-border/70 bg-muted/40 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-sm">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-muted/40 px-4 py-2.5 text-sm">
         <div className="flex items-center gap-2">
-          <span className="text-foreground font-semibold">
+          <span className="font-semibold text-foreground">
             Giản Đồ Xung & Vận Tốc Thời Gian Thực (Logic Oscilloscope)
           </span>
-          <span className="bg-muted text-muted-foreground rounded px-2 py-0.5 font-mono text-xs">
+          <span className="rounded bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">
             t = {currentFrame ? currentFrame.t.toFixed(2) : "0.00"}s /{" "}
             {duration.toFixed(2)}s
           </span>
         </div>
-        <span className="text-muted-foreground text-xs sm:text-sm">
+        <span className="text-xs text-muted-foreground sm:text-sm">
           Click hoặc kéo trên biểu đồ để tua đến từng khoảnh khắc chuyển cạnh
         </span>
       </div>

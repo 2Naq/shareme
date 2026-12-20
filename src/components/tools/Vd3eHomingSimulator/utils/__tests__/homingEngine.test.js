@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { HOMING_METHODS } from "../homingMethods";
-import { getZPositions, readSensors, simulateHoming, STAGE_CONFIG } from "../homingEngine";
+import {
+  getZPositions,
+  readSensors,
+  simulateHoming,
+  STAGE_CONFIG,
+} from "../homingEngine";
 
 describe("homingEngine — sensors and Z-pulses", () => {
   it("reads NOT, HW, and POT sensors in correct mechanical zones", () => {
@@ -51,7 +56,9 @@ describe("simulateHoming — all 31 CiA 402 methods (1~14, 17~30, 33~35)", () =>
         homeOffset: 0,
       });
 
-      expect(sim.hasError, `Method ${m.id} error: ${sim.errorMessage}`).toBe(false);
+      expect(sim.hasError, `Method ${m.id} error: ${sim.errorMessage}`).toBe(
+        false,
+      );
       expect(sim.frames.length).toBeGreaterThan(10);
       expect(sim.phases.length).toBeGreaterThanOrEqual(2);
 

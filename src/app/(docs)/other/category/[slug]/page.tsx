@@ -1,8 +1,8 @@
-import React from 'react';
+import React from "react";
 import {
   getCategoriesForSection,
   SectionCategoryView,
-} from '@/components/docs/SectionCategoryView';
+} from "@/components/docs/SectionCategoryView";
 
 export default async function OtherCategoryPage({
   params,
@@ -14,5 +14,5 @@ export default async function OtherCategoryPage({
 }
 
 export function generateStaticParams() {
-  return getCategoriesForSection('other').map((c) => ({ slug: c.slug }));
+  return getCategoriesForSection("other").map((c) => ({ slug: c.slug }));
 }

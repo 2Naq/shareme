@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo, useCallback, Suspense } from "react";
 import { Button } from "@/components/ui/button";
@@ -127,10 +127,10 @@ export default function PidSimulator() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-foreground text-2xl font-bold sm:text-3xl">
+          <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
             Mô phỏng Bộ điều khiển PID
           </h1>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-sm text-muted-foreground">
             Mô phỏng đáp ứng PID cho đối tượng bậc 1 có trễ (FOPDT) — Chỉnh tham
             số và quan sát biểu đồ thời gian thực
           </p>
@@ -159,7 +159,7 @@ export default function PidSimulator() {
         <div className="space-y-5 lg:col-span-8">
           <Suspense
             fallback={
-              <div className="bg-card border-border text-muted-foreground flex h-80 items-center justify-center rounded-xl border text-sm">
+              <div className="flex h-80 items-center justify-center rounded-xl border border-border bg-card text-sm text-muted-foreground">
                 Đang tải biểu đồ...
               </div>
             }
@@ -178,7 +178,7 @@ export default function PidSimulator() {
         <div className="lg:col-span-4">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <ScrollArea>
-              <TabsList className="bg-muted/50 flex h-10! gap-1 p-1">
+              <TabsList className="flex h-10! gap-1 bg-muted/50 p-1">
                 <TabsTrigger value="pid" className="h-full gap-1 p-1.5">
                   <SlidersHorizontal className="h-4 w-4 shrink-0" />
                   <span>Tham số PID</span>

@@ -1,6 +1,6 @@
-import React from 'react';
-import { SectionTagDetailView } from '@/components/docs/SectionTagsView';
-import { getSectionTags } from '@/lib/source';
+import React from "react";
+import { SectionTagDetailView } from "@/components/docs/SectionTagsView";
+import { getSectionTags } from "@/lib/source";
 
 export default async function PlcTagDetailPage({
   params,
@@ -12,5 +12,5 @@ export default async function PlcTagDetailPage({
 }
 
 export function generateStaticParams() {
-  return getSectionTags('plc').map((t) => ({ tag: t.slug }));
+  return getSectionTags("plc").map((t) => ({ tag: t.slug }));
 }

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo, useEffect } from "react";
 import { ALL_FAULTS, ALL_REGISTERS } from "./data";
@@ -147,10 +147,10 @@ export default function InverterFaults() {
     <div className="space-y-6">
       {/* Header Description */}
       <div className="space-y-1">
-        <h2 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
+        <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
           Tra Cứu Mã Lỗi & Toàn Bộ Thanh Ghi Modbus Biến Tần
         </h2>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Công cụ toàn diện hỗ trợ ní tra cứu mã lỗi, mã Hex/Dec, nguyên nhân,
           Gợi ý xử lý và đầy đủ thanh ghi cuộn Coil & Holding Register (RS-485
           Modbus RTU) cho các dòng biến tần Mitsubishi, Omron, Wecon...

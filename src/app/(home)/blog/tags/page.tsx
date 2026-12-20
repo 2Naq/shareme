@@ -1,12 +1,13 @@
-import React from 'react';
-import Link from 'next/link';
-import type { Metadata } from 'next';
-import { ArrowLeft, Tag } from 'lucide-react';
-import { getAllBlogTags } from '@/lib/blog';
+import React from "react";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { ArrowLeft, Tag } from "lucide-react";
+import { getAllBlogTags } from "@/lib/blog";
 
 export const metadata: Metadata = {
-  title: 'Danh Mục Chủ Đề (Tags) — Blog Kỹ Thuật',
-  description: 'Tra cứu bài viết Blog kỹ thuật tự động hóa theo từng chủ đề chuyên môn.',
+  title: "Danh Mục Chủ Đề (Tags) — Blog Kỹ Thuật",
+  description:
+    "Tra cứu bài viết Blog kỹ thuật tự động hóa theo từng chủ đề chuyên môn.",
 };
 
 export default function BlogTagsIndexPage() {

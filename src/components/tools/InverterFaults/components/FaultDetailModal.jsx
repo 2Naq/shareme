@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState } from "react";
 import {
@@ -40,10 +40,10 @@ export function FaultDetailModal({ fault, isOpen, onClose }) {
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="flex max-h-[85vh] w-[calc(100%-1.5rem)] min-w-0 flex-col rounded-2xl p-4 sm:max-h-[90vh] sm:max-w-2xl sm:p-6">
         {/* Modal Header */}
-        <DialogHeader className="border-border/50 border-b pb-4">
+        <DialogHeader className="border-b border-border/50 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <span className="text-primary font-mono text-2xl font-black">
+              <span className="font-mono text-2xl font-black text-primary">
                 {fault.code}
               </span>
               <Button
@@ -70,10 +70,10 @@ export function FaultDetailModal({ fault, isOpen, onClose }) {
               <Badge variant="secondary">{fault.categoryLabel}</Badge>
             </div>
           </div>
-          <DialogTitle className="text-foreground mt-2 text-base font-semibold">
+          <DialogTitle className="mt-2 text-base font-semibold text-foreground">
             {fault.name}
           </DialogTitle>
-          <DialogDescription className="text-muted-foreground text-xs">
+          <DialogDescription className="text-xs text-muted-foreground">
             Dòng biến tần áp dụng: {fault.models.join(", ")}
           </DialogDescription>
         </DialogHeader>
@@ -83,18 +83,18 @@ export function FaultDetailModal({ fault, isOpen, onClose }) {
           <div className="space-y-4.5 py-2">
             {/* Communication Codes Overview */}
             {fault.hexCode !== "-" && (
-              <div className="bg-muted/40 border-border/60 flex items-center justify-between rounded-xl border p-3">
+              <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/40 p-3">
                 <div className="text-xs">
                   <span className="text-muted-foreground">
                     Mã Hex truyền thông:{" "}
                   </span>
-                  <span className="text-foreground font-mono font-bold">
+                  <span className="font-mono font-bold text-foreground">
                     {fault.hexCode}
                   </span>
                 </div>
                 <div className="text-xs">
                   <span className="text-muted-foreground">Mã Dec: </span>
-                  <span className="text-foreground font-mono font-bold">
+                  <span className="font-mono font-bold text-foreground">
                     {fault.decCode}
                   </span>
                 </div>
@@ -103,15 +103,15 @@ export function FaultDetailModal({ fault, isOpen, onClose }) {
 
             {/* Causes Section */}
             <div className="space-y-2">
-              <div className="text-foreground flex items-center gap-2 text-xs font-bold tracking-wider uppercase">
+              <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-foreground uppercase">
                 <AlertCircle className="h-4 w-4 text-amber-500" />
                 Nguyên nhân kích hoạt sự cố:
               </div>
-              <ul className="border-border/60 bg-muted/20 space-y-1.5 rounded-xl border p-3 text-xs leading-relaxed">
+              <ul className="space-y-1.5 rounded-xl border border-border/60 bg-muted/20 p-3 text-xs leading-relaxed">
                 {fault.causes.map((cause, idx) => (
                   <li
                     key={idx}
-                    className="text-muted-foreground flex items-start gap-2"
+                    className="flex items-start gap-2 text-muted-foreground"
                   >
                     <span className="font-bold text-amber-500">•</span>
                     <span>{cause}</span>
@@ -122,15 +122,15 @@ export function FaultDetailModal({ fault, isOpen, onClose }) {
 
             {/* Solutions Section */}
             <div className="space-y-2">
-              <div className="text-foreground flex items-center gap-2 text-xs font-bold tracking-wider uppercase">
+              <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-foreground uppercase">
                 <Wrench className="h-4 w-4 text-emerald-500" />
                 Quy trình kiểm tra & Khắc phục:
               </div>
-              <ol className="border-border/60 bg-muted/20 space-y-2 rounded-xl border p-3 text-xs leading-relaxed">
+              <ol className="space-y-2 rounded-xl border border-border/60 bg-muted/20 p-3 text-xs leading-relaxed">
                 {fault.solutions.map((sol, idx) => (
                   <li
                     key={idx}
-                    className="text-muted-foreground flex items-start gap-2"
+                    className="flex items-start gap-2 text-muted-foreground"
                   >
                     <span className="font-mono font-bold text-emerald-500">
                       {idx + 1}.
@@ -157,7 +157,7 @@ export function FaultDetailModal({ fault, isOpen, onClose }) {
             {/* Related Modbus Registers */}
             {fault.relatedRegisters && fault.relatedRegisters.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
                   <Database className="h-3.5 w-3.5" />
                   Thanh ghi Modbus liên quan:
                 </div>

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -26,8 +26,8 @@ export default function QrPreviewCard({
 }) {
   return (
     <div className="space-y-6 lg:sticky lg:top-8 lg:col-span-5">
-      <Card className="bg-card overflow-hidden shadow">
-        <div className="bg-muted/40 flex items-center justify-between border-b p-4">
+      <Card className="overflow-hidden bg-card shadow">
+        <div className="flex items-center justify-between border-b bg-muted/40 p-4">
           <span className="text-sm font-semibold">Xem Trước Mã QR</span>
           <span className="rounded-full bg-green-500/20 px-2 py-0.5 text-[10px] font-medium text-green-500">
             Real-time
@@ -36,7 +36,7 @@ export default function QrPreviewCard({
 
         <CardContent className="flex flex-col items-center justify-center space-y-6 p-6">
           {/* QR Code Container */}
-          <div className="border-muted/50 flex min-h-75 min-w-75 items-center justify-center rounded-xl border bg-white p-4 shadow-lg transition-all dark:bg-zinc-900">
+          <div className="flex min-h-75 min-w-75 items-center justify-center rounded-xl border border-muted/50 bg-white p-4 shadow-lg transition-all dark:bg-zinc-900">
             <div ref={qrRef} className="h-70 w-70" />
           </div>
 

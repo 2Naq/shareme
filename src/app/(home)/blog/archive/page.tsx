@@ -1,12 +1,13 @@
-import React from 'react';
-import Link from 'next/link';
-import type { Metadata } from 'next';
-import { Archive, ArrowLeft } from 'lucide-react';
-import { getBlogArchiveByYear } from '@/lib/blog';
+import React from "react";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { Archive, ArrowLeft } from "lucide-react";
+import { getBlogArchiveByYear } from "@/lib/blog";
 
 export const metadata: Metadata = {
-  title: 'Lưu Trữ Bài Viết Theo Năm — Blog Kỹ Thuật',
-  description: 'Danh mục toàn bộ bài viết Blog kỹ thuật trên ShareMe sắp xếp theo dòng thời gian.',
+  title: "Lưu Trữ Bài Viết Theo Năm — Blog Kỹ Thuật",
+  description:
+    "Danh mục toàn bộ bài viết Blog kỹ thuật trên ShareMe sắp xếp theo dòng thời gian.",
 };
 
 export default function BlogArchivePage() {
@@ -28,7 +29,8 @@ export default function BlogArchivePage() {
           Lưu Trữ Bài Viết (Archive)
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Toàn bộ bài viết kỹ thuật được xuất bản trên ShareMe theo thứ tự thời gian.
+          Toàn bộ bài viết kỹ thuật được xuất bản trên ShareMe theo thứ tự thời
+          gian.
         </p>
       </div>
 
@@ -36,7 +38,9 @@ export default function BlogArchivePage() {
         {groups.map((group) => (
           <section key={group.year}>
             <div className="flex items-center gap-3">
-              <h2 className="font-mono text-2xl font-extrabold text-foreground">{group.year}</h2>
+              <h2 className="font-mono text-2xl font-extrabold text-foreground">
+                {group.year}
+              </h2>
               <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-xs font-semibold text-muted-foreground">
                 {group.posts.length} bài
               </span>

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
@@ -57,7 +57,7 @@ function MarkerContent({ className, ...props }) {
     <span
       data-slot="marker-content"
       className={cn(
-        "*:[a]:hover:text-foreground min-w-0 wrap-break-word group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center *:[a]:underline *:[a]:underline-offset-3",
+        "min-w-0 wrap-break-word group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
         className,
       )}
       {...props}

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Badge } from "@/components/ui/badge";
@@ -8,11 +8,11 @@ import { ArrowRight, AlertCircle, Database } from "lucide-react";
 export function InverterGrid({ items, activeTab, onSelectItem }) {
   if (!items || items.length === 0) {
     return (
-      <div className="border-border bg-card/50 flex flex-col items-center justify-center rounded-2xl border border-dashed p-12 text-center">
-        <p className="text-muted-foreground text-sm font-medium">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/50 p-12 text-center">
+        <p className="text-sm font-medium text-muted-foreground">
           Không tìm thấy mục nào phù hợp với bộ lọc.
         </p>
-        <p className="text-muted-foreground/70 mt-1 text-xs">
+        <p className="mt-1 text-xs text-muted-foreground/70">
           Hãy thử tìm kiếm với từ khóa khác hoặc bấm nút "Đặt lại" để xem toàn
           bộ danh sách.
         </p>
@@ -30,7 +30,7 @@ export function InverterGrid({ items, activeTab, onSelectItem }) {
             <div
               key={fault.id}
               onClick={() => onSelectItem(fault)}
-              className="border-border/60 bg-card hover:border-primary/40 group flex cursor-pointer flex-col justify-between rounded-2xl border p-4 shadow-xs transition-all hover:shadow-md"
+              className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-border/60 bg-card p-4 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
             >
               <div className="space-y-2.5">
                 {/* Header: Fault Code + Brand */}
@@ -39,7 +39,7 @@ export function InverterGrid({ items, activeTab, onSelectItem }) {
                     <div className="rounded-lg bg-red-500/10 p-1.5 text-red-500">
                       <AlertCircle className="h-4 w-4" />
                     </div>
-                    <span className="text-foreground group-hover:text-primary font-mono text-lg font-bold transition-colors">
+                    <span className="font-mono text-lg font-bold text-foreground transition-colors group-hover:text-primary">
                       {fault.code}
                     </span>
                   </div>
@@ -53,7 +53,7 @@ export function InverterGrid({ items, activeTab, onSelectItem }) {
 
                 {/* Fault Name & Category */}
                 <div>
-                  <h3 className="text-foreground line-clamp-1 text-sm font-semibold">
+                  <h3 className="line-clamp-1 text-sm font-semibold text-foreground">
                     {fault.name}
                   </h3>
                   <div className="mt-1 flex flex-wrap gap-1.5">
@@ -72,17 +72,17 @@ export function InverterGrid({ items, activeTab, onSelectItem }) {
                 </div>
 
                 {/* Cause Snippet */}
-                <p className="text-muted-foreground line-clamp-2 text-xs">
+                <p className="line-clamp-2 text-xs text-muted-foreground">
                   {fault.causes[0]}
                 </p>
               </div>
 
               {/* Footer: Models + Action */}
-              <div className="border-border/40 text-muted-foreground mt-4 flex items-center justify-between border-t pt-3 text-xs">
+              <div className="mt-4 flex items-center justify-between border-t border-border/40 pt-3 text-xs text-muted-foreground">
                 <span className="max-w-45 truncate">
                   {fault.models.join(", ")}
                 </span>
-                <span className="text-primary flex items-center gap-1 font-medium transition-transform group-hover:translate-x-0.5">
+                <span className="flex items-center gap-1 font-medium text-primary transition-transform group-hover:translate-x-0.5">
                   Chi tiết <ArrowRight className="h-3 w-3" />
                 </span>
               </div>
@@ -110,7 +110,7 @@ export function InverterGrid({ items, activeTab, onSelectItem }) {
           <div
             key={reg.id}
             onClick={() => onSelectItem(reg)}
-            className="border-border/60 bg-card hover:border-primary/40 group flex cursor-pointer flex-col justify-between rounded-2xl border p-4 shadow-xs transition-all hover:shadow-md"
+            className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-border/60 bg-card p-4 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
           >
             <div className="space-y-2.5">
               {/* Header: Modbus Hex Address + Brand */}
@@ -120,10 +120,10 @@ export function InverterGrid({ items, activeTab, onSelectItem }) {
                     <Database className="h-4 w-4" />
                   </div>
                   <div>
-                    <span className="text-foreground group-hover:text-primary font-mono text-base font-bold transition-colors">
+                    <span className="font-mono text-base font-bold text-foreground transition-colors group-hover:text-primary">
                       {reg.addressHex0Based}
                     </span>
-                    <span className="text-muted-foreground ml-1.5 font-mono text-xs">
+                    <span className="ml-1.5 font-mono text-xs text-muted-foreground">
                       (Dec: {reg.addressDec1Based})
                     </span>
                   </div>
@@ -138,7 +138,7 @@ export function InverterGrid({ items, activeTab, onSelectItem }) {
 
               {/* Register Name & Badges */}
               <div>
-                <h3 className="text-foreground line-clamp-1 text-sm font-semibold">
+                <h3 className="line-clamp-1 text-sm font-semibold text-foreground">
                   {reg.name}
                 </h3>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -165,17 +165,17 @@ export function InverterGrid({ items, activeTab, onSelectItem }) {
               </div>
 
               {/* Description */}
-              <p className="text-muted-foreground line-clamp-2 text-xs">
+              <p className="line-clamp-2 text-xs text-muted-foreground">
                 {reg.description}
               </p>
             </div>
 
             {/* Footer */}
-            <div className="border-border/40 text-muted-foreground mt-4 flex items-center justify-between border-t pt-3 text-xs">
+            <div className="mt-4 flex items-center justify-between border-t border-border/40 pt-3 text-xs text-muted-foreground">
               <span className="max-w-45 truncate">
                 {reg.models?.join(", ") || brandConfig?.label}
               </span>
-              <span className="text-primary flex items-center gap-1 font-medium transition-transform group-hover:translate-x-0.5">
+              <span className="flex items-center gap-1 font-medium text-primary transition-transform group-hover:translate-x-0.5">
                 Xem bit & khung truyền <ArrowRight className="h-3 w-3" />
               </span>
             </div>

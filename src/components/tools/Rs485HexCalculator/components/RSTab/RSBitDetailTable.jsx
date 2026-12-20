@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import {
@@ -47,19 +47,19 @@ export default function RSBitDetailTable({ bitState }) {
             <TableRow>
               <TableHead
                 rowSpan={2}
-                className="text-foreground w-25 border-r font-bold"
+                className="w-25 border-r font-bold text-foreground"
               >
                 Bit No.
               </TableHead>
               <TableHead
                 rowSpan={2}
-                className="text-foreground w-45 border-r font-bold"
+                className="w-45 border-r font-bold text-foreground"
               >
                 Name
               </TableHead>
               <TableHead
                 colSpan={2}
-                className="text-foreground border-b text-center font-bold"
+                className="border-b text-center font-bold text-foreground"
               >
                 Description
               </TableHead>
@@ -83,7 +83,7 @@ export default function RSBitDetailTable({ bitState }) {
               <TableCell
                 className={`border-r text-center transition-colors ${
                   dataLength === "0"
-                    ? "bg-primary/15 text-primary font-bold"
+                    ? "bg-primary/15 font-bold text-primary"
                     : ""
                 }`}
               >
@@ -92,7 +92,7 @@ export default function RSBitDetailTable({ bitState }) {
               <TableCell
                 className={`text-center transition-colors ${
                   dataLength === "1"
-                    ? "bg-primary/15 text-primary font-bold"
+                    ? "bg-primary/15 font-bold text-primary"
                     : ""
                 }`}
               >
@@ -110,13 +110,13 @@ export default function RSBitDetailTable({ bitState }) {
               <TableCell className="border-r font-medium">Parity</TableCell>
               <TableCell colSpan={2}>
                 <div className="space-y-1 font-mono text-xs">
-                  <div className="text-muted-foreground font-semibold">
+                  <div className="font-semibold text-muted-foreground">
                     b2 b1
                   </div>
                   <div
                     className={`rounded px-1 transition-colors ${
                       parity === "00"
-                        ? "bg-primary/15 text-primary font-bold"
+                        ? "bg-primary/15 font-bold text-primary"
                         : ""
                     }`}
                   >
@@ -125,7 +125,7 @@ export default function RSBitDetailTable({ bitState }) {
                   <div
                     className={`rounded px-1 transition-colors ${
                       parity === "01"
-                        ? "bg-primary/15 text-primary font-bold"
+                        ? "bg-primary/15 font-bold text-primary"
                         : ""
                     }`}
                   >
@@ -134,7 +134,7 @@ export default function RSBitDetailTable({ bitState }) {
                   <div
                     className={`rounded px-1 transition-colors ${
                       parity === "11"
-                        ? "bg-primary/15 text-primary font-bold"
+                        ? "bg-primary/15 font-bold text-primary"
                         : ""
                     }`}
                   >
@@ -150,14 +150,14 @@ export default function RSBitDetailTable({ bitState }) {
               <TableCell className="border-r font-medium">Stop bit</TableCell>
               <TableCell
                 className={`border-r text-center transition-colors ${
-                  stopBit === "0" ? "bg-primary/15 text-primary font-bold" : ""
+                  stopBit === "0" ? "bg-primary/15 font-bold text-primary" : ""
                 }`}
               >
                 1 bit
               </TableCell>
               <TableCell
                 className={`text-center transition-colors ${
-                  stopBit === "1" ? "bg-primary/15 text-primary font-bold" : ""
+                  stopBit === "1" ? "bg-primary/15 font-bold text-primary" : ""
                 }`}
               >
                 2 bit
@@ -180,14 +180,14 @@ export default function RSBitDetailTable({ bitState }) {
               </TableCell>
               <TableCell colSpan={2}>
                 <div className="space-y-1 font-mono text-xs">
-                  <div className="text-muted-foreground mb-1 font-semibold">
+                  <div className="mb-1 font-semibold text-muted-foreground">
                     b7 b6 b5 b4
                   </div>
                   <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
                     <div
                       className={`rounded px-1 transition-colors ${
                         baud === "0011"
-                          ? "bg-primary/15 text-primary font-bold"
+                          ? "bg-primary/15 font-bold text-primary"
                           : ""
                       }`}
                     >
@@ -196,7 +196,7 @@ export default function RSBitDetailTable({ bitState }) {
                     <div
                       className={`rounded px-1 transition-colors ${
                         baud === "0111"
-                          ? "bg-primary/15 text-primary font-bold"
+                          ? "bg-primary/15 font-bold text-primary"
                           : ""
                       }`}
                     >
@@ -205,7 +205,7 @@ export default function RSBitDetailTable({ bitState }) {
                     <div
                       className={`rounded px-1 transition-colors ${
                         baud === "0100"
-                          ? "bg-primary/15 text-primary font-bold"
+                          ? "bg-primary/15 font-bold text-primary"
                           : ""
                       }`}
                     >
@@ -214,7 +214,7 @@ export default function RSBitDetailTable({ bitState }) {
                     <div
                       className={`rounded px-1 transition-colors ${
                         baud === "1000"
-                          ? "bg-primary/15 text-primary font-bold"
+                          ? "bg-primary/15 font-bold text-primary"
                           : ""
                       }`}
                     >
@@ -223,7 +223,7 @@ export default function RSBitDetailTable({ bitState }) {
                     <div
                       className={`rounded px-1 transition-colors ${
                         baud === "0101"
-                          ? "bg-primary/15 text-primary font-bold"
+                          ? "bg-primary/15 font-bold text-primary"
                           : ""
                       }`}
                     >
@@ -232,7 +232,7 @@ export default function RSBitDetailTable({ bitState }) {
                     <div
                       className={`rounded px-1 transition-colors ${
                         baud === "1001"
-                          ? "bg-primary/15 text-primary font-bold"
+                          ? "bg-primary/15 font-bold text-primary"
                           : ""
                       }`}
                     >
@@ -241,7 +241,7 @@ export default function RSBitDetailTable({ bitState }) {
                     <div
                       className={`rounded px-1 transition-colors ${
                         baud === "0110"
-                          ? "bg-primary/15 text-primary font-bold"
+                          ? "bg-primary/15 font-bold text-primary"
                           : ""
                       }`}
                     >
@@ -258,19 +258,19 @@ export default function RSBitDetailTable({ bitState }) {
               <TableCell className="border-r font-medium">Header</TableCell>
               <TableCell
                 className={`border-r text-center transition-colors ${
-                  header === "0" ? "bg-primary/15 text-primary font-bold" : ""
+                  header === "0" ? "bg-primary/15 font-bold text-primary" : ""
                 }`}
               >
                 None
               </TableCell>
               <TableCell
                 className={`text-center transition-colors ${
-                  header === "1" ? "bg-primary/15 text-primary font-bold" : ""
+                  header === "1" ? "bg-primary/15 font-bold text-primary" : ""
                 }`}
               >
                 Effective (D8124)
                 <br />
-                <span className="text-muted-foreground text-xs">
+                <span className="text-xs text-muted-foreground">
                   Default: STX (02H)
                 </span>
               </TableCell>
@@ -283,7 +283,7 @@ export default function RSBitDetailTable({ bitState }) {
               <TableCell
                 className={`border-r text-center transition-colors ${
                   terminator === "0"
-                    ? "bg-primary/15 text-primary font-bold"
+                    ? "bg-primary/15 font-bold text-primary"
                     : ""
                 }`}
               >
@@ -292,13 +292,13 @@ export default function RSBitDetailTable({ bitState }) {
               <TableCell
                 className={`text-center transition-colors ${
                   terminator === "1"
-                    ? "bg-primary/15 text-primary font-bold"
+                    ? "bg-primary/15 font-bold text-primary"
                     : ""
                 }`}
               >
                 Effective (D8125)
                 <br />
-                <span className="text-muted-foreground text-xs">
+                <span className="text-xs text-muted-foreground">
                   Default: ETX (03H)
                 </span>
               </TableCell>
@@ -333,7 +333,7 @@ export default function RSBitDetailTable({ bitState }) {
                       <div
                         className={`rounded px-1 transition-colors ${
                           protocol === "0" && controlLine === "000"
-                            ? "bg-primary/15 text-primary font-bold"
+                            ? "bg-primary/15 font-bold text-primary"
                             : ""
                         }`}
                       >
@@ -342,7 +342,7 @@ export default function RSBitDetailTable({ bitState }) {
                       <div
                         className={`rounded px-1 transition-colors ${
                           protocol === "0" && controlLine === "001"
-                            ? "bg-primary/15 text-primary font-bold"
+                            ? "bg-primary/15 font-bold text-primary"
                             : ""
                         }`}
                       >
@@ -351,7 +351,7 @@ export default function RSBitDetailTable({ bitState }) {
                       <div
                         className={`rounded px-1 transition-colors ${
                           protocol === "0" && controlLine === "010"
-                            ? "bg-primary/15 text-primary font-bold"
+                            ? "bg-primary/15 font-bold text-primary"
                             : ""
                         }`}
                       >
@@ -361,7 +361,7 @@ export default function RSBitDetailTable({ bitState }) {
                       <div
                         className={`rounded px-1 transition-colors ${
                           protocol === "0" && controlLine === "011"
-                            ? "bg-primary/15 text-primary font-bold"
+                            ? "bg-primary/15 font-bold text-primary"
                             : ""
                         }`}
                       >
@@ -370,7 +370,7 @@ export default function RSBitDetailTable({ bitState }) {
                       <div
                         className={`rounded px-1 transition-colors ${
                           protocol === "0" && controlLine === "101"
-                            ? "bg-primary/15 text-primary font-bold"
+                            ? "bg-primary/15 font-bold text-primary"
                             : ""
                         }`}
                       >
@@ -394,7 +394,7 @@ export default function RSBitDetailTable({ bitState }) {
                       <div
                         className={`rounded px-1 transition-colors ${
                           protocol === "1" && controlLine === "000"
-                            ? "bg-primary/15 text-primary font-bold"
+                            ? "bg-primary/15 font-bold text-primary"
                             : ""
                         }`}
                       >
@@ -403,7 +403,7 @@ export default function RSBitDetailTable({ bitState }) {
                       <div
                         className={`rounded px-1 transition-colors ${
                           protocol === "1" && controlLine === "010"
-                            ? "bg-primary/15 text-primary font-bold"
+                            ? "bg-primary/15 font-bold text-primary"
                             : ""
                         }`}
                       >
@@ -423,14 +423,14 @@ export default function RSBitDetailTable({ bitState }) {
               <TableCell className="border-r font-medium">Sum check</TableCell>
               <TableCell
                 className={`border-r text-center transition-colors ${
-                  sumCheck === "0" ? "bg-primary/15 text-primary font-bold" : ""
+                  sumCheck === "0" ? "bg-primary/15 font-bold text-primary" : ""
                 }`}
               >
                 Không thêm mã kiểm tra
               </TableCell>
               <TableCell
                 className={`text-center transition-colors ${
-                  sumCheck === "1" ? "bg-primary/15 text-primary font-bold" : ""
+                  sumCheck === "1" ? "bg-primary/15 font-bold text-primary" : ""
                 }`}
               >
                 Thêm tự động
@@ -445,14 +445,14 @@ export default function RSBitDetailTable({ bitState }) {
               <TableCell className="border-r font-medium">Protocol</TableCell>
               <TableCell
                 className={`border-r text-center transition-colors ${
-                  protocol === "0" ? "bg-primary/15 text-primary font-bold" : ""
+                  protocol === "0" ? "bg-primary/15 font-bold text-primary" : ""
                 }`}
               >
                 No protocol
               </TableCell>
               <TableCell
                 className={`text-center transition-colors ${
-                  protocol === "1" ? "bg-primary/15 text-primary font-bold" : ""
+                  protocol === "1" ? "bg-primary/15 font-bold text-primary" : ""
                 }`}
               >
                 Dedicated protocol
@@ -470,7 +470,7 @@ export default function RSBitDetailTable({ bitState }) {
               <TableCell
                 className={`border-r text-center transition-colors ${
                   transmissionControl === "0"
-                    ? "bg-primary/15 text-primary font-bold"
+                    ? "bg-primary/15 font-bold text-primary"
                     : ""
                 }`}
               >
@@ -479,7 +479,7 @@ export default function RSBitDetailTable({ bitState }) {
               <TableCell
                 className={`text-center transition-colors ${
                   transmissionControl === "1"
-                    ? "bg-primary/15 text-primary font-bold"
+                    ? "bg-primary/15 font-bold text-primary"
                     : ""
                 }`}
               >

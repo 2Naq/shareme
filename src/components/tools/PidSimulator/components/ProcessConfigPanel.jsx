@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import {
@@ -115,7 +115,7 @@ export default function ProcessConfigPanel({ config, onChange }) {
               max={f.max}
               step={f.step}
             />
-            <p className="text-muted-foreground text-xs">{f.desc}</p>
+            <p className="text-xs text-muted-foreground">{f.desc}</p>
           </div>
         ))}
       </CardContent>

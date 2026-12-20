@@ -1,5 +1,5 @@
-import React from 'react';
-import Link from 'next/link';
+import React from "react";
+import Link from "next/link";
 import {
   Archive,
   ChevronLeft,
@@ -7,12 +7,12 @@ import {
   Rss,
   Tag,
   Users,
-} from 'lucide-react';
-import type { BlogTagInfo } from '@/lib/blog';
+} from "lucide-react";
+import type { BlogTagInfo } from "@/lib/blog";
 import {
   BlogPostCard,
   type SerializableBlogPost,
-} from '@/components/blog/BlogPostCard';
+} from "@/components/blog/BlogPostCard";
 
 export function BlogIndexView({
   posts,
@@ -33,7 +33,7 @@ export function BlogIndexView({
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-8 md:flex-row md:items-end">
         <div>
           <div className="text-xs font-bold tracking-wider text-primary uppercase">
-           Blog · {totalPosts} Bài Viết
+            Blog · {totalPosts} Bài Viết
           </div>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             Góc Kỹ Thuật
@@ -78,15 +78,19 @@ export function BlogIndexView({
       {/* Popular Tags Strip */}
       {topTags.length > 0 && (
         <div className="mt-5 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs font-semibold text-muted-foreground">Chủ đề nổi bật:</span>
+          <span className="mr-1 text-xs font-semibold text-muted-foreground">
+            Chủ đề nổi bật:
+          </span>
           {topTags.slice(0, 12).map((t) => (
             <Link
               key={t.slug}
               href={`/blog/tags/${t.slug}`}
               className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
             >
-              #{t.label}{' '}
-              <span className="font-mono text-[10px] opacity-75">({t.count})</span>
+              #{t.label}{" "}
+              <span className="font-mono text-[10px] opacity-75">
+                ({t.count})
+              </span>
             </Link>
           ))}
           <Link
@@ -117,7 +121,9 @@ export function BlogIndexView({
         >
           {currentPage > 1 && (
             <Link
-              href={currentPage === 2 ? '/blog' : `/blog/page/${currentPage - 1}`}
+              href={
+                currentPage === 2 ? "/blog" : `/blog/page/${currentPage - 1}`
+              }
               className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground hover:border-primary/40"
             >
               <ChevronLeft className="size-4" />
@@ -126,7 +132,7 @@ export function BlogIndexView({
           )}
 
           {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
-            const href = p === 1 ? '/blog' : `/blog/page/${p}`;
+            const href = p === 1 ? "/blog" : `/blog/page/${p}`;
             const active = p === currentPage;
             return (
               <Link
@@ -134,8 +140,8 @@ export function BlogIndexView({
                 href={href}
                 className={`inline-flex size-9 items-center justify-center rounded-xl font-mono text-xs font-bold transition-colors ${
                   active
-                    ? 'bg-primary text-primary-foreground'
-                    : 'border border-border bg-card text-foreground hover:border-primary/40'
+                    ? "bg-primary text-primary-foreground"
+                    : "border border-border bg-card text-foreground hover:border-primary/40"
                 }`}
               >
                 {p}

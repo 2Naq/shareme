@@ -1,10 +1,10 @@
-import React from 'react';
-import Link from 'next/link';
-import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { ArrowLeft, Tag } from 'lucide-react';
-import { getAllBlogTags, getPostsByTagSlug } from '@/lib/blog';
-import { BlogPostCard } from '@/components/blog/BlogPostCard';
+import React from "react";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ArrowLeft, Tag } from "lucide-react";
+import { getAllBlogTags, getPostsByTagSlug } from "@/lib/blog";
+import { BlogPostCard } from "@/components/blog/BlogPostCard";
 
 export default async function BlogTagDetailPage({
   params,
@@ -44,7 +44,11 @@ export default async function BlogTagDetailPage({
         <h1 className="mt-2.5 text-3xl font-extrabold tracking-tight text-foreground">
           Chủ đề: #{tag.label}
         </h1>
-        {tag.description && <p className="mt-2 text-sm text-muted-foreground">{tag.description}</p>}
+        {tag.description && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {tag.description}
+          </p>
+        )}
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -67,7 +71,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { tag: tagSlug } = await params;
   const { tag, posts } = getPostsByTagSlug(tagSlug);
-  if (!tag) return { title: 'Chủ đề Blog' };
+  if (!tag) return { title: "Chủ đề Blog" };
   return {
     title: `#${tag.label} (${posts.length} bài viết) — Blog Kỹ Thuật`,
     description: tag.description,

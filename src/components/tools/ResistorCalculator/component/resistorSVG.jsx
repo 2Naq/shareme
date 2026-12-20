@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // ============================================================
 // INTERACTIVE SVG RESISTOR (THROUGH-HOLE)
@@ -132,14 +132,14 @@ export default function ResistorSVG({ bands, bandCount, onBandClick }) {
               fill="transparent"
               stroke="transparent"
               strokeWidth="2"
-              className="hover:stroke-primary/50 transition-all duration-200"
+              className="transition-all duration-200 hover:stroke-primary/50"
             />
             {/* Label below */}
             <text
               x={pos.x + bandW / 2}
               y={bodyY + bodyH + 16}
               textAnchor="middle"
-              className="fill-muted-foreground pointer-events-none text-[9px] font-medium"
+              className="pointer-events-none fill-muted-foreground text-[9px] font-medium"
             >
               {pos.label}
             </text>
@@ -147,7 +147,7 @@ export default function ResistorSVG({ bands, bandCount, onBandClick }) {
               x={pos.x + bandW / 2}
               y={bodyY + bodyH + 26}
               textAnchor="middle"
-              className="fill-muted-foreground/60 pointer-events-none text-[7px]"
+              className="pointer-events-none fill-muted-foreground/60 text-[7px]"
             >
               {pos.sub}
             </text>

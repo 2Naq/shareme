@@ -2,6 +2,7 @@
 
 module.exports = {
   plugins: ["prettier-plugin-tailwindcss"],
+  tailwindStylesheet: "./src/app/global.css",
   printWidth: 80,
   semi: true,
   singleQuote: false,

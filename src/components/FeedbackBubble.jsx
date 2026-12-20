@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import {
@@ -50,7 +50,7 @@ export function FeedbackBubble() {
                   <button
                     type="button"
                     aria-label="Đóng góp hoặc Báo lỗi GitHub"
-                    className="border-border/60 bg-card/90 text-foreground hover:bg-accent hover:text-foreground group flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border shadow-md backdrop-blur-md transition-all duration-200 hover:scale-105 hover:shadow-lg focus:outline-hidden active:scale-95"
+                    className="group flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-border/60 bg-card/90 text-foreground shadow-md backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-accent hover:text-foreground hover:shadow-lg focus:outline-hidden active:scale-95"
                   >
                     <GithubIcon className="h-5 w-5 transition-transform duration-200 group-hover:rotate-6" />
                   </button>
@@ -67,9 +67,9 @@ export function FeedbackBubble() {
           align="end"
           side="top"
           sideOffset={8}
-          className="border-border/60 bg-popover/95 w-64 rounded-xl p-1.5 shadow-xl backdrop-blur-md"
+          className="w-64 rounded-xl border-border/60 bg-popover/95 p-1.5 shadow-xl backdrop-blur-md"
         >
-          <DropdownMenuLabel className="text-muted-foreground px-2.5 py-1.5 text-xs font-semibold">
+          <DropdownMenuLabel className="px-2.5 py-1.5 text-xs font-semibold text-muted-foreground">
             Đóng góp &amp; Phản hồi dự án
           </DropdownMenuLabel>
           <DropdownMenuSeparator className="my-1" />
@@ -83,18 +83,18 @@ export function FeedbackBubble() {
                   href={`${GITHUB_REPO}/issues/new?title=%5BBug%5D%3A+&labels=bug`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-foreground hover:text-destructive flex w-full items-center gap-2.5 no-underline"
+                  className="flex w-full items-center gap-2.5 text-foreground no-underline hover:text-destructive"
                 >
                   <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-red-500/10 text-red-500">
                     <Bug className="h-3.5 w-3.5" />
                   </div>
                   <div className="flex flex-col">
                     <span>Báo lỗi (Report Bug)</span>
-                    <span className="text-muted-foreground text-[10px] font-normal">
+                    <span className="text-[10px] font-normal text-muted-foreground">
                       Phát hiện lỗi tính toán hoặc UI
                     </span>
                   </div>
-                  <ExternalLink className="text-muted-foreground/50 ml-auto h-3 w-3" />
+                  <ExternalLink className="ml-auto h-3 w-3 text-muted-foreground/50" />
                 </a>
               }
             />
@@ -107,18 +107,18 @@ export function FeedbackBubble() {
                   href={`${GITHUB_REPO}/issues/new?title=%5BFeature%5D%3A+&labels=enhancement`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-foreground hover:text-primary flex w-full items-center gap-2.5 no-underline"
+                  className="flex w-full items-center gap-2.5 text-foreground no-underline hover:text-primary"
                 >
-                  <div className="bg-primary/10 text-primary flex h-6 w-6 shrink-0 items-center justify-center rounded-md">
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                     <Sparkles className="h-3.5 w-3.5" />
                   </div>
                   <div className="flex flex-col">
                     <span>Góp ý tính năng</span>
-                    <span className="text-muted-foreground text-[10px] font-normal">
+                    <span className="text-[10px] font-normal text-muted-foreground">
                       Đề xuất công cụ hoặc cải tiến
                     </span>
                   </div>
-                  <ExternalLink className="text-muted-foreground/50 ml-auto h-3 w-3" />
+                  <ExternalLink className="ml-auto h-3 w-3 text-muted-foreground/50" />
                 </a>
               }
             />
@@ -131,18 +131,18 @@ export function FeedbackBubble() {
                   href={GITHUB_REPO}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-foreground flex w-full items-center gap-2.5 no-underline hover:text-emerald-500"
+                  className="flex w-full items-center gap-2.5 text-foreground no-underline hover:text-emerald-500"
                 >
                   <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-500">
                     <GitPullRequest className="h-3.5 w-3.5" />
                   </div>
                   <div className="flex flex-col">
                     <span>Mã nguồn &amp; Đóng góp</span>
-                    <span className="text-muted-foreground text-[10px] font-normal">
+                    <span className="text-[10px] font-normal text-muted-foreground">
                       GitHub Repo: 2Naq/Shareme
                     </span>
                   </div>
-                  <ExternalLink className="text-muted-foreground/50 ml-auto h-3 w-3" />
+                  <ExternalLink className="ml-auto h-3 w-3 text-muted-foreground/50" />
                 </a>
               }
             />
@@ -155,18 +155,18 @@ export function FeedbackBubble() {
                   href={`${GITHUB_REPO}/discussions`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-foreground flex w-full items-center gap-2.5 no-underline hover:text-blue-500"
+                  className="flex w-full items-center gap-2.5 text-foreground no-underline hover:text-blue-500"
                 >
                   <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-blue-500/10 text-blue-500">
                     <MessageSquare className="h-3.5 w-3.5" />
                   </div>
                   <div className="flex flex-col">
                     <span>Thảo luận &amp; Hỏi đáp</span>
-                    <span className="text-muted-foreground text-[10px] font-normal">
+                    <span className="text-[10px] font-normal text-muted-foreground">
                       Trao đổi và chia sẻ kiến thức
                     </span>
                   </div>
-                  <ExternalLink className="text-muted-foreground/50 ml-auto h-3 w-3" />
+                  <ExternalLink className="ml-auto h-3 w-3 text-muted-foreground/50" />
                 </a>
               }
             />

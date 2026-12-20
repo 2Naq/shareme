@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,10 +13,10 @@ export default function FormulaCard({ calculations }) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="bg-background bg-grid flex min-h-17.5 items-center justify-center overflow-x-auto rounded-lg border p-3">
+        <div className="bg-grid flex min-h-17.5 items-center justify-center overflow-x-auto rounded-lg border bg-background p-3">
           <MathRendererBlock formula={calculations.latexFormula} />
         </div>
-        <p className="text-muted-foreground mt-2 text-[11px] leading-relaxed">
+        <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
           {MathRenderInline(
             String.raw`Trong đó:
             <br /> $\rho$ là điện trở suất dây dẫn ($\Omega \cdot mm^2/m$) 

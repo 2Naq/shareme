@@ -1,6 +1,6 @@
-import React from 'react';
-import { SectionTagDetailView } from '@/components/docs/SectionTagsView';
-import { getSectionTags } from '@/lib/source';
+import React from "react";
+import { SectionTagDetailView } from "@/components/docs/SectionTagsView";
+import { getSectionTags } from "@/lib/source";
 
 export default async function InverterTagDetailPage({
   params,
@@ -12,5 +12,5 @@ export default async function InverterTagDetailPage({
 }
 
 export function generateStaticParams() {
-  return getSectionTags('inverter').map((t) => ({ tag: t.slug }));
+  return getSectionTags("inverter").map((t) => ({ tag: t.slug }));
 }

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import {
@@ -58,7 +58,7 @@ export default function AutoTunePanel({
           {presets.map((preset) => (
             <div
               key={preset.label}
-              className="bg-muted/40 flex flex-col gap-2 rounded-lg border p-3"
+              className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-3"
             >
               <div className="flex items-center justify-between">
                 <Badge variant="outline" className="font-mono">

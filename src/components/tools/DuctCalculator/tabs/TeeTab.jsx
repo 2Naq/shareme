@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo, useCallback } from "react";
 import { Label } from "@/components/ui/label";
@@ -109,13 +109,13 @@ export default function TeeTab() {
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-[280px_1fr]">
-      <div className="bg-card border-border space-y-5 rounded-lg border p-4">
-        <h3 className="text-card-foreground flex items-center gap-2 text-sm font-semibold tracking-wider uppercase">
+      <div className="space-y-5 rounded-lg border border-border bg-card p-4">
+        <h3 className="flex items-center gap-2 text-sm font-semibold tracking-wider text-card-foreground uppercase">
           <span className="inline-block h-1.5 w-1.5 rotate-45 bg-amber-400" />
           Thông số
         </h3>
         <div className="space-y-2">
-          <Label className="text-muted-foreground flex justify-between text-xs">
+          <Label className="flex justify-between text-xs text-muted-foreground">
             Bề rộng máng chính — W1
             <span className="font-mono text-amber-400">{fmt(W1)} mm</span>
           </Label>
@@ -130,7 +130,7 @@ export default function TeeTab() {
           />
         </div>
         <div className="space-y-2">
-          <Label className="text-muted-foreground flex justify-between text-xs">
+          <Label className="flex justify-between text-xs text-muted-foreground">
             Bề rộng máng nhánh — W2
             <span className="font-mono text-amber-400">{fmt(W2)} mm</span>
           </Label>
@@ -145,7 +145,7 @@ export default function TeeTab() {
           />
         </div>
         <div className="space-y-2">
-          <Label className="text-muted-foreground flex justify-between text-xs">
+          <Label className="flex justify-between text-xs text-muted-foreground">
             Góc nhánh — α
             <span className="font-mono text-amber-400">{fmt(alpha)}°</span>
           </Label>
@@ -157,7 +157,7 @@ export default function TeeTab() {
             onValueChange={(v) => setAlpha(Array.isArray(v) ? v[0] : v)}
           />
         </div>
-        <p className="text-muted-foreground border-border border-t border-dashed pt-3 text-xs">
+        <p className="border-t border-dashed border-border pt-3 text-xs text-muted-foreground">
           Khấc cắt trên thân máng chính để lắp nhánh rẽ. α = 90° là tê vuông góc
           thông dụng nhất; α khác 90° cho nhánh xiên.
         </p>
@@ -196,7 +196,7 @@ export default function TeeTab() {
           />
         )}
 
-        <div className="text-muted-foreground flex flex-wrap gap-4 px-0.5 text-[11px]">
+        <div className="flex flex-wrap gap-4 px-0.5 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-0.5 w-4 bg-gray-400" />
             Máng chính / nhánh

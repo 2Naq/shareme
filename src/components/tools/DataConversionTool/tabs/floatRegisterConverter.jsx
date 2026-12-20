@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState } from "react";
 import {
@@ -138,9 +138,9 @@ export default function FloatRegisterConverter() {
         </CardContent>
       </Card>
 
-      <Card className="bg-primary/5 border-primary/20">
+      <Card className="border-primary/20 bg-primary/5">
         <CardHeader>
-          <CardTitle className="text-primary text-base">
+          <CardTitle className="text-base text-primary">
             Kết quả Float / Register
           </CardTitle>
         </CardHeader>
@@ -148,38 +148,38 @@ export default function FloatRegisterConverter() {
           {result ? (
             <>
               <div>
-                <span className="text-muted-foreground mb-1 block text-xs tracking-wider uppercase">
+                <span className="mb-1 block text-xs tracking-wider text-muted-foreground uppercase">
                   Giá trị Float
                 </span>
-                <div className="text-primary font-mono text-3xl font-black">
+                <div className="font-mono text-3xl font-black text-primary">
                   {result.float.toPrecision(7)}
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3 border-t pt-3">
-                <div className="bg-background rounded-lg border p-3 text-center">
-                  <div className="text-muted-foreground mb-1 text-[10px]">
+                <div className="rounded-lg border bg-background p-3 text-center">
+                  <div className="mb-1 text-[10px] text-muted-foreground">
                     Register 1 (High Word)
                   </div>
                   <div className="font-mono text-lg font-bold">
                     0x{result.hiHex}
                   </div>
-                  <div className="text-muted-foreground font-mono text-xs">
+                  <div className="font-mono text-xs text-muted-foreground">
                     {result.hi}
                   </div>
                 </div>
-                <div className="bg-background rounded-lg border p-3 text-center">
-                  <div className="text-muted-foreground mb-1 text-[10px]">
+                <div className="rounded-lg border bg-background p-3 text-center">
+                  <div className="mb-1 text-[10px] text-muted-foreground">
                     Register 2 (Low Word)
                   </div>
                   <div className="font-mono text-lg font-bold">
                     0x{result.loHex}
                   </div>
-                  <div className="text-muted-foreground font-mono text-xs">
+                  <div className="font-mono text-xs text-muted-foreground">
                     {result.lo}
                   </div>
                 </div>
               </div>
-              <div className="text-muted-foreground space-y-1 border-t pt-2 text-xs">
+              <div className="space-y-1 border-t pt-2 text-xs text-muted-foreground">
                 <div>
                   IEEE 754 Bytes:{" "}
                   <span className="font-mono">
@@ -190,7 +190,7 @@ export default function FloatRegisterConverter() {
               </div>
             </>
           ) : (
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               Nhập giá trị hợp lệ để xem kết quả.
             </p>
           )}

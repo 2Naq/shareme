@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import {
@@ -63,7 +63,7 @@ export default function ConfigForm({
     <Card className="lg:col-span-7">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-xl">
-          <Settings2 className="text-primary h-5 w-5" />
+          <Settings2 className="h-5 w-5 text-primary" />
           Thông số cấu hình
         </CardTitle>
         <CardDescription>
@@ -102,7 +102,7 @@ export default function ConfigForm({
         </div>
 
         {/* Vật liệu cáp & Nhiệt độ */}
-        <div className="bg-muted/30 grid grid-cols-1 gap-4 rounded-xl border p-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 rounded-xl border bg-muted/30 p-4 sm:grid-cols-3">
           <div className="flex flex-col justify-between space-y-2">
             <Label>Vật liệu cáp</Label>
             <Select value={wireMaterial} onValueChange={setWireMaterial}>
@@ -211,15 +211,15 @@ export default function ConfigForm({
         </div>
 
         {/* Thông số phụ tải */}
-        <div className="bg-muted/20 space-y-4 rounded-xl border p-4">
+        <div className="space-y-4 rounded-xl border bg-muted/20 p-4">
           <div className="flex items-center justify-between border-b pb-2">
             <Label className="text-sm font-semibold">Thông số phụ tải</Label>
-            <div className="bg-muted flex items-center gap-2 rounded-md p-1 text-xs">
+            <div className="flex items-center gap-2 rounded-md bg-muted p-1 text-xs">
               <button
                 type="button"
                 className={`rounded px-3 py-1 transition-colors ${
                   inputMode === "I"
-                    ? "bg-background animate-none font-semibold shadow-xs"
+                    ? "animate-none bg-background font-semibold shadow-xs"
                     : "text-muted-foreground"
                 }`}
                 onClick={() => setInputMode("I")}
@@ -230,7 +230,7 @@ export default function ConfigForm({
                 type="button"
                 className={`rounded px-3 py-1 transition-colors ${
                   inputMode === "P"
-                    ? "bg-background animate-none font-semibold shadow-xs"
+                    ? "animate-none bg-background font-semibold shadow-xs"
                     : "text-muted-foreground"
                 }`}
                 onClick={() => setInputMode("P")}
@@ -312,7 +312,7 @@ export default function ConfigForm({
           {includeReactance && (
             <div className="grid grid-cols-1 gap-4 rounded-lg border border-yellow-500/10 bg-yellow-500/5 p-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label className="text-muted-foreground text-xs">
+                <Label className="text-xs text-muted-foreground">
                   Điện kháng đơn vị (x) (Ω/m)
                 </Label>
                 <Input
@@ -323,7 +323,7 @@ export default function ConfigForm({
                   placeholder="Mặc định: 0.00008"
                 />
               </div>
-              <div className="text-muted-foreground flex items-center text-xs">
+              <div className="flex items-center text-xs text-muted-foreground">
                 Cảm kháng mặc định thông thường của cáp là 0.08 Ω/km (0.00008
                 Ω/m). Thường chỉ ảnh hưởng rõ rệt khi cáp lớn và chiều dài rất
                 xa.

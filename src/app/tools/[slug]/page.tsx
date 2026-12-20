@@ -1,12 +1,12 @@
-import React from 'react';
-import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import React from "react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import {
   LEGACY_HASH_TOOL_ALIASES,
   resolveToolBySlug,
   TOOLS_REGISTRY,
-} from '@/lib/tools-registry';
-import { ToolClientRenderer } from '@/app/tools/[slug]/ToolClientRenderer';
+} from "@/lib/tools-registry";
+import { ToolClientRenderer } from "@/app/tools/[slug]/ToolClientRenderer";
 
 export default async function ToolDetailPage({
   params,
@@ -35,7 +35,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const tool = resolveToolBySlug(slug);
-  if (!tool) return { title: 'Công cụ Kỹ thuật' };
+  if (!tool) return { title: "Công cụ Kỹ thuật" };
 
   return {
     title: tool.label,

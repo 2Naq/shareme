@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo, useCallback } from "react";
 import {
@@ -188,7 +188,7 @@ export default function RS2Tab() {
             </CardTitle>
             <CardDescription>
               Cấu hình truyền thông cho lệnh RS2. Đang cấu hình cho thanh ghi{" "}
-              <strong className="text-foreground font-mono font-bold">
+              <strong className="font-mono font-bold text-foreground">
                 {activeRegister}
               </strong>{" "}
               ({CHANNELS.find((c) => c.id === selectedChannel)?.name}).

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import {
@@ -37,10 +37,10 @@ export function DeviceDetailModal({ device, isOpen, onClose }) {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="flex max-h-[85vh] w-[calc(100%-1.5rem)] min-w-0 flex-col rounded-2xl p-4 sm:max-h-[90vh] sm:max-w-3xl sm:pr-3">
-        <DialogHeader className="border-border/50 border-b pr-7 pb-4 sm:pr-8">
+        <DialogHeader className="border-b border-border/50 pr-7 pb-4 sm:pr-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <span className="text-primary font-mono text-xl font-black sm:text-2xl">
+              <span className="font-mono text-xl font-black text-primary sm:text-2xl">
                 {device.id}
               </span>
               <Badge
@@ -78,40 +78,40 @@ export function DeviceDetailModal({ device, isOpen, onClose }) {
           </div>
         </DialogHeader>
         <ScrollArea className="min-h-0 flex-1 overflow-y-auto pr-3 pb-2">
-          <DialogTitle className="text-foreground mt-2 text-base font-bold wrap-break-word sm:text-lg">
+          <DialogTitle className="mt-2 text-base font-bold wrap-break-word text-foreground sm:text-lg">
             {device.name}
           </DialogTitle>
-          <DialogDescription className="text-muted-foreground mt-1 text-xs wrap-break-word sm:text-sm">
+          <DialogDescription className="mt-1 text-xs wrap-break-word text-muted-foreground sm:text-sm">
             {device.summary}
           </DialogDescription>
           <div className="min-w-0 space-y-4 pt-3 sm:space-y-5 sm:pt-4">
             {/* Detailed Description */}
             <div className="min-w-0 space-y-1.5">
-              <h4 className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase">
-                <Info className="text-primary h-3.5 w-3.5 shrink-0" />
+              <h4 className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                <Info className="h-3.5 w-3.5 shrink-0 text-primary" />
                 Mô tả chi tiết & Cơ chế hoạt động
               </h4>
-              <p className="text-foreground/90 bg-muted/30 border-border/40 rounded-xl border p-3 text-xs leading-relaxed wrap-break-word sm:p-3.5 sm:text-sm">
+              <p className="rounded-xl border border-border/40 bg-muted/30 p-3 text-xs leading-relaxed wrap-break-word text-foreground/90 sm:p-3.5 sm:text-sm">
                 {device.description}
               </p>
             </div>
 
             {/* Key Properties Grid */}
             <div className="grid min-w-0 grid-cols-1 gap-3 text-xs sm:grid-cols-2">
-              <div className="border-border/40 bg-card min-w-0 rounded-xl border p-3">
-                <span className="text-muted-foreground mb-0.5 block font-medium">
+              <div className="min-w-0 rounded-xl border border-border/40 bg-card p-3">
+                <span className="mb-0.5 block font-medium text-muted-foreground">
                   Giá trị khởi tạo / Trạng thái:
                 </span>
-                <span className="text-foreground font-semibold wrap-break-word">
+                <span className="font-semibold wrap-break-word text-foreground">
                   {device.initialValue}
                 </span>
               </div>
-              <div className="border-border/40 bg-card min-w-0 rounded-xl border p-3">
-                <span className="text-muted-foreground mb-0.5 flex items-center gap-1 font-medium">
+              <div className="min-w-0 rounded-xl border border-border/40 bg-card p-3">
+                <span className="mb-0.5 flex items-center gap-1 font-medium text-muted-foreground">
                   <Cpu className="h-3 w-3 shrink-0 text-indigo-500" />
                   Dòng PLC áp dụng:
                 </span>
-                <span className="text-foreground font-semibold wrap-break-word">
+                <span className="font-semibold wrap-break-word text-foreground">
                   {device.applicableModels}
                 </span>
               </div>
@@ -121,14 +121,14 @@ export function DeviceDetailModal({ device, isOpen, onClose }) {
             {device.ladderExample && (
               <div className="min-w-0 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-muted-foreground flex items-center gap-1.5 truncate text-xs font-semibold tracking-wider uppercase">
+                  <h4 className="flex items-center gap-1.5 truncate text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     <Code className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                     Ví dụ đoạn lệnh Ladder
                   </h4>
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="text-muted-foreground hover:text-foreground h-6 shrink-0 px-2 text-[11px]"
+                    className="h-6 shrink-0 px-2 text-[11px] text-muted-foreground hover:text-foreground"
                     onClick={() =>
                       handleCopyText("ladder", device.ladderExample)
                     }

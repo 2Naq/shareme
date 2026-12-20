@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // oxlint-disable react-hooks/exhaustive-deps
 import React, { useRef } from "react";
@@ -62,10 +62,10 @@ export default function WiringDiagram({
   useWiringAnimation(containerRef, { loadCurrent, systemType });
 
   return (
-    <Card className="border-border bg-card overflow-hidden">
+    <Card className="overflow-hidden border-border bg-card">
       <CardHeader className="border-b pb-3">
         <div className="flex items-center gap-2">
-          <Cpu className="text-primary h-5 w-5" />
+          <Cpu className="h-5 w-5 text-primary" />
           <CardTitle className="text-lg">
             Sơ đồ mô phỏng hệ thống điện
           </CardTitle>
@@ -79,17 +79,17 @@ export default function WiringDiagram({
         {/* Main layout container (Horizontal on Desktop, Vertical on Mobile) */}
         <div className="relative mx-auto flex max-w-5xl flex-col items-center justify-between gap-6 md:flex-row md:gap-4">
           {/* ==================== TRẠM NGUỒN ==================== */}
-          <div className="fade-cascade border-primary/20 bg-background/50 relative flex min-h-35 w-full flex-col items-center justify-center overflow-hidden rounded-2xl border-2 p-5 text-center shadow-xs md:w-64">
+          <div className="fade-cascade relative flex min-h-35 w-full flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-primary/20 bg-background/50 p-5 text-center shadow-xs md:w-64">
             <div className="absolute top-0 right-0 p-2 opacity-5">
-              <Zap className="text-primary h-16 w-16" />
+              <Zap className="h-16 w-16 text-primary" />
             </div>
-            <span className="text-muted-foreground/60 mb-2 text-[10px] font-bold tracking-wider uppercase">
+            <span className="mb-2 text-[10px] font-bold tracking-wider text-muted-foreground/60 uppercase">
               TRẠM / NGUỒN PHÁT
             </span>
-            <div className="text-primary text-3xl font-extrabold tracking-tight">
+            <div className="text-3xl font-extrabold tracking-tight text-primary">
               {voltage} <span className="text-lg font-bold">V</span>
             </div>
-            <div className="text-muted-foreground mt-2 text-xs font-semibold">
+            <div className="mt-2 text-xs font-semibold text-muted-foreground">
               Công suất: {(totalPower / 1000).toFixed(2)} kW
             </div>
           </div>
@@ -217,12 +217,12 @@ export default function WiringDiagram({
             </div>
 
             {/* Spec / Dim tag (Beige engineering paper style callout) */}
-            <div className="fade-cascade dark:bg-muted/40 dark:border-border flex max-w-70 flex-col items-center gap-1 rounded-xl border border-[#e5dfd9] bg-[#f4efeb] p-3 text-center shadow-xs">
-              <span className="dark:text-muted-foreground/80 text-[10px] font-bold tracking-wide text-[#44403c] uppercase">
+            <div className="fade-cascade flex max-w-70 flex-col items-center gap-1 rounded-xl border border-[#e5dfd9] bg-[#f4efeb] p-3 text-center shadow-xs dark:border-border dark:bg-muted/40">
+              <span className="text-[10px] font-bold tracking-wide text-[#44403c] uppercase dark:text-muted-foreground/80">
                 Cáp {wireMaterial === "Cu" ? "Đồng (Cu)" : "Nhôm (Al)"}{" "}
                 {activeWireSize} mm²
               </span>
-              <span className="text-muted-foreground text-[10px] font-medium">
+              <span className="text-[10px] font-medium text-muted-foreground">
                 Chiều dài L = {length}m | R ={" "}
                 {((activeRho * Number(length)) / activeWireSize).toFixed(4)} Ω
               </span>
@@ -232,12 +232,12 @@ export default function WiringDiagram({
           {/* ==================== WIRING / CONDUCTION ZONE (MOBILE) ==================== */}
           <div className="flex w-full flex-col items-center py-2 md:hidden">
             {/* Spec tag */}
-            <div className="fade-cascade dark:bg-muted/40 dark:border-border mb-4 flex w-full max-w-62.5 flex-col items-center rounded-xl border border-[#e5dfd9] bg-[#f4efeb] p-2 text-center">
-              <span className="dark:text-muted-foreground/80 text-[9px] font-bold tracking-wide text-[#44403c] uppercase">
+            <div className="fade-cascade mb-4 flex w-full max-w-62.5 flex-col items-center rounded-xl border border-[#e5dfd9] bg-[#f4efeb] p-2 text-center dark:border-border dark:bg-muted/40">
+              <span className="text-[9px] font-bold tracking-wide text-[#44403c] uppercase dark:text-muted-foreground/80">
                 Cáp {wireMaterial === "Cu" ? "Đồng (Cu)" : "Nhôm (Al)"}{" "}
                 {activeWireSize} mm²
               </span>
-              <span className="text-muted-foreground text-[9px] font-medium">
+              <span className="text-[9px] font-medium text-muted-foreground">
                 L = {length}m | R ={" "}
                 {((activeRho * Number(length)) / activeWireSize).toFixed(3)} Ω
               </span>
@@ -255,7 +255,7 @@ export default function WiringDiagram({
                     key={`v-wire-${idx}`}
                     className="relative flex h-full w-8 flex-col items-center"
                   >
-                    <span className="text-muted-foreground/60 mb-1 flex flex-col items-center text-[8px] font-bold">
+                    <span className="mb-1 flex flex-col items-center text-[8px] font-bold text-muted-foreground/60">
                       <span>{label}</span>
                       <span>{isReverse ? "↑" : "↓"}</span>
                     </span>
@@ -326,10 +326,10 @@ export default function WiringDiagram({
 
           {/* ==================== PHỤ TẢI TERMINAL ==================== */}
           <div
-            className="fade-cascade bg-background/50 relative flex min-h-35 w-full flex-col items-center justify-center overflow-hidden rounded-2xl border-2 p-5 text-center shadow-xs md:w-64"
+            className="fade-cascade relative flex min-h-35 w-full flex-col items-center justify-center overflow-hidden rounded-2xl border-2 bg-background/50 p-5 text-center shadow-xs md:w-64"
             style={{ borderColor: `${statusColor}30` }}
           >
-            <span className="text-muted-foreground/60 mb-2 text-[10px] font-bold tracking-wider uppercase">
+            <span className="mb-2 text-[10px] font-bold tracking-wider text-muted-foreground/60 uppercase">
               PHỤ TẢI TIÊU THỤ
             </span>
             <div
@@ -338,7 +338,7 @@ export default function WiringDiagram({
             >
               {uEnd.toFixed(1)} <span className="text-lg font-bold">V</span>
             </div>
-            <div className="text-muted-foreground mt-2 text-xs font-semibold">
+            <div className="mt-2 text-xs font-semibold text-muted-foreground">
               Công suất tải: {(loadPower / 1000).toFixed(2)} kW
             </div>
           </div>
@@ -346,8 +346,8 @@ export default function WiringDiagram({
 
         {/* ==================== BOTTOM METRICS SUMMARY (Responsive grid) ==================== */}
         <div className="mx-auto mt-8 grid max-w-5xl grid-cols-2 gap-4 border-t pt-6 text-center md:grid-cols-4">
-          <div className="fade-cascade bg-muted/20 rounded-xl border p-3">
-            <div className="text-muted-foreground mb-1 text-[10px] font-bold uppercase">
+          <div className="fade-cascade rounded-xl border bg-muted/20 p-3">
+            <div className="mb-1 text-[10px] font-bold text-muted-foreground uppercase">
               Sụt Áp Trên Dây
             </div>
             <div
@@ -356,33 +356,33 @@ export default function WiringDiagram({
             >
               −{deltaU.toFixed(2)} V
             </div>
-            <div className="text-muted-foreground mt-0.5 text-[10px] font-semibold">
+            <div className="mt-0.5 text-[10px] font-semibold text-muted-foreground">
               ({deltaU_percent.toFixed(2)}%)
             </div>
           </div>
 
-          <div className="fade-cascade bg-muted/20 rounded-xl border p-3">
-            <div className="text-muted-foreground mb-1 text-[10px] font-bold uppercase">
+          <div className="fade-cascade rounded-xl border bg-muted/20 p-3">
+            <div className="mb-1 text-[10px] font-bold text-muted-foreground uppercase">
               Hao Tổn Công Suất
             </div>
-            <div className="text-destructive text-lg font-extrabold">
+            <div className="text-lg font-extrabold text-destructive">
               {deltaP > 1000
                 ? `${(deltaP / 1000).toFixed(2)} kW`
                 : `${deltaP.toFixed(0)} W`}
             </div>
-            <div className="text-muted-foreground mt-0.5 text-[10px] font-semibold">
+            <div className="mt-0.5 text-[10px] font-semibold text-muted-foreground">
               Hiệu suất: {efficiency.toFixed(1)}%
             </div>
           </div>
 
-          <div className="fade-cascade bg-muted/20 rounded-xl border p-3">
-            <div className="text-muted-foreground mb-1 text-[10px] font-bold uppercase">
+          <div className="fade-cascade rounded-xl border bg-muted/20 p-3">
+            <div className="mb-1 text-[10px] font-bold text-muted-foreground uppercase">
               Dòng Điện Tải
             </div>
-            <div className="text-foreground text-lg font-extrabold">
+            <div className="text-lg font-extrabold text-foreground">
               {loadCurrent.toFixed(1)} A
             </div>
-            <div className="text-muted-foreground mt-0.5 text-[10px] font-semibold">
+            <div className="mt-0.5 text-[10px] font-semibold text-muted-foreground">
               Định mức
             </div>
           </div>

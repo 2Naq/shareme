@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useRef, useEffect } from "react";
 import { Html5Qrcode } from "html5-qrcode";
@@ -133,7 +133,7 @@ export default function ImageScanner({ onScanSuccess, isActive }) {
           onClick={triggerFileInput}
           className={`flex min-h-65 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition-all ${
             dragActive
-              ? "border-primary bg-primary/5 scale-[0.99]"
+              ? "scale-[0.99] border-primary bg-primary/5"
               : "border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50"
           }`}
         >
@@ -144,24 +144,24 @@ export default function ImageScanner({ onScanSuccess, isActive }) {
             onChange={handleFileChange}
             className="hidden"
           />
-          <Upload className="text-muted-foreground/60 mb-4 h-12 w-12 animate-pulse" />
-          <h3 className="text-foreground mb-1 text-base font-semibold">
+          <Upload className="mb-4 h-12 w-12 animate-pulse text-muted-foreground/60" />
+          <h3 className="mb-1 text-base font-semibold text-foreground">
             Kéo thả ảnh vào đây
           </h3>
-          <p className="text-muted-foreground mb-3 max-w-xs text-sm">
+          <p className="mb-3 max-w-xs text-sm text-muted-foreground">
             Hoặc nhấp vào đây để chọn tệp tin hình ảnh mã QR từ máy của bạn
           </p>
-          <span className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-xs font-medium">
+          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
             Hỗ trợ PNG, JPG, JPEG, WEBP
           </span>
         </div>
       ) : (
         /* Giao diện Xem trước & Quét ảnh */
-        <div className="bg-muted/30 relative flex flex-col items-center overflow-hidden rounded-xl border p-4">
+        <div className="relative flex flex-col items-center overflow-hidden rounded-xl border bg-muted/30 p-4">
           <button
             onClick={handleClear}
             disabled={isScanning}
-            className="bg-background/80 text-foreground hover:bg-background absolute top-3 right-3 cursor-pointer rounded-full border p-1.5 shadow transition-all disabled:opacity-50"
+            className="absolute top-3 right-3 cursor-pointer rounded-full border bg-background/80 p-1.5 text-foreground shadow transition-all hover:bg-background disabled:opacity-50"
             title="Chọn ảnh khác"
           >
             <X className="h-4 w-4" />
@@ -175,17 +175,17 @@ export default function ImageScanner({ onScanSuccess, isActive }) {
             />
             {isScanning && (
               <div className="absolute inset-0 flex flex-col items-center justify-center space-y-2 bg-black/60 text-white backdrop-blur-xs">
-                <RefreshCw className="text-primary h-8 w-8 animate-spin" />
+                <RefreshCw className="h-8 w-8 animate-spin text-primary" />
                 <span className="text-sm font-medium">Đang quét mã QR...</span>
               </div>
             )}
           </div>
 
           <div className="mt-4 text-center">
-            <p className="text-foreground max-w-70 truncate text-sm font-medium">
+            <p className="max-w-70 truncate text-sm font-medium text-foreground">
               {selectedFile?.name}
             </p>
-            <p className="text-muted-foreground mt-0.5 text-xs">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               {(selectedFile?.size / 1024).toFixed(1)} KB
             </p>
           </div>
@@ -194,13 +194,13 @@ export default function ImageScanner({ onScanSuccess, isActive }) {
             <div className="mt-4 flex gap-3">
               <button
                 onClick={handleClear}
-                className="hover:bg-background text-foreground cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium shadow-xs transition-all"
+                className="cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium text-foreground shadow-xs transition-all hover:bg-background"
               >
                 Chọn ảnh khác
               </button>
               <button
                 onClick={() => processFile(selectedFile)}
-                className="bg-primary hover:bg-primary/95 text-primary-foreground flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-sm transition-all"
+                className="flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-all hover:bg-primary/95"
               >
                 <RefreshCw className="h-4 w-4" />
                 Quét lại

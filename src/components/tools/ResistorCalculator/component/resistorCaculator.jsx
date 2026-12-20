@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo, useRef } from "react";
 import {
@@ -169,10 +169,10 @@ function ColorPickerContent({
               onSelect(idx);
               onClose();
             }}
-            className={`hover:bg-accent/80 flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${selectedIndex === idx ? "ring-primary bg-accent ring-2" : "bg-transparent"}`}
+            className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all hover:bg-accent/80 ${selectedIndex === idx ? "bg-accent ring-2 ring-primary" : "bg-transparent"}`}
           >
             <span
-              className="border-border/60 size-5 shrink-0 rounded-md border shadow-sm"
+              className="size-5 shrink-0 rounded-md border border-border/60 shadow-sm"
               style={{
                 backgroundColor:
                   color.hex === "transparent" ? "transparent" : color.hex,
@@ -184,7 +184,7 @@ function ColorPickerContent({
                 backgroundPosition: "0 0, 3px 3px",
               }}
             />
-            <span title={getLabel(color)} className="text-foreground truncate">
+            <span title={getLabel(color)} className="truncate text-foreground">
               {getLabel(color)}
             </span>
           </button>
@@ -379,19 +379,19 @@ export default function ResistorCaculator() {
         </Card>
 
         {/* Result */}
-        <Card className="bg-primary/5 border-primary/20">
+        <Card className="border-primary/20 bg-primary/5">
           <CardContent className="pt-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <p className="text-muted-foreground mb-1 text-xs tracking-wider uppercase">
+                <p className="mb-1 text-xs tracking-wider text-muted-foreground uppercase">
                   Giá trị điện trở
                 </p>
-                <p className="text-primary font-mono text-4xl font-black transition-all duration-300">
+                <p className="font-mono text-4xl font-black text-primary transition-all duration-300">
                   {formatResistance(resistance)}
                 </p>
               </div>
               <div className="text-left sm:text-right">
-                <p className="text-muted-foreground mb-1 text-xs tracking-wider uppercase">
+                <p className="mb-1 text-xs tracking-wider text-muted-foreground uppercase">
                   Dung sai
                 </p>
                 <Badge
@@ -402,8 +402,8 @@ export default function ResistorCaculator() {
                 </Badge>
               </div>
             </div>
-            <div className="bg-background bg-grid mt-4 rounded-lg border p-3">
-              <p className="text-muted-foreground mb-1 text-xs">Công thức</p>
+            <div className="bg-grid mt-4 rounded-lg border bg-background p-3">
+              <p className="mb-1 text-xs text-muted-foreground">Công thức</p>
               {/* <p className="font-mono text-sm text-foreground">{formula}</p> */}
               <MathRendererBlock formula={formula} />
             </div>
@@ -415,17 +415,17 @@ export default function ResistorCaculator() {
                 return (
                   <div key={i} className="flex items-center gap-1.5">
                     <span
-                      className="border-border/60 size-4 rounded border shadow-sm"
+                      className="size-4 rounded border border-border/60 shadow-sm"
                       style={{
                         backgroundColor:
                           color.hex === "transparent" ? "#E5E7EB" : color.hex,
                       }}
                     />
-                    <span className="text-muted-foreground text-xs">
+                    <span className="text-xs text-muted-foreground">
                       {color.name}
                     </span>
                     {i < bands.length - 1 && (
-                      <span className="text-muted-foreground/30 mx-1">–</span>
+                      <span className="mx-1 text-muted-foreground/30">–</span>
                     )}
                   </div>
                 );
@@ -459,12 +459,12 @@ export default function ResistorCaculator() {
               {COLOR_BANDS.map((color) => (
                 <tr
                   key={color.nameEn}
-                  className="border-border/50 hover:bg-accent/50 border-b transition-colors"
+                  className="border-b border-border/50 transition-colors hover:bg-accent/50"
                 >
                   <td className="px-2 py-2">
                     <div className="flex items-center gap-2">
                       <span
-                        className="border-border/60 size-5 shrink-0 rounded border shadow-sm"
+                        className="size-5 shrink-0 rounded border border-border/60 shadow-sm"
                         style={{
                           backgroundColor:
                             color.hex === "transparent" ? "#E5E7EB" : color.hex,

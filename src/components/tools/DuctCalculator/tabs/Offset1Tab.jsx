@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo, useCallback } from "react";
 import { Label } from "@/components/ui/label";
@@ -94,13 +94,13 @@ export default function Offset1Tab() {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-[280px_1fr]">
       {/* Panel bên trái */}
-      <div className="bg-card border-border space-y-5 rounded-lg border p-4">
-        <h3 className="text-card-foreground flex items-center gap-2 text-sm font-semibold tracking-wider uppercase">
+      <div className="space-y-5 rounded-lg border border-border bg-card p-4">
+        <h3 className="flex items-center gap-2 text-sm font-semibold tracking-wider text-card-foreground uppercase">
           <span className="inline-block h-1.5 w-1.5 rotate-45 bg-red-400" />
           Thông số
         </h3>
         <div className="space-y-2">
-          <Label className="text-muted-foreground flex justify-between text-xs">
+          <Label className="flex justify-between text-xs text-muted-foreground">
             Chiều cao lệch tầng — A
             <span className="font-mono text-red-400">{fmt(A)} mm</span>
           </Label>
@@ -115,7 +115,7 @@ export default function Offset1Tab() {
           />
         </div>
         <div className="space-y-2">
-          <Label className="text-muted-foreground flex justify-between text-xs">
+          <Label className="flex justify-between text-xs text-muted-foreground">
             Góc nghiêng đường chéo — β
             <span className="font-mono text-red-400">{fmt(beta)}°</span>
           </Label>
@@ -127,7 +127,7 @@ export default function Offset1Tab() {
             onValueChange={(v) => setBeta(Array.isArray(v) ? v[0] : v)}
           />
         </div>
-        <p className="text-muted-foreground border-border border-t border-dashed pt-3 text-xs">
+        <p className="border-t border-dashed border-border pt-3 text-xs text-muted-foreground">
           Dùng khi cần nâng/hạ cao độ máng bằng một đoạn chéo duy nhất (1 khúc
           gấp). Góc càng nhỏ, đường chéo càng dài nhưng độ dốc càng thấp.
         </p>
@@ -167,7 +167,7 @@ export default function Offset1Tab() {
           />
         )}
 
-        <div className="text-muted-foreground flex flex-wrap gap-4 px-0.5 text-[11px]">
+        <div className="flex flex-wrap gap-4 px-0.5 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-0.5 w-4 bg-gray-400" />
             Đoạn máng giữ nguyên

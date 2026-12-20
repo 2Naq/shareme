@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,7 +23,7 @@ function LedBit({ label, active, color = "emerald", sub }) {
 
   return (
     <div
-      className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs sm:text-sm transition-colors ${
+      className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs transition-colors sm:text-sm ${
         active
           ? activeMap[color]
           : "border-border/70 bg-muted/30 text-muted-foreground"
@@ -74,7 +74,7 @@ export default function DriveTelemetryPanel({
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-            <Cpu className="text-primary h-5 w-5" />
+            <Cpu className="h-5 w-5 text-primary" />
             Servo Drive VD3E & EtherCAT
           </CardTitle>
           <Badge variant="outline" className="font-mono text-xs">
@@ -109,26 +109,26 @@ export default function DriveTelemetryPanel({
 
         {/* Tọa độ & Vận tốc tức thời */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="bg-muted/40 border-border/70 rounded-xl border p-3">
-            <div className="text-muted-foreground text-xs sm:text-sm">
+          <div className="rounded-xl border border-border/70 bg-muted/40 p-3">
+            <div className="text-xs text-muted-foreground sm:text-sm">
               Vị trí thực (<code className="font-mono">6064h</code>)
             </div>
-            <div className="text-foreground mt-0.5 font-mono text-lg sm:text-xl font-bold">
+            <div className="mt-0.5 font-mono text-lg font-bold text-foreground sm:text-xl">
               {frame ? frame.logicalPos.toFixed(2) : "0.00"}{" "}
-              <span className="text-muted-foreground text-sm font-normal">
+              <span className="text-sm font-normal text-muted-foreground">
                 mm
               </span>
             </div>
           </div>
-          <div className="bg-muted/40 border-border/70 rounded-xl border p-3">
-            <div className="text-muted-foreground text-xs sm:text-sm">
+          <div className="rounded-xl border border-border/70 bg-muted/40 p-3">
+            <div className="text-xs text-muted-foreground sm:text-sm">
               Vận tốc (<code className="font-mono">606Ch</code>)
             </div>
-            <div className="text-foreground mt-0.5 font-mono text-lg sm:text-xl font-bold">
+            <div className="mt-0.5 font-mono text-lg font-bold text-foreground sm:text-xl">
               {frame
                 ? `${frame.v >= 0 ? "+" : ""}${frame.v.toFixed(1)}`
                 : "0.0"}{" "}
-              <span className="text-muted-foreground text-sm font-normal">
+              <span className="text-sm font-normal text-muted-foreground">
                 mm/s
               </span>
             </div>
@@ -138,10 +138,10 @@ export default function DriveTelemetryPanel({
         {/* Từ trạng thái 6041h & Từ điều khiển 6040h */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground font-medium">
+            <span className="font-medium text-muted-foreground">
               Statusword <code className="font-mono">6041h</code>
             </span>
-            <code className="bg-muted rounded px-2 py-0.5 font-mono text-xs font-semibold">
+            <code className="rounded bg-muted px-2 py-0.5 font-mono text-xs font-semibold">
               0x
               {(frame?.statusword ?? 0x0437)
                 .toString(16)
@@ -176,10 +176,10 @@ export default function DriveTelemetryPanel({
         {/* Thanh ghi Ngõ vào số 60FDh (Digital Inputs) */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground font-medium">
+            <span className="font-medium text-muted-foreground">
               Digital Inputs <code className="font-mono">60FDh</code>
             </span>
-            <code className="bg-muted rounded px-2 py-0.5 font-mono text-xs">
+            <code className="rounded bg-muted px-2 py-0.5 font-mono text-xs">
               6040h: 0x
               {(frame?.controlword ?? 0x000f)
                 .toString(16)

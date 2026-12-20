@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Button } from "@/components/ui/button";
@@ -67,20 +67,20 @@ export function InverterPagination({
   return (
     <div className="flex flex-col items-center justify-between gap-3 px-1 py-2 sm:flex-row">
       {/* Items count display */}
-      <div className="text-muted-foreground text-xs">
+      <div className="text-xs text-muted-foreground">
         Hiển thị{" "}
-        <span className="text-foreground font-semibold">
+        <span className="font-semibold text-foreground">
           {startItem}-{endItem}
         </span>{" "}
         trong tổng số{" "}
-        <span className="text-foreground font-semibold">{totalItems}</span> mục
+        <span className="font-semibold text-foreground">{totalItems}</span> mục
       </div>
 
       {/* Pagination controls */}
       <div className="flex flex-wrap items-center gap-2">
         {/* Page size select */}
         <div className="flex items-center gap-1.5">
-          <span className="text-muted-foreground text-xs">Mỗi trang:</span>
+          <span className="text-xs text-muted-foreground">Mỗi trang:</span>
           <Select
             value={String(pageSize)}
             onValueChange={(val) => {
@@ -129,7 +129,7 @@ export function InverterPagination({
                 p === "..." ? (
                   <span
                     key={`ellipsis-${i}`}
-                    className="text-muted-foreground px-1 text-xs"
+                    className="px-1 text-xs text-muted-foreground"
                   >
                     ...
                   </span>

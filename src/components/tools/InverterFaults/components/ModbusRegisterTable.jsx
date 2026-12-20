@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -20,11 +20,11 @@ export function ModbusRegisterTable({ registers, onSelectRegister }) {
 
   if (!registers || registers.length === 0) {
     return (
-      <div className="border-border bg-card/50 flex flex-col items-center justify-center rounded-2xl border border-dashed p-12 text-center">
-        <p className="text-muted-foreground text-sm font-medium">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/50 p-12 text-center">
+        <p className="text-sm font-medium text-muted-foreground">
           Không tìm thấy thanh ghi Modbus nào phù hợp với bộ lọc.
         </p>
-        <p className="text-muted-foreground/70 mt-1 text-xs">
+        <p className="mt-1 text-xs text-muted-foreground/70">
           Hãy thử tìm kiếm với từ khóa khác hoặc bấm nút "Đặt lại" để xem toàn
           bộ danh sách.
         </p>
@@ -33,9 +33,9 @@ export function ModbusRegisterTable({ registers, onSelectRegister }) {
   }
 
   return (
-    <div className="border-border/60 bg-card w-full overflow-x-auto rounded-2xl border shadow-xs">
+    <div className="w-full overflow-x-auto rounded-2xl border border-border/60 bg-card shadow-xs">
       <table className="w-full text-left text-sm">
-        <thead className="bg-muted/60 text-muted-foreground border-border/60 border-b text-xs font-semibold uppercase">
+        <thead className="border-b border-border/60 bg-muted/60 text-xs font-semibold text-muted-foreground uppercase">
           <tr>
             <th scope="col" className="w-36 px-4 py-3.5">
               Địa Chỉ Modbus
@@ -60,7 +60,7 @@ export function ModbusRegisterTable({ registers, onSelectRegister }) {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-border/40 divide-y">
+        <tbody className="divide-y divide-border/40">
           {registers.map((reg) => {
             const brandConfig = BRANDS.find((b) => b.id === reg.brand);
             const isCoil = reg.type === "coil";
@@ -75,18 +75,18 @@ export function ModbusRegisterTable({ registers, onSelectRegister }) {
               <tr
                 key={reg.id}
                 onClick={() => onSelectRegister(reg)}
-                className="hover:bg-muted/40 group cursor-pointer transition-colors"
+                className="group cursor-pointer transition-colors hover:bg-muted/40"
               >
                 {/* Modbus Address (Dec + Hex) */}
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-1.5 font-mono font-bold">
-                    <span className="group-hover:text-primary text-foreground text-sm transition-colors">
+                    <span className="text-sm text-foreground transition-colors group-hover:text-primary">
                       {reg.addressHex0Based}
                     </span>
                     <button
                       type="button"
                       onClick={(e) => handleCopy(e, reg.addressHex0Based)}
-                      className="text-muted-foreground hover:text-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                      className="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-foreground"
                       title="Sao chép địa chỉ Hex"
                     >
                       {copiedId === reg.addressHex0Based ? (
@@ -96,7 +96,7 @@ export function ModbusRegisterTable({ registers, onSelectRegister }) {
                       )}
                     </button>
                   </div>
-                  <div className="text-muted-foreground font-mono text-xs">
+                  <div className="font-mono text-xs text-muted-foreground">
                     Dec: {reg.addressDec1Based}
                   </div>
                 </td>
@@ -113,8 +113,8 @@ export function ModbusRegisterTable({ registers, onSelectRegister }) {
 
                 {/* Register Name */}
                 <td className="px-4 py-3">
-                  <div className="text-foreground font-medium">{reg.name}</div>
-                  <div className="text-muted-foreground/80 text-xs">
+                  <div className="font-medium text-foreground">{reg.name}</div>
+                  <div className="text-xs text-muted-foreground/80">
                     {reg.categoryLabel}
                   </div>
                 </td>
@@ -144,7 +144,7 @@ export function ModbusRegisterTable({ registers, onSelectRegister }) {
                 </td>
 
                 {/* Description */}
-                <td className="text-muted-foreground px-4 py-3 text-xs">
+                <td className="px-4 py-3 text-xs text-muted-foreground">
                   <p className="line-clamp-2">{reg.description}</p>
                 </td>
 

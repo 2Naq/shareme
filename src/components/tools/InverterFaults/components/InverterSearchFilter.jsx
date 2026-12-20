@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
@@ -92,17 +92,17 @@ export function InverterSearchFilter({
     <>
       <div ref={sentinelRef} className="h-0 w-full" />
       <div
-        className={`bg-card/95 border-border/80 sticky top-0 z-20 space-y-3 rounded-2xl border p-3.5 backdrop-blur-md transition-all duration-200 ${
+        className={`sticky top-0 z-20 space-y-3 rounded-2xl border border-border/80 bg-card/95 p-3.5 backdrop-blur-md transition-all duration-200 ${
           isStuck
-            ? "border-border/80 rounded-none border border-t-0"
-            : "border-border/60 rounded-2xl border"
+            ? "rounded-none border border-t-0 border-border/80"
+            : "rounded-2xl border border-border/60"
         }`}
       >
         {/* Main Bar: Search + Tab Switcher + View Mode Toggle */}
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           {/* Search Input Box */}
           <div className="relative flex-1">
-            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               type="text"
               placeholder={
@@ -118,7 +118,7 @@ export function InverterSearchFilter({
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 p-0.5"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 p-0.5 text-muted-foreground hover:text-foreground"
                 title="Xóa tìm kiếm"
               >
                 <X className="h-4 w-4" />
@@ -127,7 +127,7 @@ export function InverterSearchFilter({
           </div>
 
           {/* Tab Switcher: Lỗi vs Modbus */}
-          <div className="bg-muted/60 border-border/60 flex items-center rounded-xl border p-1">
+          <div className="flex items-center rounded-xl border border-border/60 bg-muted/60 p-1">
             <button
               type="button"
               onClick={() => {
@@ -173,7 +173,7 @@ export function InverterSearchFilter({
                   {activeFilterCount > 0 && (
                     <Badge
                       variant="secondary"
-                      className="bg-primary/20 text-primary ml-1 h-5 px-1.5 text-[10px] font-bold"
+                      className="ml-1 h-5 bg-primary/20 px-1.5 text-[10px] font-bold text-primary"
                     >
                       {activeFilterCount}
                     </Badge>
@@ -190,7 +190,7 @@ export function InverterSearchFilter({
                     <button
                       type="button"
                       onClick={handleResetFilters}
-                      className="text-primary text-xs hover:underline"
+                      className="text-xs text-primary hover:underline"
                     >
                       Đặt lại
                     </button>
@@ -199,13 +199,13 @@ export function InverterSearchFilter({
 
                 {/* Hãng biến tần */}
                 <div className="space-y-1.5">
-                  <label className="text-muted-foreground text-xs font-medium">
+                  <label className="text-xs font-medium text-muted-foreground">
                     Hãng sản xuất
                   </label>
                   <select
                     value={selectedBrand}
                     onChange={(e) => setSelectedBrand(e.target.value)}
-                    className="border-input bg-background text-foreground w-full rounded-lg border px-2.5 py-1.5 text-xs outline-hidden"
+                    className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-foreground outline-hidden"
                   >
                     {BRANDS.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -217,14 +217,14 @@ export function InverterSearchFilter({
 
                 {/* Phân loại Category */}
                 <div className="space-y-1.5">
-                  <label className="text-muted-foreground text-xs font-medium">
+                  <label className="text-xs font-medium text-muted-foreground">
                     Phân loại{" "}
                     {activeTab === "faults" ? "nhóm lỗi" : "chức năng"}
                   </label>
                   <select
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
-                    className="border-input bg-background text-foreground w-full rounded-lg border px-2.5 py-1.5 text-xs outline-hidden"
+                    className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-foreground outline-hidden"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -237,13 +237,13 @@ export function InverterSearchFilter({
                 {/* Loại Modbus nếu đang ở tab Registers */}
                 {activeTab === "registers" && (
                   <div className="space-y-1.5">
-                    <label className="text-muted-foreground text-xs font-medium">
+                    <label className="text-xs font-medium text-muted-foreground">
                       Loại đối tượng Modbus
                     </label>
                     <select
                       value={selectedRegisterType}
                       onChange={(e) => setSelectedRegisterType(e.target.value)}
-                      className="border-input bg-background text-foreground w-full rounded-lg border px-2.5 py-1.5 text-xs outline-hidden"
+                      className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-foreground outline-hidden"
                     >
                       {REGISTER_TYPES.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -257,7 +257,7 @@ export function InverterSearchFilter({
             </Popover>
 
             {/* View Mode Toggle Button */}
-            <div className="bg-muted/60 border-border/60 flex items-center rounded-xl border p-0.5">
+            <div className="flex items-center rounded-xl border border-border/60 bg-muted/60 p-0.5">
               <Button
                 variant={viewMode === "table" ? "secondary" : "ghost"}
                 size="icon"
@@ -309,13 +309,13 @@ export function InverterSearchFilter({
                 variant="ghost"
                 size="sm"
                 onClick={handleResetFilters}
-                className="text-muted-foreground hover:text-foreground h-5 gap-1 px-2 text-xs"
+                className="h-5 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
               >
                 <RotateCcw className="h-3 w-3" />
                 Đặt lại
               </Button>
             )}
-            <Badge variant="outline" className="text-muted-foreground text-xs">
+            <Badge variant="outline" className="text-xs text-muted-foreground">
               {totalResults} kết quả
             </Badge>
           </div>

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState } from "react";
 import {
@@ -172,7 +172,7 @@ export default function DataConverter() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <RefreshCw className="text-primary h-4 w-4" />
+              <RefreshCw className="h-4 w-4 text-primary" />
               Byte Swap & Word Swap
             </CardTitle>
           </CardHeader>
@@ -205,7 +205,7 @@ export default function DataConverter() {
                 />
               </>
             ) : (
-              <p className="text-muted-foreground text-sm">
+              <p className="text-sm text-muted-foreground">
                 Nhập giá trị HEX hợp lệ.
               </p>
             )}

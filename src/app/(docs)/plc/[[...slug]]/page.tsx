@@ -1,7 +1,7 @@
-import React from 'react';
-import type { Metadata } from 'next';
-import { SectionDocPageView } from '@/components/docs/SectionDocPageView';
-import { DOC_SECTIONS_META, plcSource } from '@/lib/source';
+import React from "react";
+import type { Metadata } from "next";
+import { SectionDocPageView } from "@/components/docs/SectionDocPageView";
+import { DOC_SECTIONS_META, plcSource } from "@/lib/source";
 
 export default async function PlcDocPage({
   params,

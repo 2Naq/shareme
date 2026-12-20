@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import {
@@ -26,11 +26,11 @@ export function DeviceGrid({ devices, onSelectDevice }) {
 
   if (!devices || devices.length === 0) {
     return (
-      <div className="border-border bg-card/50 flex flex-col items-center justify-center rounded-2xl border border-dashed p-12 text-center">
-        <p className="text-muted-foreground text-sm font-medium">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/50 p-12 text-center">
+        <p className="text-sm font-medium text-muted-foreground">
           Không tìm thấy thiết bị nào phù hợp với bộ lọc.
         </p>
-        <p className="text-muted-foreground/70 mt-1 text-xs">
+        <p className="mt-1 text-xs text-muted-foreground/70">
           Hãy thử tìm kiếm với từ khóa khác hoặc bấm nút "Đặt lại" để xem toàn
           bộ danh sách.
         </p>
@@ -53,12 +53,12 @@ export function DeviceGrid({ devices, onSelectDevice }) {
           <Card
             key={device.id}
             onClick={() => onSelectDevice(device)}
-            className="hover:border-primary/50 group flex cursor-pointer flex-col justify-between transition-all hover:shadow-md"
+            className="group flex cursor-pointer flex-col justify-between transition-all hover:border-primary/50 hover:shadow-md"
           >
             <CardHeader className="p-4 pb-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-foreground group-hover:text-primary font-mono text-lg font-bold transition-colors">
+                  <span className="font-mono text-lg font-bold text-foreground transition-colors group-hover:text-primary">
                     {device.id}
                   </span>
                   <Badge
@@ -79,17 +79,17 @@ export function DeviceGrid({ devices, onSelectDevice }) {
                   {device.rw}
                 </Badge>
               </div>
-              <CardTitle className="text-foreground mt-1 line-clamp-1 text-sm font-semibold">
+              <CardTitle className="mt-1 line-clamp-1 text-sm font-semibold text-foreground">
                 {device.name}
               </CardTitle>
             </CardHeader>
 
-            <CardContent className="text-muted-foreground line-clamp-3 p-4 pt-1 pb-3 text-xs">
+            <CardContent className="line-clamp-3 p-4 pt-1 pb-3 text-xs text-muted-foreground">
               {device.summary}
             </CardContent>
 
-            <CardFooter className="border-border/40 bg-muted/20 flex items-center justify-between border-t p-4 pt-2 text-xs">
-              <span className="text-muted-foreground/80 max-w-42.5 truncate text-[11px]">
+            <CardFooter className="flex items-center justify-between border-t border-border/40 bg-muted/20 p-4 pt-2 text-xs">
+              <span className="max-w-42.5 truncate text-[11px] text-muted-foreground/80">
                 {device.applicableModels.split(",")[0]}...
               </span>
               <div
@@ -99,7 +99,7 @@ export function DeviceGrid({ devices, onSelectDevice }) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="text-muted-foreground hover:text-foreground h-7 w-7"
+                  className="h-7 w-7 text-muted-foreground hover:text-foreground"
                   onClick={(e) => handleCopy(e, device.id)}
                   title={`Sao chép ${device.id}`}
                 >
@@ -112,7 +112,7 @@ export function DeviceGrid({ devices, onSelectDevice }) {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-primary hover:bg-primary/10 h-7 px-2 text-xs"
+                  className="h-7 px-2 text-xs text-primary hover:bg-primary/10"
                   onClick={() => onSelectDevice(device)}
                 >
                   Chi tiết

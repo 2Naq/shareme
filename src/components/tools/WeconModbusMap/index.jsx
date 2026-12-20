@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useMemo, useCallback } from "react";
 import { analyzeAddressInput } from "./utils/weconAddressMapper";
@@ -22,7 +22,8 @@ const DEFAULT_MODBUS_STATE = {
 };
 
 export default function WeconModbusMap() {
-  const { state, setState, copyShareLink } = useShareableState(DEFAULT_MODBUS_STATE);
+  const { state, setState, copyShareLink } =
+    useShareableState(DEFAULT_MODBUS_STATE);
   const { query, offsetPreference } = state;
 
   const setQuery = useCallback(
@@ -43,13 +44,13 @@ export default function WeconModbusMap() {
       {/* Tiêu đề trang */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1.5">
-          <h1 className="text-foreground flex items-center gap-2.5 text-2xl font-bold tracking-tight sm:text-3xl">
-            <ArrowLeftRight className="text-primary h-7 w-7 shrink-0" />
+          <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <ArrowLeftRight className="h-7 w-7 shrink-0 text-primary" />
             Chuyển Đổi & Tra Cứu Địa Chỉ Modbus PLC WECON (LX6V / LX6A / LX5V)
           </h1>
-          <p className="text-muted-foreground text-sm leading-relaxed">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             Công cụ ánh xạ 2 chiều giữa địa chỉ vùng nhớ thiết bị PLC WECON (
-            <code className="bg-muted rounded px-1 py-0.5 font-mono text-xs">
+            <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
               M, D, X, Y, S, SM, SD, R, T, C, LC, HSC
             </code>
             ) và địa chỉ trạm tớ Modbus RTU/TCP — hỗ trợ đồng thời chuẩn{" "}
@@ -102,12 +103,12 @@ export default function WeconModbusMap() {
       </Tabs>
 
       {/* Ghi chú kỹ thuật quan trọng */}
-      <div className="border-border/60 bg-muted/30 space-y-2 rounded-2xl border p-4 text-xs">
-        <div className="text-foreground flex items-center gap-2 font-semibold">
-          <Info className="text-primary h-4 w-4" />
+      <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/30 p-4 text-xs">
+        <div className="flex items-center gap-2 font-semibold text-foreground">
+          <Info className="h-4 w-4 text-primary" />
           Lưu ý kỹ thuật khi kết nối Modbus PLC WECON với HMI Weintek / SCADA:
         </div>
-        <ul className="text-muted-foreground list-disc space-y-1 pl-5 leading-relaxed">
+        <ul className="list-disc space-y-1 pl-5 leading-relaxed text-muted-foreground">
           <li>
             <strong>Độ lệch +1 (1-Based Addressing):</strong> Khi chọn driver{" "}
             <em>Modbus RTU / Modbus TCP (Zero-based hay 1-based)</em> trên phần

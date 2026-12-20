@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useMemo, useRef, useState } from "react";
 import { STAGE_CONFIG } from "../utils/homingEngine";
@@ -162,27 +162,27 @@ export default function MechanicalStageSvg({
   }
 
   return (
-    <div className="bg-card border-border relative overflow-hidden rounded-2xl border shadow-sm">
+    <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       {/* Thanh trạng thái trên cùng của Stage */}
-      <div className="border-border/70 bg-muted/40 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-muted/40 px-4 py-3 text-sm">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-foreground font-semibold">
+          <span className="font-semibold text-foreground">
             Mô hình Cơ khí Trục Vít Me Bi — WECON VD3E
           </span>
-          <span className="bg-background/80 border-border inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-3 py-0.5 font-mono text-xs">
             <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
             Tốc độ H (6099h:01)
           </span>
-          <span className="bg-background/80 border-border inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-3 py-0.5 font-mono text-xs">
             <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
             Tốc độ bò L (6099h:02)
           </span>
-          <span className="bg-background/80 border-border inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-3 py-0.5 font-mono text-xs">
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
             Điểm gốc chốt
           </span>
         </div>
-        <span className="text-muted-foreground text-xs sm:text-sm">
+        <span className="text-xs text-muted-foreground sm:text-sm">
           {isPlaying
             ? "Đang mô phỏng quỹ đạo thời gian thực..."
             : "Mẹo: Kéo thả bàn trượt trên thanh ray để đổi vị trí xuất phát"}

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -59,14 +59,14 @@ export default function QrContentInput({
       <CardContent className="space-y-4 p-5">
         <div className="mb-2 flex items-center justify-between border-b pb-3">
           <span className="flex items-center gap-2 text-base font-bold">
-            <FileText className="text-primary h-4 w-4" />
+            <FileText className="h-4 w-4 text-primary" />
             1. Nhập Nội Dung Mã QR
           </span>
           <Button
             variant="ghost"
             size="sm"
             onClick={handleResetAll}
-            className="text-muted-foreground h-8 gap-1.5 text-xs"
+            className="h-8 gap-1.5 text-xs text-muted-foreground"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset Tất Cả
@@ -86,8 +86,8 @@ export default function QrContentInput({
                 className={cn(
                   "flex flex-col items-center justify-center gap-1.5 rounded-lg border p-2 text-center transition-all",
                   active
-                    ? "border-primary bg-primary/10 text-primary font-medium"
-                    : "border-border hover:bg-muted text-muted-foreground",
+                    ? "border-primary bg-primary/10 font-medium text-primary"
+                    : "border-border text-muted-foreground hover:bg-muted",
                 )}
               >
                 <Icon className="h-4 w-4" />

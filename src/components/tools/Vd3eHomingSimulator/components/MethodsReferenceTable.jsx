@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import {
@@ -19,13 +19,13 @@ export default function MethodsReferenceTable({
   onSelectAndRun,
 }) {
   return (
-    <div className="bg-card border-border overflow-hidden rounded-2xl border shadow-sm">
-      <div className="border-border/70 bg-muted/30 border-b px-4 py-3.5">
-        <h3 className="text-foreground text-base font-semibold">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+      <div className="border-b border-border/70 bg-muted/30 px-4 py-3.5">
+        <h3 className="text-base font-semibold text-foreground">
           Bảng Tra Cứu Nhanh 30 Phương Pháp Homing Chuẩn CiA 402 — WECON VD3E
           (6098h)
         </h3>
-        <p className="text-muted-foreground mt-0.5 text-sm">
+        <p className="mt-0.5 text-sm text-muted-foreground">
           Nhấn &quot;Mô phỏng&quot; ở bất kỳ dòng nào để nạp ngay phương pháp đó
           vào trình diễn trực quan.
         </p>
@@ -67,7 +67,7 @@ export default function MethodsReferenceTable({
                   </TableCell>
                   <TableCell className="text-sm">
                     <div className="font-medium">{m.targetEdge}</div>
-                    <div className="text-muted-foreground text-xs">
+                    <div className="text-xs text-muted-foreground">
                       {m.homeLocation}
                     </div>
                   </TableCell>

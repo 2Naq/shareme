@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export function useChartZoomPan({
   minDomain = 0,
@@ -13,8 +13,8 @@ export function useChartZoomPan({
   zoomStep?: number;
   wheelZoomFactor?: number;
 } = {}) {
-  const [left, setLeft] = useState<number | 'dataMin'>('dataMin');
-  const [right, setRight] = useState<number | 'dataMax'>('dataMax');
+  const [left, setLeft] = useState<number | "dataMin">("dataMin");
+  const [right, setRight] = useState<number | "dataMax">("dataMax");
   const [isDragging, setIsDragging] = useState(false);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -23,8 +23,8 @@ export function useChartZoomPan({
   const dragStartDomainRef = useRef<[number, number]>([0, 100]);
 
   const zoomIn = useCallback(() => {
-    const currentLeft = typeof left === 'number' ? left : minDomain;
-    const currentRight = typeof right === 'number' ? right : maxDomain;
+    const currentLeft = typeof left === "number" ? left : minDomain;
+    const currentRight = typeof right === "number" ? right : maxDomain;
     const range = currentRight - currentLeft;
     const delta = range * zoomStep;
 
@@ -36,8 +36,8 @@ export function useChartZoomPan({
   }, [left, right, minDomain, maxDomain, zoomStep]);
 
   const zoomOut = useCallback(() => {
-    const currentLeft = typeof left === 'number' ? left : minDomain;
-    const currentRight = typeof right === 'number' ? right : maxDomain;
+    const currentLeft = typeof left === "number" ? left : minDomain;
+    const currentRight = typeof right === "number" ? right : maxDomain;
     const range = currentRight - currentLeft;
     const delta = range * (zoomStep * 1.2);
 
@@ -49,8 +49,8 @@ export function useChartZoomPan({
   }, [left, right, minDomain, maxDomain, zoomStep]);
 
   const resetZoom = useCallback(() => {
-    setLeft('dataMin');
-    setRight('dataMax');
+    setLeft("dataMin");
+    setRight("dataMax");
   }, []);
 
   useEffect(() => {
@@ -62,11 +62,14 @@ export function useChartZoomPan({
 
       setLeft((prevLeft) => {
         setRight((prevRight) => {
-          const currentLeft = typeof prevLeft === 'number' ? prevLeft : minDomain;
-          const currentRight = typeof prevRight === 'number' ? prevRight : maxDomain;
+          const currentLeft =
+            typeof prevLeft === "number" ? prevLeft : minDomain;
+          const currentRight =
+            typeof prevRight === "number" ? prevRight : maxDomain;
           const range = currentRight - currentLeft;
 
-          const factor = e.deltaY < 0 ? wheelZoomFactor : -wheelZoomFactor * 1.2;
+          const factor =
+            e.deltaY < 0 ? wheelZoomFactor : -wheelZoomFactor * 1.2;
           const delta = range * factor;
 
           let newLeft = currentLeft + delta;
@@ -79,8 +82,8 @@ export function useChartZoomPan({
           return parseFloat(newRight.toFixed(2));
         });
 
-        const currentLeft = typeof prevLeft === 'number' ? prevLeft : minDomain;
-        const currentRight = typeof right === 'number' ? right : maxDomain;
+        const currentLeft = typeof prevLeft === "number" ? prevLeft : minDomain;
+        const currentRight = typeof right === "number" ? right : maxDomain;
         const range = currentRight - currentLeft;
 
         const factor = e.deltaY < 0 ? wheelZoomFactor : -wheelZoomFactor * 1.2;
@@ -92,9 +95,9 @@ export function useChartZoomPan({
       });
     };
 
-    container.addEventListener('wheel', handleWheel, { passive: false });
+    container.addEventListener("wheel", handleWheel, { passive: false });
     return () => {
-      container.removeEventListener('wheel', handleWheel);
+      container.removeEventListener("wheel", handleWheel);
     };
   }, [minDomain, maxDomain, right, wheelZoomFactor]);
 
@@ -105,8 +108,8 @@ export function useChartZoomPan({
       dragStartXRef.current = e.clientX;
       setIsDragging(true);
 
-      const currentLeft = typeof left === 'number' ? left : minDomain;
-      const currentRight = typeof right === 'number' ? right : maxDomain;
+      const currentLeft = typeof left === "number" ? left : minDomain;
+      const currentRight = typeof right === "number" ? right : maxDomain;
       dragStartDomainRef.current = [currentLeft, currentRight];
     },
     [left, right, minDomain, maxDomain],
@@ -148,7 +151,7 @@ export function useChartZoomPan({
     setIsDragging(false);
   }, []);
 
-  const isZoomed = left !== 'dataMin' || right !== 'dataMax';
+  const isZoomed = left !== "dataMin" || right !== "dataMax";
 
   return {
     left,

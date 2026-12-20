@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import {
@@ -37,9 +37,9 @@ export default function RS2ChannelCard({ selectedChannel, onSelectChannel }) {
               <div
                 key={ch.id}
                 onClick={() => onSelectChannel(ch.id)}
-                className={`hover:border-primary/50 relative flex cursor-pointer flex-col justify-between rounded-lg border p-3 transition-all ${
+                className={`relative flex cursor-pointer flex-col justify-between rounded-lg border p-3 transition-all hover:border-primary/50 ${
                   isSelected
-                    ? "border-primary bg-primary/5 ring-primary/30 ring-1"
+                    ? "border-primary bg-primary/5 ring-1 ring-primary/30"
                     : "border-border bg-background/50"
                 }`}
               >
@@ -60,7 +60,7 @@ export default function RS2ChannelCard({ selectedChannel, onSelectChannel }) {
                     {ch.register}
                   </Badge>
                 </div>
-                <p className="text-muted-foreground mt-2 text-xs">
+                <p className="mt-2 text-xs text-muted-foreground">
                   {ch.description}
                 </p>
               </div>

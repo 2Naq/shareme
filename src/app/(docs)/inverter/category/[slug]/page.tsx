@@ -1,8 +1,8 @@
-import React from 'react';
+import React from "react";
 import {
   getCategoriesForSection,
   SectionCategoryView,
-} from '@/components/docs/SectionCategoryView';
+} from "@/components/docs/SectionCategoryView";
 
 export default async function InverterCategoryPage({
   params,
@@ -14,5 +14,5 @@ export default async function InverterCategoryPage({
 }
 
 export function generateStaticParams() {
-  return getCategoriesForSection('inverter').map((c) => ({ slug: c.slug }));
+  return getCategoriesForSection("inverter").map((c) => ({ slug: c.slug }));
 }

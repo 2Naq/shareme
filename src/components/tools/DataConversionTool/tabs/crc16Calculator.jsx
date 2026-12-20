@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState } from "react";
 import {
@@ -91,12 +91,12 @@ export default function Crc16Calculator() {
               />
             </div>
 
-            <div className="text-muted-foreground text-xs">
+            <div className="text-xs text-muted-foreground">
               Đã parse:{" "}
               <span className="font-mono font-semibold">{bytes.length}</span>{" "}
               bytes
               {bytes.length > 0 && (
-                <span className="text-foreground ml-2 font-mono">
+                <span className="ml-2 font-mono text-foreground">
                   [{bytes.map((b) => toHex(b, 2)).join(" ")}]
                 </span>
               )}
@@ -104,9 +104,9 @@ export default function Crc16Calculator() {
           </CardContent>
         </Card>
 
-        <Card className="bg-primary/5 border-primary/20">
+        <Card className="border-primary/20 bg-primary/5">
           <CardHeader>
-            <CardTitle className="text-primary text-base">
+            <CardTitle className="text-base text-primary">
               Kết quả CRC16
             </CardTitle>
           </CardHeader>
@@ -114,13 +114,13 @@ export default function Crc16Calculator() {
             {crc !== null ? (
               <>
                 <div>
-                  <span className="text-muted-foreground mb-1 block text-xs tracking-wider uppercase">
+                  <span className="mb-1 block text-xs tracking-wider text-muted-foreground uppercase">
                     CRC Value
                   </span>
-                  <div className="text-primary font-mono text-4xl font-black">
+                  <div className="font-mono text-4xl font-black text-primary">
                     0x{toHex(crc, 4)}
                   </div>
-                  <div className="text-muted-foreground mt-1 font-mono text-sm">
+                  <div className="mt-1 font-mono text-sm text-muted-foreground">
                     Decimal: {crc}
                   </div>
                 </div>
@@ -133,11 +133,11 @@ export default function Crc16Calculator() {
                   value={`0x${toHex(crcHi, 2)} (${crcHi})`}
                 />
                 <div className="space-y-1 border-t pt-2">
-                  <span className="text-muted-foreground block text-xs tracking-wider uppercase">
+                  <span className="block text-xs tracking-wider text-muted-foreground uppercase">
                     Full Frame (kèm CRC)
                   </span>
-                  <div className="bg-background flex items-center justify-between gap-2 rounded-lg border p-2">
-                    <span className="text-foreground font-mono text-sm break-all">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border bg-background p-2">
+                    <span className="font-mono text-sm break-all text-foreground">
                       {fullFrame}
                     </span>
                     <CopyBtn value={fullFrame} />
@@ -145,7 +145,7 @@ export default function Crc16Calculator() {
                 </div>
               </>
             ) : (
-              <p className="text-muted-foreground text-sm">
+              <p className="text-sm text-muted-foreground">
                 Nhập dữ liệu hợp lệ để xem kết quả.
               </p>
             )}

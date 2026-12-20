@@ -1,21 +1,21 @@
-import React from 'react';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import React from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 import {
   DocsBody,
   DocsDescription,
   DocsPage,
   DocsTitle,
-} from 'fumadocs-ui/layouts/docs/page';
-import { ArrowRight, BookOpen, Tag } from 'lucide-react';
-import { getMDXComponents } from '@/components/mdx';
+} from "fumadocs-ui/layouts/docs/page";
+import { ArrowRight, BookOpen, Tag } from "lucide-react";
+import { getMDXComponents } from "@/components/mdx";
 import {
   DOC_SECTIONS_META,
   type DocSectionId,
   getSectionSource,
-} from '@/lib/source';
-import { slugifyTag } from '@/lib/slugify-tag';
-import { myData } from '@/constants/my-data';
+} from "@/lib/source";
+import { slugifyTag } from "@/lib/slugify-tag";
+import { myData } from "@/constants/my-data";
 
 export async function SectionDocPageView({
   section,
@@ -41,8 +41,11 @@ export async function SectionDocPageView({
               <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4">
                 <BookOpen className="size-5 text-primary" />
                 <span className="text-sm text-foreground">
-                  Xem toàn bộ sổ tay kỹ thuật được gom theo từng Thương hiệu tại{' '}
-                  <Link href="/docs" className="font-semibold text-primary underline">
+                  Xem toàn bộ sổ tay kỹ thuật được gom theo từng Thương hiệu tại{" "}
+                  <Link
+                    href="/docs"
+                    className="font-semibold text-primary underline"
+                  >
                     Trung tâm Tài liệu Hãng (/docs)
                   </Link>
                   .
@@ -81,7 +84,7 @@ export async function SectionDocPageView({
   }
 
   const loaded =
-    typeof (page.data as any).load === 'function'
+    typeof (page.data as any).load === "function"
       ? await (page.data as any).load()
       : page.data;
   const MDX = loaded.body;
@@ -94,11 +97,13 @@ export async function SectionDocPageView({
       toc={toc}
       full={page.data.full}
       tableOfContent={{
-        style: 'clerk',
+        style: "clerk",
       }}
     >
       <DocsTitle>{page.data.title}</DocsTitle>
-      {page.data.description && <DocsDescription>{page.data.description}</DocsDescription>}
+      {page.data.description && (
+        <DocsDescription>{page.data.description}</DocsDescription>
+      )}
       <DocsBody>
         <article className="docsearch-content">
           <MDX components={getMDXComponents()} />

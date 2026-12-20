@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,13 +13,13 @@ import {
   Layers,
   Search,
   X,
-} from 'lucide-react';
+} from "lucide-react";
 import type {
   CatalogBrand,
   CatalogManual,
   DocsCatalogData,
-} from '@/lib/docs-catalog';
-import { withBasePath } from '@/lib/base-path';
+} from "@/lib/docs-catalog";
+import { withBasePath } from "@/lib/base-path";
 
 function BrandLogoBadge({ brand }: { brand: CatalogBrand }) {
   if (brand.logo) {
@@ -53,7 +53,9 @@ function BrandLogoBadge({ brand }: { brand: CatalogBrand }) {
 
 function ManualCardItem({ manual }: { manual: CatalogManual }) {
   const [expanded, setExpanded] = useState(false);
-  const previewChapters = expanded ? manual.chapters : manual.chapters.slice(0, 6);
+  const previewChapters = expanded
+    ? manual.chapters
+    : manual.chapters.slice(0, 6);
 
   return (
     <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-2xs transition-all hover:border-primary/45 hover:shadow-md">
@@ -68,7 +70,9 @@ function ManualCardItem({ manual }: { manual: CatalogManual }) {
             </span>
           </div>
           <span className="font-mono text-xs text-muted-foreground">
-            {manual.isSeries ? `${manual.totalPages} chương` : 'Tài liệu chuyên đề'}
+            {manual.isSeries
+              ? `${manual.totalPages} chương`
+              : "Tài liệu chuyên đề"}
           </span>
         </div>
 
@@ -99,7 +103,8 @@ function ManualCardItem({ manual }: { manual: CatalogManual }) {
                     </>
                   ) : (
                     <>
-                      Xem đủ {manual.chapters.length} chương <ChevronDown className="size-3.5" />
+                      Xem đủ {manual.chapters.length} chương{" "}
+                      <ChevronDown className="size-3.5" />
                     </>
                   )}
                 </button>
@@ -145,33 +150,34 @@ function ManualCardItem({ manual }: { manual: CatalogManual }) {
 }
 
 export function DocsCatalogClient({ catalog }: { catalog: DocsCatalogData }) {
-  const [viewMode, setViewMode] = useState<'brands' | 'manuals'>('brands');
-  const [selectedBrandId, setSelectedBrandId] = useState<string>('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [query, setQuery] = useState<string>('');
+  const [viewMode, setViewMode] = useState<"brands" | "manuals">("brands");
+  const [selectedBrandId, setSelectedBrandId] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [query, setQuery] = useState<string>("");
 
   // Hydrate initial filters from URL query (`?brand=wecon&category=plc&view=manuals`)
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
-    const b = params.get('brand');
-    const c = params.get('category');
-    const v = params.get('view');
+    const b = params.get("brand");
+    const c = params.get("category");
+    const v = params.get("view");
     if (b) setSelectedBrandId(b.toLowerCase());
     if (c) setSelectedCategory(c.toLowerCase());
-    if (v === 'manuals') setViewMode('manuals');
+    if (v === "manuals") setViewMode("manuals");
   }, []);
 
   // Sync URL query cleanly without page reload
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
     const params = new URLSearchParams();
-    if (selectedBrandId) params.set('brand', selectedBrandId);
-    if (selectedCategory && selectedCategory !== 'all') params.set('category', selectedCategory);
-    if (viewMode === 'manuals') params.set('view', 'manuals');
+    if (selectedBrandId) params.set("brand", selectedBrandId);
+    if (selectedCategory && selectedCategory !== "all")
+      params.set("category", selectedCategory);
+    if (viewMode === "manuals") params.set("view", "manuals");
     const qs = params.toString();
-    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}`;
-    window.history.replaceState(null, '', nextUrl);
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}`;
+    window.history.replaceState(null, "", nextUrl);
   }, [selectedBrandId, selectedCategory, viewMode]);
 
   const activeBrand = useMemo(
@@ -185,7 +191,7 @@ export function DocsCatalogClient({ catalog }: { catalog: DocsCatalogData }) {
   );
 
   const filteredBrands = useMemo(() => {
-    if (selectedCategory === 'all') return catalog.brands;
+    if (selectedCategory === "all") return catalog.brands;
     return catalog.brands.filter((b) =>
       b.deviceCategories.some((dc) => dc.id === selectedCategory),
     );
@@ -195,7 +201,8 @@ export function DocsCatalogClient({ catalog }: { catalog: DocsCatalogData }) {
     const q = query.trim().toLowerCase();
     return allManuals.filter((m) => {
       if (selectedBrandId && m.brandId !== selectedBrandId) return false;
-      if (selectedCategory !== 'all' && m.deviceCategoryId !== selectedCategory) return false;
+      if (selectedCategory !== "all" && m.deviceCategoryId !== selectedCategory)
+        return false;
       if (q && !m.searchText.includes(q)) return false;
       return true;
     });
@@ -212,11 +219,11 @@ export function DocsCatalogClient({ catalog }: { catalog: DocsCatalogData }) {
               Tài Liệu Kỹ Thuật
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-              Notes  & Manual
+              Notes & Manual
             </h1>
             <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Toàn bộ {catalog.stats.totalDocs} chương tài liệu thành{' '}
-              <strong>{catalog.stats.totalManuals} bộ Tech Notes </strong> của{' '}
+              Toàn bộ {catalog.stats.totalDocs} chương tài liệu thành{" "}
+              <strong>{catalog.stats.totalManuals} bộ Tech Notes </strong> của{" "}
               <strong>{catalog.stats.totalBrands} thương hiệu</strong>.
             </p>
           </div>
@@ -226,13 +233,13 @@ export function DocsCatalogClient({ catalog }: { catalog: DocsCatalogData }) {
             <button
               type="button"
               onClick={() => {
-                setSelectedBrandId('');
-                setViewMode('brands');
+                setSelectedBrandId("");
+                setViewMode("brands");
               }}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
-                viewMode === 'brands' && !activeBrand
-                  ? 'bg-background text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
+                viewMode === "brands" && !activeBrand
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <Building2 className="size-4" />
@@ -241,13 +248,13 @@ export function DocsCatalogClient({ catalog }: { catalog: DocsCatalogData }) {
             <button
               type="button"
               onClick={() => {
-                setSelectedBrandId('');
-                setViewMode('manuals');
+                setSelectedBrandId("");
+                setViewMode("manuals");
               }}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
-                viewMode === 'manuals' || activeBrand
-                  ? 'bg-background text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
+                viewMode === "manuals" || activeBrand
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <BookOpen className="size-4" />
@@ -270,7 +277,7 @@ export function DocsCatalogClient({ catalog }: { catalog: DocsCatalogData }) {
             {query && (
               <button
                 type="button"
-                onClick={() => setQuery('')}
+                onClick={() => setQuery("")}
                 className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-md p-1 text-muted-foreground hover:text-foreground"
               >
                 <X className="size-4" />
@@ -281,11 +288,11 @@ export function DocsCatalogClient({ catalog }: { catalog: DocsCatalogData }) {
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setSelectedCategory('all')}
+              onClick={() => setSelectedCategory("all")}
               className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                selectedCategory === 'all'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'border border-border bg-background text-muted-foreground hover:text-foreground'
+                selectedCategory === "all"
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border bg-background text-muted-foreground hover:text-foreground"
               }`}
             >
               Tất cả thiết bị
@@ -297,8 +304,8 @@ export function DocsCatalogClient({ catalog }: { catalog: DocsCatalogData }) {
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   selectedCategory === cat.id
-                    ? 'bg-primary text-primary-foreground'
-                    : 'border border-border bg-background text-muted-foreground hover:text-foreground'
+                    ? "bg-primary text-primary-foreground"
+                    : "border border-border bg-background text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {cat.label} ({cat.manualCount})
@@ -315,20 +322,24 @@ export function DocsCatalogClient({ catalog }: { catalog: DocsCatalogData }) {
             <BrandLogoBadge brand={activeBrand} />
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-foreground sm:text-xl">{activeBrand.name}</h2>
+                <h2 className="text-lg font-bold text-foreground sm:text-xl">
+                  {activeBrand.name}
+                </h2>
                 <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
                   {activeBrand.country}
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">{activeBrand.tagline}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+                {activeBrand.tagline}
+              </p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={() => {
-              setSelectedBrandId('');
-              setViewMode('brands');
+              setSelectedBrandId("");
+              setViewMode("brands");
             }}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-muted/50 px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-muted"
           >
@@ -339,7 +350,7 @@ export function DocsCatalogClient({ catalog }: { catalog: DocsCatalogData }) {
       )}
 
       {/* View 1: Brand Directory Grid */}
-      {!query.trim() && !activeBrand && viewMode === 'brands' ? (
+      {!query.trim() && !activeBrand && viewMode === "brands" ? (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {filteredBrands.map((brand) => (
             <div
@@ -348,7 +359,8 @@ export function DocsCatalogClient({ catalog }: { catalog: DocsCatalogData }) {
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') setSelectedBrandId(brand.id);
+                if (e.key === "Enter" || e.key === " ")
+                  setSelectedBrandId(brand.id);
               }}
               className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-2xs transition-all hover:border-primary/50 hover:shadow-md"
             >
@@ -391,7 +403,7 @@ export function DocsCatalogClient({ catalog }: { catalog: DocsCatalogData }) {
                     >
                       <span className="truncate">📘 {m.title}</span>
                       <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
-                        {m.isSeries ? `${m.totalPages} tr.` : 'Độc lập'}
+                        {m.isSeries ? `${m.totalPages} tr.` : "Độc lập"}
                       </span>
                     </Link>
                   ))}
@@ -399,7 +411,10 @@ export function DocsCatalogClient({ catalog }: { catalog: DocsCatalogData }) {
               </div>
 
               <div className="mt-5 flex items-center justify-between border-t border-border/60 pt-3.5 text-xs font-semibold text-primary">
-                <span>Xem toàn bộ {brand.manualCount} bộ tài liệu của {brand.shortName}</span>
+                <span>
+                  Xem toàn bộ {brand.manualCount} bộ tài liệu của{" "}
+                  {brand.shortName}
+                </span>
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
               </div>
             </div>
@@ -416,9 +431,9 @@ export function DocsCatalogClient({ catalog }: { catalog: DocsCatalogData }) {
               <button
                 type="button"
                 onClick={() => {
-                  setQuery('');
-                  setSelectedCategory('all');
-                  setSelectedBrandId('');
+                  setQuery("");
+                  setSelectedCategory("all");
+                  setSelectedBrandId("");
                 }}
                 className="mt-3 cursor-pointer rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
               >

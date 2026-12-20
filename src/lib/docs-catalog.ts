@@ -2,11 +2,8 @@ import {
   BRAND_REGISTRY,
   resolveBrandMeta,
   resolveDeviceCategoryMeta,
-} from '@/constants/brands';
-import {
-  type DocSectionId,
-  getSectionSource,
-} from '@/lib/source';
+} from "@/constants/brands";
+import { type DocSectionId, getSectionSource } from "@/lib/source";
 
 export interface CatalogChapter {
   id: string;
@@ -50,7 +47,12 @@ export interface CatalogBrand {
   order: number;
   manualCount: number;
   totalDocCount: number;
-  deviceCategories: { id: string; label: string; fullLabel: string; count: number }[];
+  deviceCategories: {
+    id: string;
+    label: string;
+    fullLabel: string;
+    count: number;
+  }[];
   highlightTags: string[];
   manuals: CatalogManual[];
 }
@@ -78,31 +80,37 @@ export interface DocsCatalogData {
 }
 
 function normalizeFolderBrandKey(rawFolder: string): string {
-  const lower = String(rawFolder || '').trim().toLowerCase();
-  if (!lower) return 'general';
+  const lower = String(rawFolder || "")
+    .trim()
+    .toLowerCase();
+  if (!lower) return "general";
   if (BRAND_REGISTRY[lower]) return lower;
   const prefix = lower.split(/[-_\s]/)[0];
   if (prefix && BRAND_REGISTRY[prefix]) return prefix;
   return lower;
 }
 
-function cleanDisplayTags(tags: string[], brandKey: string, deviceCatKey: string): string[] {
+function cleanDisplayTags(
+  tags: string[],
+  brandKey: string,
+  deviceCatKey: string,
+): string[] {
   const ignored = new Set([
     brandKey.toLowerCase(),
     deviceCatKey.toLowerCase(),
-    'manual',
-    'plc',
-    'inverter',
-    'servo',
-    'temperature',
-    'other',
+    "manual",
+    "plc",
+    "inverter",
+    "servo",
+    "temperature",
+    "other",
     `${brandKey.toLowerCase()}-inverter`,
     `${brandKey.toLowerCase()}-manual`,
   ]);
   const seen = new Set<string>();
   const out: string[] = [];
   for (const raw of tags || []) {
-    const t = String(raw || '').trim();
+    const t = String(raw || "").trim();
     if (!t) continue;
     const low = t.toLowerCase();
     if (ignored.has(low) || seen.has(low)) continue;
@@ -118,9 +126,9 @@ export function getDocsCatalogData(): DocsCatalogData {
   if (cachedCatalog) return cachedCatalog;
 
   const sections: { id: DocSectionId; label: string }[] = [
-    { id: 'plc', label: 'PLC' },
-    { id: 'inverter', label: 'Inverter' },
-    { id: 'other', label: 'Other' },
+    { id: "plc", label: "PLC" },
+    { id: "inverter", label: "Inverter" },
+    { id: "other", label: "Other" },
   ];
 
   interface DocEntry {
@@ -157,27 +165,34 @@ export function getDocsCatalogData(): DocsCatalogData {
       const slugs = page.slugs || [];
 
       // Skip top-level placeholder `/plc/intro`, `/inverter/intro`, `/other/intro`
-      if (slugs.length === 1 && slugs[0].toLowerCase() === 'intro' && !data.manual_root) {
+      if (
+        slugs.length === 1 &&
+        slugs[0].toLowerCase() === "intro" &&
+        !data.manual_root
+      ) {
         continue;
       }
       if (slugs.length === 0) continue;
 
-      const sourcePath = String(data.source_path || '');
-      const srcFile = sourcePath.split('/').pop() || '';
+      const sourcePath = String(data.source_path || "");
+      const srcFile = sourcePath.split("/").pop() || "";
       const isIndex =
         Boolean(data.manual_root) ||
         /^(index|readme)\.(mdx?|markdown)$/i.test(srcFile);
 
       let deviceCatKey = sec.id.toLowerCase();
       let deviceCatFallbackLabel = sec.label;
-      let brandKey = 'general';
-      let folderScopeKey = 'root';
-      let subDir = '';
+      let brandKey = "general";
+      let folderScopeKey = "root";
+      let subDir = "";
 
-      if (sec.id !== 'other') {
+      if (sec.id !== "other") {
         folderScopeKey = slugs[0].toLowerCase();
         brandKey = normalizeFolderBrandKey(slugs[0]);
-        subDir = isIndex && slugs.length === 1 ? '' : slugs.slice(1, isIndex ? slugs.length : -1).join('/');
+        subDir =
+          isIndex && slugs.length === 1
+            ? ""
+            : slugs.slice(1, isIndex ? slugs.length : -1).join("/");
       } else {
         deviceCatKey = slugs[0].toLowerCase();
         deviceCatFallbackLabel = slugs[0];
@@ -186,8 +201,8 @@ export function getDocsCatalogData(): DocsCatalogData {
           brandKey = normalizeFolderBrandKey(slugs[1]);
           subDir =
             isIndex && slugs.length === 2
-              ? ''
-              : slugs.slice(2, isIndex ? slugs.length : -1).join('/');
+              ? ""
+              : slugs.slice(2, isIndex ? slugs.length : -1).join("/");
         } else {
           folderScopeKey = slugs[0].toLowerCase();
         }
@@ -195,9 +210,11 @@ export function getDocsCatalogData(): DocsCatalogData {
 
       if (data.brand) {
         brandKey = String(data.brand).trim().toLowerCase();
-      } else if (brandKey === 'general' || !BRAND_REGISTRY[brandKey]) {
-        const lowerTitle = String(data.title || '').toLowerCase();
-        const lowerTags = ((data.tags as string[]) || []).map((t) => t.toLowerCase());
+      } else if (brandKey === "general" || !BRAND_REGISTRY[brandKey]) {
+        const lowerTitle = String(data.title || "").toLowerCase();
+        const lowerTags = ((data.tags as string[]) || []).map((t) =>
+          t.toLowerCase(),
+        );
         for (const bk of Object.keys(BRAND_REGISTRY)) {
           if (lowerTags.includes(bk) || lowerTitle.includes(bk)) {
             brandKey = bk;
@@ -222,9 +239,12 @@ export function getDocsCatalogData(): DocsCatalogData {
         url: page.url,
         slugs,
         title: data.title,
-        description: data.description || '',
+        description: data.description || "",
         sidebarLabel: data.sidebar_label || data.title,
-        sidebarPosition: typeof data.sidebar_position === 'number' ? data.sidebar_position : 9999,
+        sidebarPosition:
+          typeof data.sidebar_position === "number"
+            ? data.sidebar_position
+            : 9999,
         tags: Array.isArray(data.tags) ? data.tags : [],
         brand: data.brand,
         manualRoot: data.manual_root,
@@ -237,11 +257,13 @@ export function getDocsCatalogData(): DocsCatalogData {
 
   const brandsMap = new Map<
     string,
-    Omit<CatalogBrand, 'deviceCategories' | 'highlightTags'> & { deviceCategoryIds: Set<string> }
+    Omit<CatalogBrand, "deviceCategories" | "highlightTags"> & {
+      deviceCategoryIds: Set<string>;
+    }
   >();
   const deviceCategoriesMap = new Map<
     string,
-    Omit<CatalogDeviceCategory, 'brandCount'> & { brandIds: Set<string> }
+    Omit<CatalogDeviceCategory, "brandCount"> & { brandIds: Set<string> }
   >();
   let totalDocsCount = 0;
   let totalManualsCount = 0;
@@ -255,8 +277,11 @@ export function getDocsCatalogData(): DocsCatalogData {
     isSeries: boolean,
   ): CatalogManual {
     const sortedChildren = [...children].sort((a, b) => {
-      if (a.sidebarPosition !== b.sidebarPosition) return a.sidebarPosition - b.sidebarPosition;
-      return a.sourcePath.localeCompare(b.sourcePath, undefined, { numeric: true });
+      if (a.sidebarPosition !== b.sidebarPosition)
+        return a.sidebarPosition - b.sidebarPosition;
+      return a.sourcePath.localeCompare(b.sourcePath, undefined, {
+        numeric: true,
+      });
     });
 
     const chapters: CatalogChapter[] = isSeries
@@ -290,7 +315,8 @@ export function getDocsCatalogData(): DocsCatalogData {
       title: root.title,
       sidebarLabel: root.sidebarLabel || root.title,
       description:
-        root.description || `Tài liệu kỹ thuật ${catMeta.label} hãng ${brandMeta.shortName}.`,
+        root.description ||
+        `Tài liệu kỹ thuật ${catMeta.label} hãng ${brandMeta.shortName}.`,
       permalink: root.url,
       brandId: brandMeta.id,
       brandName: brandMeta.shortName,
@@ -308,20 +334,29 @@ export function getDocsCatalogData(): DocsCatalogData {
         title: d.title,
         permalink: d.url,
       })),
-      searchText: Array.from(searchTokens).join(' ').toLowerCase(),
+      searchText: Array.from(searchTokens).join(" ").toLowerCase(),
     };
   }
 
   for (const bucket of buckets.values()) {
-    const { sectionId, deviceCatKey, deviceCatFallbackLabel, brandKey, folderScopeKey, entries } =
-      bucket;
+    const {
+      sectionId,
+      deviceCatKey,
+      deviceCatFallbackLabel,
+      brandKey,
+      folderScopeKey,
+      entries,
+    } = bucket;
     if (entries.length === 0) continue;
 
     const brandMeta = resolveBrandMeta(brandKey);
-    const catMeta = resolveDeviceCategoryMeta(deviceCatKey, deviceCatFallbackLabel);
+    const catMeta = resolveDeviceCategoryMeta(
+      deviceCatKey,
+      deviceCatFallbackLabel,
+    );
     const extracted: CatalogManual[] = [];
 
-    const rootOverview = entries.find((e) => e.subDir === '' && e.isIndex);
+    const rootOverview = entries.find((e) => e.subDir === "" && e.isIndex);
     if (rootOverview) {
       const children = entries.filter((e) => e.url !== rootOverview.url);
       extracted.push(
@@ -336,7 +371,8 @@ export function getDocsCatalogData(): DocsCatalogData {
       );
     } else {
       const sorted = [...entries].sort((a, b) => {
-        if (a.sidebarPosition !== b.sidebarPosition) return a.sidebarPosition - b.sidebarPosition;
+        if (a.sidebarPosition !== b.sidebarPosition)
+          return a.sidebarPosition - b.sidebarPosition;
         return a.title.localeCompare(b.title);
       });
       for (const entry of sorted) {
@@ -387,7 +423,9 @@ export function getDocsCatalogData(): DocsCatalogData {
     totalDocsCount += entries.length;
   }
 
-  const deviceCategories: CatalogDeviceCategory[] = Array.from(deviceCategoriesMap.values())
+  const deviceCategories: CatalogDeviceCategory[] = Array.from(
+    deviceCategoriesMap.values(),
+  )
     .map((c) => ({
       id: c.id,
       label: c.label,
@@ -398,7 +436,9 @@ export function getDocsCatalogData(): DocsCatalogData {
       docCount: c.docCount,
       brandCount: c.brandIds.size,
     }))
-    .sort((a, b) => (a.order !== b.order ? a.order - b.order : a.label.localeCompare(b.label)));
+    .sort((a, b) =>
+      a.order !== b.order ? a.order - b.order : a.label.localeCompare(b.label),
+    );
 
   const catOrder = new Map(deviceCategories.map((c, idx) => [c.id, idx]));
 
@@ -420,7 +460,8 @@ export function getDocsCatalogData(): DocsCatalogData {
             id: cid,
             label: found?.label || cid,
             fullLabel: found?.fullLabel || cid,
-            count: sortedManuals.filter((m) => m.deviceCategoryId === cid).length,
+            count: sortedManuals.filter((m) => m.deviceCategoryId === cid)
+              .length,
           };
         });
 

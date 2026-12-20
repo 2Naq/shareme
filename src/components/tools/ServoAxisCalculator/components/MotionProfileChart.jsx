@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState } from "react";
 import {
@@ -53,10 +53,10 @@ export default function MotionProfileChart({ result, curveType }) {
       <CardHeader className="flex flex-col gap-2 pb-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-            <TrendingUp className="text-primary h-5 w-5" />
+            <TrendingUp className="h-5 w-5 text-primary" />
             Biểu Đồ Động Học Biên Dạng Bước Chạy — {curveTitle}
           </CardTitle>
-          <p className="text-muted-foreground mt-0.5 text-xs sm:text-sm">
+          <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
             {result.isTriangular
               ? "Lưu ý: Quãng đường ngắn nên trục tự động chuyển sang Biên dạng Tam giác (chưa kịp đạt vận tốc đỉnh đã phải giảm tốc)."
               : `Tăng tốc: ${(result.actualTAcc * 1000).toFixed(0)} ms → Chạy đều: ${(result.tConst * 1000).toFixed(0)} ms → Giảm tốc: ${(result.actualTAcc * 1000).toFixed(0)} ms.`}

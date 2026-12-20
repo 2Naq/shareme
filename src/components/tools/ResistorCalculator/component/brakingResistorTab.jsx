@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -250,7 +250,7 @@ export default function BrakingResistorTab() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
-                <Info className="text-primary size-5" />
+                <Info className="size-5 text-primary" />
                 Thông số đầu vào
               </CardTitle>
               <CardDescription>
@@ -366,7 +366,7 @@ export default function BrakingResistorTab() {
                     }
                   }}
                 />
-                <p className="text-muted-foreground text-xs">
+                <p className="text-xs text-muted-foreground">
                   Thường lấy 100% ~ 150%. Tải nặng ta có thể lên 200%.
                 </p>
               </div>
@@ -417,28 +417,28 @@ export default function BrakingResistorTab() {
         {/* ============== RIGHT: RESULTS ============== */}
         <div className="flex flex-col gap-4 lg:col-span-7">
           {/* Summary result card */}
-          <Card className="bg-primary/5 border-primary/20">
+          <Card className="border-primary/20 bg-primary/5">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg">Kết quả tính toán</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {/* R_br */}
-                <div className="bg-background rounded-xl border p-4 text-center">
-                  <p className="text-muted-foreground mb-1 text-xs tracking-wider uppercase">
+                <div className="rounded-xl border bg-background p-4 text-center">
+                  <p className="mb-1 text-xs tracking-wider text-muted-foreground uppercase">
                     Điện trở xả R<sub>br</sub>
                   </p>
-                  <p className="text-primary font-mono text-2xl font-black">
+                  <p className="font-mono text-2xl font-black text-primary">
                     {hasValidResults ? formatOhm(results.rBr) : "—"}
                   </p>
                 </div>
 
                 {/* %ED */}
-                <div className="bg-background rounded-xl border p-4 text-center">
-                  <p className="text-muted-foreground mb-1 text-xs tracking-wider uppercase">
+                <div className="rounded-xl border bg-background p-4 text-center">
+                  <p className="mb-1 text-xs tracking-wider text-muted-foreground uppercase">
                     Duty Cycle %ED
                   </p>
-                  <p className="text-primary font-mono text-2xl font-black">
+                  <p className="font-mono text-2xl font-black text-primary">
                     {!results.divByZero
                       ? `${results.edPercent.toFixed(1)}%`
                       : "—"}
@@ -446,11 +446,11 @@ export default function BrakingResistorTab() {
                 </div>
 
                 {/* P_br */}
-                <div className="bg-background rounded-xl border p-4 text-center">
-                  <p className="text-muted-foreground mb-1 text-xs tracking-wider uppercase">
+                <div className="rounded-xl border bg-background p-4 text-center">
+                  <p className="mb-1 text-xs tracking-wider text-muted-foreground uppercase">
                     Công suất P<sub>br</sub>
                   </p>
-                  <p className="text-primary font-mono text-2xl font-black">
+                  <p className="font-mono text-2xl font-black text-primary">
                     {hasValidResults ? formatPower(results.pBr) : "—"}
                   </p>
                 </div>
@@ -517,8 +517,8 @@ export default function BrakingResistorTab() {
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               {/* Step 1: R_br */}
-              <div className="bg-muted/30 rounded-lg border p-4">
-                <p className="text-foreground mb-2 text-sm font-semibold">
+              <div className="rounded-lg border bg-muted/30 p-4">
+                <p className="mb-2 text-sm font-semibold text-foreground">
                   Bước 1: Tính giá trị điện trở R<sub>br</sub>
                 </p>
                 <div className="overflow-x-auto">
@@ -527,8 +527,8 @@ export default function BrakingResistorTab() {
               </div>
 
               {/* Step 2: %ED */}
-              <div className="bg-muted/30 rounded-lg border p-4">
-                <p className="text-foreground mb-2 text-sm font-semibold">
+              <div className="rounded-lg border bg-muted/30 p-4">
+                <p className="mb-2 text-sm font-semibold text-foreground">
                   Bước 2: Tính chu kỳ hãm %ED
                 </p>
                 <div className="overflow-x-auto">
@@ -537,8 +537,8 @@ export default function BrakingResistorTab() {
               </div>
 
               {/* Step 3: P_br */}
-              <div className="bg-muted/30 rounded-lg border p-4">
-                <p className="text-foreground mb-2 text-sm font-semibold">
+              <div className="rounded-lg border bg-muted/30 p-4">
+                <p className="mb-2 text-sm font-semibold text-foreground">
                   Bước 3: Tính công suất điện trở P<sub>br</sub>
                 </p>
                 <div className="overflow-x-auto">
@@ -574,7 +574,7 @@ export default function BrakingResistorTab() {
                   {DUTY_CYCLE_REF.map((row) => (
                     <tr
                       key={row.app}
-                      className="border-border/50 hover:bg-accent/50 border-b transition-colors"
+                      className="border-b border-border/50 transition-colors hover:bg-accent/50"
                     >
                       <td className="px-2 py-2">{row.app}</td>
                       <td className="px-2 py-2 text-center font-mono text-xs">
@@ -596,7 +596,7 @@ export default function BrakingResistorTab() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-lg">
-              <BookOpen className="text-primary size-5" />
+              <BookOpen className="size-5 text-primary" />
               Các nguồn tham khảo, tiêu chuẩn kỹ thuật
             </CardTitle>
             <CardDescription>
@@ -629,13 +629,13 @@ function AccordionBorders() {
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:bg-muted/50 -mx-2 flex items-start gap-2 rounded-md p-2 no-underline! transition-colors"
+              className="-mx-2 flex items-start gap-2 rounded-md p-2 no-underline! transition-colors hover:bg-muted/50"
             >
-              <ShieldCheck className="text-primary mt-0.5 size-4 shrink-0" />
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
               <div className="min-w-0 flex-1">
                 <p className="m-0!">{item.desc}</p>
                 {item.docId && (
-                  <span className="text-muted-foreground/70 font-mono text-[10px]">
+                  <span className="font-mono text-[10px] text-muted-foreground/70">
                     {item.docId}
                   </span>
                 )}

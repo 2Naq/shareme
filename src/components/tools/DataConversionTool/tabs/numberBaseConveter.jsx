@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useCallback } from "react";
 import {
@@ -118,7 +118,7 @@ export default function NumberBaseConverter() {
             <div className="flex flex-wrap gap-1">
               {binPadded16.split("").map((bit, i) => (
                 <div key={i} className="flex flex-col items-center gap-0.5">
-                  <span className="text-muted-foreground text-[9px]">
+                  <span className="text-[9px] text-muted-foreground">
                     {15 - i}
                   </span>
                   <Badge

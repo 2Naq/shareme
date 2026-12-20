@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState } from "react";
 import { BIT_ADDRESS_MAP, WORD_ADDRESS_MAP } from "../utils/weconAddressMapper";
@@ -15,11 +15,11 @@ export function AddressReferenceTable({ onSelectExample }) {
   const [activeTab, setActiveTab] = useState("all");
 
   const renderTable = (title, subtitle, badgeText, items, isBit) => (
-    <div className="border-border/60 bg-card overflow-hidden rounded-2xl border shadow-xs">
-      <div className="border-border/60 bg-muted/30 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3.5 sm:px-6">
+    <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-muted/30 px-4 py-3.5 sm:px-6">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-foreground text-base font-bold">{title}</h3>
+            <h3 className="text-base font-bold text-foreground">{title}</h3>
             <Badge
               variant="outline"
               className={`font-mono text-xs ${
@@ -31,9 +31,9 @@ export function AddressReferenceTable({ onSelectExample }) {
               {badgeText}
             </Badge>
           </div>
-          <p className="text-muted-foreground mt-0.5 text-xs">{subtitle}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>
         </div>
-        <span className="text-muted-foreground flex items-center gap-1 text-xs">
+        <span className="flex items-center gap-1 text-xs text-muted-foreground">
           <MousePointerClick className="h-3.5 w-3.5" />
           Nhấn vào dòng bất kỳ để nạp lên bộ chuyển đổi
         </span>
@@ -41,7 +41,7 @@ export function AddressReferenceTable({ onSelectExample }) {
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="bg-muted/60 text-muted-foreground border-border/60 border-b text-xs font-semibold uppercase">
+          <thead className="border-b border-border/60 bg-muted/60 text-xs font-semibold text-muted-foreground uppercase">
             <tr>
               <th className="px-4 py-3">Thiết bị (Address Type)</th>
               <th className="px-4 py-3">Kích thước (Occupation)</th>
@@ -52,7 +52,7 @@ export function AddressReferenceTable({ onSelectExample }) {
               <th className="px-4 py-3 text-center">Dự phòng (Reserved)</th>
             </tr>
           </thead>
-          <tbody className="divide-border/40 divide-y">
+          <tbody className="divide-y divide-border/40">
             {items.map((item) => {
               const endDec0 =
                 item.baseDec + (item.maxIndex + 1) * item.step - 1;
@@ -64,15 +64,15 @@ export function AddressReferenceTable({ onSelectExample }) {
                 <tr
                   key={`${item.type}-${item.prefix}`}
                   onClick={() => onSelectExample(sampleDevice)}
-                  className="hover:bg-muted/40 group cursor-pointer transition-colors"
+                  className="group cursor-pointer transition-colors hover:bg-muted/40"
                   title={`Nhấn để thử nghiệm ${sampleDevice}`}
                 >
                   <td className="px-4 py-3">
                     <div className="flex flex-col">
-                      <span className="text-foreground group-hover:text-primary font-mono font-bold transition-colors">
+                      <span className="font-mono font-bold text-foreground transition-colors group-hover:text-primary">
                         {item.rangeText}
                       </span>
-                      <span className="text-muted-foreground text-xs">
+                      <span className="text-xs text-muted-foreground">
                         {item.label}
                       </span>
                     </div>
@@ -83,13 +83,13 @@ export function AddressReferenceTable({ onSelectExample }) {
                   </td>
 
                   <td className="px-4 py-3 font-mono text-xs">
-                    <code className="bg-muted rounded px-1.5 py-0.5">
+                    <code className="rounded bg-muted px-1.5 py-0.5">
                       {item.baseHex} ~ {item.endHex}
                     </code>
                   </td>
 
                   <td className="px-4 py-3 font-mono text-xs">
-                    <span className="text-foreground font-bold">
+                    <span className="font-bold text-foreground">
                       {item.baseDec}
                     </span>
                     <span className="text-muted-foreground"> ~ {endDec0}</span>
@@ -98,7 +98,7 @@ export function AddressReferenceTable({ onSelectExample }) {
                   <td className="px-4 py-3 font-mono text-xs">
                     <Badge
                       variant="secondary"
-                      className="border-primary/20 bg-primary/10 text-primary font-mono text-xs font-bold"
+                      className="border-primary/20 bg-primary/10 font-mono text-xs font-bold text-primary"
                     >
                       {item.weintekPrefix} {startDec1} ~ {endDec1}
                     </Badge>
@@ -120,7 +120,7 @@ export function AddressReferenceTable({ onSelectExample }) {
                     </div>
                   </td>
 
-                  <td className="text-muted-foreground px-4 py-3 text-center font-mono text-xs">
+                  <td className="px-4 py-3 text-center font-mono text-xs text-muted-foreground">
                     {item.reservedSize}
                   </td>
                 </tr>
@@ -136,14 +136,14 @@ export function AddressReferenceTable({ onSelectExample }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <TableIcon className="text-primary h-5 w-5" />
-          <h3 className="text-foreground text-base font-bold sm:text-lg">
+          <TableIcon className="h-5 w-5 text-primary" />
+          <h3 className="text-base font-bold text-foreground sm:text-lg">
             ⑧ Bảng Quy Chiếu Địa Chỉ Trạm Tớ Chuẩn Hãng WECON (Slave Station
             Address Table)
           </h3>
         </div>
 
-        <div className="bg-muted/60 border-border/50 flex items-center gap-1 rounded-xl border p-1">
+        <div className="flex items-center gap-1 rounded-xl border border-border/50 bg-muted/60 p-1">
           {[
             { id: "all", label: "Tất cả (Bit & Word)", icon: Layers },
             { id: "bit", label: "Bảng Bit (Coil 0x)", icon: Binary },

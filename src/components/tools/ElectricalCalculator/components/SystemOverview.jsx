@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo, useCallback } from "react";
 import {
@@ -229,7 +229,7 @@ export default function SystemOverview() {
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Layers className="text-primary h-5 w-5" />
+                <Layers className="h-5 w-5 text-primary" />
                 Danh Sách Thiết Bị Hệ Thống
               </CardTitle>
               <CardDescription>
@@ -247,7 +247,7 @@ export default function SystemOverview() {
         </CardHeader>
         <CardContent>
           {items.length === 0 ? (
-            <div className="text-muted-foreground py-12 text-center">
+            <div className="py-12 text-center text-muted-foreground">
               <Layers className="mx-auto mb-3 h-12 w-12 opacity-30" />
               <p>Chưa có thiết bị nào. Thêm thiết bị ở trên để bắt đầu.</p>
             </div>
@@ -326,7 +326,7 @@ export default function SystemOverview() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="text-destructive h-8 w-8"
+                            className="h-8 w-8 text-destructive"
                             onClick={() => removeItem(item.id)}
                           >
                             <Trash2 className="h-4 w-4" />
@@ -346,20 +346,20 @@ export default function SystemOverview() {
       {items.length > 0 && (
         <>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            <Card className="bg-primary/5 border-primary/20">
+            <Card className="border-primary/20 bg-primary/5">
               <CardContent className="pt-6">
-                <Label className="text-muted-foreground text-xs tracking-wider uppercase">
+                <Label className="text-xs tracking-wider text-muted-foreground uppercase">
                   Tổng công suất
                 </Label>
-                <div className="text-foreground mt-1 font-mono text-2xl font-black">
+                <div className="mt-1 font-mono text-2xl font-black text-foreground">
                   {(results.totalWatts / 1000).toFixed(2)}{" "}
                   <span className="text-sm">kW</span>
                 </div>
               </CardContent>
             </Card>
-            <Card className="bg-primary/5 border-primary/20">
+            <Card className="border-primary/20 bg-primary/5">
               <CardContent className="pt-6">
-                <Label className="text-muted-foreground text-xs tracking-wider uppercase">
+                <Label className="text-xs tracking-wider text-muted-foreground uppercase">
                   Tổng dòng điện
                 </Label>
                 <div className="mt-1 font-mono text-2xl font-black text-orange-500">
@@ -370,7 +370,7 @@ export default function SystemOverview() {
             </Card>
             <Card>
               <CardContent className="flex flex-col pt-6">
-                <Label className="text-muted-foreground text-xs tracking-wider uppercase">
+                <Label className="text-xs tracking-wider text-muted-foreground uppercase">
                   CB Tổng
                 </Label>
                 <div className="mt-2">
@@ -382,7 +382,7 @@ export default function SystemOverview() {
             </Card>
             <Card>
               <CardContent className="flex flex-col pt-6">
-                <Label className="text-muted-foreground text-xs tracking-wider uppercase">
+                <Label className="text-xs tracking-wider text-muted-foreground uppercase">
                   Dây trục chính
                 </Label>
                 <div className="mt-2">
@@ -412,32 +412,32 @@ export default function SystemOverview() {
               </CardHeader>
               <CardContent>
                 <div className="mb-4 grid grid-cols-2 gap-4 md:grid-cols-4">
-                  <div className="bg-background rounded-lg border p-3">
-                    <Label className="text-muted-foreground text-xs">
+                  <div className="rounded-lg border bg-background p-3">
+                    <Label className="text-xs text-muted-foreground">
                       Sụt áp (ΔU)
                     </Label>
                     <div className="font-mono text-xl font-bold">
                       {voltageDropResult.deltaU.toFixed(2)} V
                     </div>
                   </div>
-                  <div className="bg-background rounded-lg border p-3">
-                    <Label className="text-muted-foreground text-xs">
+                  <div className="rounded-lg border bg-background p-3">
+                    <Label className="text-xs text-muted-foreground">
                       Tỷ lệ sụt áp
                     </Label>
                     <div className="font-mono text-xl font-bold">
                       {voltageDropResult.deltaU_percent.toFixed(2)}%
                     </div>
                   </div>
-                  <div className="bg-background rounded-lg border p-3">
-                    <Label className="text-muted-foreground text-xs">
+                  <div className="rounded-lg border bg-background p-3">
+                    <Label className="text-xs text-muted-foreground">
                       Điện áp cuối dây
                     </Label>
                     <div className="font-mono text-xl font-bold">
                       {voltageDropResult.uEnd.toFixed(1)} V
                     </div>
                   </div>
-                  <div className="bg-background rounded-lg border p-3">
-                    <Label className="text-muted-foreground text-xs">
+                  <div className="rounded-lg border bg-background p-3">
+                    <Label className="text-xs text-muted-foreground">
                       Hiệu suất truyền tải
                     </Label>
                     <div className="font-mono text-xl font-bold">

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo, useRef } from "react";
 import {
@@ -218,9 +218,9 @@ function Smd3DigitTab() {
                     onChange={(e) => handleChange(i, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(i, e)}
                     onFocus={(e) => e.target.select()}
-                    className="border-border bg-background text-foreground focus:border-primary focus:ring-primary/20 size-14 rounded-xl border-2 text-center font-mono text-2xl font-bold transition-all outline-none focus:ring-2"
+                    className="size-14 rounded-xl border-2 border-border bg-background text-center font-mono text-2xl font-bold text-foreground transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
-                  <span className="text-muted-foreground text-xs">
+                  <span className="text-xs text-muted-foreground">
                     {i < 2 ? `Chữ số ${i + 1}` : "Hệ số nhân"}
                   </span>
                 </div>
@@ -230,19 +230,19 @@ function Smd3DigitTab() {
         </Card>
 
         {/* Result */}
-        <Card className="bg-primary/5 border-primary/20">
+        <Card className="border-primary/20 bg-primary/5">
           <CardContent className="pt-6">
-            <p className="text-muted-foreground mb-1 text-xs tracking-wider uppercase">
+            <p className="mb-1 text-xs tracking-wider text-muted-foreground uppercase">
               Giá trị điện trở
             </p>
-            <p className="text-primary font-mono text-4xl font-black transition-all duration-300">
+            <p className="font-mono text-4xl font-black text-primary transition-all duration-300">
               {formatResistance(resistance)}
             </p>
-            <div className="bg-background mt-3 rounded-lg border p-3">
-              <p className="text-muted-foreground mb-1 text-xs">Phép tính</p>
-              <p className="text-foreground font-mono text-sm">{formula}</p>
+            <div className="mt-3 rounded-lg border bg-background p-3">
+              <p className="mb-1 text-xs text-muted-foreground">Phép tính</p>
+              <p className="font-mono text-sm text-foreground">{formula}</p>
             </div>
-            <p className="text-muted-foreground mt-3 text-xs">
+            <p className="mt-3 text-xs text-muted-foreground">
               * Điện trở SMD 3 số thường có sai số mặc định ±5%
             </p>
           </CardContent>
@@ -272,7 +272,7 @@ function Smd3DigitTab() {
                 return (
                   <tr
                     key={item.code}
-                    className="border-border/50 hover:bg-accent/50 cursor-pointer border-b transition-colors"
+                    className="cursor-pointer border-b border-border/50 transition-colors hover:bg-accent/50"
                     onClick={() => {
                       setDigits(item.code.split(""));
                     }}
@@ -280,7 +280,7 @@ function Smd3DigitTab() {
                     <td className="px-3 py-2 font-mono text-lg font-bold">
                       {item.code}
                     </td>
-                    <td className="text-muted-foreground px-3 py-2 font-mono text-lg">
+                    <td className="px-3 py-2 font-mono text-lg text-muted-foreground">
                       {sig} × 10{superscript(d3)}
                     </td>
                     <td className="px-3 py-2 text-right">
@@ -386,9 +386,9 @@ function Smd4DigitTab() {
                   onChange={(e) => handleChange(i, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(i, e)}
                   onFocus={(e) => e.target.select()}
-                  className="border-border bg-background text-foreground focus:border-primary focus:ring-primary/20 size-14 rounded-xl border-2 text-center font-mono text-2xl font-bold transition-all outline-none focus:ring-2"
+                  className="size-14 rounded-xl border-2 border-border bg-background text-center font-mono text-2xl font-bold text-foreground transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
-                <span className="text-muted-foreground text-[10px]">
+                <span className="text-[10px] text-muted-foreground">
                   {i < 3 ? `Chữ số ${i + 1}` : "Hệ số nhân"}
                 </span>
               </div>
@@ -398,17 +398,17 @@ function Smd4DigitTab() {
       </Card>
 
       {/* Result */}
-      <Card className="bg-primary/5 border-primary/20">
+      <Card className="border-primary/20 bg-primary/5">
         <CardContent className="pt-6">
-          <p className="text-muted-foreground mb-1 text-xs tracking-wider uppercase">
+          <p className="mb-1 text-xs tracking-wider text-muted-foreground uppercase">
             Giá trị điện trở
           </p>
-          <p className="text-primary font-mono text-4xl font-black transition-all duration-300">
+          <p className="font-mono text-4xl font-black text-primary transition-all duration-300">
             {formatResistance(resistance)}
           </p>
-          <div className="bg-background mt-3 rounded-lg border p-3">
-            <p className="text-muted-foreground mb-1 text-xs">Phép tính</p>
-            <p className="text-foreground font-mono text-sm">{formula}</p>
+          <div className="mt-3 rounded-lg border bg-background p-3">
+            <p className="mb-1 text-xs text-muted-foreground">Phép tính</p>
+            <p className="font-mono text-sm text-foreground">{formula}</p>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <Badge variant="secondary" className="text-xs">
@@ -445,7 +445,7 @@ function Smd4DigitTab() {
                 return (
                   <tr
                     key={item.code}
-                    className="border-border/50 hover:bg-accent/50 cursor-pointer border-b transition-colors"
+                    className="cursor-pointer border-b border-border/50 transition-colors hover:bg-accent/50"
                     onClick={() => {
                       setDigits(item.code.split(""));
                     }}
@@ -453,7 +453,7 @@ function Smd4DigitTab() {
                     <td className="px-3 py-2 font-mono text-lg font-bold">
                       {item.code}
                     </td>
-                    <td className="text-muted-foreground px-3 py-2 font-mono text-xs">
+                    <td className="px-3 py-2 font-mono text-xs text-muted-foreground">
                       {sig} × 10{superscript(d4)}
                     </td>
                     <td className="px-3 py-2 text-right">
@@ -481,12 +481,12 @@ function Smd4DigitTab() {
             {smdSizes.map((s) => (
               <div
                 key={s.code}
-                className="bg-muted/50 border-border/50 flex flex-col items-center gap-1 rounded-lg border p-3"
+                className="flex flex-col items-center gap-1 rounded-lg border border-border/50 bg-muted/50 p-3"
               >
-                <span className="text-foreground font-mono font-bold">
+                <span className="font-mono font-bold text-foreground">
                   {s.code}
                 </span>
-                <span className="text-muted-foreground text-xs">{s.size}</span>
+                <span className="text-xs text-muted-foreground">{s.size}</span>
               </div>
             ))}
           </div>
@@ -506,7 +506,7 @@ export default function SmdTab() {
       <Card>
         <CardContent className="pt-6">
           <div className="mb-4 flex flex-col gap-1">
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               Điện trở SMD (Surface Mount Device) sử dụng mã số in trên thân
               linh kiện. Chọn loại mã số bên dưới để tính giá trị.
             </p>

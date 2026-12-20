@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -50,7 +50,7 @@ export default function ServoGlossaryPanel() {
         <CardContent className="space-y-4 pt-5">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="relative flex-1">
-              <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+              <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -58,8 +58,9 @@ export default function ServoGlossaryPanel() {
                 className="pl-9 text-sm"
               />
             </div>
-            <div className="text-muted-foreground shrink-0 text-xs sm:text-sm">
-              Hiển thị <strong>{filteredItems.length}</strong> / {SERVO_GLOSSARY.length} thuật ngữ
+            <div className="shrink-0 text-xs text-muted-foreground sm:text-sm">
+              Hiển thị <strong>{filteredItems.length}</strong> /{" "}
+              {SERVO_GLOSSARY.length} thuật ngữ
             </div>
           </div>
 
@@ -71,10 +72,10 @@ export default function ServoGlossaryPanel() {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`rounded-full border px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all ${
+                  className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all sm:text-sm ${
                     active
-                      ? "bg-primary text-primary-foreground border-primary shadow-xs"
-                      : "bg-muted/40 hover:bg-muted text-foreground border-border"
+                      ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                      : "border-border bg-muted/40 text-foreground hover:bg-muted"
                   }`}
                 >
                   {cat}
@@ -87,7 +88,7 @@ export default function ServoGlossaryPanel() {
 
       {/* Lưới thẻ giải nghĩa trực quan */}
       {filteredItems.length === 0 ? (
-        <div className="bg-card border-border text-muted-foreground rounded-2xl border p-10 text-center text-sm">
+        <div className="rounded-2xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
           Không tìm thấy thuật ngữ phù hợp với từ khóa &ldquo;{query}&rdquo;.
         </div>
       ) : (
@@ -95,26 +96,26 @@ export default function ServoGlossaryPanel() {
           {filteredItems.map((item) => (
             <Card
               key={item.term}
-              className="border-border flex flex-col justify-between shadow-sm"
+              className="flex flex-col justify-between border-border shadow-sm"
             >
               <CardHeader className="space-y-2 pb-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge variant="secondary" className="text-xs">
                     {item.category}
                   </Badge>
-                  <code className="bg-muted text-muted-foreground rounded px-2 py-0.5 font-mono text-xs">
+                  <code className="rounded bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">
                     {item.enTerm}
                   </code>
                 </div>
-                <CardTitle className="flex items-start gap-2 text-base sm:text-lg leading-snug">
-                  <BookOpen className="text-primary mt-0.5 h-5 w-5 shrink-0" />
+                <CardTitle className="flex items-start gap-2 text-base leading-snug sm:text-lg">
+                  <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                   <span>{item.term}</span>
                 </CardTitle>
               </CardHeader>
 
               <CardContent className="space-y-3 text-sm">
                 {/* Ví dụ liên tưởng đời thực dễ hình dung */}
-                <div className="border-blue-500/30 bg-blue-500/10 flex items-start gap-2.5 rounded-xl border p-3">
+                <div className="flex items-start gap-2.5 rounded-xl border border-blue-500/30 bg-blue-500/10 p-3">
                   <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
                   <div className="leading-relaxed">
                     <span className="font-semibold text-blue-700 dark:text-blue-300">
@@ -126,19 +127,19 @@ export default function ServoGlossaryPanel() {
 
                 {/* Giải thích bản chất kỹ thuật */}
                 <div className="space-y-1">
-                  <div className="text-foreground flex items-center gap-1.5 font-semibold">
-                    <Wrench className="text-muted-foreground h-4 w-4" />
+                  <div className="flex items-center gap-1.5 font-semibold text-foreground">
+                    <Wrench className="h-4 w-4 text-muted-foreground" />
                     Bản chất kỹ thuật & Công thức:
                   </div>
-                  <p className="text-muted-foreground whitespace-pre-line leading-relaxed">
+                  <p className="leading-relaxed whitespace-pre-line text-muted-foreground">
                     <MathRenderInline text={item.explanation} />
                   </p>
                 </div>
 
                 {/* Lỗi thực tế hay mắc phải khi đi làm máy */}
-                <div className="border-amber-500/35 bg-amber-500/10 flex items-start gap-2.5 rounded-xl border p-3">
+                <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-                  <div className="text-xs sm:text-sm leading-relaxed">
+                  <div className="text-xs leading-relaxed sm:text-sm">
                     <span className="font-semibold text-amber-700 dark:text-amber-300">
                       Lỗi hay gặp ngoài thực tế:{" "}
                     </span>

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import ToolLayout from "@/components/ToolLayout";
@@ -27,7 +27,7 @@ export default function AnalogScalingPage() {
 
       <div>
         <h2 className="mb-4 text-2xl font-semibold">Công thức sử dụng:</h2>
-        <div className="bg-card bg-grid overflow-x-auto rounded-lg border p-4">
+        <div className="bg-grid overflow-x-auto rounded-lg border bg-card p-4">
           <MathRendererBlock
             formula={String.raw`\text{Result} = \frac{(Input_{currentValue} - \text{Raw}_{Min}) \times (\text{Eng}_{Max} - \text{Eng}_{Min})}{\text{Raw}_{Max} - \text{Raw}_{Min}} + Eng_{Min}`}
           />

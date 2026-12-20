@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { BASE_PATH } from '@/lib/base-path';
+import { useEffect } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 
 declare global {
   interface Window {
@@ -15,36 +15,38 @@ declare global {
  */
 export function PwaRegistrar() {
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
 
     // 1. Sync dynamic `<link rel="manifest">` based on `?pwa=` or `localStorage['pwa-preference']`
     const params = new URLSearchParams(window.location.search);
-    const paramMode = params.get('pwa');
-    if (paramMode === 'all' || paramMode === 'docs' || paramMode === 'tools') {
+    const paramMode = params.get("pwa");
+    if (paramMode === "all" || paramMode === "docs" || paramMode === "tools") {
       try {
-        localStorage.setItem('pwa-preference', paramMode);
+        localStorage.setItem("pwa-preference", paramMode);
       } catch {
         // Ignore storage quota errors
       }
     }
 
-    let mode = paramMode || 'all';
+    let mode = paramMode || "all";
     if (!paramMode) {
       try {
-        mode = localStorage.getItem('pwa-preference') || 'all';
+        mode = localStorage.getItem("pwa-preference") || "all";
       } catch {
-        mode = 'all';
+        mode = "all";
       }
     }
 
     const manifestFile =
-      mode === 'docs'
-        ? 'manifest-docs.json'
-        : mode === 'tools'
-          ? 'manifest-tools.json'
-          : 'manifest-all.json';
+      mode === "docs"
+        ? "manifest-docs.json"
+        : mode === "tools"
+          ? "manifest-tools.json"
+          : "manifest-all.json";
 
-    const linkEl = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    const linkEl = document.querySelector<HTMLLinkElement>(
+      'link[rel="manifest"]',
+    );
     if (linkEl) {
       linkEl.href = `${BASE_PATH}/${manifestFile}`;
     }
@@ -53,15 +55,15 @@ export function PwaRegistrar() {
     const onBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       window.deferredPrompt = e;
-      window.dispatchEvent(new Event('pwa-install-prompt-ready'));
+      window.dispatchEvent(new Event("pwa-install-prompt-ready"));
     };
-    window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+    window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
 
     // 3. Register Service Worker strictly in production (never on localhost)
-    if ('serviceWorker' in navigator) {
+    if ("serviceWorker" in navigator) {
       const host = window.location.hostname;
       const isLocalhost =
-        host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+        host === "localhost" || host === "127.0.0.1" || host === "[::1]";
 
       if (isLocalhost) {
         navigator.serviceWorker.getRegistrations().then((regs) => {
@@ -75,7 +77,7 @@ export function PwaRegistrar() {
     }
 
     return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+      window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
     };
   }, []);
 

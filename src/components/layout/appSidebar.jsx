@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -111,7 +111,7 @@ export function AppSidebar() {
 
           return (
             <SidebarGroup key={group.id} className="py-2">
-              <SidebarGroupLabel className="text-muted-foreground/75 px-3 text-xs font-semibold tracking-wider">
+              <SidebarGroupLabel className="px-3 text-xs font-semibold tracking-wider text-muted-foreground/75">
                 {group.label}
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -149,7 +149,7 @@ export function AppSidebar() {
         })}
       </SidebarContent>
 
-      <SidebarFooter className="border-border/40 border-t p-2">
+      <SidebarFooter className="border-t border-border/40 p-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
@@ -159,26 +159,26 @@ export function AppSidebar() {
                   <SidebarMenuButton
                     render={<div />}
                     size="lg"
-                    className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground cursor-pointer"
+                    className="cursor-pointer data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                   >
                     <Avatar className="h-8 w-8 rounded-lg">
                       <AvatarImage
                         src={`${BASE_PATH}/web-app-manifest-192x192.png`}
                         alt="ShareMe"
                       />
-                      <AvatarFallback className="bg-primary text-primary-foreground rounded-lg text-xs font-bold">
+                      <AvatarFallback className="rounded-lg bg-primary text-xs font-bold text-primary-foreground">
                         AN
                       </AvatarFallback>
                     </Avatar>
                     <div className="grid flex-1 text-left text-sm leading-tight">
-                      <span className="text-foreground truncate font-semibold">
+                      <span className="truncate font-semibold text-foreground">
                         {configData.appName}
                       </span>
-                      <span className="text-muted-foreground truncate font-mono text-[11px]">
+                      <span className="truncate font-mono text-[11px] text-muted-foreground">
                         {configData.appVersion}
                       </span>
                     </div>
-                    <ChevronsUpDown className="text-muted-foreground ml-auto size-4" />
+                    <ChevronsUpDown className="ml-auto size-4 text-muted-foreground" />
                   </SidebarMenuButton>
                 }
               />
@@ -197,15 +197,15 @@ export function AppSidebar() {
                           src={configData.appIcon}
                           alt="Automation Notes"
                         />
-                        <AvatarFallback className="bg-primary text-primary-foreground rounded-lg font-bold">
+                        <AvatarFallback className="rounded-lg bg-primary font-bold text-primary-foreground">
                           AN
                         </AvatarFallback>
                       </Avatar>
                       <div className="grid flex-1 text-left text-sm leading-tight">
-                        <span className="text-foreground truncate font-semibold">
+                        <span className="truncate font-semibold text-foreground">
                           {configData.appName}
                         </span>
-                        <span className="text-muted-foreground truncate text-xs">
+                        <span className="truncate text-xs text-muted-foreground">
                           {configData.appDescription}
                         </span>
                       </div>
@@ -260,11 +260,11 @@ export function AppSidebar() {
                     render={
                       <a
                         href="/shareme/"
-                        className="text-foreground flex w-full cursor-pointer items-center rounded-lg py-2 no-underline"
+                        className="flex w-full cursor-pointer items-center rounded-lg py-2 text-foreground no-underline"
                       >
-                        <NotebookPen className="text-muted-foreground mr-2 h-4 w-4" />
+                        <NotebookPen className="mr-2 h-4 w-4 text-muted-foreground" />
                         <span>Take note & Blog</span>
-                        <ExternalLink className="text-muted-foreground/60 ml-auto h-3.5 w-3.5" />
+                        <ExternalLink className="ml-auto h-3.5 w-3.5 text-muted-foreground/60" />
                       </a>
                     }
                   ></DropdownMenuItem>
@@ -286,7 +286,7 @@ export function AppSidebar() {
 
                 {/* Theme Toggle row */}
                 <div className="flex items-center justify-between px-2 py-1 sm:hidden">
-                  <span className="text-muted-foreground text-xs font-medium">
+                  <span className="text-xs font-medium text-muted-foreground">
                     Chế độ (Dark/Light)
                   </span>
                   <ThemeToggle />

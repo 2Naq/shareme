@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Button } from "@/components/ui/button";
@@ -66,21 +66,21 @@ export function DevicePagination({
   };
 
   return (
-    <div className="border-border/60 bg-card flex flex-col gap-3 rounded-2xl border p-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:p-4">
+    <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card p-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:p-4">
       {/* Left: Summary & Page Size Select */}
       <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-start">
         <div className="text-muted-foreground">
           Hiển thị{" "}
-          <span className="text-foreground font-bold">
+          <span className="font-bold text-foreground">
             {startItem} - {endItem}
           </span>{" "}
           trên tổng số{" "}
-          <span className="text-foreground font-bold">{totalItems}</span> thiết
+          <span className="font-bold text-foreground">{totalItems}</span> thiết
           bị
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-muted-foreground hidden sm:inline">
+          <span className="hidden text-muted-foreground sm:inline">
             Hiển thị:
           </span>
           <Select
@@ -90,7 +90,7 @@ export function DevicePagination({
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="w-25-xs border-border/60 h-8 rounded-lg">
+            <SelectTrigger className="w-25-xs h-8 rounded-lg border-border/60">
               <SelectValue placeholder="10 / trang" />
             </SelectTrigger>
             <SelectContent>
@@ -136,7 +136,7 @@ export function DevicePagination({
               num === "..." ? (
                 <span
                   key={`ellipsis-${idx}`}
-                  className="text-muted-foreground px-1.5 font-mono"
+                  className="px-1.5 font-mono text-muted-foreground"
                 >
                   ...
                 </span>

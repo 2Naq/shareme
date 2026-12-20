@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { useStaticSearch } from 'fumadocs-core/search/client';
+import React, { useEffect, useMemo, useState } from "react";
+import { useStaticSearch } from "fumadocs-core/search/client";
 import {
   SearchDialog,
   SearchDialogClose,
@@ -13,22 +13,22 @@ import {
   SearchDialogList,
   SearchDialogOverlay,
   type SharedProps,
-} from 'fumadocs-ui/components/dialog/search';
-import { liteClient } from 'algoliasearch/lite';
-import { Cloud, HardDrive, Wrench } from 'lucide-react';
-import { BASE_PATH, stripBasePath } from '@/lib/base-path';
-import { TOOLS_REGISTRY } from '@/lib/tools-registry';
+} from "fumadocs-ui/components/dialog/search";
+import { liteClient } from "algoliasearch/lite";
+import { Cloud, HardDrive, Wrench } from "lucide-react";
+import { BASE_PATH, stripBasePath } from "@/lib/base-path";
+import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 
 // Approved Algolia DocSearch credentials from ShareMe Docusaurus config
-const ALGOLIA_APP_ID = 'EN380UNNOE';
-const ALGOLIA_SEARCH_KEY = 'a21094e5e6565a08632d958eb85c8f49';
-const ALGOLIA_INDEX_NAME = 'Shareme';
+const ALGOLIA_APP_ID = "EN380UNNOE";
+const ALGOLIA_SEARCH_KEY = "a21094e5e6565a08632d958eb85c8f49";
+const ALGOLIA_INDEX_NAME = "Shareme";
 
 const algoliaClient = liteClient(ALGOLIA_APP_ID, ALGOLIA_SEARCH_KEY);
 
 interface NormalizedHit {
   id: string;
-  type: 'page' | 'heading' | 'text';
+  type: "page" | "heading" | "text";
   content: string;
   url: string;
   breadcrumbs?: string[];
@@ -36,24 +36,24 @@ interface NormalizedHit {
 
 function normalizeAlgoliaUrl(rawUrl: string): string {
   try {
-    const parsed = new URL(rawUrl, 'https://2naq.github.io');
+    const parsed = new URL(rawUrl, "https://2naq.github.io");
     // Convert legacy `#/tools/...` hash URLs to clean Next.js `/tools/...` paths
-    if (parsed.hash && parsed.hash.startsWith('#/tools/')) {
+    if (parsed.hash && parsed.hash.startsWith("#/tools/")) {
       const cleanTool = parsed.hash
-        .replace(/^#/, '')
-        .replace('/tools/qr-code-scanner', '/tools/qr-scanner')
-        .replace(/\/tools\/qr-code$/, '/tools/qr-generator');
+        .replace(/^#/, "")
+        .replace("/tools/qr-code-scanner", "/tools/qr-scanner")
+        .replace(/\/tools\/qr-code$/, "/tools/qr-generator");
       return cleanTool;
     }
     const cleanPath = stripBasePath(parsed.pathname);
-    return `${cleanPath}${parsed.hash || ''}`;
+    return `${cleanPath}${parsed.hash || ""}`;
   } catch {
     return stripBasePath(rawUrl);
   }
 }
 
 export default function CustomSearchDialog(props: SharedProps) {
-  const [engine, setEngine] = useState<'hybrid' | 'static'>('hybrid');
+  const [engine, setEngine] = useState<"hybrid" | "static">("hybrid");
   const [algoliaResults, setAlgoliaResults] = useState<NormalizedHit[]>([]);
   const [algoliaLoading, setAlgoliaLoading] = useState(false);
 
@@ -67,7 +67,11 @@ export default function CustomSearchDialog(props: SharedProps) {
   // Query approved Algolia `Shareme` DocSearch index when online & in hybrid mode
   useEffect(() => {
     const q = queryText.trim();
-    if (!q || engine === 'static' || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+    if (
+      !q ||
+      engine === "static" ||
+      (typeof navigator !== "undefined" && !navigator.onLine)
+    ) {
       setAlgoliaResults([]);
       setAlgoliaLoading(false);
       return;
@@ -102,17 +106,19 @@ export default function CustomSearchDialog(props: SharedProps) {
             h.lvl0 ||
             hit.title ||
             hit.content ||
-            'Tài liệu kỹ thuật';
+            "Tài liệu kỹ thuật";
           const crumbs = [h.lvl0, h.lvl1, h.lvl2].filter(Boolean);
-          const url = normalizeAlgoliaUrl(String(hit.url || '/'));
+          const url = normalizeAlgoliaUrl(String(hit.url || "/"));
           const dedupeKey = `${url}::${title}`;
           if (seen.has(dedupeKey)) continue;
           seen.add(dedupeKey);
 
           mapped.push({
             id: `algolia:${hit.objectID || dedupeKey}`,
-            type: h.lvl2 || h.lvl3 ? 'heading' : 'page',
-            content: hit.content ? `${title} — ${String(hit.content).slice(0, 90)}` : String(title),
+            type: h.lvl2 || h.lvl3 ? "heading" : "page",
+            content: hit.content
+              ? `${title} — ${String(hit.content).slice(0, 90)}`
+              : String(title),
             url,
             ...(crumbs.length > 0 ? { breadcrumbs: crumbs } : {}),
           });
@@ -147,14 +153,16 @@ export default function CustomSearchDialog(props: SharedProps) {
       .slice(0, 5)
       .map((t) => ({
         id: `tool:${t.slug}`,
-        type: 'page',
+        type: "page",
         content: `🛠️ ${t.label} — ${t.shortDesc}`,
         url: t.path,
-        breadcrumbs: ['Công cụ Kỹ thuật'],
+        breadcrumbs: ["Công cụ Kỹ thuật"],
       }));
 
     const oramaItems: NormalizedHit[] = Array.isArray(staticSearch.data?.items)
-      ? (staticSearch.data.items.filter((it: any) => it.type !== 'table') as any[])
+      ? (staticSearch.data.items.filter(
+          (it: any) => it.type !== "table",
+        ) as any[])
       : [];
 
     const combined: NormalizedHit[] = [];
@@ -169,7 +177,7 @@ export default function CustomSearchDialog(props: SharedProps) {
     };
 
     toolMatches.forEach(pushUnique);
-    if (engine === 'hybrid') {
+    if (engine === "hybrid") {
       algoliaResults.forEach(pushUnique);
     }
     oramaItems.forEach(pushUnique);
@@ -200,11 +208,11 @@ export default function CustomSearchDialog(props: SharedProps) {
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setEngine('hybrid')}
+              onClick={() => setEngine("hybrid")}
               className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 font-medium transition-colors ${
-                engine === 'hybrid'
-                  ? 'bg-primary/10 text-primary'
-                  : 'hover:bg-muted text-muted-foreground'
+                engine === "hybrid"
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:bg-muted"
               }`}
             >
               <Cloud className="size-3.5" />
@@ -212,11 +220,11 @@ export default function CustomSearchDialog(props: SharedProps) {
             </button>
             <button
               type="button"
-              onClick={() => setEngine('static')}
+              onClick={() => setEngine("static")}
               className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 font-medium transition-colors ${
-                engine === 'static'
-                  ? 'bg-primary/10 text-primary'
-                  : 'hover:bg-muted text-muted-foreground'
+                engine === "static"
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:bg-muted"
               }`}
             >
               <HardDrive className="size-3.5" />

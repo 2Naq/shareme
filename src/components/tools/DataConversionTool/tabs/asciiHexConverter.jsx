@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState } from "react";
 import {
@@ -60,7 +60,7 @@ export default function AsciiHexConverter() {
             />
           </div>
           <div className="flex items-center justify-center">
-            <ArrowLeftRight className="text-muted-foreground h-5 w-5" />
+            <ArrowLeftRight className="h-5 w-5 text-muted-foreground" />
           </div>
           <div className="space-y-2">
             <Label>HEX Bytes</Label>
@@ -103,16 +103,16 @@ export default function AsciiHexConverter() {
             ].map(([ch, code]) => (
               <div
                 key={code}
-                className="bg-muted/40 flex items-center justify-between gap-1 rounded border p-1.5"
+                className="flex items-center justify-between gap-1 rounded border bg-muted/40 p-1.5"
               >
                 <span className="font-bold">{ch}</span>
-                <span className="text-muted-foreground font-mono">
+                <span className="font-mono text-muted-foreground">
                   {toHex(code, 2)}
                 </span>
               </div>
             ))}
           </div>
-          <div className="text-muted-foreground mt-3 text-xs">
+          <div className="mt-3 text-xs text-muted-foreground">
             Kết quả hiện tại: {ascii.length} ký tự /{" "}
             {hex.split(/\s+/).filter(Boolean).length} bytes
           </div>

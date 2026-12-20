@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import {
@@ -91,7 +91,7 @@ export default function PidParamsPanel({ kp, ki, kd, onChange }) {
               max={p.max}
               step={p.step}
             />
-            <p className="text-muted-foreground text-xs">{p.desc}</p>
+            <p className="text-xs text-muted-foreground">{p.desc}</p>
           </div>
         ))}
       </CardContent>

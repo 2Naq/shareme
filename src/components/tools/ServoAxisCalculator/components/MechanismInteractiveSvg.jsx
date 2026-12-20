@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -42,12 +42,7 @@ function ServoMotorBlock({ x, y, encoderPpr, motorAngle }) {
       >
         SERVO (M)
       </text>
-      <text
-        x="12"
-        y="46"
-        fill="#94a3b8"
-        className="font-mono text-[11px]"
-      >
+      <text x="12" y="46" fill="#94a3b8" className="font-mono text-[11px]">
         {encoderPpr.toLocaleString("en-US")} PPR
       </text>
 
@@ -182,11 +177,11 @@ export default function MechanismInteractiveSvg({ mechanism, calcResult }) {
   const curPulses = Math.round(ratioPos * calcResult.totalCommandPulses);
 
   return (
-    <div className="bg-card border-border overflow-hidden rounded-2xl border shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       {/* Header điều khiển hoạt ảnh */}
-      <div className="border-border/70 bg-muted/40 flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-muted/40 px-4 py-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="text-foreground text-sm sm:text-base font-semibold">
+          <span className="text-sm font-semibold text-foreground sm:text-base">
             Mô Hình Nguyên Lý Cơ Khí Trực Quan
           </span>
           <Badge variant="outline" className="font-mono text-xs">
@@ -297,8 +292,7 @@ export default function MechanismInteractiveSvg({ mechanism, calcResult }) {
                 const travelPx =
                   railLeft + 54 + ratioPos * (railRight - railLeft - 108);
                 const threadOffset = ((loadAngle / 360) * 16) % 16;
-                const couplingStripeY =
-                  ((motorAngle / 360) * 18) % 18 - 9;
+                const couplingStripeY = (((motorAngle / 360) * 18) % 18) - 9;
 
                 return (
                   <g>
@@ -591,7 +585,7 @@ export default function MechanismInteractiveSvg({ mechanism, calcResult }) {
                       x={(railLeft + railRight) / 2}
                       y={screwY + 64}
                       textAnchor="middle"
-                      className="fill-emerald-600 dark:fill-emerald-400 font-mono text-[13px] font-bold"
+                      className="fill-emerald-600 font-mono text-[13px] font-bold dark:fill-emerald-400"
                     >
                       Bước vít Pb = {calcResult.workbenchPerCircle} mm/vòng |
                       Hành trình S = {calcResult.moveDistance} mm
@@ -767,7 +761,7 @@ export default function MechanismInteractiveSvg({ mechanism, calcResult }) {
                       x={(pLeft + pRight) / 2}
                       y="186"
                       textAnchor="middle"
-                      className="fill-emerald-600 dark:fill-emerald-400 font-mono text-[13px] font-bold"
+                      className="fill-emerald-600 font-mono text-[13px] font-bold dark:fill-emerald-400"
                     >
                       Chu vi 1 vòng Puly ={" "}
                       {calcResult.workbenchPerCircle.toFixed(2)} mm | Hành trình
@@ -890,7 +884,7 @@ export default function MechanismInteractiveSvg({ mechanism, calcResult }) {
                       x={(rackLeft + rackRight) / 2}
                       y="186"
                       textAnchor="middle"
-                      className="fill-emerald-600 dark:fill-emerald-400 font-mono text-[13px] font-bold"
+                      className="fill-emerald-600 font-mono text-[13px] font-bold dark:fill-emerald-400"
                     >
                       1 vòng Pinion = π × m × Z ={" "}
                       {calcResult.workbenchPerCircle.toFixed(2)} mm | Tỷ số
@@ -1188,7 +1182,7 @@ export default function MechanismInteractiveSvg({ mechanism, calcResult }) {
                       x="545"
                       y="194"
                       textAnchor="middle"
-                      className="fill-emerald-600 dark:fill-emerald-400 font-mono text-[13px] font-bold"
+                      className="fill-emerald-600 font-mono text-[13px] font-bold dark:fill-emerald-400"
                     >
                       Chu vi Con lăn = π × D ={" "}
                       {calcResult.workbenchPerCircle.toFixed(2)} mm/vòng | Chiều

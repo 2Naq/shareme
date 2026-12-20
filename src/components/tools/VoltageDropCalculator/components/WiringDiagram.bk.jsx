@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // oxlint-disable react-hooks/exhaustive-deps
 import React, { useRef, useEffect, useMemo } from "react";
@@ -198,7 +198,7 @@ export default function WiringDiagram({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-xl">
-          <LineChart className="text-primary h-5 w-5" />
+          <LineChart className="h-5 w-5 text-primary" />
           Sơ đồ đơn tuyến sụt áp đường dây
         </CardTitle>
         <CardDescription>

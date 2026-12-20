@@ -1,36 +1,36 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { useStaticSearch } from 'fumadocs-core/search/client';
-import { BookOpen, Calculator, Newspaper, Search } from 'lucide-react';
-import { withBasePath } from '@/lib/base-path';
-import { TOOLS_REGISTRY } from '@/lib/tools-registry';
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useStaticSearch } from "fumadocs-core/search/client";
+import { BookOpen, Calculator, Newspaper, Search } from "lucide-react";
+import { withBasePath } from "@/lib/base-path";
+import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 
 export default function SearchPage() {
   const [tag, setTag] = useState<string | undefined>(undefined);
   const { search, onSearchChange, isLoading, data } = useStaticSearch({
-    from: withBasePath('/api/search'),
+    from: withBasePath("/api/search"),
     tag,
   });
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const q = new URLSearchParams(window.location.search).get('q');
+    if (typeof window === "undefined") return;
+    const q = new URLSearchParams(window.location.search).get("q");
     if (q) onSearchChange(q);
   }, [onSearchChange]);
 
   const items = Array.isArray(data?.items)
-    ? data.items.filter((it: any) => it.type !== 'table')
+    ? data.items.filter((it: any) => it.type !== "table")
     : [];
 
   const filterTabs = [
-    { label: 'Tất cả', value: undefined },
-    { label: 'PLC', value: 'plc' },
-    { label: 'Biến tần', value: 'inverter' },
-    { label: 'Servo & Khác', value: 'other' },
-    { label: 'Blog', value: 'blog' },
-    { label: 'Công cụ', value: 'tools' },
+    { label: "Tất cả", value: undefined },
+    { label: "PLC", value: "plc" },
+    { label: "Biến tần", value: "inverter" },
+    { label: "Servo & Khác", value: "other" },
+    { label: "Blog", value: "blog" },
+    { label: "Công cụ", value: "tools" },
   ];
 
   return (
@@ -40,8 +40,8 @@ export default function SearchPage() {
           Tìm Kiếm Toàn Hệ Thống ShareMe
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Tra cứu tức thì xuyên suốt PLC, Biến tần, Servo EtherCAT, Blog thực chiến và{' '}
-          {TOOLS_REGISTRY.length} Công cụ kỹ thuật (hỗ trợ cả Offline).
+          Tra cứu tức thì xuyên suốt PLC, Biến tần, Servo EtherCAT, Blog thực
+          chiến và {TOOLS_REGISTRY.length} Công cụ kỹ thuật (hỗ trợ cả Offline).
         </p>
       </div>
 
@@ -68,8 +68,8 @@ export default function SearchPage() {
                 onClick={() => setTag(tab.value)}
                 className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground'
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
                 {tab.label}
@@ -105,7 +105,9 @@ export default function SearchPage() {
             </Link>
           </div>
         ) : isLoading ? (
-          <div className="py-12 text-center text-sm text-muted-foreground">Đang tìm kiếm...</div>
+          <div className="py-12 text-center text-sm text-muted-foreground">
+            Đang tìm kiếm...
+          </div>
         ) : items.length === 0 ? (
           <div className="rounded-xl border border-border bg-card py-12 text-center text-sm text-muted-foreground">
             Không tìm thấy kết quả phù hợp cho &ldquo;{search}&rdquo;.
@@ -117,8 +119,12 @@ export default function SearchPage() {
               href={item.url}
               className="block rounded-xl border border-border bg-card p-4 no-underline transition-colors hover:border-primary/50 hover:bg-accent/40"
             >
-              <div className="text-sm font-semibold text-foreground">{item.content}</div>
-              <div className="mt-1 font-mono text-xs text-muted-foreground">{item.url}</div>
+              <div className="text-sm font-semibold text-foreground">
+                {item.content}
+              </div>
+              <div className="mt-1 font-mono text-xs text-muted-foreground">
+                {item.url}
+              </div>
             </Link>
           ))
         )}

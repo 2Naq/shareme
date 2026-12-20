@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
@@ -143,12 +143,12 @@ function BarcodeCameraTab({ onScanSuccess }) {
 
   if (hasPermission === false) {
     return (
-      <div className="border-destructive/30 bg-destructive/5 flex flex-col items-center justify-center space-y-4 rounded-xl border-2 border-dashed p-8 text-center">
-        <AlertTriangle className="text-destructive h-12 w-12 animate-pulse" />
-        <h3 className="text-foreground text-lg font-semibold">
+      <div className="flex flex-col items-center justify-center space-y-4 rounded-xl border-2 border-dashed border-destructive/30 bg-destructive/5 p-8 text-center">
+        <AlertTriangle className="h-12 w-12 animate-pulse text-destructive" />
+        <h3 className="text-lg font-semibold text-foreground">
           Không có quyền truy cập Camera
         </h3>
-        <p className="text-muted-foreground max-w-md text-sm">
+        <p className="max-w-md text-sm text-muted-foreground">
           Trình duyệt đã chặn quyền truy cập máy ảnh. Vui lòng cấp quyền trong
           cài đặt trang web và tải lại trang.
         </p>
@@ -163,7 +163,7 @@ function BarcodeCameraTab({ onScanSuccess }) {
         <div className="flex items-center gap-2">
           <label
             htmlFor="barcode-camera-select"
-            className="text-foreground shrink-0 text-sm font-medium"
+            className="shrink-0 text-sm font-medium text-foreground"
           >
             Chọn Camera:
           </label>
@@ -171,7 +171,7 @@ function BarcodeCameraTab({ onScanSuccess }) {
             id="barcode-camera-select"
             value={selectedCameraId}
             onChange={handleCameraChange}
-            className="border-input bg-background text-foreground w-full rounded-md border px-3 py-1.5 text-sm focus:outline-none"
+            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none"
           >
             {cameras.map((c) => (
               <option key={c.id} value={c.id}>
@@ -189,10 +189,10 @@ function BarcodeCameraTab({ onScanSuccess }) {
         <div id={containerId} className="h-full w-full" />
 
         {!isScanning && (
-          <div className="bg-muted/90 text-muted-foreground absolute inset-0 z-10 flex flex-col items-center justify-center space-y-4 p-4 text-center">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center space-y-4 bg-muted/90 p-4 text-center text-muted-foreground">
             <Barcode className="h-16 w-16 animate-pulse opacity-40" />
             <div>
-              <p className="text-foreground font-medium">Camera đang tắt</p>
+              <p className="font-medium text-foreground">Camera đang tắt</p>
               <p className="mt-1 max-w-xs text-xs">
                 Nhấn nút bên dưới, sau đó hướng camera vào mã vạch cần quét.
               </p>
@@ -200,7 +200,7 @@ function BarcodeCameraTab({ onScanSuccess }) {
             <button
               onClick={() => startScanning()}
               disabled={isLoading || !selectedCameraId}
-              className="bg-primary hover:bg-primary/95 text-primary-foreground flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-md transition-all disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-md transition-all hover:bg-primary/95 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isLoading ? (
                 <RefreshCw className="h-4 w-4 animate-spin" />
@@ -281,7 +281,7 @@ function BarcodeCameraTab({ onScanSuccess }) {
           <button
             onClick={stopScanning}
             disabled={isLoading}
-            className="bg-destructive hover:bg-destructive/90 flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-md transition-all disabled:opacity-50"
+            className="flex cursor-pointer items-center gap-2 rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-white shadow-md transition-all hover:bg-destructive/90 disabled:opacity-50"
           >
             <CameraOff className="h-4 w-4" />
             Tắt Camera
@@ -382,7 +382,7 @@ function BarcodeImageTab({ onScanSuccess }) {
           onClick={() => fileInputRef.current?.click()}
           className={`flex min-h-65 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition-all ${
             dragActive
-              ? "border-primary bg-primary/5 scale-[0.99]"
+              ? "scale-[0.99] border-primary bg-primary/5"
               : "border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50"
           }`}
         >
@@ -393,23 +393,23 @@ function BarcodeImageTab({ onScanSuccess }) {
             onChange={handleFileChange}
             className="hidden"
           />
-          <Barcode className="text-muted-foreground/60 mb-4 h-12 w-12 animate-pulse" />
-          <h3 className="text-foreground mb-1 text-base font-semibold">
+          <Barcode className="mb-4 h-12 w-12 animate-pulse text-muted-foreground/60" />
+          <h3 className="mb-1 text-base font-semibold text-foreground">
             Kéo thả ảnh mã vạch vào đây
           </h3>
-          <p className="text-muted-foreground mb-3 max-w-xs text-sm">
+          <p className="mb-3 max-w-xs text-sm text-muted-foreground">
             Hoặc nhấp vào đây để chọn hình ảnh chứa mã vạch từ máy của bạn
           </p>
-          <span className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-xs font-medium">
+          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
             Hỗ trợ PNG, JPG, JPEG, WEBP
           </span>
         </div>
       ) : (
-        <div className="bg-muted/30 relative flex flex-col items-center overflow-hidden rounded-xl border p-4">
+        <div className="relative flex flex-col items-center overflow-hidden rounded-xl border bg-muted/30 p-4">
           <button
             onClick={handleClear}
             disabled={isScanning}
-            className="bg-background/80 text-foreground hover:bg-background absolute top-3 right-3 cursor-pointer rounded-full border p-1.5 shadow transition-all disabled:opacity-50"
+            className="absolute top-3 right-3 cursor-pointer rounded-full border bg-background/80 p-1.5 text-foreground shadow transition-all hover:bg-background disabled:opacity-50"
             title="Chọn ảnh khác"
           >
             <X className="h-4 w-4" />
@@ -435,10 +435,10 @@ function BarcodeImageTab({ onScanSuccess }) {
           </div>
 
           <div className="mt-4 text-center">
-            <p className="text-foreground max-w-70 truncate text-sm font-medium">
+            <p className="max-w-70 truncate text-sm font-medium text-foreground">
               {selectedFile?.name}
             </p>
-            <p className="text-muted-foreground mt-0.5 text-xs">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               {(selectedFile?.size / 1024).toFixed(1)} KB
             </p>
           </div>
@@ -447,13 +447,13 @@ function BarcodeImageTab({ onScanSuccess }) {
             <div className="mt-4 flex gap-3">
               <button
                 onClick={handleClear}
-                className="hover:bg-background text-foreground cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium shadow-xs transition-all"
+                className="cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium text-foreground shadow-xs transition-all hover:bg-background"
               >
                 Chọn ảnh khác
               </button>
               <button
                 onClick={() => processFile(selectedFile)}
-                className="bg-primary hover:bg-primary/95 text-primary-foreground flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-sm transition-all"
+                className="flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-all hover:bg-primary/95"
               >
                 <RefreshCw className="h-4 w-4" />
                 Quét lại
@@ -533,7 +533,7 @@ export default function BarcodeScanner({
       )}
 
       {/* Các định dạng được hỗ trợ */}
-      <div className="text-muted-foreground p-3 text-xs">
+      <div className="p-3 text-xs text-muted-foreground">
         <p className="mb-1 font-semibold">Định dạng mã vạch được hỗ trợ:</p>
         <div className="flex flex-wrap gap-1">
           {[
@@ -550,7 +550,7 @@ export default function BarcodeScanner({
             "PDF 417",
             "Aztec",
           ].map((f) => (
-            <span key={f} className="bg-muted rounded px-1.5 py-0.5 font-mono">
+            <span key={f} className="rounded bg-muted px-1.5 py-0.5 font-mono">
               {f}
             </span>
           ))}

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +13,7 @@ export default function RS2NotesCard() {
           Ghi chú kỹ thuật quan trọng cho lệnh RS2
         </CardTitle>
       </CardHeader>
-      <CardContent className="text-muted-foreground space-y-2 text-xs">
+      <CardContent className="space-y-2 text-xs text-muted-foreground">
         <div className="flex gap-2">
           <span className="shrink-0 font-bold text-amber-600 dark:text-amber-400">
             *1.

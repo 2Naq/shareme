@@ -1,10 +1,6 @@
-import { loader, type LoaderPlugin } from 'fumadocs-core/source';
-import {
-  inverterDocs,
-  otherDocs,
-  plcDocs,
-} from '@/lib/collections';
-import { slugifyTag } from '@/lib/slugify-tag';
+import { loader, type LoaderPlugin } from "fumadocs-core/source";
+import { inverterDocs, otherDocs, plcDocs } from "@/lib/collections";
+import { slugifyTag } from "@/lib/slugify-tag";
 
 /**
  * Loader plugin that uses frontmatter `sidebar_label` (if defined)
@@ -12,14 +8,14 @@ import { slugifyTag } from '@/lib/slugify-tag';
  */
 function sidebarLabelPlugin(): LoaderPlugin {
   return {
-    name: 'shareme-sidebar-label',
+    name: "shareme-sidebar-label",
     transformPageTree: {
       file(node, filePath) {
         if (!filePath) return node;
         const file = this.storage.read(filePath);
-        if (file && file.format === 'page') {
+        if (file && file.format === "page") {
           const data = file.data as Record<string, any>;
-          if (data?.sidebar_label && typeof data.sidebar_label === 'string') {
+          if (data?.sidebar_label && typeof data.sidebar_label === "string") {
             node.name = data.sidebar_label;
           }
         }
@@ -30,24 +26,24 @@ function sidebarLabelPlugin(): LoaderPlugin {
 }
 
 export const plcSource = loader({
-  baseUrl: '/plc',
+  baseUrl: "/plc",
   source: plcDocs.toFumadocsSource(),
   plugins: [sidebarLabelPlugin()],
 });
 
 export const inverterSource = loader({
-  baseUrl: '/inverter',
+  baseUrl: "/inverter",
   source: inverterDocs.toFumadocsSource(),
   plugins: [sidebarLabelPlugin()],
 });
 
 export const otherSource = loader({
-  baseUrl: '/other',
+  baseUrl: "/other",
   source: otherDocs.toFumadocsSource(),
   plugins: [sidebarLabelPlugin()],
 });
 
-export type DocSectionId = 'plc' | 'inverter' | 'other';
+export type DocSectionId = "plc" | "inverter" | "other";
 
 export const DOC_SECTIONS_META: Record<
   DocSectionId,
@@ -61,42 +57,49 @@ export const DOC_SECTIONS_META: Record<
   }
 > = {
   plc: {
-    id: 'plc',
-    label: 'PLC & Điều Khiển Chuyển Động',
-    shortLabel: 'PLC',
-    description: 'Tập lệnh Ladder/ST, PLCopen Motion Control & Truyền thông công nghiệp',
-    baseUrl: '/plc',
-    defaultIntroUrl: '/plc/intro',
+    id: "plc",
+    label: "PLC & Điều Khiển Chuyển Động",
+    shortLabel: "PLC",
+    description:
+      "Tập lệnh Ladder/ST, PLCopen Motion Control & Truyền thông công nghiệp",
+    baseUrl: "/plc",
+    defaultIntroUrl: "/plc/intro",
   },
   inverter: {
-    id: 'inverter',
-    label: 'Biến Tần (Inverter / AC Drive)',
-    shortLabel: 'Inverter',
-    description: 'Sơ đồ đấu nối, hàm chức năng, RS-485 Modbus & bảng mã lỗi biến tần',
-    baseUrl: '/inverter',
-    defaultIntroUrl: '/inverter/intro',
+    id: "inverter",
+    label: "Biến Tần (Inverter / AC Drive)",
+    shortLabel: "Inverter",
+    description:
+      "Sơ đồ đấu nối, hàm chức năng, RS-485 Modbus & bảng mã lỗi biến tần",
+    baseUrl: "/inverter",
+    defaultIntroUrl: "/inverter/intro",
   },
   other: {
-    id: 'other',
-    label: 'Servo & Thiết Bị Đo Lường',
-    shortLabel: 'Servo & Khác',
-    description: 'Hệ truyền động Servo EtherCAT CiA 402, Đồng hồ nhiệt độ PID & Cảm biến',
-    baseUrl: '/other',
-    defaultIntroUrl: '/other/intro',
+    id: "other",
+    label: "Servo & Thiết Bị Đo Lường",
+    shortLabel: "Servo & Khác",
+    description:
+      "Hệ truyền động Servo EtherCAT CiA 402, Đồng hồ nhiệt độ PID & Cảm biến",
+    baseUrl: "/other",
+    defaultIntroUrl: "/other/intro",
   },
 };
 
 export function getSectionSource(section: DocSectionId) {
-  if (section === 'plc') return plcSource;
-  if (section === 'inverter') return inverterSource;
+  if (section === "plc") return plcSource;
+  if (section === "inverter") return inverterSource;
   return otherSource;
 }
 
 export function getAllDocsPages() {
   return [
-    ...plcSource.getPages().map((p) => ({ section: 'plc' as const, page: p })),
-    ...inverterSource.getPages().map((p) => ({ section: 'inverter' as const, page: p })),
-    ...otherSource.getPages().map((p) => ({ section: 'other' as const, page: p })),
+    ...plcSource.getPages().map((p) => ({ section: "plc" as const, page: p })),
+    ...inverterSource
+      .getPages()
+      .map((p) => ({ section: "inverter" as const, page: p })),
+    ...otherSource
+      .getPages()
+      .map((p) => ({ section: "other" as const, page: p })),
   ];
 }
 
@@ -131,7 +134,7 @@ export function getSectionTags(section: DocSectionId): SectionTagGroup[] {
       group.count++;
       group.pages.push({
         title: page.data.title,
-        description: page.data.description || '',
+        description: page.data.description || "",
         url: page.url,
       });
     }

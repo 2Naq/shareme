@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 interface DownloadItem {
   title?: string;
@@ -6,7 +6,8 @@ interface DownloadItem {
   url?: string;
   size?: string;
   badge?: string;
-  type?: 'pdf' | 'code' | 'archive' | 'zip' | 'rar' | 'excel' | 'sheet' | string;
+  type?:
+    "pdf" | "code" | "archive" | "zip" | "rar" | "excel" | "sheet" | string;
   buttonText?: string;
   hideIcon?: boolean;
 }
@@ -25,39 +26,75 @@ interface DownloadBoxProps {
   hideIcon?: boolean;
 }
 
-function FileTypeIcon({ type = 'pdf' }: { type?: string }) {
-  if (type === 'code') {
+function FileTypeIcon({ type = "pdf" }: { type?: string }) {
+  if (type === "code") {
     return (
-      <svg className="size-6 shrink-0 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+      <svg
+        className="size-6 shrink-0 text-blue-500"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
         <polyline points="16 18 22 12 16 6" />
         <polyline points="8 6 2 12 8 18" />
       </svg>
     );
   }
-  if (type === 'archive' || type === 'zip' || type === 'rar') {
+  if (type === "archive" || type === "zip" || type === "rar") {
     return (
-      <svg className="size-6 shrink-0 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+      <svg
+        className="size-6 shrink-0 text-amber-500"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
+        />
       </svg>
     );
   }
-  if (type === 'excel' || type === 'sheet') {
+  if (type === "excel" || type === "sheet") {
     return (
-      <svg className="size-6 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      <svg
+        className="size-6 shrink-0 text-emerald-500"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+        />
       </svg>
     );
   }
   return (
-    <svg className="size-6 shrink-0 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+    <svg
+      className="size-6 shrink-0 text-red-500"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+      />
       <path strokeLinecap="round" strokeLinejoin="round" d="M9 13h6m-6 4h4" />
     </svg>
   );
 }
 
 export function DownloadBox({
-  headerTitle = 'Tài Liệu & Tệp Tải Về',
+  headerTitle = "Tài Liệu & Tệp Tải Về",
   headerDescription,
   items = [],
   title,
@@ -65,15 +102,26 @@ export function DownloadBox({
   url,
   size,
   badge,
-  type = 'pdf',
-  buttonText = 'Tải về (Google Drive)',
+  type = "pdf",
+  buttonText = "Tải về (Google Drive)",
   hideIcon = false,
 }: DownloadBoxProps) {
   const downloadItems: DownloadItem[] =
     items.length > 0
       ? items
       : url
-        ? [{ title: title || 'Tải tài liệu PDF', description, url, size, badge, type, buttonText, hideIcon }]
+        ? [
+            {
+              title: title || "Tải tài liệu PDF",
+              description,
+              url,
+              size,
+              badge,
+              type,
+              buttonText,
+              hideIcon,
+            },
+          ]
         : [];
 
   if (downloadItems.length === 0) return null;
@@ -87,14 +135,16 @@ export function DownloadBox({
             <span>{headerTitle}</span>
           </div>
           {headerDescription && (
-            <p className="mt-1 mb-0 text-xs text-muted-foreground sm:text-sm">{headerDescription}</p>
+            <p className="mt-1 mb-0 text-xs text-muted-foreground sm:text-sm">
+              {headerDescription}
+            </p>
           )}
         </div>
       )}
 
       <div className="flex flex-col gap-3">
         {downloadItems.map((item, index) => {
-          const itemType = item.type || 'pdf';
+          const itemType = item.type || "pdf";
           const itemBtnText = item.buttonText || buttonText;
           return (
             <div
@@ -124,14 +174,24 @@ export function DownloadBox({
 
               <div className="shrink-0 self-end sm:self-center">
                 <a
-                  href={item.url || '#'}
+                  href={item.url || "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group/btn inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground no-underline shadow-xs transition-all hover:scale-102 hover:bg-primary/90 active:scale-98 sm:text-sm"
                 >
                   {!item.hideIcon && (
-                    <svg className="size-4 shrink-0 transition-transform group-hover/btn:translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                    <svg
+                      className="size-4 shrink-0 transition-transform group-hover/btn:translate-y-0.5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"
+                      />
                       <polyline points="7 10 12 15 17 10" />
                       <line x1="12" y1="15" x2="12" y2="3" />
                     </svg>

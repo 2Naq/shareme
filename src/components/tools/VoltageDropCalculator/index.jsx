@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // oxlint-disable react-hooks/exhaustive-deps no-useless-escape
 import React, { useMemo, useCallback } from "react";
@@ -69,10 +69,16 @@ export default function VoltageDropCalculator() {
   const setCurrent = useMemo(() => makeSetter("current"), [makeSetter]);
   const setPower = useMemo(() => makeSetter("power"), [makeSetter]);
   const setPowerFactor = useMemo(() => makeSetter("powerFactor"), [makeSetter]);
-  const setWireMaterial = useMemo(() => makeSetter("wireMaterial"), [makeSetter]);
+  const setWireMaterial = useMemo(
+    () => makeSetter("wireMaterial"),
+    [makeSetter],
+  );
   const setTempOption = useMemo(() => makeSetter("tempOption"), [makeSetter]);
   const setCustomRho = useMemo(() => makeSetter("customRho"), [makeSetter]);
-  const setWireSizeMode = useMemo(() => makeSetter("wireSizeMode"), [makeSetter]);
+  const setWireSizeMode = useMemo(
+    () => makeSetter("wireSizeMode"),
+    [makeSetter],
+  );
   const setSelectedWireSize = useMemo(
     () => makeSetter("selectedWireSize"),
     [makeSetter],
@@ -86,7 +92,10 @@ export default function VoltageDropCalculator() {
     () => makeSetter("includeReactance"),
     [makeSetter],
   );
-  const setReactanceVal = useMemo(() => makeSetter("reactanceVal"), [makeSetter]);
+  const setReactanceVal = useMemo(
+    () => makeSetter("reactanceVal"),
+    [makeSetter],
+  );
 
   // Đồng bộ điện áp định mức khi thay đổi hệ thống điện
   const handleSystemTypeChange = (value) => {
@@ -156,8 +165,8 @@ export default function VoltageDropCalculator() {
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-foreground mb-2 flex items-center gap-2 text-3xl font-bold">
-            <Zap className="text-primary h-8 w-8" />
+          <h1 className="mb-2 flex items-center gap-2 text-3xl font-bold text-foreground">
+            <Zap className="h-8 w-8 text-primary" />
             Tính Độ Sụt Áp & Hao Hụt Đường Dây
           </h1>
           <p className="text-muted-foreground">

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -79,10 +79,10 @@ export default function MetricsPanel({ metrics }) {
             return (
               <div
                 key={item.label}
-                className="bg-muted/40 flex flex-col items-center gap-1.5 rounded-lg p-3 text-center"
+                className="flex flex-col items-center gap-1.5 rounded-lg bg-muted/40 p-3 text-center"
               >
                 <Icon className={`h-5 w-5 ${item.color}`} />
-                <p className="text-muted-foreground text-[11px] leading-tight">
+                <p className="text-[11px] leading-tight text-muted-foreground">
                   {item.label}
                 </p>
                 <p className={`text-lg font-bold ${item.color}`}>

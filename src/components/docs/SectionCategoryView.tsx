@@ -1,15 +1,15 @@
-import React from 'react';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import React from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 import {
   DocsBody,
   DocsDescription,
   DocsPage,
   DocsTitle,
-} from 'fumadocs-ui/layouts/docs/page';
-import { ArrowRight, FileText, FolderOpen } from 'lucide-react';
-import generatedCategories from '@/data/generated-categories.json';
-import type { DocSectionId } from '@/lib/source';
+} from "fumadocs-ui/layouts/docs/page";
+import { ArrowRight, FileText, FolderOpen } from "lucide-react";
+import generatedCategories from "@/data/generated-categories.json";
+import type { DocSectionId } from "@/lib/source";
 
 interface CategoryRecord {
   section: string;
@@ -26,8 +26,12 @@ interface CategoryRecord {
   }[];
 }
 
-export function getCategoriesForSection(section: DocSectionId): CategoryRecord[] {
-  return (generatedCategories as CategoryRecord[]).filter((c) => c.section === section);
+export function getCategoriesForSection(
+  section: DocSectionId,
+): CategoryRecord[] {
+  return (generatedCategories as CategoryRecord[]).filter(
+    (c) => c.section === section,
+  );
 }
 
 export function SectionCategoryView({
@@ -59,7 +63,9 @@ export function SectionCategoryView({
                   ) : (
                     <FileText className="size-4 shrink-0 text-primary" />
                   )}
-                  <span className="line-clamp-2">{item.label || item.title}</span>
+                  <span className="line-clamp-2">
+                    {item.label || item.title}
+                  </span>
                 </div>
                 {item.description && (
                   <p className="mt-2 mb-0 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
@@ -68,7 +74,8 @@ export function SectionCategoryView({
                 )}
               </div>
               <div className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary">
-                Xem chi tiết <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                Xem chi tiết{" "}
+                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
               </div>
             </Link>
           ))}

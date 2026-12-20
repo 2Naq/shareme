@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Html5Qrcode } from "html5-qrcode";
@@ -165,12 +165,12 @@ export default function CameraScanner({ onScanSuccess, isActive }) {
 
   if (hasPermission === false) {
     return (
-      <div className="border-destructive/30 bg-destructive/5 flex flex-col items-center justify-center space-y-4 rounded-xl border-2 border-dashed p-8 text-center">
-        <AlertTriangle className="text-destructive h-12 w-12 animate-pulse" />
-        <h3 className="text-foreground text-lg font-semibold">
+      <div className="flex flex-col items-center justify-center space-y-4 rounded-xl border-2 border-dashed border-destructive/30 bg-destructive/5 p-8 text-center">
+        <AlertTriangle className="h-12 w-12 animate-pulse text-destructive" />
+        <h3 className="text-lg font-semibold text-foreground">
           Không có quyền truy cập Camera
         </h3>
-        <p className="text-muted-foreground max-w-md text-sm">
+        <p className="max-w-md text-sm text-muted-foreground">
           Trình duyệt đã chặn quyền truy cập máy ảnh. Vui lòng cấp quyền truy
           cập camera trong cài đặt trang web của trình duyệt và tải lại trang.
         </p>
@@ -185,7 +185,7 @@ export default function CameraScanner({ onScanSuccess, isActive }) {
         <div className="flex items-center gap-2">
           <label
             htmlFor="camera-select"
-            className="text-foreground shrink-0 text-sm font-medium"
+            className="shrink-0 text-sm font-medium text-foreground"
           >
             Chọn Camera:
           </label>
@@ -193,7 +193,7 @@ export default function CameraScanner({ onScanSuccess, isActive }) {
             id="camera-select"
             value={selectedCameraId}
             onChange={handleCameraChange}
-            className="border-input bg-background text-foreground ring-offset-background focus:ring-primary w-full rounded-md border px-3 py-1.5 text-sm focus:ring-2 focus:ring-offset-2 focus:outline-none"
+            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm text-foreground ring-offset-background focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:outline-none"
           >
             {cameras.map((camera) => (
               <option key={camera.id} value={camera.id}>
@@ -211,10 +211,10 @@ export default function CameraScanner({ onScanSuccess, isActive }) {
 
         {/* Trạng thái chưa bật Camera */}
         {!isScanning && (
-          <div className="bg-muted/90 text-muted-foreground absolute inset-0 z-10 flex flex-col items-center justify-center space-y-4 p-4 text-center">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center space-y-4 bg-muted/90 p-4 text-center text-muted-foreground">
             <Camera className="h-16 w-16 animate-pulse opacity-40" />
             <div>
-              <p className="text-foreground font-medium">Camera đang tắt</p>
+              <p className="font-medium text-foreground">Camera đang tắt</p>
               <p className="mt-1 max-w-xs text-xs">
                 Nhấp nút phía dưới để khởi động camera và bắt đầu quét mã QR.
               </p>
@@ -222,7 +222,7 @@ export default function CameraScanner({ onScanSuccess, isActive }) {
             <button
               onClick={() => startScanning()}
               disabled={isLoading || !selectedCameraId}
-              className="bg-primary hover:bg-primary/95 text-primary-foreground flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-md transition-all disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-md transition-all hover:bg-primary/95 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isLoading ? (
                 <RefreshCw className="h-4 w-4 animate-spin" />
@@ -252,27 +252,27 @@ export default function CameraScanner({ onScanSuccess, isActive }) {
                 {/* ── Góc bo có pulse glow ─────────────────── */}
                 {/* Top-left */}
                 <div className="absolute -top-0.5 -left-0.5 h-7 w-7">
-                  <div className="border-primary absolute inset-0 rounded-tl-lg border-t-[3px] border-l-[3px]" />
-                  <div className="border-primary/40 absolute inset-0 animate-ping rounded-tl-lg border-t-[3px] border-l-[3px]" />
+                  <div className="absolute inset-0 rounded-tl-lg border-t-[3px] border-l-[3px] border-primary" />
+                  <div className="absolute inset-0 animate-ping rounded-tl-lg border-t-[3px] border-l-[3px] border-primary/40" />
                 </div>
                 {/* Top-right */}
                 <div className="absolute -top-0.5 -right-0.5 h-7 w-7">
-                  <div className="border-primary absolute inset-0 rounded-tr-lg border-t-[3px] border-r-[3px]" />
-                  <div className="border-primary/40 absolute inset-0 animate-ping rounded-tr-lg border-t-[3px] border-r-[3px]" />
+                  <div className="absolute inset-0 rounded-tr-lg border-t-[3px] border-r-[3px] border-primary" />
+                  <div className="absolute inset-0 animate-ping rounded-tr-lg border-t-[3px] border-r-[3px] border-primary/40" />
                 </div>
                 {/* Bottom-left */}
                 <div className="absolute -bottom-0.5 -left-0.5 h-7 w-7">
-                  <div className="border-primary absolute inset-0 rounded-bl-lg border-b-[3px] border-l-[3px]" />
-                  <div className="border-primary/40 absolute inset-0 animate-ping rounded-bl-lg border-b-[3px] border-l-[3px]" />
+                  <div className="absolute inset-0 rounded-bl-lg border-b-[3px] border-l-[3px] border-primary" />
+                  <div className="absolute inset-0 animate-ping rounded-bl-lg border-b-[3px] border-l-[3px] border-primary/40" />
                 </div>
                 {/* Bottom-right */}
                 <div className="absolute -right-0.5 -bottom-0.5 h-7 w-7">
-                  <div className="border-primary absolute inset-0 rounded-br-lg border-r-[3px] border-b-[3px]" />
-                  <div className="border-primary/40 absolute inset-0 animate-ping rounded-br-lg border-r-[3px] border-b-[3px]" />
+                  <div className="absolute inset-0 rounded-br-lg border-r-[3px] border-b-[3px] border-primary" />
+                  <div className="absolute inset-0 animate-ping rounded-br-lg border-r-[3px] border-b-[3px] border-primary/40" />
                 </div>
 
                 {/* Viền mờ */}
-                <div className="border-primary/25 absolute inset-0 rounded-lg border" />
+                <div className="absolute inset-0 rounded-lg border border-primary/25" />
 
                 {/* ── Laser scan lên xuống ─────────────────── */}
                 {/* Container tương đối chứa laser */}
@@ -308,7 +308,7 @@ export default function CameraScanner({ onScanSuccess, isActive }) {
           <button
             onClick={stopScanning}
             disabled={isLoading}
-            className="bg-destructive hover:bg-destructive/90 flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-md transition-all disabled:opacity-50"
+            className="flex cursor-pointer items-center gap-2 rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-white shadow-md transition-all hover:bg-destructive/90 disabled:opacity-50"
           >
             <CameraOff className="h-4 w-4" />
             Tắt Camera

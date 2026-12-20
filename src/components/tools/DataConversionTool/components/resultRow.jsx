@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import CopyBtn from "@/components/btnCoppy";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +14,7 @@ export default function ResultRow({
   const display = String(value);
   return (
     <div className="flex items-center justify-between gap-2 border-b py-2 last:border-b-0">
-      <span className="text-muted-foreground text-xs">{label}</span>
+      <span className="text-xs text-muted-foreground">{label}</span>
       <div className="flex items-center gap-1">
         {badge ? (
           <Badge variant="outline" className="px-2 font-mono text-xs">

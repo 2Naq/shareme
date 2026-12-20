@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
@@ -188,14 +188,14 @@ export default function ServoAxisCalculator() {
       {/* Header trang công cụ */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="space-y-1">
-          <h1 className="text-foreground flex items-center gap-2.5 text-2xl font-bold tracking-tight sm:text-3xl">
-            <Cog className="text-primary h-7 w-7 shrink-0" />
+          <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <Cog className="h-7 w-7 shrink-0 text-primary" />
             Tính Toán Xung, Tần Số, Tỷ Số Truyền & Cấu Hình Servo
           </h1>
-          <p className="text-muted-foreground text-sm sm:text-base">
-            Quy đổi khoảng cách, bước chạy, tần số phát xung, Bánh răng điện tử (
-            <code className="font-mono">CMX/CDV</code>) & thông số trục Motion cho Vít me bi, Dây
-            đai răng, Thanh răng, Bàn xoay và Lô kéo màng.
+          <p className="text-sm text-muted-foreground sm:text-base">
+            Quy đổi khoảng cách, bước chạy, tần số phát xung, Bánh răng điện tử
+            (<code className="font-mono">CMX/CDV</code>) & thông số trục Motion
+            cho Vít me bi, Dây đai răng, Thanh răng, Bàn xoay và Lô kéo màng.
           </p>
         </div>
 
@@ -221,9 +221,9 @@ export default function ServoAxisCalculator() {
       </div>
 
       {/* Thanh chọn Kịch bản mẫu ngoài thực tế */}
-      <div className="bg-card border-border space-y-2 rounded-2xl border p-3.5 shadow-sm">
-        <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold">
-          <Sparkles className="text-primary h-4 w-4" />
+      <div className="space-y-2 rounded-2xl border border-border bg-card p-3.5 shadow-sm">
+        <div className="flex items-center gap-2 text-xs font-semibold sm:text-sm">
+          <Sparkles className="h-4 w-4 text-primary" />
           <span>Bài toán mẫu thực tế (Nhấn để nạp nhanh thông số):</span>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -234,10 +234,10 @@ export default function ServoAxisCalculator() {
                 key={sc.id}
                 type="button"
                 onClick={() => handleApplyScenario(sc)}
-                className={`rounded-xl border px-3 py-1.5 text-xs sm:text-sm font-medium transition-all ${
+                className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition-all sm:text-sm ${
                   isSelected
-                    ? "bg-primary text-primary-foreground border-primary shadow-xs"
-                    : "bg-muted/40 hover:bg-muted text-foreground border-border"
+                    ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                    : "border-border bg-muted/40 text-foreground hover:bg-muted"
                 }`}
               >
                 {sc.label}
@@ -248,9 +248,16 @@ export default function ServoAxisCalculator() {
       </div>
 
       {/* 3 Tab chức năng chính */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="space-y-4"
+      >
         <TabsList className="h-auto flex-wrap gap-1 p-1">
-          <TabsTrigger value="calculator" className="gap-1.5 text-xs sm:text-sm">
+          <TabsTrigger
+            value="calculator"
+            className="gap-1.5 text-xs sm:text-sm"
+          >
             <Calculator className="h-4 w-4" />
             Máy Tính & Mô Phỏng Cơ Khí
           </TabsTrigger>
@@ -288,7 +295,7 @@ export default function ServoAxisCalculator() {
               <ServoResultsPanel result={calcResult} />
               <Suspense
                 fallback={
-                  <div className="bg-card border-border text-muted-foreground flex h-80 items-center justify-center rounded-2xl border text-sm">
+                  <div className="flex h-80 items-center justify-center rounded-2xl border border-border bg-card text-sm text-muted-foreground">
                     Đang tải biểu đồ động học...
                   </div>
                 }

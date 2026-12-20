@@ -21,193 +21,193 @@ export interface DeviceCategoryMeta {
 
 export const BRAND_REGISTRY: Record<string, BrandMeta> = {
   mitsubishi: {
-    id: 'mitsubishi',
-    name: 'Mitsubishi Electric',
-    shortName: 'Mitsubishi',
-    country: 'Nhật Bản',
-    tagline: 'Hệ sinh thái PLC MELSEC, Biến tần FR Series & Servo MELSERVO',
-    logo: '/img/logo/mitsubishi-logo.png',
-    logoDark: '/img/logo/mitsubishi-logo.png',
-    logoFit: 'h-12 w-auto',
-    accent: '#ef4444',
+    id: "mitsubishi",
+    name: "Mitsubishi Electric",
+    shortName: "Mitsubishi",
+    country: "Nhật Bản",
+    tagline: "Hệ sinh thái PLC MELSEC, Biến tần FR Series & Servo MELSERVO",
+    logo: "/img/logo/mitsubishi-logo.png",
+    logoDark: "/img/logo/mitsubishi-logo.png",
+    logoFit: "h-12 w-auto",
+    accent: "#ef4444",
     order: 1,
   },
   omron: {
-    id: 'omron',
-    name: 'OMRON Industrial Automation',
-    shortName: 'OMRON',
-    country: 'Nhật Bản',
+    id: "omron",
+    name: "OMRON Industrial Automation",
+    shortName: "OMRON",
+    country: "Nhật Bản",
     tagline:
-      'Giải pháp điều khiển Sysmac/CP Series, Biến tần 3G3 & Đồng hồ nhiệt E5CC',
-    logo: '/img/logo/omron-logo.png',
-    logoDark: '/img/logo/omron-logo.png',
-    logoFit: 'h-8 w-auto max-w-41',
-    accent: '#0284c7',
+      "Giải pháp điều khiển Sysmac/CP Series, Biến tần 3G3 & Đồng hồ nhiệt E5CC",
+    logo: "/img/logo/omron-logo.png",
+    logoDark: "/img/logo/omron-logo.png",
+    logoFit: "h-8 w-auto max-w-41",
+    accent: "#0284c7",
     order: 2,
   },
   wecon: {
-    id: 'wecon',
-    name: 'WECON Technology',
-    shortName: 'WECON',
-    country: 'Trung Quốc',
+    id: "wecon",
+    name: "WECON Technology",
+    shortName: "WECON",
+    country: "Trung Quốc",
     tagline:
-      'PLC LX6V/LX6A chuẩn PLCopen, Servo mạng EtherCAT VD3E & Biến tần VM',
-    logo: '/img/logo/wecon-logo-light.svg',
-    logoDark: '/img/logo/wecon-logo.png',
-    logoFit: 'h-10 w-auto max-w-44',
-    accent: '#0d9488',
+      "PLC LX6V/LX6A chuẩn PLCopen, Servo mạng EtherCAT VD3E & Biến tần VM",
+    logo: "/img/logo/wecon-logo-light.svg",
+    logoDark: "/img/logo/wecon-logo.png",
+    logoFit: "h-10 w-auto max-w-44",
+    accent: "#0d9488",
     order: 3,
   },
   rkc: {
-    id: 'rkc',
-    name: 'RKC Instrument',
-    shortName: 'RKC',
-    country: 'Nhật Bản',
+    id: "rkc",
+    name: "RKC Instrument",
+    shortName: "RKC",
+    country: "Nhật Bản",
     tagline:
-      'Thiết bị đo lường và bộ điều khiển nhiệt độ PID công nghiệp chuẩn xác cao',
-    logo: '/img/logo/rkc-logo.svg',
-    logoDark: '/img/logo/rkc-logo.svg',
-    logoFit: 'h-11 w-auto max-w-42.5',
-    accent: '#e11d48',
+      "Thiết bị đo lường và bộ điều khiển nhiệt độ PID công nghiệp chuẩn xác cao",
+    logo: "/img/logo/rkc-logo.svg",
+    logoDark: "/img/logo/rkc-logo.svg",
+    logoFit: "h-11 w-auto max-w-42.5",
+    accent: "#e11d48",
     order: 4,
   },
   siemens: {
-    id: 'siemens',
-    name: 'Siemens Automation',
-    shortName: 'Siemens',
-    country: 'Đức',
+    id: "siemens",
+    name: "Siemens Automation",
+    shortName: "Siemens",
+    country: "Đức",
     tagline:
-      'Hệ thống PLC SIMATIC S7-1200/1500, biến tần SINAMICS & TIA Portal',
-    logo: '/img/logo/siemens-logo.png',
-    logoDark: '/img/logo/siemens-logo.png',
-    logoFit: 'h-7 w-auto max-w-41',
-    accent: '#0891b2',
+      "Hệ thống PLC SIMATIC S7-1200/1500, biến tần SINAMICS & TIA Portal",
+    logo: "/img/logo/siemens-logo.png",
+    logoDark: "/img/logo/siemens-logo.png",
+    logoFit: "h-7 w-auto max-w-41",
+    accent: "#0891b2",
     order: 5,
   },
   delta: {
-    id: 'delta',
-    name: 'Delta Electronics',
-    shortName: 'Delta',
-    country: 'Đài Loan',
+    id: "delta",
+    name: "Delta Electronics",
+    shortName: "Delta",
+    country: "Đài Loan",
     tagline:
-      'PLC DVP/AS Series, Biến tần VFD, Servo ASDA & Cảm biến công nghiệp',
+      "PLC DVP/AS Series, Biến tần VFD, Servo ASDA & Cảm biến công nghiệp",
     logo: null,
     logoDark: null,
-    logoFit: 'h-10 w-auto',
-    accent: '#2563eb',
+    logoFit: "h-10 w-auto",
+    accent: "#2563eb",
     order: 6,
   },
   keyence: {
-    id: 'keyence',
-    name: 'KEYENCE',
-    shortName: 'KEYENCE',
-    country: 'Nhật Bản',
+    id: "keyence",
+    name: "KEYENCE",
+    shortName: "KEYENCE",
+    country: "Nhật Bản",
     tagline:
-      'Cảm biến quang/laser chính xác cao, PLC KV Series & Hệ thống thị giác máy',
+      "Cảm biến quang/laser chính xác cao, PLC KV Series & Hệ thống thị giác máy",
     logo: null,
     logoDark: null,
-    logoFit: 'h-10 w-auto',
-    accent: '#dc2626',
+    logoFit: "h-10 w-auto",
+    accent: "#dc2626",
     order: 7,
   },
   yaskawa: {
-    id: 'yaskawa',
-    name: 'Yaskawa Electric',
-    shortName: 'Yaskawa',
-    country: 'Nhật Bản',
+    id: "yaskawa",
+    name: "Yaskawa Electric",
+    shortName: "Yaskawa",
+    country: "Nhật Bản",
     tagline:
-      'Biến tần công nghiệp GA700/V1000, hệ truyền động Servo Sigma & Robot',
+      "Biến tần công nghiệp GA700/V1000, hệ truyền động Servo Sigma & Robot",
     logo: null,
     logoDark: null,
-    logoFit: 'h-10 w-auto',
-    accent: '#1d4ed8',
+    logoFit: "h-10 w-auto",
+    accent: "#1d4ed8",
     order: 8,
   },
   ls: {
-    id: 'ls',
-    name: 'LS Electric',
-    shortName: 'LS Electric',
-    country: 'Hàn Quốc',
+    id: "ls",
+    name: "LS Electric",
+    shortName: "LS Electric",
+    country: "Hàn Quốc",
     tagline:
-      'PLC XGT/XGB Series, Biến tần iG5A/G100 & Thiết bị đóng cắt hạ thế',
+      "PLC XGT/XGB Series, Biến tần iG5A/G100 & Thiết bị đóng cắt hạ thế",
     logo: null,
     logoDark: null,
-    logoFit: 'h-10 w-auto',
-    accent: '#4f46e5',
+    logoFit: "h-10 w-auto",
+    accent: "#4f46e5",
     order: 9,
   },
 };
 
 export const DEVICE_CATEGORY_REGISTRY: Record<string, DeviceCategoryMeta> = {
   plc: {
-    id: 'plc',
-    label: 'PLC',
-    fullLabel: 'Bộ điều khiển PLC',
+    id: "plc",
+    label: "PLC",
+    fullLabel: "Bộ điều khiển PLC",
     description:
-      'Tập lệnh lập trình Ladder/ST, truyền thông và điều khiển chuyển động PLC',
+      "Tập lệnh lập trình Ladder/ST, truyền thông và điều khiển chuyển động PLC",
     order: 1,
   },
   inverter: {
-    id: 'inverter',
-    label: 'Inverter',
-    fullLabel: 'Biến tần (AC Drive)',
+    id: "inverter",
+    label: "Inverter",
+    fullLabel: "Biến tần (AC Drive)",
     description:
-      'Sơ đồ đấu nối, tham số cài đặt hàm chức năng, Modbus và bảng mã lỗi biến tần',
+      "Sơ đồ đấu nối, tham số cài đặt hàm chức năng, Modbus và bảng mã lỗi biến tần",
     order: 2,
   },
   servo: {
-    id: 'servo',
-    label: 'Servo',
-    fullLabel: 'Hệ truyền động Servo',
+    id: "servo",
+    label: "Servo",
+    fullLabel: "Hệ truyền động Servo",
     description:
-      'Tài liệu vận hành bộ điều khiển Servo xung và mạng công nghiệp EtherCAT',
+      "Tài liệu vận hành bộ điều khiển Servo xung và mạng công nghiệp EtherCAT",
     order: 3,
   },
   temperature: {
-    id: 'temperature',
-    label: 'Temperature',
-    fullLabel: 'Đồng hồ nhiệt độ',
+    id: "temperature",
+    label: "Temperature",
+    fullLabel: "Đồng hồ nhiệt độ",
     description:
-      'Bộ điều khiển nhiệt độ PID, tự động dò tham số và bản đồ thanh ghi RS-485',
+      "Bộ điều khiển nhiệt độ PID, tự động dò tham số và bản đồ thanh ghi RS-485",
     order: 4,
   },
   hmi: {
-    id: 'hmi',
-    label: 'HMI / SCADA',
-    fullLabel: 'Màn hình HMI & SCADA',
+    id: "hmi",
+    label: "HMI / SCADA",
+    fullLabel: "Màn hình HMI & SCADA",
     description:
-      'Thiết kế giao diện vận hành, kết nối đa giao thức và giám sát dữ liệu',
+      "Thiết kế giao diện vận hành, kết nối đa giao thức và giám sát dữ liệu",
     order: 5,
   },
   sensor: {
-    id: 'sensor',
-    label: 'Sensor',
-    fullLabel: 'Cảm biến công nghiệp',
+    id: "sensor",
+    label: "Sensor",
+    fullLabel: "Cảm biến công nghiệp",
     description:
-      'Cảm biến laser, áp suất, tiệm cận và quy trình hiệu chuẩn tại trạm máy',
+      "Cảm biến laser, áp suất, tiệm cận và quy trình hiệu chuẩn tại trạm máy",
     order: 6,
   },
   robot: {
-    id: 'robot',
-    label: 'Robot',
-    fullLabel: 'Robot công nghiệp',
+    id: "robot",
+    label: "Robot",
+    fullLabel: "Robot công nghiệp",
     description:
-      'Sổ tay lập trình, hiệu chuẩn tọa độ và vận hành cánh tay Robot',
+      "Sổ tay lập trình, hiệu chuẩn tọa độ và vận hành cánh tay Robot",
     order: 7,
   },
 };
 
 const FALLBACK_ACCENTS = [
-  '#2563eb',
-  '#0d9488',
-  '#7c3aed',
-  '#ea580c',
-  '#0284c7',
-  '#16a34a',
+  "#2563eb",
+  "#0d9488",
+  "#7c3aed",
+  "#ea580c",
+  "#0284c7",
+  "#16a34a",
 ];
 
 export function resolveBrandMeta(rawBrandKey?: string | null): BrandMeta {
-  const key = String(rawBrandKey || 'general')
+  const key = String(rawBrandKey || "general")
     .trim()
     .toLowerCase();
   if (BRAND_REGISTRY[key]) {
@@ -220,7 +220,7 @@ export function resolveBrandMeta(rawBrandKey?: string | null): BrandMeta {
       : key
           .split(/[-_\s]+/)
           .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-          .join(' ');
+          .join(" ");
 
   let hash = 0;
   for (let i = 0; i < key.length; i++) {
@@ -231,11 +231,11 @@ export function resolveBrandMeta(rawBrandKey?: string | null): BrandMeta {
     id: key,
     name: formatted,
     shortName: formatted,
-    country: 'Công nghiệp',
+    country: "Công nghiệp",
     tagline: `Tổng hợp sổ tay hướng dẫn và tài liệu kỹ thuật thiết bị ${formatted}`,
     logo: null,
     logoDark: null,
-    logoFit: 'h-10 w-auto',
+    logoFit: "h-10 w-auto",
     accent: FALLBACK_ACCENTS[hash % FALLBACK_ACCENTS.length],
     order: 50,
   };
@@ -246,7 +246,7 @@ export function resolveDeviceCategoryMeta(
   fallbackLabel?: string,
   fallbackDesc?: string,
 ): DeviceCategoryMeta {
-  const key = String(rawCatKey || 'other')
+  const key = String(rawCatKey || "other")
     .trim()
     .toLowerCase();
   if (DEVICE_CATEGORY_REGISTRY[key]) {
@@ -258,7 +258,7 @@ export function resolveDeviceCategoryMeta(
     key
       .split(/[-_\s]+/)
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-      .join(' ');
+      .join(" ");
 
   return {
     id: key,

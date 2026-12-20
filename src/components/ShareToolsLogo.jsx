@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import SvgTool from "./svg_Tool";
@@ -61,7 +61,7 @@ export function ShareToolsLogo({
                 <span className="bg-linear-to-r from-blue-700 via-blue-500 to-blue-400 bg-clip-text text-transparent dark:from-blue-400 dark:via-blue-300 dark:to-sky-300">
                   Share
                 </span>
-                <span className="text-foreground/80 ml-0.5 font-semibold">
+                <span className="ml-0.5 font-semibold text-foreground/80">
                   Tools
                 </span>
               </span>
@@ -71,7 +71,7 @@ export function ShareToolsLogo({
           <span
             className={cn(
               s.tagline,
-              "text-muted-foreground mt-0.5 truncate font-medium tracking-wider uppercase",
+              "mt-0.5 truncate font-medium tracking-wider text-muted-foreground uppercase",
             )}
             title="Practice - Challenge - Persevere"
           >

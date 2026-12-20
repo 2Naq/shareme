@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo, useEffect } from "react";
 import { ALL_DEVICES } from "./data/fxDevicesData";
@@ -84,10 +84,10 @@ export default function FxSpecialDevices() {
     <div className="space-y-6">
       {/* Header Description */}
       <div className="space-y-1">
-        <h2 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
+        <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
           Tra Cứu Special Bit & Word Devices PLC Mitsubishi FX Series
         </h2>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Tra cứu nhanh các rơ-le phụ đặc biệt (Bit M8000+) và thanh ghi đặc
           biệt (Word D8000+) trên các dòng PLC FX0N, FX1S, FX1N, FX2N, FX3G,
           FX3U, FX3UC...

@@ -1,9 +1,9 @@
-import React from 'react';
-import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
-import { myData } from '@/constants/my-data';
-import { withBasePath } from '@/lib/base-path';
-import { ClassicNavbar } from '@/components/classic/ClassicNavbar';
+import React from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { myData } from "@/constants/my-data";
+import { withBasePath } from "@/lib/base-path";
+import { ClassicNavbar } from "@/components/classic/ClassicNavbar";
 
 /** Trang chủ giữ nguyên giao diện cũ (Docusaurus): chào mừng + gif + nút "Get started". */
 export default function HomePage() {
@@ -12,12 +12,16 @@ export default function HomePage() {
       <ClassicNavbar />
       <div className="custom-layout-wrapper bg-background">
         <main className="container mx-auto flex min-h-[calc(100vh-60px)] flex-col items-center justify-center px-4 text-center">
-          <h1 className="text-primary text-6xl font-bold">Welcom to {myData.brand_name}</h1>
-          <p className="text-muted-foreground mt-2 text-xl">Practice - Challenge - Persevere</p>
+          <h1 className="text-6xl font-bold text-primary">
+            Welcom to {myData.brand_name}
+          </h1>
+          <p className="mt-2 text-xl text-muted-foreground">
+            Practice - Challenge - Persevere
+          </p>
 
           <div className="w-full sm:max-w-112.5">
             <img
-              src={withBasePath('/img/dribbble_1.gif')}
+              src={withBasePath("/img/dribbble_1.gif")}
               alt="hello"
               className="w-full rounded-2xl"
             />

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -56,7 +56,7 @@ export default function AnalogScaling() {
   };
 
   return (
-    <Card className="bg-card mx-auto">
+    <Card className="mx-auto bg-card">
       <CardContent className="space-y-6">
         <div className="flex justify-end">
           <ShareLinkButton onShare={copyShareLink} />
@@ -79,7 +79,7 @@ export default function AnalogScaling() {
                 />
               </div>
               {!isValidRaw && (
-                <p className="text-destructive mt-2 text-sm">
+                <p className="mt-2 text-sm text-destructive">
                   {" "}
                   {"Ní ơi! Min < Max"}{" "}
                 </p>
@@ -96,7 +96,7 @@ export default function AnalogScaling() {
                 <AnalogInput label="Max:" value={engMax} onChange={setEngMax} />
               </div>
               {!isValidEng && (
-                <p className="text-destructive mt-2 text-sm">
+                <p className="mt-2 text-sm text-destructive">
                   {" "}
                   {"Ní ơi! Min < Max"}{" "}
                 </p>
@@ -120,7 +120,7 @@ export default function AnalogScaling() {
             />
             <div>
               <strong className="text-primary">Kết quả: </strong>
-              <span className="text-primary text-xl font-bold">
+              <span className="text-xl font-bold text-primary">
                 {calculateResult()}
               </span>
             </div>

@@ -1,12 +1,12 @@
-import React from 'react';
-import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import React from "react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import {
   BLOG_POSTS_PER_PAGE,
   getAllBlogPosts,
   getAllBlogTags,
-} from '@/lib/blog';
-import { BlogIndexView } from '@/components/blog/BlogIndexView';
+} from "@/lib/blog";
+import { BlogIndexView } from "@/components/blog/BlogIndexView";
 
 export default async function BlogPaginatedPage({
   params,
@@ -16,23 +16,28 @@ export default async function BlogPaginatedPage({
   const { page } = await params;
   const pageNum = Number(page);
   const allPosts = getAllBlogPosts();
-  const totalPages = Math.max(1, Math.ceil(allPosts.length / BLOG_POSTS_PER_PAGE));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(allPosts.length / BLOG_POSTS_PER_PAGE),
+  );
 
   if (!Number.isInteger(pageNum) || pageNum < 1 || pageNum > totalPages) {
     notFound();
   }
 
   const start = (pageNum - 1) * BLOG_POSTS_PER_PAGE;
-  const pagePosts = allPosts.slice(start, start + BLOG_POSTS_PER_PAGE).map((p) => ({
-    slug: p.slug,
-    url: p.url,
-    title: p.title,
-    description: p.description,
-    date: p.date,
-    image: p.image,
-    authors: p.authors,
-    tags: p.tags,
-  }));
+  const pagePosts = allPosts
+    .slice(start, start + BLOG_POSTS_PER_PAGE)
+    .map((p) => ({
+      slug: p.slug,
+      url: p.url,
+      title: p.title,
+      description: p.description,
+      date: p.date,
+      image: p.image,
+      authors: p.authors,
+      tags: p.tags,
+    }));
 
   return (
     <BlogIndexView
@@ -47,7 +52,10 @@ export default async function BlogPaginatedPage({
 
 export function generateStaticParams() {
   const allPosts = getAllBlogPosts();
-  const totalPages = Math.max(2, Math.ceil(allPosts.length / BLOG_POSTS_PER_PAGE));
+  const totalPages = Math.max(
+    2,
+    Math.ceil(allPosts.length / BLOG_POSTS_PER_PAGE),
+  );
   const params: { page: string }[] = [];
   for (let p = 2; p <= totalPages; p++) {
     params.push({ page: String(p) });

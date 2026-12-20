@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -53,7 +53,7 @@ export default function QrLogoSettings({
               </Button>
             )}
           </div>
-          <p className="text-muted-foreground text-xs">
+          <p className="text-xs text-muted-foreground">
             Hỗ trợ file PNG, JPG có nền trong suốt để hiển thị tốt nhất. Dung
             lượng tối đa 2MB.
           </p>
@@ -62,7 +62,7 @@ export default function QrLogoSettings({
         {logoFile && (
           <div className="space-y-4 border-t pt-3">
             {/* Trực quan hóa xem trước logo */}
-            <div className="bg-muted/30 flex items-center gap-3 rounded-lg border p-2.5">
+            <div className="flex items-center gap-3 rounded-lg border bg-muted/30 p-2.5">
               <img
                 src={logoFile}
                 alt="Logo Preview"
@@ -72,7 +72,7 @@ export default function QrLogoSettings({
                 <p className="truncate text-xs font-semibold">
                   Đã nạp hình ảnh logo
                 </p>
-                <p className="text-muted-foreground text-[10px]">
+                <p className="text-[10px] text-muted-foreground">
                   Sẵn sàng kết xuất trên QR
                 </p>
               </div>
@@ -82,7 +82,7 @@ export default function QrLogoSettings({
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs">
                 <Label>Kích thước Logo: {(logoSize * 100).toFixed(0)}%</Label>
-                <span className="text-muted-foreground text-[10px]">
+                <span className="text-[10px] text-muted-foreground">
                   (Khuyên dùng: 20% - 30%)
                 </span>
               </div>

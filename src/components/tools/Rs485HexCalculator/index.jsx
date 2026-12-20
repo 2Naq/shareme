@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -27,7 +27,7 @@ export default function Rs485HexCalculator() {
   return (
     <div className="w-full space-y-6">
       <div>
-        <h1 className="text-foreground mb-2 text-3xl font-bold">
+        <h1 className="mb-2 text-3xl font-bold text-foreground">
           Tính Mã Hex Cấu Hình RS485
         </h1>
         <p className="text-muted-foreground">

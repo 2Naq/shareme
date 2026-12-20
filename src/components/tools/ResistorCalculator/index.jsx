@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import SmdTab from "./component/smdTab";
@@ -10,7 +10,7 @@ export default function ResistorCalculator() {
   return (
     <div className="mx-auto flex flex-col gap-6">
       <div>
-        <h1 className="text-foreground mb-2 text-3xl font-bold">
+        <h1 className="mb-2 text-3xl font-bold text-foreground">
           Tính Toán Điện Trở
         </h1>
         <p className="text-muted-foreground">

@@ -1,8 +1,9 @@
-import React from 'react';
-import Link from 'next/link';
-import { ArrowRight, Calendar } from 'lucide-react';
-import type { BlogAuthor } from '@/lib/blog';
-import { withBasePath } from '@/lib/base-path';
+import React from "react";
+import Link from "next/link";
+import { ArrowRight, Calendar } from "lucide-react";
+import type { BlogAuthor } from "@/lib/blog";
+import { withBasePath } from "@/lib/base-path";
+import { AuthorAvatarStack } from "@/components/blog/AuthorAvatarStack";
 
 export interface SerializableBlogPost {
   slug: string;
@@ -25,7 +26,7 @@ export function BlogPostCard({
   return (
     <article
       className={`group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xs transition-all hover:border-primary/50 hover:shadow-md ${
-        featured ? 'md:col-span-2 md:flex-row' : ''
+        featured ? "md:col-span-2 md:flex-row" : ""
       }`}
     >
       {post.image && (
@@ -33,8 +34,8 @@ export function BlogPostCard({
           href={post.url}
           className={`relative block overflow-hidden border-border bg-muted ${
             featured
-              ? 'aspect-16/9 w-full border-b md:aspect-auto md:w-1/2 md:border-r md:border-b-0'
-              : 'aspect-16/9 w-full border-b'
+              ? "aspect-video w-full border-b md:aspect-auto md:w-1/2 md:border-r md:border-b-0"
+              : "aspect-video w-full border-b"
           }`}
         >
           <img
@@ -66,8 +67,10 @@ export function BlogPostCard({
 
           <Link href={post.url} className="mt-2.5 block no-underline">
             <h2
-              className={`font-bold leading-snug text-foreground transition-colors group-hover:text-primary ${
-                featured ? 'text-xl sm:text-2xl' : 'line-clamp-2 text-base sm:text-lg'
+              className={`leading-snug font-bold text-foreground transition-colors group-hover:text-primary ${
+                featured
+                  ? "text-xl sm:text-2xl"
+                  : "line-clamp-2 text-base sm:text-lg"
               }`}
             >
               {post.title}
@@ -77,7 +80,9 @@ export function BlogPostCard({
           {post.description && (
             <p
               className={`mt-2 leading-relaxed text-muted-foreground ${
-                featured ? 'line-clamp-3 text-sm' : 'line-clamp-2 text-xs sm:text-sm'
+                featured
+                  ? "line-clamp-3 text-sm"
+                  : "line-clamp-2 text-xs sm:text-sm"
               }`}
             >
               {post.description}
@@ -85,32 +90,12 @@ export function BlogPostCard({
           )}
         </div>
 
-        <div className="mt-5 flex items-center justify-between border-t border-border/60 pt-3.5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            {post.authors.map((author) => (
-              <div key={author.key} className="flex items-center gap-1.5">
-                <img
-                  src={withBasePath(author.image_url)}
-                  alt={author.name}
-                  className="size-5 rounded-full border border-border object-cover"
-                />
-                {author.page ? (
-                  <Link
-                    href={`/blog/authors/${author.slug}`}
-                    className="text-xs font-medium text-muted-foreground hover:text-foreground"
-                  >
-                    {author.name}
-                  </Link>
-                ) : (
-                  <span className="text-xs font-medium text-muted-foreground">{author.name}</span>
-                )}
-              </div>
-            ))}
-          </div>
+        <div className="mt-5 flex items-center justify-between gap-3 border-t border-border/60 pt-3.5">
+          <AuthorAvatarStack authors={post.authors} maxVisible={4} />
 
           <Link
             href={post.url}
-            className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary"
+            className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary no-underline hover:underline"
           >
             Đọc bài <ArrowRight className="size-3.5" />
           </Link>

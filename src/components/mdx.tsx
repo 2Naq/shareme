@@ -1,21 +1,21 @@
-import React from 'react';
-import defaultMdxComponents from 'fumadocs-ui/mdx';
-import { Callout } from 'fumadocs-ui/components/callout';
-import { Tab as FumaTab, Tabs as FumaTabs } from 'fumadocs-ui/components/tabs';
-import type { MDXComponents } from 'mdx/types';
-import { Mermaid } from '@/components/mdx/Mermaid';
-import { DocImage } from '@/components/mdx/DocImage';
-import { DownloadBox } from '@/components/mdx/DownloadBox';
-import { PulseSimulation } from '@/components/mdx/PulseSimulation';
+import React from "react";
+import defaultMdxComponents from "fumadocs-ui/mdx";
+import { Callout } from "fumadocs-ui/components/callout";
+import { Tab as FumaTab, Tabs as FumaTabs } from "fumadocs-ui/components/tabs";
+import type { MDXComponents } from "mdx/types";
+import { Mermaid } from "@/components/mdx/Mermaid";
+import { DocImage } from "@/components/mdx/DocImage";
+import { DownloadBox } from "@/components/mdx/DownloadBox";
+import { PulseSimulation } from "@/components/mdx/PulseSimulation";
 import {
   MathRendererBlock,
   MathRendererInline,
-} from '@/components/mdx/MathRenderer';
-import { withBasePath } from '@/lib/base-path';
+} from "@/components/mdx/MathRenderer";
+import { withBasePath } from "@/lib/base-path";
 
 function Highlight({
   children,
-  color = '#2563eb',
+  color = "#2563eb",
 }: {
   children: React.ReactNode;
   color?: string;
@@ -44,7 +44,7 @@ function TabItem({
   value?: string;
   label?: string;
 }) {
-  return <FumaTab value={label || value || 'Tab'}>{children}</FumaTab>;
+  return <FumaTab value={label || value || "Tab"}>{children}</FumaTab>;
 }
 
 function CompatTabs({
@@ -76,10 +76,17 @@ function CompatTabs({
     const props = (child.props || {}) as Record<string, any>;
     const tabLabel = String(props.label || props.value || `Tab ${idx + 1}`);
     derivedItems.push(tabLabel);
-    if (defaultValue && (props.value === defaultValue || props.label === defaultValue)) {
+    if (
+      defaultValue &&
+      (props.value === defaultValue || props.label === defaultValue)
+    ) {
       defaultIndex = derivedItems.length - 1;
     }
-    return <FumaTab key={tabLabel} value={tabLabel}>{props.children}</FumaTab>;
+    return (
+      <FumaTab key={tabLabel} value={tabLabel}>
+        {props.children}
+      </FumaTab>
+    );
   });
 
   if (derivedItems.length === 0) {
@@ -94,15 +101,16 @@ function CompatTabs({
 }
 
 function BasePathImg(props: React.ImgHTMLAttributes<HTMLImageElement>) {
-  const src = typeof props.src === 'string' ? withBasePath(props.src) : undefined;
+  const src =
+    typeof props.src === "string" ? withBasePath(props.src) : undefined;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       {...props}
       src={src}
-      alt={props.alt || ''}
-      loading={props.loading || 'lazy'}
-      className={`rounded-lg border border-border/50 ${props.className || ''}`}
+      alt={props.alt || ""}
+      loading={props.loading || "lazy"}
+      className={`rounded-lg border border-border/50 ${props.className || ""}`}
     />
   );
 }

@@ -1,6 +1,6 @@
-import { defineCollections, defineDocs } from 'fumadocs-mdx/macro';
-import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
-import { z } from 'zod';
+import { defineCollections, defineDocs } from "fumadocs-mdx/macro";
+import { metaSchema, pageSchema } from "fumadocs-core/source/schema";
+import { z } from "zod";
 
 const extendedDocSchema = pageSchema.extend({
   sidebar_label: z.string().optional(),
@@ -12,7 +12,7 @@ const extendedDocSchema = pageSchema.extend({
 });
 
 export const plcDocs = defineDocs({
-  dir: 'content/plc',
+  dir: "content/plc",
   docs: {
     schema: extendedDocSchema,
   },
@@ -22,7 +22,7 @@ export const plcDocs = defineDocs({
 });
 
 export const inverterDocs = defineDocs({
-  dir: 'content/inverter',
+  dir: "content/inverter",
   docs: {
     schema: extendedDocSchema,
   },
@@ -32,7 +32,7 @@ export const inverterDocs = defineDocs({
 });
 
 export const otherDocs = defineDocs({
-  dir: 'content/other',
+  dir: "content/other",
   docs: {
     schema: extendedDocSchema,
   },
@@ -42,12 +42,12 @@ export const otherDocs = defineDocs({
 });
 
 export const blogPosts = defineCollections({
-  type: 'doc',
-  dir: 'content/blog',
+  type: "doc",
+  dir: "content/blog",
   schema: pageSchema.extend({
     date: z.string().or(z.date()),
     slug: z.string(),
-    authors: z.array(z.string()).default(['an']),
+    authors: z.array(z.string()).default(["an"]),
     tags: z.array(z.string()).default([]),
     image: z.string().optional(),
     keywords: z.array(z.string()).optional(),

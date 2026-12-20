@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -58,16 +58,16 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
   };
 
   return (
-    <div className="border-border/60 bg-card space-y-4 rounded-2xl border p-4 shadow-xs sm:p-6">
+    <div className="space-y-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <ListOrdered className="text-primary h-5 w-5" />
-            <h3 className="text-foreground text-base font-bold sm:text-lg">
+            <ListOrdered className="h-5 w-5 text-primary" />
+            <h3 className="text-base font-bold text-foreground sm:text-lg">
               Tạo Bảng Ánh Xạ Hàng Loạt (Batch Tag Generator cho Excel / HMI)
             </h3>
           </div>
-          <p className="text-muted-foreground text-xs">
+          <p className="text-xs text-muted-foreground">
             Tạo nhanh danh sách địa chỉ liên tiếp (tối đa 128 điểm) để lập bảng
             Tag truyền thông RS485 / Modbus RTU.
           </p>
@@ -93,16 +93,16 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {/* Chọn loại vùng nhớ */}
         <div className="space-y-1.5">
-          <label className="text-muted-foreground text-xs font-semibold">
+          <label className="text-xs font-semibold text-muted-foreground">
             1. Vùng nhớ Modbus
           </label>
-          <div className="bg-muted/60 grid grid-cols-2 gap-1 rounded-xl p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted/60 p-1">
             <button
               type="button"
               onClick={() => handleSpaceChange("bit")}
               className={`rounded-lg py-1.5 text-xs font-medium transition-all ${
                 space === "bit"
-                  ? "bg-background text-foreground font-semibold shadow-xs"
+                  ? "bg-background font-semibold text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -113,7 +113,7 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
               onClick={() => handleSpaceChange("word")}
               className={`rounded-lg py-1.5 text-xs font-medium transition-all ${
                 space === "word"
-                  ? "bg-background text-foreground font-semibold shadow-xs"
+                  ? "bg-background font-semibold text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -124,7 +124,7 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
 
         {/* Chọn thiết bị */}
         <div className="space-y-1.5">
-          <label className="text-muted-foreground text-xs font-semibold">
+          <label className="text-xs font-semibold text-muted-foreground">
             2. Loại thiết bị PLC
           </label>
           <div className="flex flex-wrap gap-1">
@@ -147,7 +147,7 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
 
         {/* Địa chỉ bắt đầu */}
         <div className="space-y-1.5">
-          <label className="text-muted-foreground text-xs font-semibold">
+          <label className="text-xs font-semibold text-muted-foreground">
             3. Chỉ số bắt đầu (
             {prefix === "X" || prefix === "Y"
               ? "Hệ Bát phân 0~7"
@@ -155,7 +155,7 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
             )
           </label>
           <div className="relative">
-            <span className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2 font-mono text-sm font-bold">
+            <span className="absolute top-1/2 left-3 -translate-y-1/2 font-mono text-sm font-bold text-muted-foreground">
               {prefix}
             </span>
             <Input
@@ -170,7 +170,7 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
 
         {/* Số lượng */}
         <div className="space-y-1.5">
-          <label className="text-muted-foreground text-xs font-semibold">
+          <label className="text-xs font-semibold text-muted-foreground">
             4. Số lượng phần tử (1 ~ 128)
           </label>
           <div className="flex items-center gap-1.5">
@@ -181,7 +181,7 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
                 onClick={() => setCount(preset)}
                 className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs transition-all ${
                   Number(count) === preset
-                    ? "border-primary bg-primary/10 text-primary font-bold"
+                    ? "border-primary bg-primary/10 font-bold text-primary"
                     : "border-border/60 bg-background text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -206,9 +206,9 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
           <span>{batchResult.error}</span>
         </div>
       ) : (
-        <div className="border-border/60 max-h-96 overflow-auto rounded-xl border">
+        <div className="max-h-96 overflow-auto rounded-xl border border-border/60">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-muted/80 text-muted-foreground sticky top-0 border-b text-xs font-semibold uppercase backdrop-blur-xs">
+            <thead className="sticky top-0 border-b bg-muted/80 text-xs font-semibold text-muted-foreground uppercase backdrop-blur-xs">
               <tr>
                 <th className="px-4 py-2.5">#</th>
                 <th className="px-4 py-2.5">Thiết bị PLC</th>
@@ -218,24 +218,24 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
                 <th className="px-4 py-2.5">Weintek HMI Tag</th>
               </tr>
             </thead>
-            <tbody className="divide-border/40 divide-y font-mono">
+            <tbody className="divide-y divide-border/40 font-mono">
               {batchResult.rows.map((row, idx) => (
                 <tr
                   key={row.device}
                   onClick={() => onSelectDevice(row.device)}
-                  className="hover:bg-muted/40 cursor-pointer transition-colors"
+                  className="cursor-pointer transition-colors hover:bg-muted/40"
                 >
-                  <td className="text-muted-foreground px-4 py-2">{idx + 1}</td>
-                  <td className="text-foreground px-4 py-2 font-bold">
+                  <td className="px-4 py-2 text-muted-foreground">{idx + 1}</td>
+                  <td className="px-4 py-2 font-bold text-foreground">
                     {row.device}
                   </td>
                   <td className="px-4 py-2">
-                    <code className="bg-muted rounded px-1.5 py-0.5 text-xs">
+                    <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
                       {row.hex}
                     </code>
                   </td>
-                  <td className="text-foreground px-4 py-2">{row.addr0}</td>
-                  <td className="text-primary px-4 py-2 font-bold">
+                  <td className="px-4 py-2 text-foreground">{row.addr0}</td>
+                  <td className="px-4 py-2 font-bold text-primary">
                     {row.addr1}
                   </td>
                   <td className="px-4 py-2">

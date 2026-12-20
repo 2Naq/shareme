@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,13 +20,13 @@ export default function ResultCard({ calculations, statusEvaluation }) {
   const StatusIcon = statusEvaluation.icon;
 
   return (
-    <Card className="bg-primary/5 border-primary/20 relative overflow-hidden">
+    <Card className="relative overflow-hidden border-primary/20 bg-primary/5">
       <div className="absolute top-0 right-0 p-4 opacity-10">
-        <Gauge className="text-primary h-24 w-24" />
+        <Gauge className="h-24 w-24 text-primary" />
       </div>
 
       <CardHeader>
-        <CardTitle className="text-primary flex items-center gap-2 text-xl">
+        <CardTitle className="flex items-center gap-2 text-xl text-primary">
           <Gauge className="h-5 w-5" />
           Kết quả đo sụt áp
         </CardTitle>
@@ -36,15 +36,15 @@ export default function ResultCard({ calculations, statusEvaluation }) {
         {/* Tỉ lệ sụt áp chính */}
         <div className="flex items-baseline justify-between">
           <div>
-            <span className="text-muted-foreground block text-xs font-semibold tracking-wider uppercase">
+            <span className="block text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Độ sụt áp sấp xỉ
             </span>
-            <div className="text-primary mt-1 font-mono text-4xl font-black">
+            <div className="mt-1 font-mono text-4xl font-black text-primary">
               {deltaU.toFixed(2)} <span className="text-xl">V</span>
             </div>
           </div>
           <div className="text-right">
-            <span className="text-muted-foreground block text-xs font-semibold tracking-wider uppercase">
+            <span className="block text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Tỷ lệ sụt áp %
             </span>
             <div
@@ -63,7 +63,7 @@ export default function ResultCard({ calculations, statusEvaluation }) {
 
         {/* Tiến trình trực quan của phần trạng thái sụt áp */}
         <div className="space-y-1">
-          <div className="bg-muted flex h-3 w-full overflow-hidden rounded-full">
+          <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted">
             <div
               className="h-full bg-green-500 transition-all duration-300"
               style={{
@@ -82,7 +82,7 @@ export default function ResultCard({ calculations, statusEvaluation }) {
               <div className="h-full flex-1 bg-red-500 transition-all duration-300" />
             )}
           </div>
-          <div className="text-muted-foreground flex justify-between px-0.5 font-mono text-[10px] font-semibold">
+          <div className="flex justify-between px-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
             <span>0%</span>
             <span>Tối ưu (3%)</span>
             <span>Tối đa (5%)</span>
@@ -107,23 +107,23 @@ export default function ResultCard({ calculations, statusEvaluation }) {
         {/* Chi tiết phụ tải nhận được */}
         <div className="grid grid-cols-2 gap-4 border-t pt-2 text-sm">
           <div>
-            <span className="text-muted-foreground flex items-center gap-1 text-xs">
+            <span className="flex items-center gap-1 text-xs text-muted-foreground">
               Điện áp tại phụ tải {MathRenderInline("$U_{tải}$")}
             </span>
-            <span className="text-foreground font-mono text-base font-bold">
+            <span className="font-mono text-base font-bold text-foreground">
               {uEnd.toFixed(1)} V
             </span>
           </div>
           <div>
-            <span className="text-muted-foreground flex items-center gap-1 text-xs">
+            <span className="flex items-center gap-1 text-xs text-muted-foreground">
               Dòng điện tải {MathRenderInline("$I_{tải}$")}
             </span>
-            <span className="text-foreground font-mono text-base font-bold">
+            <span className="font-mono text-base font-bold text-foreground">
               {loadCurrent.toFixed(2)} A
             </span>
           </div>
           <div>
-            <span className="text-muted-foreground block text-xs">
+            <span className="block text-xs text-muted-foreground">
               Hao tổn công suất (ΔP)
             </span>
             <span className="font-mono text-base font-bold text-rose-500">
@@ -133,7 +133,7 @@ export default function ResultCard({ calculations, statusEvaluation }) {
             </span>
           </div>
           <div>
-            <span className="text-muted-foreground block text-xs">
+            <span className="block text-xs text-muted-foreground">
               Hao tổn công suất (%)
             </span>
             <span className="font-mono text-base font-bold text-rose-500">
@@ -143,18 +143,18 @@ export default function ResultCard({ calculations, statusEvaluation }) {
         </div>
 
         {/* Hiệu suất truyền tải */}
-        <div className="bg-background flex items-center justify-between rounded-xl border p-3">
+        <div className="flex items-center justify-between rounded-xl border bg-background p-3">
           <div>
-            <span className="text-muted-foreground block text-xs font-medium">
+            <span className="block text-xs font-medium text-muted-foreground">
               Hiệu suất truyền tải đường dây
             </span>
-            <span className="text-foreground text-sm font-bold">
+            <span className="text-sm font-bold text-foreground">
               Tỷ lệ công suất hữu ích
             </span>
           </div>
           <Badge
             variant="outline"
-            className="bg-primary/5 text-primary border-primary/20 px-3 py-1 font-mono text-lg"
+            className="border-primary/20 bg-primary/5 px-3 py-1 font-mono text-lg text-primary"
           >
             {efficiency.toFixed(2)}%
           </Badge>

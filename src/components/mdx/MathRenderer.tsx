@@ -1,5 +1,5 @@
-import React from 'react';
-import katex from 'katex';
+import React from "react";
+import katex from "katex";
 
 /**
  * Safe KaTeX renderer using `katex.renderToString` + `dangerouslySetInnerHTML`
@@ -8,7 +8,7 @@ import katex from 'katex';
 export function MathRendererBlock({
   formula,
   displayMode = true,
-  className = '',
+  className = "",
 }: {
   formula?: string;
   displayMode?: boolean;
@@ -19,18 +19,18 @@ export function MathRendererBlock({
         displayMode,
         throwOnError: false,
       })
-    : '';
+    : "";
 
   return (
     <span
-      key={`${displayMode ? 'block' : 'inline'}:${formula || ''}`}
+      key={`${displayMode ? "block" : "inline"}:${formula || ""}`}
       className={className}
       style={{
-        display: displayMode ? 'block' : 'inline-block',
-        overflowX: displayMode ? 'auto' : 'visible',
-        overflowY: 'hidden',
-        maxWidth: '100%',
-        verticalAlign: displayMode ? 'middle' : 'baseline',
+        display: displayMode ? "block" : "inline-block",
+        overflowX: displayMode ? "auto" : "visible",
+        overflowY: "hidden",
+        maxWidth: "100%",
+        verticalAlign: displayMode ? "middle" : "baseline",
       }}
       dangerouslySetInnerHTML={{ __html: html }}
     />
@@ -40,13 +40,18 @@ export function MathRendererBlock({
 export function MathRenderInline(
   propsOrText:
     | string
-    | { text?: string; formula?: string; children?: React.ReactNode; className?: string },
+    | {
+        text?: string;
+        formula?: string;
+        children?: React.ReactNode;
+        className?: string;
+      },
 ) {
-  let content = '';
-  let className = '';
-  if (typeof propsOrText === 'string') {
+  let content = "";
+  let className = "";
+  if (typeof propsOrText === "string") {
     content = propsOrText;
-  } else if (propsOrText && typeof propsOrText === 'object') {
+  } else if (propsOrText && typeof propsOrText === "object") {
     if (propsOrText.formula) {
       return (
         <MathRendererBlock
@@ -57,18 +62,18 @@ export function MathRenderInline(
       );
     }
     content =
-      typeof propsOrText.text === 'string'
+      typeof propsOrText.text === "string"
         ? propsOrText.text
-        : typeof propsOrText.children === 'string'
+        : typeof propsOrText.children === "string"
           ? propsOrText.children
-          : '';
-    className = propsOrText.className || '';
+          : "";
+    className = propsOrText.className || "";
   }
 
   if (!content) {
     return (
       <span className={className}>
-        {typeof propsOrText === 'object' ? propsOrText?.children : null}
+        {typeof propsOrText === "object" ? propsOrText?.children : null}
       </span>
     );
   }

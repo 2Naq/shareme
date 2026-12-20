@@ -4,12 +4,36 @@
  */
 
 export const ENCODER_PRESETS = [
-  { id: "17bit", label: "17-bit (131,072 xung/vòng — WECON VD2 / VD3E)", ppr: 131072 },
-  { id: "23bit", label: "23-bit (8,388,608 xung/vòng — WECON VD3E High-Res)", ppr: 8388608 },
-  { id: "20bit", label: "20-bit (1,048,576 xung/vòng — Panasonic / Yaskawa)", ppr: 1048576 },
-  { id: "22bit", label: "22-bit (4,194,304 xung/vòng — Mitsubishi MR-J4)", ppr: 4194304 },
-  { id: "24bit", label: "24-bit (16,777,216 xung/vòng — Delta B3 / A3)", ppr: 16777216 },
-  { id: "10000", label: "10,000 xung/vòng (Chuẩn PTO mặc định 2500×4)", ppr: 10000 },
+  {
+    id: "17bit",
+    label: "17-bit (131,072 xung/vòng — WECON VD2 / VD3E)",
+    ppr: 131072,
+  },
+  {
+    id: "23bit",
+    label: "23-bit (8,388,608 xung/vòng — WECON VD3E High-Res)",
+    ppr: 8388608,
+  },
+  {
+    id: "20bit",
+    label: "20-bit (1,048,576 xung/vòng — Panasonic / Yaskawa)",
+    ppr: 1048576,
+  },
+  {
+    id: "22bit",
+    label: "22-bit (4,194,304 xung/vòng — Mitsubishi MR-J4)",
+    ppr: 4194304,
+  },
+  {
+    id: "24bit",
+    label: "24-bit (16,777,216 xung/vòng — Delta B3 / A3)",
+    ppr: 16777216,
+  },
+  {
+    id: "10000",
+    label: "10,000 xung/vòng (Chuẩn PTO mặc định 2500×4)",
+    ppr: 10000,
+  },
   { id: "custom", label: "Tùy chỉnh (Nhập số PPR bất kỳ)", ppr: null },
 ];
 
@@ -20,7 +44,8 @@ export const MECHANISM_TYPES = [
     enName: "Ball Screw",
     axisMode: "Linear mode",
     unit: "mm",
-    shortDesc: "Biến chuyển động quay thành tịnh tiến chính xác cao (CNC, bàn trượt X-Y-Z).",
+    shortDesc:
+      "Biến chuyển động quay thành tịnh tiến chính xác cao (CNC, bàn trượt X-Y-Z).",
   },
   {
     id: "timing_belt",
@@ -28,7 +53,8 @@ export const MECHANISM_TYPES = [
     enName: "Timing Belt & Pulley",
     axisMode: "Linear mode",
     unit: "mm",
-    shortDesc: "Hành trình dài, tốc độ cao (cổng Gantry gắp đặt, máy in, máy đóng gói).",
+    shortDesc:
+      "Hành trình dài, tốc độ cao (cổng Gantry gắp đặt, máy in, máy đóng gói).",
   },
   {
     id: "rack_pinion",
@@ -36,7 +62,8 @@ export const MECHANISM_TYPES = [
     enName: "Rack & Pinion",
     axisMode: "Linear mode",
     unit: "mm",
-    shortDesc: "Hành trình rất dài, chịu tải lớn (máy cắt Laser/Plasma CNC, robot trục thứ 7).",
+    shortDesc:
+      "Hành trình rất dài, chịu tải lớn (máy cắt Laser/Plasma CNC, robot trục thứ 7).",
   },
   {
     id: "rotary_table",
@@ -44,7 +71,8 @@ export const MECHANISM_TYPES = [
     enName: "Rotary Indexing Table",
     axisMode: "Rotation mode",
     unit: "°",
-    shortDesc: "Quay phân độ góc chính xác 0°~360° (mâm xoay lắp ráp, trục C, cam quay).",
+    shortDesc:
+      "Quay phân độ góc chính xác 0°~360° (mâm xoay lắp ráp, trục C, cam quay).",
   },
   {
     id: "feed_roller",
@@ -52,7 +80,8 @@ export const MECHANISM_TYPES = [
     enName: "Feed Roller / Conveyor",
     axisMode: "Linear mode",
     unit: "mm",
-    shortDesc: "Lô ép kéo màng bao bì, cắt túi định chiều dài, phóng nhãn tự động.",
+    shortDesc:
+      "Lô ép kéo màng bao bì, cắt túi định chiều dài, phóng nhãn tự động.",
   },
 ];
 
@@ -66,7 +95,11 @@ export const BELT_PITCH_PRESETS = [
 ];
 
 export const PLC_PORT_LIMITS = [
-  { id: "200k", label: "200 kHz (WECON LX5V / LX5S / FX3U Transistor)", maxHz: 200000 },
+  {
+    id: "200k",
+    label: "200 kHz (WECON LX5V / LX5S / FX3U Transistor)",
+    maxHz: 200000,
+  },
   { id: "100k", label: "100 kHz (PLC phổ thông / Opto thường)", maxHz: 100000 },
   { id: "500k", label: "500 kHz (High-speed Open Collector)", maxHz: 500000 },
   { id: "4m", label: "4 MHz (Line Driver Vi sai RS422)", maxHz: 4000000 },
@@ -218,12 +251,19 @@ export function calculateServoSystem(config) {
   const mechInfo = calculateWorkbenchPerCircle(config);
   const { workbenchPerCircle, unit } = mechInfo;
 
-  const encoderPpr = Math.max(100, Math.round(Number(config.encoderPpr) || 131072));
+  const encoderPpr = Math.max(
+    100,
+    Math.round(Number(config.encoderPpr) || 131072),
+  );
   const useGearbox = Boolean(config.useGearbox);
 
   // Tử số = Số vòng Motor (hoặc Răng tải Z_load); Mẫu số = Số vòng Tải (hoặc Răng motor Z_motor)
-  const rawGearNum = useGearbox ? Math.max(1, Math.round(Number(config.gearNumerator) || 1)) : 1;
-  const rawGearDen = useGearbox ? Math.max(1, Math.round(Number(config.gearDenominator) || 1)) : 1;
+  const rawGearNum = useGearbox
+    ? Math.max(1, Math.round(Number(config.gearNumerator) || 1))
+    : 1;
+  const rawGearDen = useGearbox
+    ? Math.max(1, Math.round(Number(config.gearDenominator) || 1))
+    : 1;
   const gearGcd = gcd(rawGearNum, rawGearDen);
   const simpGearNum = rawGearNum / gearGcd;
   const simpGearDen = rawGearDen / gearGcd;
@@ -234,12 +274,16 @@ export function calculateServoSystem(config) {
 
   // Số xung gốc Encoder trên 1 đơn vị hành trình (mm hoặc độ)
   // Khớp công thức PLC Editor 2: (PPR * GearNum) / (Workbench * GearDen)
-  const encoderPulsesPerUnit = (encoderPpr * rawGearNum) / (workbenchPerCircle * rawGearDen);
+  const encoderPulsesPerUnit =
+    (encoderPpr * rawGearNum) / (workbenchPerCircle * rawGearDen);
   const unitPerEncoderPulse = 1 / encoderPulsesPerUnit;
 
   // Chế độ điều khiển: "ethercat" (Bus Axis PLC Editor 2) vs "pto" (Phát xung PLC + Electronic Gear)
   const controlMode = config.controlMode || "ethercat";
-  const desiredStepUmOrDeg = Math.max(0.0001, Number(config.desiredStepSize) || 0.01); // mm/xung hoặc deg/xung
+  const desiredStepUmOrDeg = Math.max(
+    0.0001,
+    Number(config.desiredStepSize) || 0.01,
+  ); // mm/xung hoặc deg/xung
   const portMaxHz = Math.max(10000, Number(config.plcPortMaxHz) || 200000);
 
   // Ở chế độ PTO: PLC phát xung với độ phân giải mong muốn (VD: 1 xung = 0.01 mm -> 100 xung/mm)
@@ -319,7 +363,8 @@ export function calculateServoSystem(config) {
   const avgAccel = peakSpeed / Math.max(0.001, actualTAcc);
 
   // Hệ số gia tốc đỉnh tùy theo dạng đường cong
-  const curveFactor = velocityCurve === "Quintic" ? 1.875 : velocityCurve === "S" ? 1.5 : 1.0;
+  const curveFactor =
+    velocityCurve === "Quintic" ? 1.875 : velocityCurve === "S" ? 1.5 : 1.0;
   const peakLinearAccel = avgAccel * curveFactor;
 
   // Ước tính Lực đẩy & Mô-men xoắn tải cơ bản (cho chuyển động tịnh tiến / bàn máy)
@@ -344,8 +389,10 @@ export function calculateServoSystem(config) {
     const totalPeakForceN = frictionForceN + inertiaForceN;
     const leadMeters = workbenchPerCircle / 1000;
     // T_load = (F * Pb) / (2 * pi * eta) -> T_motor = T_load / gearRatio
-    ratedTorqueNm = (frictionForceN * leadMeters) / (2 * Math.PI * efficiency * gearRatio);
-    peakTorqueNm = (totalPeakForceN * leadMeters) / (2 * Math.PI * efficiency * gearRatio);
+    ratedTorqueNm =
+      (frictionForceN * leadMeters) / (2 * Math.PI * efficiency * gearRatio);
+    peakTorqueNm =
+      (totalPeakForceN * leadMeters) / (2 * Math.PI * efficiency * gearRatio);
   }
 
   const peakMechPowerW = (peakTorqueNm * motorRpm * 2 * Math.PI) / 60;
@@ -353,7 +400,8 @@ export function calculateServoSystem(config) {
   const standardPowers = [100, 200, 400, 750, 1000, 1500, 2000, 3000, 5000];
   const reqPower = Math.max(peakMechPowerW * 1.4, peakTorqueNm * 314 * 0.8); // dựa theo cả mô-men định mức @3000rpm
   const recommendedWatt =
-    standardPowers.find((w) => w >= reqPower) || standardPowers[standardPowers.length - 1];
+    standardPowers.find((w) => w >= reqPower) ||
+    standardPowers[standardPowers.length - 1];
 
   // Cảnh báo kỹ thuật thông minh
   const warnings = [];

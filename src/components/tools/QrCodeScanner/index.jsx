@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -45,8 +45,8 @@ export default function QrCodeScanner() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 pb-12">
       <div>
-        <h1 className="text-foreground mb-2 flex items-center gap-2 text-3xl font-bold">
-          <ScanLine className="text-primary h-8 w-8" />
+        <h1 className="mb-2 flex items-center gap-2 text-3xl font-bold text-foreground">
+          <ScanLine className="h-8 w-8 text-primary" />
           Đọc Mã QR & Barcode
         </h1>
         <p className="text-muted-foreground">
@@ -58,7 +58,7 @@ export default function QrCodeScanner() {
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* ── Cột trái: Scanner ───────────────────────────── */}
         <div className="flex w-full flex-col gap-4 lg:col-span-7">
-          <Card className="bg-card border shadow-md">
+          <Card className="border bg-card shadow-md">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg font-semibold">
                 Chọn loại mã cần quét
@@ -120,15 +120,15 @@ export default function QrCodeScanner() {
 
         {/* ── Cột phải: Hướng dẫn & mẹo ────────────────── */}
         <div className="space-y-6 lg:col-span-5">
-          <Card className="bg-card border shadow-sm">
+          <Card className="border bg-card shadow-sm">
             <CardHeader>
               <CardTitle className="text-md flex items-center gap-2 font-semibold">
                 Mẹo Quét QR Code & Barcode
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-muted-foreground space-y-4 text-sm">
+            <CardContent className="space-y-4 text-sm text-muted-foreground">
               <div className="flex gap-3">
-                <div className="bg-primary/10 text-primary flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-medium">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 font-medium text-primary">
                   1
                 </div>
                 <p>
@@ -137,7 +137,7 @@ export default function QrCodeScanner() {
                 </p>
               </div>
               <div className="flex gap-3">
-                <div className="bg-primary/10 text-primary flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-medium">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 font-medium text-primary">
                   2
                 </div>
                 <p>
@@ -146,7 +146,7 @@ export default function QrCodeScanner() {
                 </p>
               </div>
               <div className="flex gap-3">
-                <div className="bg-primary/10 text-primary flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-medium">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 font-medium text-primary">
                   3
                 </div>
                 <p>

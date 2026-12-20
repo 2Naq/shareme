@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState } from "react";
 import {
@@ -170,19 +170,19 @@ export default function ModbusFrameBuilder() {
         </CardContent>
       </Card>
 
-      <Card className="bg-primary/5 border-primary/20">
+      <Card className="border-primary/20 bg-primary/5">
         <CardHeader>
-          <CardTitle className="text-primary text-base">RTU Frame</CardTitle>
+          <CardTitle className="text-base text-primary">RTU Frame</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="bg-background flex items-start justify-between gap-2 rounded-lg border p-3 font-mono text-sm break-all">
+          <div className="flex items-start justify-between gap-2 rounded-lg border bg-background p-3 font-mono text-sm break-all">
             <span>{frame}</span>
             <CopyBtn value={frame} className="shrink-0" />
           </div>
 
           {!frame.startsWith("Lỗi") && (
             <div className="space-y-2">
-              <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+              <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 Phân tích khung
               </span>
               <div className="flex flex-wrap gap-1">
@@ -198,7 +198,7 @@ export default function ModbusFrameBuilder() {
 
                   return (
                     <div key={i} className="flex flex-col items-center gap-0.5">
-                      <span className="text-muted-foreground text-[9px] leading-none">
+                      <span className="text-[9px] leading-none text-muted-foreground">
                         {label}
                       </span>
                       <Badge

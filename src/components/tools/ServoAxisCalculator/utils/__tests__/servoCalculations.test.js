@@ -94,7 +94,10 @@ describe("calculateServoSystem — EtherCAT & PTO Electronic Gear", () => {
     expect(res.motorRevolutions).toBe(10);
     expect(res.warnings).toHaveLength(0);
     expect(res.profileData.length).toBe(121);
-    expect(res.profileData[res.profileData.length - 1].position).toBeCloseTo(100, 1);
+    expect(res.profileData[res.profileData.length - 1].position).toBeCloseTo(
+      100,
+      1,
+    );
   });
 
   it("computes simplified CMX/CDV and pulse frequency in PTO mode", () => {
@@ -155,6 +158,9 @@ describe("calculateServoSystem — EtherCAT & PTO Electronic Gear", () => {
     expect(res.isTriangular).toBe(true);
     expect(res.peakSpeed).toBeLessThan(500);
     expect(res.tConst).toBe(0);
-    expect(res.profileData[res.profileData.length - 1].position).toBeCloseTo(5, 1);
+    expect(res.profileData[res.profileData.length - 1].position).toBeCloseTo(
+      5,
+      1,
+    );
   });
 });

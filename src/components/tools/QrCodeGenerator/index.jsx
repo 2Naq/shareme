@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import QRCodeStyling from "qr-code-styling";
@@ -295,8 +295,8 @@ export default function QrCodeGenerator() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-12">
       <div>
-        <h1 className="text-foreground mb-2 flex items-center gap-2 text-3xl font-bold">
-          <QrCode className="text-primary h-8 w-8" />
+        <h1 className="mb-2 flex items-center gap-2 text-3xl font-bold text-foreground">
+          <QrCode className="h-8 w-8 text-primary" />
           Tạo Mã QR Code
         </h1>
         <p className="text-muted-foreground">

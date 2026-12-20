@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import React, { useEffect, useId, useState } from 'react';
-import { useTheme } from 'next-themes';
+import React, { useEffect, useId, useState } from "react";
+import { useTheme } from "next-themes";
 
 export function Mermaid({ chart }: { chart: string }) {
-  const id = useId().replace(/:/g, '');
+  const id = useId().replace(/:/g, "");
   const { resolvedTheme } = useTheme();
-  const [svg, setSvg] = useState<string>('');
+  const [svg, setSvg] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -15,26 +15,29 @@ export function Mermaid({ chart }: { chart: string }) {
     async function renderDiagram() {
       if (!chart?.trim()) return;
       try {
-        const mermaidMod = await import('mermaid');
+        const mermaidMod = await import("mermaid");
         const mermaid = mermaidMod.default;
-        const isDark = resolvedTheme === 'dark';
+        const isDark = resolvedTheme === "dark";
 
         mermaid.initialize({
           startOnLoad: false,
-          securityLevel: 'loose',
-          theme: isDark ? 'dark' : 'default',
-          fontFamily: 'var(--font-sans), ui-sans-serif, system-ui, sans-serif',
+          securityLevel: "loose",
+          theme: isDark ? "dark" : "default",
+          fontFamily: "var(--font-sans), ui-sans-serif, system-ui, sans-serif",
         });
 
         const uniqueId = `mermaid-${id}-${Math.random().toString(36).slice(2, 8)}`;
-        const { svg: renderedSvg } = await mermaid.render(uniqueId, chart.trim());
+        const { svg: renderedSvg } = await mermaid.render(
+          uniqueId,
+          chart.trim(),
+        );
         if (!cancelled) {
           setSvg(renderedSvg);
           setError(null);
         }
       } catch (err: any) {
         if (!cancelled) {
-          setError(err?.message || 'Lỗi hiển thị biểu đồ Mermaid');
+          setError(err?.message || "Lỗi hiển thị biểu đồ Mermaid");
         }
       }
     }

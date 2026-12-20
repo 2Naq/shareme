@@ -8,28 +8,15 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
 /**
- * Normalizes Docusaurus admonition directive names (`caution`, `important`, `danger`, `tip`, `note`, `warning`, `info`)
- * so `remarkDirectiveAdmonition` maps every single one cleanly to Fumadocs `<Callout>`.
+ * Normalizes Docusaurus admonition directive names to lowercase so `remarkDirectiveAdmonition`
+ * handles case-insensitive directives (`:::TIP`, `:::Warning`, `:::CAUTION`, etc.).
  */
 function remarkNormalizeDocusaurusDirectives() {
-  const TYPE_ALIAS: Record<string, string> = {
-    caution: 'warn',
-    warning: 'warn',
-    danger: 'error',
-    important: 'info',
-    note: 'info',
-    tip: 'idea',
-    info: 'info',
-  };
-
   return (tree: any) => {
     function visit(node: any) {
       if (node && typeof node === 'object') {
         if (node.type === 'containerDirective' && typeof node.name === 'string') {
-          const lower = node.name.toLowerCase();
-          if (TYPE_ALIAS[lower]) {
-            node.name = TYPE_ALIAS[lower];
-          }
+          node.name = node.name.toLowerCase();
         }
         if (Array.isArray(node.children)) {
           for (const child of node.children) visit(child);
@@ -60,7 +47,24 @@ export default defineConfig({
       remarkMath,
       remarkDirective,
       remarkNormalizeDocusaurusDirectives,
-      remarkDirectiveAdmonition,
+      [
+        remarkDirectiveAdmonition,
+        {
+          types: {
+            note: 'info',
+            info: 'info',
+            important: 'info',
+            tip: 'idea',
+            idea: 'idea',
+            warn: 'warning',
+            warning: 'warning',
+            caution: 'warning',
+            danger: 'error',
+            error: 'error',
+            success: 'success',
+          },
+        },
+      ],
       remarkMdxMermaid,
       ...v,
     ],

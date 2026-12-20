@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import {
@@ -32,7 +32,7 @@ export default function BitMapTable({ binaryString }) {
               {Array.from({ length: 16 }, (_, i) => (
                 <TableHead
                   key={i}
-                  className="text-muted-foreground px-1 text-center font-semibold"
+                  className="px-1 text-center font-semibold text-muted-foreground"
                 >
                   {15 - i}
                 </TableHead>

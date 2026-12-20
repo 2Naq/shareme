@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -43,7 +43,7 @@ export default function ElectricalCalculator() {
   return (
     <div className="mx-auto space-y-6">
       <div>
-        <h1 className="text-foreground mb-2 text-3xl font-bold">
+        <h1 className="mb-2 text-3xl font-bold text-foreground">
           Tính Toán Thông Số Điện
         </h1>
         <p className="text-muted-foreground">
@@ -53,7 +53,7 @@ export default function ElectricalCalculator() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <ScrollArea>
-          <TabsList className="bg-muted/50 flex h-10! gap-1 p-1">
+          <TabsList className="flex h-10! gap-1 bg-muted/50 p-1">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               return (

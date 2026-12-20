@@ -1,17 +1,19 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { toast } from 'sonner';
+import { useState } from "react";
+import { toast } from "sonner";
 
-export function useCopyToClipboard({ timeout = 2000 }: { timeout?: number } = {}) {
+export function useCopyToClipboard({
+  timeout = 2000,
+}: { timeout?: number } = {}) {
   const [isCopied, setIsCopied] = useState(false);
 
   const copyToClipboard = async (
     value: string,
-    successMessage = 'Đã sao chép vào clipboard!',
+    successMessage = "Đã sao chép vào clipboard!",
   ) => {
-    if (typeof window === 'undefined' || !navigator.clipboard?.writeText) {
-      toast.error('Trình duyệt không hỗ trợ sao chép.');
+    if (typeof window === "undefined" || !navigator.clipboard?.writeText) {
+      toast.error("Trình duyệt không hỗ trợ sao chép.");
       return;
     }
 
@@ -26,8 +28,8 @@ export function useCopyToClipboard({ timeout = 2000 }: { timeout?: number } = {}
         setIsCopied(false);
       }, timeout);
     } catch (error) {
-      console.error('Copy failed', error);
-      toast.error('Sao chép thất bại!');
+      console.error("Copy failed", error);
+      toast.error("Sao chép thất bại!");
     }
   };
 

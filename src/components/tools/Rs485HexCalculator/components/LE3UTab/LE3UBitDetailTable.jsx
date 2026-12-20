@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import {
@@ -35,19 +35,19 @@ export default function LE3UBitDetailTable({ bitState }) {
             <TableRow>
               <TableHead
                 rowSpan={2}
-                className="text-foreground w-25 border-r font-bold"
+                className="w-25 border-r font-bold text-foreground"
               >
                 Bit No.
               </TableHead>
               <TableHead
                 rowSpan={2}
-                className="text-foreground w-45 border-r font-bold"
+                className="w-45 border-r font-bold text-foreground"
               >
                 Name
               </TableHead>
               <TableHead
                 colSpan={2}
-                className="text-foreground border-b text-center font-bold"
+                className="border-b text-center font-bold text-foreground"
               >
                 Description
               </TableHead>
@@ -74,7 +74,7 @@ export default function LE3UBitDetailTable({ bitState }) {
               <TableCell
                 className={`border-r text-center transition-colors ${
                   dataLength === "0"
-                    ? "bg-primary/15 text-primary font-bold"
+                    ? "bg-primary/15 font-bold text-primary"
                     : ""
                 }`}
               >
@@ -83,7 +83,7 @@ export default function LE3UBitDetailTable({ bitState }) {
               <TableCell
                 className={`text-center transition-colors ${
                   dataLength === "1"
-                    ? "bg-primary/15 text-primary font-bold"
+                    ? "bg-primary/15 font-bold text-primary"
                     : ""
                 }`}
               >
@@ -100,13 +100,13 @@ export default function LE3UBitDetailTable({ bitState }) {
               <TableCell className="border-r font-medium">Parity</TableCell>
               <TableCell colSpan={2}>
                 <div className="space-y-1 font-mono text-xs">
-                  <div className="text-muted-foreground font-semibold">
+                  <div className="font-semibold text-muted-foreground">
                     b2 b1
                   </div>
                   <div
                     className={`rounded px-1 transition-colors ${
                       parity === "00"
-                        ? "bg-primary/15 text-primary font-bold"
+                        ? "bg-primary/15 font-bold text-primary"
                         : ""
                     }`}
                   >
@@ -115,7 +115,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                   <div
                     className={`rounded px-1 transition-colors ${
                       parity === "01"
-                        ? "bg-primary/15 text-primary font-bold"
+                        ? "bg-primary/15 font-bold text-primary"
                         : ""
                     }`}
                   >
@@ -124,7 +124,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                   <div
                     className={`rounded px-1 transition-colors ${
                       parity === "11"
-                        ? "bg-primary/15 text-primary font-bold"
+                        ? "bg-primary/15 font-bold text-primary"
                         : ""
                     }`}
                   >
@@ -139,14 +139,14 @@ export default function LE3UBitDetailTable({ bitState }) {
               <TableCell className="border-r font-medium">Stop bit</TableCell>
               <TableCell
                 className={`border-r text-center transition-colors ${
-                  stopBit === "0" ? "bg-primary/15 text-primary font-bold" : ""
+                  stopBit === "0" ? "bg-primary/15 font-bold text-primary" : ""
                 }`}
               >
                 1 bit
               </TableCell>
               <TableCell
                 className={`text-center transition-colors ${
-                  stopBit === "1" ? "bg-primary/15 text-primary font-bold" : ""
+                  stopBit === "1" ? "bg-primary/15 font-bold text-primary" : ""
                 }`}
               >
                 2 bit
@@ -168,14 +168,14 @@ export default function LE3UBitDetailTable({ bitState }) {
               </TableCell>
               <TableCell colSpan={2}>
                 <div className="space-y-1 font-mono text-xs">
-                  <div className="text-muted-foreground mb-1 font-semibold">
+                  <div className="mb-1 font-semibold text-muted-foreground">
                     b7 b6 b5 b4
                   </div>
                   <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
                     <div
                       className={`rounded px-1 transition-colors ${
                         baud === "0011"
-                          ? "bg-primary/15 text-primary font-bold"
+                          ? "bg-primary/15 font-bold text-primary"
                           : ""
                       }`}
                     >
@@ -184,7 +184,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                     <div
                       className={`rounded px-1 transition-colors ${
                         baud === "0111"
-                          ? "bg-primary/15 text-primary font-bold"
+                          ? "bg-primary/15 font-bold text-primary"
                           : ""
                       }`}
                     >
@@ -193,7 +193,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                     <div
                       className={`rounded px-1 transition-colors ${
                         baud === "0100"
-                          ? "bg-primary/15 text-primary font-bold"
+                          ? "bg-primary/15 font-bold text-primary"
                           : ""
                       }`}
                     >
@@ -202,7 +202,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                     <div
                       className={`rounded px-1 transition-colors ${
                         baud === "1000"
-                          ? "bg-primary/15 text-primary font-bold"
+                          ? "bg-primary/15 font-bold text-primary"
                           : ""
                       }`}
                     >
@@ -211,7 +211,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                     <div
                       className={`rounded px-1 transition-colors ${
                         baud === "0101"
-                          ? "bg-primary/15 text-primary font-bold"
+                          ? "bg-primary/15 font-bold text-primary"
                           : ""
                       }`}
                     >
@@ -220,7 +220,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                     <div
                       className={`rounded px-1 transition-colors ${
                         baud === "1001"
-                          ? "bg-primary/15 text-primary font-bold"
+                          ? "bg-primary/15 font-bold text-primary"
                           : ""
                       }`}
                     >
@@ -254,7 +254,7 @@ export default function LE3UBitDetailTable({ bitState }) {
               <TableCell className="border-r font-medium">Do not use</TableCell>
               <TableCell
                 colSpan={2}
-                className="text-muted-foreground text-center italic"
+                className="text-center text-muted-foreground italic"
               >
                 Reserved (Không sử dụng)
               </TableCell>
@@ -275,13 +275,13 @@ export default function LE3UBitDetailTable({ bitState }) {
               </TableCell>
               <TableCell colSpan={2}>
                 <div className="space-y-1 font-mono text-xs">
-                  <div className="text-muted-foreground mb-1 font-semibold">
+                  <div className="mb-1 font-semibold text-muted-foreground">
                     b15 b14 b13 b12
                   </div>
                   <div
                     className={`rounded px-1 transition-colors ${
                       protocol === "0000"
-                        ? "bg-primary/15 text-primary font-bold"
+                        ? "bg-primary/15 font-bold text-primary"
                         : ""
                     }`}
                   >
@@ -291,7 +291,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                   <div
                     className={`rounded px-1 transition-colors ${
                       protocol === "0100"
-                        ? "bg-primary/15 text-primary font-bold"
+                        ? "bg-primary/15 font-bold text-primary"
                         : ""
                     }`}
                   >
@@ -300,7 +300,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                   <div
                     className={`rounded px-1 transition-colors ${
                       protocol === "1000"
-                        ? "bg-primary/15 text-primary font-bold"
+                        ? "bg-primary/15 font-bold text-primary"
                         : ""
                     }`}
                   >
@@ -310,7 +310,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                   <div
                     className={`rounded px-1 transition-colors ${
                       protocol === "1100"
-                        ? "bg-primary/15 text-primary font-bold"
+                        ? "bg-primary/15 font-bold text-primary"
                         : ""
                     }`}
                   >

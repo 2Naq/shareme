@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
@@ -94,28 +94,28 @@ export function DeviceSearchFilter({
       />
 
       <div
-        className={`bg-card/95 sticky top-0 z-30 space-y-2 p-3 backdrop-blur-md transition-all duration-200 sm:p-4 ${
+        className={`sticky top-0 z-30 space-y-2 bg-card/95 p-3 backdrop-blur-md transition-all duration-200 sm:p-4 ${
           isStuck
-            ? "border-border/80 rounded-none border border-t-0"
-            : "border-border/60 rounded-2xl border"
+            ? "rounded-none border border-t-0 border-border/80"
+            : "rounded-2xl border border-border/60"
         }`}
       >
         {/* Main Sticky Row: Search Input + Filter Popover Dropdown Button + View Mode Switcher */}
         <div className="flex items-center gap-2">
           {/* Search Input */}
           <div className="relative flex-1">
-            <Search className="text-muted-foreground absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
+            <Search className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               type="text"
               placeholder="Tìm kiếm devices..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="focus-visible:ring-primary/20 h-9 rounded-xl pr-9 pl-10 text-xs sm:h-10 sm:text-sm"
+              className="h-9 rounded-xl pr-9 pl-10 text-xs focus-visible:ring-primary/20 sm:h-10 sm:text-sm"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
-                className="text-muted-foreground hover:bg-accent hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 transition-colors"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 title="Xóa từ khóa"
               >
                 <X className="h-3.5 w-3.5" />
@@ -137,7 +137,7 @@ export function DeviceSearchFilter({
                   <SlidersHorizontal className="h-4 w-4" />
                   <span className="hidden sm:inline">Bộ lọc</span>
                   {activeFilterCount > 0 && (
-                    <span className="bg-primary-foreground text-primary flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold sm:h-5 sm:min-w-5 sm:text-[11px]">
+                    <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-foreground px-1 text-[10px] font-bold text-primary sm:h-5 sm:min-w-5 sm:text-[11px]">
                       {activeFilterCount}
                     </span>
                   )}
@@ -147,13 +147,13 @@ export function DeviceSearchFilter({
 
             <PopoverContent
               align="end"
-              className="border-border/80 bg-popover z-50 w-75 space-y-4 rounded-2xl border p-4 shadow-xl sm:w-90"
+              className="z-50 w-75 space-y-4 rounded-2xl border border-border/80 bg-popover p-4 shadow-xl sm:w-90"
             >
               {/* Header */}
-              <div className="border-border/40 flex items-center justify-between border-b pb-2.5">
+              <div className="flex items-center justify-between border-b border-border/40 pb-2.5">
                 <div className="flex items-center gap-2">
-                  <Filter className="text-primary h-4 w-4" />
-                  <span className="text-foreground text-sm font-semibold">
+                  <Filter className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-semibold text-foreground">
                     Bộ lọc nâng cao
                   </span>
                 </div>
@@ -166,7 +166,7 @@ export function DeviceSearchFilter({
                       setSelectedCategory("all");
                       setSelectedRw("all");
                     }}
-                    className="text-destructive hover:text-destructive hover:bg-destructive/10 h-7 px-2 text-xs"
+                    className="h-7 px-2 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
                   >
                     <RotateCcw className="mr-1 h-3 w-3" />
                     Đặt lại
@@ -176,10 +176,10 @@ export function DeviceSearchFilter({
 
               {/* Device Type */}
               <div className="space-y-1.5">
-                <label className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
+                <label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   Loại thiết bị
                 </label>
-                <div className="bg-muted/50 grid grid-cols-3 gap-1 rounded-xl p-1">
+                <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted/50 p-1">
                   {[
                     { id: "all", label: "Tất cả" },
                     { id: "bit", label: "Bit (M)" },
@@ -190,7 +190,7 @@ export function DeviceSearchFilter({
                       onClick={() => setSelectedType(tab.id)}
                       className={`rounded-lg px-2 py-1.5 text-xs font-medium transition-all ${
                         selectedType === tab.id
-                          ? "bg-background text-foreground font-semibold shadow-xs"
+                          ? "bg-background font-semibold text-foreground shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
@@ -202,7 +202,7 @@ export function DeviceSearchFilter({
 
               {/* Category */}
               <div className="space-y-1.5">
-                <label className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
+                <label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   Nhóm chức năng
                 </label>
                 <div className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto pr-1">
@@ -212,8 +212,8 @@ export function DeviceSearchFilter({
                       onClick={() => setSelectedCategory(cat.id)}
                       className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-all ${
                         selectedCategory === cat.id
-                          ? "bg-primary text-primary-foreground border-primary font-semibold"
-                          : "bg-background border-border/60 text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+                          ? "border-primary bg-primary font-semibold text-primary-foreground"
+                          : "border-border/60 bg-background text-muted-foreground hover:border-foreground/40 hover:text-foreground"
                       }`}
                     >
                       {cat.label}
@@ -224,7 +224,7 @@ export function DeviceSearchFilter({
 
               {/* Access Mode */}
               <div className="space-y-1.5">
-                <label className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
+                <label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   Quyền truy cập (R/W)
                 </label>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -234,8 +234,8 @@ export function DeviceSearchFilter({
                       onClick={() => setSelectedRw(mode.id)}
                       className={`rounded-lg border px-1.5 py-1 text-center font-mono text-xs font-medium transition-all ${
                         selectedRw === mode.id
-                          ? "bg-foreground text-background border-foreground font-bold"
-                          : "bg-background border-border/60 text-muted-foreground hover:text-foreground"
+                          ? "border-foreground bg-foreground font-bold text-background"
+                          : "border-border/60 bg-background text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {mode.id === "all" ? "Mọi R/W" : mode.id}
@@ -247,7 +247,7 @@ export function DeviceSearchFilter({
           </Popover>
 
           {/* View Mode Switcher */}
-          <div className="bg-muted/60 border-border/40 flex shrink-0 items-center gap-0.5 rounded-xl border p-1">
+          <div className="flex shrink-0 items-center gap-0.5 rounded-xl border border-border/40 bg-muted/60 p-1">
             <Button
               variant={viewMode === "table" ? "secondary" : "ghost"}
               size="icon"
@@ -272,11 +272,11 @@ export function DeviceSearchFilter({
         </div>
 
         {/* Active Filter Chips & Results Count Bar */}
-        <div className="border-border/40 flex flex-wrap items-center justify-between gap-1.5 border-t pt-2 text-xs">
-          <div className="text-muted-foreground flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-border/40 pt-2 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
             <span>
               Tìm thấy{" "}
-              <strong className="text-foreground font-bold">
+              <strong className="font-bold text-foreground">
                 {totalResults}
               </strong>{" "}
               kết quả
@@ -289,7 +289,7 @@ export function DeviceSearchFilter({
               >
                 Loại: {selectedType === "bit" ? "Bit (M)" : "Word (D)"}
                 <X
-                  className="hover:text-destructive h-3 w-3 cursor-pointer transition-colors"
+                  className="h-3 w-3 cursor-pointer transition-colors hover:text-destructive"
                   onClick={() => setSelectedType("all")}
                 />
               </Badge>
@@ -302,7 +302,7 @@ export function DeviceSearchFilter({
               >
                 Nhóm: {selectedCategoryLabel}
                 <X
-                  className="hover:text-destructive h-3 w-3 cursor-pointer transition-colors"
+                  className="h-3 w-3 cursor-pointer transition-colors hover:text-destructive"
                   onClick={() => setSelectedCategory("all")}
                 />
               </Badge>
@@ -315,7 +315,7 @@ export function DeviceSearchFilter({
               >
                 R/W: {selectedRw}
                 <X
-                  className="hover:text-destructive h-3 w-3 cursor-pointer transition-colors"
+                  className="h-3 w-3 cursor-pointer transition-colors hover:text-destructive"
                   onClick={() => setSelectedRw("all")}
                 />
               </Badge>
@@ -327,7 +327,7 @@ export function DeviceSearchFilter({
               variant="ghost"
               size="sm"
               onClick={handleResetFilters}
-              className="text-destructive hover:text-destructive hover:bg-destructive/10 ml-auto h-5 px-1.5 text-[11px]"
+              className="ml-auto h-5 px-1.5 text-[11px] text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
               <X className="mr-1 h-3 w-3" />
               Đặt lại tất cả

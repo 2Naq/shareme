@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,19 +17,21 @@ import {
 export default function ServoConfigPanel({ config, onChange }) {
   const update = (key, val) => onChange((prev) => ({ ...prev, [key]: val }));
 
-  const safeNum = (key, fallback = 0) => (e) => {
-    const raw = e.target.value;
-    if (raw === "") {
-      update(key, "");
-      return;
-    }
-    const parsed = Number(raw);
-    if (!Number.isNaN(parsed)) {
-      update(key, parsed);
-    } else {
-      update(key, fallback);
-    }
-  };
+  const safeNum =
+    (key, fallback = 0) =>
+    (e) => {
+      const raw = e.target.value;
+      if (raw === "") {
+        update(key, "");
+        return;
+      }
+      const parsed = Number(raw);
+      if (!Number.isNaN(parsed)) {
+        update(key, parsed);
+      } else {
+        update(key, fallback);
+      }
+    };
 
   const safeSlider = (key) => (v) => {
     const val = Array.isArray(v) ? v[0] : v;
@@ -46,7 +48,7 @@ export default function ServoConfigPanel({ config, onChange }) {
       <Card className="border-border shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-            <Cog className="text-primary h-5 w-5" />
+            <Cog className="h-5 w-5 text-primary" />
             1. Chọn Cơ Cấu Cơ Khí & Chế Độ Điều Khiển
           </CardTitle>
         </CardHeader>
@@ -62,19 +64,19 @@ export default function ServoConfigPanel({ config, onChange }) {
                   onClick={() => update("mechanism", m.id)}
                   className={`flex flex-col rounded-xl border p-3 text-left transition-all ${
                     active
-                      ? "bg-primary/10 border-primary ring-primary/30 ring-1"
-                      : "bg-card hover:bg-muted/50 border-border/80"
+                      ? "border-primary bg-primary/10 ring-1 ring-primary/30"
+                      : "border-border/80 bg-card hover:bg-muted/50"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-foreground text-sm font-semibold">
+                    <span className="text-sm font-semibold text-foreground">
                       {m.name}
                     </span>
-                    <span className="bg-muted text-muted-foreground rounded px-2 py-0.5 font-mono text-xs">
+                    <span className="rounded bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">
                       {m.axisMode}
                     </span>
                   </div>
-                  <span className="text-muted-foreground mt-1 text-xs leading-relaxed">
+                  <span className="mt-1 text-xs leading-relaxed text-muted-foreground">
                     {m.shortDesc}
                   </span>
                 </button>
@@ -83,7 +85,7 @@ export default function ServoConfigPanel({ config, onChange }) {
           </div>
 
           {/* Chọn EtherCAT Bus vs Phát xung PTO */}
-          <div className="border-border/70 space-y-2 border-t pt-3.5">
+          <div className="space-y-2 border-t border-border/70 pt-3.5">
             <Label className="text-sm font-semibold">
               Kiểu kết nối PLC ↔ Servo Drive
             </Label>
@@ -91,10 +93,10 @@ export default function ServoConfigPanel({ config, onChange }) {
               <button
                 type="button"
                 onClick={() => update("controlMode", "ethercat")}
-                className={`rounded-xl border p-2.5 text-left text-xs sm:text-sm font-medium transition-all ${
+                className={`rounded-xl border p-2.5 text-left text-xs font-medium transition-all sm:text-sm ${
                   config.controlMode === "ethercat"
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-muted/40 hover:bg-muted text-foreground border-border"
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-muted/40 text-foreground hover:bg-muted"
                 }`}
               >
                 <div className="font-semibold">Bus EtherCAT / Motion</div>
@@ -105,10 +107,10 @@ export default function ServoConfigPanel({ config, onChange }) {
               <button
                 type="button"
                 onClick={() => update("controlMode", "pto")}
-                className={`rounded-xl border p-2.5 text-left text-xs sm:text-sm font-medium transition-all ${
+                className={`rounded-xl border p-2.5 text-left text-xs font-medium transition-all sm:text-sm ${
                   config.controlMode === "pto"
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-muted/40 hover:bg-muted text-foreground border-border"
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-muted/40 text-foreground hover:bg-muted"
                 }`}
               >
                 <div className="font-semibold">Phát Xung PTO + EGR</div>
@@ -125,7 +127,7 @@ export default function ServoConfigPanel({ config, onChange }) {
       <Card className="border-border shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-            <Settings2 className="text-primary h-5 w-5" />
+            <Settings2 className="h-5 w-5 text-primary" />
             2. Thông Số Encoder, Tỷ Số Truyền & Cơ Khí
           </CardTitle>
         </CardHeader>
@@ -146,7 +148,7 @@ export default function ServoConfigPanel({ config, onChange }) {
                   encoderPpr: found?.ppr ?? prev.encoderPpr,
                 }));
               }}
-              className="border-input bg-background text-foreground h-10 w-full rounded-lg border px-3 text-sm"
+              className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground"
             >
               {ENCODER_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -169,7 +171,7 @@ export default function ServoConfigPanel({ config, onChange }) {
                 }}
                 className="font-mono text-sm"
               />
-              <span className="text-muted-foreground shrink-0 font-mono text-xs sm:text-sm">
+              <span className="shrink-0 font-mono text-xs text-muted-foreground sm:text-sm">
                 pulse/rev
               </span>
             </div>
@@ -177,7 +179,7 @@ export default function ServoConfigPanel({ config, onChange }) {
 
           {/* Tùy chọn thông số riêng của từng cơ cấu */}
           {config.mechanism === "ball_screw" && (
-            <div className="bg-muted/30 border-border/70 space-y-2 rounded-xl border p-3.5">
+            <div className="space-y-2 rounded-xl border border-border/70 bg-muted/30 p-3.5">
               <div className="flex items-center justify-between">
                 <Label className="text-sm font-semibold">
                   Bước vít me bi (<code className="font-mono">Pb</code>)
@@ -202,8 +204,8 @@ export default function ServoConfigPanel({ config, onChange }) {
                     onClick={() => update("screwLeadMm", pb)}
                     className={`rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
                       Number(config.screwLeadMm) === pb
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-background hover:bg-muted border-border"
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-background hover:bg-muted"
                     }`}
                   >
                     Pb={pb}mm
@@ -214,15 +216,15 @@ export default function ServoConfigPanel({ config, onChange }) {
           )}
 
           {config.mechanism === "timing_belt" && (
-            <div className="bg-muted/30 border-border/70 space-y-3 rounded-xl border p-3.5">
+            <div className="space-y-3 rounded-xl border border-border/70 bg-muted/30 p-3.5">
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => update("beltInputMode", "teeth")}
-                  className={`flex-1 rounded-lg border py-1.5 text-xs sm:text-sm font-medium ${
+                  className={`flex-1 rounded-lg border py-1.5 text-xs font-medium sm:text-sm ${
                     config.beltInputMode === "teeth"
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-background border-border"
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-background"
                   }`}
                 >
                   Theo Bước răng × Số răng
@@ -230,10 +232,10 @@ export default function ServoConfigPanel({ config, onChange }) {
                 <button
                   type="button"
                   onClick={() => update("beltInputMode", "diameter")}
-                  className={`flex-1 rounded-lg border py-1.5 text-xs sm:text-sm font-medium ${
+                  className={`flex-1 rounded-lg border py-1.5 text-xs font-medium sm:text-sm ${
                     config.beltInputMode === "diameter"
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-background border-border"
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-background"
                   }`}
                 >
                   Theo Đường kính Puly ØD
@@ -244,7 +246,8 @@ export default function ServoConfigPanel({ config, onChange }) {
                 <div className="space-y-3">
                   <div>
                     <Label className="text-xs sm:text-sm">
-                      Bước răng dây đai (<code className="font-mono">Pitch</code> — mm)
+                      Bước răng dây đai (
+                      <code className="font-mono">Pitch</code> — mm)
                     </Label>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {BELT_PITCH_PRESETS.map((bp) => (
@@ -254,8 +257,8 @@ export default function ServoConfigPanel({ config, onChange }) {
                           onClick={() => update("beltPitchMm", bp.pitch)}
                           className={`rounded-md border px-2 py-1 text-xs font-medium ${
                             Number(config.beltPitchMm) === bp.pitch
-                              ? "bg-primary text-primary-foreground border-primary"
-                              : "bg-background border-border"
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border bg-background"
                           }`}
                         >
                           {bp.label}
@@ -273,7 +276,8 @@ export default function ServoConfigPanel({ config, onChange }) {
                   </div>
                   <div>
                     <Label className="text-xs sm:text-sm">
-                      Số răng Puly kéo đai (<code className="font-mono">Z_pulley</code>)
+                      Số răng Puly kéo đai (
+                      <code className="font-mono">Z_pulley</code>)
                     </Label>
                     <Input
                       type="number"
@@ -303,7 +307,7 @@ export default function ServoConfigPanel({ config, onChange }) {
           )}
 
           {config.mechanism === "rack_pinion" && (
-            <div className="bg-muted/30 border-border/70 grid grid-cols-2 gap-3 rounded-xl border p-3.5">
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-border/70 bg-muted/30 p-3.5">
               <div>
                 <Label className="text-xs sm:text-sm">Mô-đun răng (m)</Label>
                 <Input
@@ -329,7 +333,7 @@ export default function ServoConfigPanel({ config, onChange }) {
           )}
 
           {config.mechanism === "rotary_table" && (
-            <div className="bg-muted/30 border-border/70 space-y-2 rounded-xl border p-3.5">
+            <div className="space-y-2 rounded-xl border border-border/70 bg-muted/30 p-3.5">
               <Label className="text-sm font-semibold">
                 Đơn vị hiển thị 1 vòng bàn xoay (Cycle of rotation)
               </Label>
@@ -342,10 +346,10 @@ export default function ServoConfigPanel({ config, onChange }) {
                     key={opt.val}
                     type="button"
                     onClick={() => update("rotaryUnitPerRev", opt.val)}
-                    className={`flex-1 rounded-lg border py-1.5 text-xs sm:text-sm font-medium ${
+                    className={`flex-1 rounded-lg border py-1.5 text-xs font-medium sm:text-sm ${
                       Number(config.rotaryUnitPerRev) === opt.val
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-background border-border"
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-background"
                     }`}
                   >
                     {opt.label}
@@ -356,7 +360,7 @@ export default function ServoConfigPanel({ config, onChange }) {
           )}
 
           {config.mechanism === "feed_roller" && (
-            <div className="bg-muted/30 border-border/70 space-y-1.5 rounded-xl border p-3.5">
+            <div className="space-y-1.5 rounded-xl border border-border/70 bg-muted/30 p-3.5">
               <Label className="text-sm font-semibold">
                 Đường kính con lăn kéo màng ØD (mm)
               </Label>
@@ -372,7 +376,7 @@ export default function ServoConfigPanel({ config, onChange }) {
           )}
 
           {/* Hộp số giảm tốc / Puly trung gian (Use a gearbox) */}
-          <div className="border-border/70 space-y-3 border-t pt-3.5">
+          <div className="space-y-3 border-t border-border/70 pt-3.5">
             <div className="flex items-center justify-between">
               <Label htmlFor="use-gearbox" className="text-sm font-semibold">
                 Sử dụng Hộp số / Puly trung gian (Use a gearbox)
@@ -385,7 +389,7 @@ export default function ServoConfigPanel({ config, onChange }) {
             </div>
 
             {config.useGearbox && (
-              <div className="bg-muted/30 border-border/70 space-y-2.5 rounded-xl border p-3.5">
+              <div className="space-y-2.5 rounded-xl border border-border/70 bg-muted/30 p-3.5">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label className="text-xs sm:text-sm">
@@ -412,10 +416,11 @@ export default function ServoConfigPanel({ config, onChange }) {
                     />
                   </div>
                 </div>
-                <p className="text-muted-foreground text-xs leading-relaxed">
+                <p className="text-xs leading-relaxed text-muted-foreground">
                   Mẹo chống ngược: Hộp giảm tốc <strong>5:1</strong> hoặc Motor{" "}
-                  <strong>20 răng</strong> kéo Vít me <strong>100 răng</strong> → Tử số ={" "}
-                  <strong>5</strong> (hoặc 100), Mẫu số = <strong>1</strong> (hoặc 20).
+                  <strong>20 răng</strong> kéo Vít me <strong>100 răng</strong>{" "}
+                  → Tử số = <strong>5</strong> (hoặc 100), Mẫu số ={" "}
+                  <strong>1</strong> (hoặc 20).
                 </p>
               </div>
             )}
@@ -423,7 +428,7 @@ export default function ServoConfigPanel({ config, onChange }) {
 
           {/* Cài đặt riêng cho Chế độ Phát xung PTO */}
           {config.controlMode === "pto" && (
-            <div className="border-border/70 space-y-3 border-t pt-3.5">
+            <div className="space-y-3 border-t border-border/70 pt-3.5">
               <div className="space-y-1.5">
                 <Label className="text-sm font-semibold">
                   Độ phân giải bước chạy 1 xung PLC ({unitLabel}/xung)
@@ -436,8 +441,8 @@ export default function ServoConfigPanel({ config, onChange }) {
                       onClick={() => update("desiredStepSize", st)}
                       className={`rounded-md border px-2.5 py-1 font-mono text-xs ${
                         Number(config.desiredStepSize) === st
-                          ? "bg-primary text-primary-foreground border-primary"
-                          : "bg-background border-border"
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-background"
                       }`}
                     >
                       {st} {unitLabel}
@@ -460,8 +465,10 @@ export default function ServoConfigPanel({ config, onChange }) {
                 </Label>
                 <select
                   value={config.plcPortMaxHz}
-                  onChange={(e) => update("plcPortMaxHz", Number(e.target.value))}
-                  className="border-input bg-background text-foreground h-10 w-full rounded-lg border px-3 text-sm"
+                  onChange={(e) =>
+                    update("plcPortMaxHz", Number(e.target.value))
+                  }
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground"
                 >
                   {PLC_PORT_LIMITS.map((port) => (
                     <option key={port.id} value={port.maxHz}>
@@ -479,7 +486,7 @@ export default function ServoConfigPanel({ config, onChange }) {
       <Card className="border-border shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-            <Gauge className="text-primary h-5 w-5" />
+            <Gauge className="h-5 w-5 text-primary" />
             3. Khoảng Cách Chạy, Vận Tốc & Đường Cong
           </CardTitle>
         </CardHeader>
@@ -515,9 +522,12 @@ export default function ServoConfigPanel({ config, onChange }) {
           <div className="space-y-1.5">
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">
-                Thời gian Tăng / Giảm tốc (<code className="font-mono">t_acc</code>)
+                Thời gian Tăng / Giảm tốc (
+                <code className="font-mono">t_acc</code>)
               </span>
-              <span className="font-mono font-semibold">{config.accTimeMs} ms</span>
+              <span className="font-mono font-semibold">
+                {config.accTimeMs} ms
+              </span>
             </div>
             <Slider
               min={20}
@@ -545,11 +555,13 @@ export default function ServoConfigPanel({ config, onChange }) {
                   onClick={() => update("velocityCurve", c.id)}
                   className={`rounded-lg border p-2 text-center transition-all ${
                     config.velocityCurve === c.id
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-muted/30 hover:bg-muted border-border"
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-muted/30 hover:bg-muted"
                   }`}
                 >
-                  <div className="text-xs sm:text-sm font-semibold">{c.label}</div>
+                  <div className="text-xs font-semibold sm:text-sm">
+                    {c.label}
+                  </div>
                   <div className="text-[11px] opacity-80">{c.sub}</div>
                 </button>
               ))}
@@ -557,12 +569,14 @@ export default function ServoConfigPanel({ config, onChange }) {
           </div>
 
           {/* Khối lượng tải để ước tính Mô-men & Công suất Servo */}
-          <div className="border-border/70 space-y-2 border-t pt-3.5">
+          <div className="space-y-2 border-t border-border/70 pt-3.5">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground flex items-center gap-1.5">
+              <span className="flex items-center gap-1.5 text-muted-foreground">
                 <Weight className="h-4 w-4" /> Khối lượng tải bàn máy (kg)
               </span>
-              <span className="font-mono font-semibold">{config.loadMassKg} kg</span>
+              <span className="font-mono font-semibold">
+                {config.loadMassKg} kg
+              </span>
             </div>
             <Slider
               min={1}

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import PidSimulator from "@/components/tools/PidSimulator";

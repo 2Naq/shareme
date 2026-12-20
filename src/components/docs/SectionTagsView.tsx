@@ -1,18 +1,18 @@
-import React from 'react';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import React from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 import {
   DocsBody,
   DocsDescription,
   DocsPage,
   DocsTitle,
-} from 'fumadocs-ui/layouts/docs/page';
-import { ArrowLeft, FileText, Tag } from 'lucide-react';
+} from "fumadocs-ui/layouts/docs/page";
+import { ArrowLeft, FileText, Tag } from "lucide-react";
 import {
   DOC_SECTIONS_META,
   type DocSectionId,
   getSectionTags,
-} from '@/lib/source';
+} from "@/lib/source";
 
 export function SectionTagsIndexView({ section }: { section: DocSectionId }) {
   const tags = getSectionTags(section);
@@ -62,7 +62,8 @@ export function SectionTagDetailView({
         {found.count} tài liệu gắn thẻ &ldquo;{found.label}&rdquo;
       </DocsTitle>
       <DocsDescription>
-        Danh sách tài liệu thuộc phân hệ {DOC_SECTIONS_META[section].shortLabel}.
+        Danh sách tài liệu thuộc phân hệ {DOC_SECTIONS_META[section].shortLabel}
+        .
       </DocsDescription>
       <DocsBody>
         <div className="not-prose space-y-4">
@@ -70,7 +71,8 @@ export function SectionTagDetailView({
             href={`/${section}/tags`}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary no-underline hover:underline"
           >
-            <ArrowLeft className="size-3.5" /> Xem tất cả thẻ trong {DOC_SECTIONS_META[section].shortLabel}
+            <ArrowLeft className="size-3.5" /> Xem tất cả thẻ trong{" "}
+            {DOC_SECTIONS_META[section].shortLabel}
           </Link>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

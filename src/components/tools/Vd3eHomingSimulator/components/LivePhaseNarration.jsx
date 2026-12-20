@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,7 +25,7 @@ export default function LivePhaseNarration({
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-            <ListChecks className="text-primary h-5 w-5" />
+            <ListChecks className="h-5 w-5 text-primary" />
             Diễn Giải Quỹ Đạo Từng Pha — {method.title}
           </CardTitle>
           <div className="flex items-center gap-1.5">
@@ -34,7 +34,7 @@ export default function LivePhaseNarration({
             </Badge>
           </div>
         </div>
-        <p className="text-muted-foreground text-sm leading-relaxed">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           {method.summary}
         </p>
       </CardHeader>
@@ -71,7 +71,7 @@ export default function LivePhaseNarration({
                   isActive
                     ? isDoneStep && !hasError
                       ? "border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500/30"
-                      : "border-primary bg-primary/10 ring-primary/30 ring-1"
+                      : "border-primary bg-primary/10 ring-1 ring-primary/30"
                     : isPast
                       ? "border-emerald-500/30 bg-emerald-500/4"
                       : "border-border/70 bg-muted/20 hover:bg-muted/40"
@@ -94,15 +94,15 @@ export default function LivePhaseNarration({
                     )}
                     Pha {idx + 1}
                   </span>
-                  <span className="text-muted-foreground font-mono text-xs">
+                  <span className="font-mono text-xs text-muted-foreground">
                     {phase.startTime.toFixed(2)}s → {phase.endTime.toFixed(2)}s
                   </span>
                 </div>
 
-                <div className="text-foreground mt-2 text-sm leading-snug font-semibold">
+                <div className="mt-2 text-sm leading-snug font-semibold text-foreground">
                   {phase.label}
                 </div>
-                <div className="text-muted-foreground mt-1.5 text-xs leading-relaxed sm:text-sm">
+                <div className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
                   {phase.detail}
                 </div>
               </button>

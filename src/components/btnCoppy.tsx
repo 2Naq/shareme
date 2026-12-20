@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { Check, Copy } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
+import React from "react";
+import { Check, Copy } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 
 export default function CopyBtn({
   value,
-  className = '',
+  className = "",
 }: {
   value: string;
   className?: string;

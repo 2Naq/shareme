@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 
@@ -14,7 +14,7 @@ export default function Svg2DView({
 }) {
   return (
     <div
-      className={`border-border overflow-hidden rounded-md border bg-[#0d1418] ${className}`}
+      className={`overflow-hidden rounded-md border border-border bg-[#0d1418] ${className}`}
     >
       <svg
         viewBox={viewBox}

@@ -1,39 +1,39 @@
-import { FULL_SITE_URL } from '@/lib/base-path';
+import { FULL_SITE_URL } from "@/lib/base-path";
 import {
   type DocSectionId,
   getAllDocsPages,
   getSectionTags,
-} from '@/lib/source';
+} from "@/lib/source";
 import {
   BLOG_POSTS_PER_PAGE,
   getAllBlogAuthors,
   getAllBlogPosts,
   getAllBlogTags,
-} from '@/lib/blog';
-import { TOOLS_REGISTRY } from '@/lib/tools-registry';
-import generatedCategories from '@/data/generated-categories.json';
+} from "@/lib/blog";
+import { TOOLS_REGISTRY } from "@/lib/tools-registry";
+import generatedCategories from "@/data/generated-categories.json";
 
 export const revalidate = false;
 
 export async function GET() {
   const urls = new Set<string>([
-    '/',
-    '/docs',
-    '/about',
-    '/pwa',
-    '/search',
-    '/markdown-page',
-    '/plc',
-    '/inverter',
-    '/other',
-    '/plc/tags',
-    '/inverter/tags',
-    '/other/tags',
-    '/blog',
-    '/blog/authors',
-    '/blog/tags',
-    '/blog/archive',
-    '/tools',
+    "/",
+    "/docs",
+    "/about",
+    "/pwa",
+    "/search",
+    "/markdown-page",
+    "/plc",
+    "/inverter",
+    "/other",
+    "/plc/tags",
+    "/inverter/tags",
+    "/other/tags",
+    "/blog",
+    "/blog/authors",
+    "/blog/tags",
+    "/blog/archive",
+    "/tools",
   ]);
 
   // Docs pages
@@ -47,7 +47,7 @@ export async function GET() {
   }
 
   // Docs tag pages
-  for (const sec of ['plc', 'inverter', 'other'] as DocSectionId[]) {
+  for (const sec of ["plc", "inverter", "other"] as DocSectionId[]) {
     for (const tag of getSectionTags(sec)) {
       urls.add(`/${sec}/tags/${tag.slug}`);
     }
@@ -79,14 +79,14 @@ export async function GET() {
 
   const entries = sortedUrls
     .map((u) => {
-      const loc = u === '/' ? `${FULL_SITE_URL}/` : `${FULL_SITE_URL}${u}`;
+      const loc = u === "/" ? `${FULL_SITE_URL}/` : `${FULL_SITE_URL}${u}`;
       return `  <url>
     <loc>${loc}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
   </url>`;
     })
-    .join('\n');
+    .join("\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -95,7 +95,7 @@ ${entries}
 
   return new Response(xml, {
     headers: {
-      'Content-Type': 'application/xml; charset=utf-8',
+      "Content-Type": "application/xml; charset=utf-8",
     },
   });
 }

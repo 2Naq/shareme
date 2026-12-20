@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import Offset1Tab from "./tabs/Offset1Tab";
@@ -11,10 +11,10 @@ export default function DuctCalculator() {
   return (
     <div className="mx-auto flex flex-col gap-6">
       <div>
-        <h1 className="text-foreground mb-2 text-3xl font-bold">
+        <h1 className="mb-2 text-3xl font-bold text-foreground">
           Tính Toán & Mô Phỏng Cắt Máng Điện (Bản demo)
         </h1>
-        <p className="text-muted-foreground max-w-4xl">
+        <p className="max-w-4xl text-muted-foreground">
           Nhập thông số, thay đổi bề rộng máng hoặc góc cắt để xem hình mô phỏng
           biến đổi đúng tỉ lệ.
         </p>
@@ -46,7 +46,7 @@ export default function DuctCalculator() {
         </TabsContent>
       </Tabs>
 
-      <footer className="text-muted-foreground border-border border-t pt-2 text-center text-xs">
+      <footer className="border-t border-border pt-2 text-center text-xs text-muted-foreground">
         Công cụ tham khảo kỹ thuật - luôn kiểm tra lại số đo trên vật liệu thực
         tế trước khi cắt.
       </footer>

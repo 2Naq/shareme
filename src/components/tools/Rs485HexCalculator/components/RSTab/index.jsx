@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo, useCallback } from "react";
 import {
@@ -232,7 +232,7 @@ export default function RSTab() {
 
       <RSBitDetailTable bitState={bitState} />
 
-      <span className="text-muted-foreground block text-xs">
+      <span className="block text-xs text-muted-foreground">
         Tài liệu tham khảo FX SERIES USER'S MANUAL - Data Communication Edition
         (JY997D16901R) [page 634]
       </span>

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { AlertTriangle, Layers, Lock, BookOpen } from "lucide-react";
@@ -13,7 +13,7 @@ export function DeviceDisclaimer() {
 
         <div className="flex-1 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 sm:mt-2">
-            <h3 className="text-foreground text-sm font-semibold sm:text-base">
+            <h3 className="text-sm font-semibold text-foreground sm:text-base">
               Lưu ý kỹ thuật khi tra cứu & áp dụng dữ liệu
             </h3>
             <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] leading-none font-medium text-amber-700 dark:text-amber-300">
@@ -21,56 +21,56 @@ export function DeviceDisclaimer() {
             </span>
           </div>
 
-          <p className="text-muted-foreground text-xs leading-relaxed sm:text-sm">
+          <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
             Tập lệnh và địa chỉ thanh ghi / cờ đặc biệt (M8000+, D8000+) có thể
             thay đổi tùy thuộc vào model phần cứng và phiên bản firmware. Vui
             lòng lưu ý các điểm quan trọng sau:
           </p>
 
           <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-3">
-            <div className="bg-card/80 border-border/50 rounded-xl border p-3 shadow-xs">
-              <div className="text-foreground flex items-center gap-2 text-xs font-semibold">
-                <Layers className="text-primary h-4 w-4 shrink-0" />
+            <div className="rounded-xl border border-border/50 bg-card/80 p-3 shadow-xs">
+              <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                <Layers className="h-4 w-4 shrink-0 text-primary" />
                 <span>Khác biệt thế hệ PLC</span>
               </div>
-              <p className="text-muted-foreground mt-1.5 text-[11px] leading-relaxed">
+              <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
                 Các dòng cũ (FX0N, FX1S, FX1N, FX2N) có thể không hỗ trợ một số
                 thanh ghi, mở rộng hay truyền thông so với FX3G, FX3U/FX3UC.
                 Luôn đối chiếu cột{" "}
-                <strong className="text-foreground font-semibold">
+                <strong className="font-semibold text-foreground">
                   Dòng PLC hỗ trợ
                 </strong>
                 .
               </p>
             </div>
 
-            <div className="bg-card/80 border-border/50 rounded-xl border p-3 shadow-xs">
-              <div className="text-foreground flex items-center gap-2 text-xs font-semibold">
+            <div className="rounded-xl border border-border/50 bg-card/80 p-3 shadow-xs">
+              <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                 <Lock className="h-4 w-4 shrink-0 text-amber-500" />
                 <span>Thuộc tính Đọc / Ghi</span>
               </div>
-              <p className="text-muted-foreground mt-1.5 text-[11px] leading-relaxed">
+              <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
                 Không ghi đè (lệnh OUT/MOV) vào các cờ{" "}
-                <strong className="text-foreground font-semibold">
+                <strong className="font-semibold text-foreground">
                   Chỉ đọc (R)
                 </strong>{" "}
                 (như M8000, M8002, M8013...) để tránh xung đột hệ thống. Chỉ can
                 thiệp các thiết bị có quyền{" "}
-                <strong className="text-foreground font-semibold">R/W</strong>{" "}
+                <strong className="font-semibold text-foreground">R/W</strong>{" "}
                 hoặc{" "}
-                <strong className="text-foreground font-semibold">W</strong>.
+                <strong className="font-semibold text-foreground">W</strong>.
               </p>
             </div>
 
-            <div className="bg-card/80 border-border/50 rounded-xl border p-3 shadow-xs">
-              <div className="text-foreground flex items-center gap-2 text-xs font-semibold">
+            <div className="rounded-xl border border-border/50 bg-card/80 p-3 shadow-xs">
+              <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                 <BookOpen className="h-4 w-4 shrink-0 text-emerald-500" />
                 <span>Đối chiếu Manual chính thức</span>
               </div>
-              <p className="text-muted-foreground mt-1.5 text-[11px] leading-relaxed">
+              <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
                 Dữ liệu trên công cụ mang tính tra cứu nhanh. Luôn kiểm tra lại
                 với tài liệu kỹ thuật chính hãng (
-                <span className="text-foreground font-semibold italic">
+                <span className="font-semibold text-foreground italic">
                   Mitsubishi FX Programming Manual
                 </span>
                 ) và mô phỏng trước khi nạp vào máy thực tế.

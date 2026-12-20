@@ -100,8 +100,12 @@
   --code-highlight: oklch(0.967 0.001 286.375);
   --shadow-popover: 0 6px 24px rgba(0, 0, 0, 0.25);
   --radius: 0.625rem;
-  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-sans:
+    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -155,13 +159,25 @@
 
 .bg-separator,
 .separator-pattern::before {
-  background-image: repeating-linear-gradient(315deg, rgba(0, 0, 0, 0.03) 0, rgba(0, 0, 0, 0.03) 1px, transparent 0, transparent 50%);
+  background-image: repeating-linear-gradient(
+    315deg,
+    rgba(0, 0, 0, 0.03) 0,
+    rgba(0, 0, 0, 0.03) 1px,
+    transparent 0,
+    transparent 50%
+  );
   background-size: 10px 10px;
 }
 
 .dark .bg-separator,
 .dark .separator-pattern::before {
-  background-image: repeating-linear-gradient(315deg, rgba(255, 255, 255, 0.03) 0, rgba(255, 255, 255, 0.03) 1px, transparent 0, transparent 50%);
+  background-image: repeating-linear-gradient(
+    315deg,
+    rgba(255, 255, 255, 0.03) 0,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 0,
+    transparent 50%
+  );
 }
 
 @layer base {
@@ -199,15 +215,27 @@ body:has([role="dialog"][aria-modal="true"]) main {
 
 /* QR / Barcode Scanner Laser Animations */
 @keyframes qr-scan {
-  0% { top: 0; }
-  50% { top: calc(100% - 3px); }
-  100% { top: 0; }
+  0% {
+    top: 0;
+  }
+  50% {
+    top: calc(100% - 3px);
+  }
+  100% {
+    top: 0;
+  }
 }
 
 @keyframes barcode-scan {
-  0% { left: 0; }
-  50% { left: calc(100% - 3px); }
-  100% { left: 0; }
+  0% {
+    left: 0;
+  }
+  50% {
+    left: calc(100% - 3px);
+  }
+  100% {
+    left: 0;
+  }
 }
 
 .scan-laser-qr {

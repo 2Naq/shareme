@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -131,8 +131,8 @@ export default function IndustrialCalculator() {
     <div className="space-y-8">
       {/* ===== PHẦN 1: TÍNH TOÁN CƠ BẢN ===== */}
       <div>
-        <h2 className="text-foreground mb-4 flex items-center gap-2 text-xl font-semibold">
-          <Zap className="text-primary h-5 w-5" />
+        <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold text-foreground">
+          <Zap className="h-5 w-5 text-primary" />
           Tính Toán Thông Số Cơ Bản
         </h2>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -237,24 +237,24 @@ export default function IndustrialCalculator() {
           </Card>
 
           <div className="space-y-6">
-            <Card className="bg-primary/5 border-primary/20">
+            <Card className="border-primary/20 bg-primary/5">
               <CardHeader>
                 <CardTitle className="text-primary">Kết Quả</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <Label className="text-primary text-xs tracking-wider uppercase">
+                  <Label className="text-xs tracking-wider text-primary uppercase">
                     Công thức áp dụng
                   </Label>
-                  <div className="bg-background bg-grid mt-2 flex min-h-15 items-center justify-center overflow-x-auto rounded border p-2">
+                  <div className="bg-grid mt-2 flex min-h-15 items-center justify-center overflow-x-auto rounded border bg-background p-2">
                     <MathRendererBlock formula={basicResult.formula} />
                   </div>
                 </div>
                 <div>
-                  <Label className="text-primary text-xs tracking-wider uppercase">
+                  <Label className="text-xs tracking-wider text-primary uppercase">
                     {TARGET_OPTIONS.find((o) => o.value === calcTarget)?.label}
                   </Label>
-                  <div className="text-primary mt-1 font-mono text-4xl font-black">
+                  <div className="mt-1 font-mono text-4xl font-black text-primary">
                     {calcTarget === "I" && (
                       <>
                         {basicResult.resultI}{" "}
@@ -303,12 +303,12 @@ export default function IndustrialCalculator() {
                     {basicResult.wireSuggested} mm²
                   </Badge>
                 </div>
-                <p className="text-muted-foreground mt-2 text-xs">
+                <p className="mt-2 text-xs text-muted-foreground">
                   * <strong>Lưu ý</strong>: Tiết diện dây và định mức CB tính
                   toán ở mức cơ bản (~125% In). Thực tế cần đối chiếu với điều
                   kiện môi trường và phương pháp lắp đặt.
                 </p>
-                <p className="text-muted-foreground mt-2 text-xs">
+                <p className="mt-2 text-xs text-muted-foreground">
                   * <strong>Mẹo tính nhanh tại hiện trường </strong>: <br />-
                   Đối với lưới điện 3 pha 380V tiêu chuẩn, ní có thể lấy công
                   suất định mức (kW) x2 = i<sub>đm</sub> (A) xấp xỉ. <br />- Ví
@@ -324,8 +324,8 @@ export default function IndustrialCalculator() {
 
       {/* ===== PHẦN 2: BẢNG PHỤ TẢI CÔNG NGHIỆP ===== */}
       <div>
-        <h2 className="text-foreground mb-4 flex items-center gap-2 text-xl font-semibold">
-          <Factory className="text-primary h-5 w-5" />
+        <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold text-foreground">
+          <Factory className="h-5 w-5 text-primary" />
           Bảng Tổng Hợp Phụ Tải Công Nghiệp
         </h2>
 
@@ -457,14 +457,14 @@ export default function IndustrialCalculator() {
                         <TableCell className="text-right font-mono">
                           {totalP.toFixed(1)}
                         </TableCell>
-                        <TableCell className="text-primary text-right font-mono font-semibold">
+                        <TableCell className="text-right font-mono font-semibold text-primary">
                           {demandP.toFixed(1)}
                         </TableCell>
                         <TableCell>
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="text-destructive h-8 w-8"
+                            className="h-8 w-8 text-destructive"
                             onClick={() => removeLoad(load.id)}
                           >
                             <Trash2 className="h-4 w-4" />
@@ -481,31 +481,31 @@ export default function IndustrialCalculator() {
 
         {/* Kết quả tổng hợp */}
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <Card className="bg-primary/5 border-primary/20">
+          <Card className="border-primary/20 bg-primary/5">
             <CardContent className="pt-6">
-              <Label className="text-muted-foreground text-xs tracking-wider uppercase">
+              <Label className="text-xs tracking-wider text-muted-foreground uppercase">
                 Tổng P đặt
               </Label>
-              <div className="text-foreground mt-1 font-mono text-2xl font-black">
+              <div className="mt-1 font-mono text-2xl font-black text-foreground">
                 {industrialResult.totalP.toFixed(1)}{" "}
                 <span className="text-sm">kW</span>
               </div>
             </CardContent>
           </Card>
-          <Card className="bg-primary/5 border-primary/20">
+          <Card className="border-primary/20 bg-primary/5">
             <CardContent className="pt-6">
-              <Label className="text-muted-foreground text-xs tracking-wider uppercase">
+              <Label className="text-xs tracking-wider text-muted-foreground uppercase">
                 P tính toán
               </Label>
-              <div className="text-primary mt-1 font-mono text-2xl font-black">
+              <div className="mt-1 font-mono text-2xl font-black text-primary">
                 {industrialResult.totalDemandP.toFixed(1)}{" "}
                 <span className="text-sm">kW</span>
               </div>
             </CardContent>
           </Card>
-          <Card className="bg-primary/5 border-primary/20">
+          <Card className="border-primary/20 bg-primary/5">
             <CardContent className="pt-6">
-              <Label className="text-muted-foreground text-xs tracking-wider uppercase">
+              <Label className="text-xs tracking-wider text-muted-foreground uppercase">
                 Dòng tính toán (380V)
               </Label>
               <div className="mt-1 font-mono text-2xl font-black text-orange-500">
@@ -514,12 +514,12 @@ export default function IndustrialCalculator() {
               </div>
             </CardContent>
           </Card>
-          <Card className="bg-primary/5 border-primary/20">
+          <Card className="border-primary/20 bg-primary/5">
             <CardContent className="pt-6">
-              <Label className="text-muted-foreground text-xs tracking-wider uppercase">
+              <Label className="text-xs tracking-wider text-muted-foreground uppercase">
                 MBA Gợi Ý
               </Label>
-              <div className="text-foreground mt-1 font-mono text-2xl font-black">
+              <div className="mt-1 font-mono text-2xl font-black text-foreground">
                 {industrialResult.suggestedTransformer}{" "}
                 <span className="text-sm">kVA</span>
               </div>

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, {
   useState,
@@ -49,7 +49,8 @@ export default function Vd3eHomingSimulator() {
   } = useShareableState(HOMING_DEFAULTS);
   const { methodId, startPos, highSpeed, lowSpeed, accel, homeOffset } = shared;
   const setters = useMemo(() => {
-    const make = (key) => (value) => setShared((prev) => ({ ...prev, [key]: value }));
+    const make = (key) => (value) =>
+      setShared((prev) => ({ ...prev, [key]: value }));
     return {
       setMethodId: make("methodId"),
       setStartPos: make("startPos"),
@@ -59,8 +60,14 @@ export default function Vd3eHomingSimulator() {
       setHomeOffset: make("homeOffset"),
     };
   }, [setShared]);
-  const { setMethodId, setStartPos, setHighSpeed, setLowSpeed, setAccel, setHomeOffset } =
-    setters;
+  const {
+    setMethodId,
+    setStartPos,
+    setHighSpeed,
+    setLowSpeed,
+    setAccel,
+    setHomeOffset,
+  } = setters;
 
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -237,11 +244,11 @@ export default function Vd3eHomingSimulator() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
-          <h1 className="text-foreground flex items-center gap-2.5 text-2xl font-bold tracking-tight sm:text-3xl">
-            <Crosshair className="text-primary h-7 w-7 shrink-0" />
+          <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <Crosshair className="h-7 w-7 shrink-0 text-primary" />
             Mô Phỏng Về Gốc Servo WECON VD3E (CiA 402 Homing)
           </h1>
-          <p className="text-muted-foreground text-sm sm:text-base">
+          <p className="text-sm text-muted-foreground sm:text-base">
             Trực quan hóa toàn bộ 30 phương pháp Homing (
             <code className="font-mono">6098h = 1 ~ 35</code>) trên trục vít me
             bi, giản đồ sóng logic thời gian thực và thanh ghi EtherCAT.
@@ -254,7 +261,11 @@ export default function Vd3eHomingSimulator() {
             target="_blank"
             rel="noreferrer"
           >
-            <Button variant="outline" size="sm" className="flex shrink-0 gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex shrink-0 gap-1.5"
+            >
               <BookOpen className="h-4 w-4" />
               Tài liệu VD3E
             </Button>
@@ -292,8 +303,8 @@ export default function Vd3eHomingSimulator() {
               />
 
               {/* Thanh tua Timeline nhanh */}
-              <div className="bg-card border-border flex items-center gap-3 rounded-xl border px-4 py-3">
-                <span className="text-muted-foreground shrink-0 font-mono text-sm">
+              <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
+                <span className="shrink-0 font-mono text-sm text-muted-foreground">
                   Timeline
                 </span>
                 <Slider
@@ -308,7 +319,7 @@ export default function Vd3eHomingSimulator() {
                     }
                   }}
                 />
-                <span className="text-foreground shrink-0 font-mono text-sm font-semibold">
+                <span className="shrink-0 font-mono text-sm font-semibold text-foreground">
                   {(simulation.frames[currentFrameIdx]?.t ?? 0).toFixed(2)}s
                 </span>
               </div>
@@ -388,13 +399,13 @@ export default function Vd3eHomingSimulator() {
       </Tabs>
 
       {/* Ghi chú kỹ thuật chuẩn WECON VD3E */}
-      <div className="border-border/60 bg-muted/30 space-y-2.5 rounded-2xl border p-5 text-sm">
-        <div className="text-foreground flex items-center gap-2 text-base font-semibold">
-          <Info className="text-primary h-5 w-5" />
+      <div className="space-y-2.5 rounded-2xl border border-border/60 bg-muted/30 p-5 text-sm">
+        <div className="flex items-center gap-2 text-base font-semibold text-foreground">
+          <Info className="h-5 w-5 text-primary" />
           Lưu ý thực tế khi cấu hình Homing Mode (6060h = 6) trên Servo WECON
           VD3E:
         </div>
-        <ul className="text-muted-foreground list-disc space-y-1 pl-5 leading-relaxed">
+        <ul className="list-disc space-y-1 pl-5 leading-relaxed text-muted-foreground">
           <li>
             <strong>Kích hoạt qua EtherCAT:</strong> Khi Servo đã bật nguồn (
             <code className="font-mono">6040h = 0x000F</code>), chuyển{" "}

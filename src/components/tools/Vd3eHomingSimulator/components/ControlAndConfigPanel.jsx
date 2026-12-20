@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,7 +46,7 @@ export default function ControlAndConfigPanel({
     <Card className="border-border shadow-sm">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-          <Sliders className="text-primary h-5 w-5" />
+          <Sliders className="h-5 w-5 text-primary" />
           Điều Khiển & Tham Số CoE Homing
         </CardTitle>
       </CardHeader>
@@ -84,7 +84,7 @@ export default function ControlAndConfigPanel({
 
           <div className="flex items-center justify-between gap-2 pt-1">
             <div className="flex items-center gap-1.5">
-              <span className="text-muted-foreground mr-1 text-sm">
+              <span className="mr-1 text-sm text-muted-foreground">
                 Tốc độ tua:
               </span>
               {[0.5, 1, 2].map((spd) => (
@@ -104,7 +104,7 @@ export default function ControlAndConfigPanel({
               variant="ghost"
               size="sm"
               onClick={onReset}
-              className="text-muted-foreground h-7 gap-1 px-2.5 text-sm"
+              className="h-7 gap-1 px-2.5 text-sm text-muted-foreground"
             >
               <RotateCcw className="h-4 w-4" /> Reset
             </Button>
@@ -112,13 +112,13 @@ export default function ControlAndConfigPanel({
         </div>
 
         {/* Vị trí xuất phát */}
-        <div className="border-border/70 space-y-3 border-t pt-4">
+        <div className="space-y-3 border-t border-border/70 pt-4">
           <div className="flex items-center justify-between">
             <Label className="flex items-center gap-1.5 text-sm font-semibold">
-              <MapPin className="text-primary h-4 w-4" />
+              <MapPin className="h-4 w-4 text-primary" />
               Vị trí xuất phát bàn trượt
             </Label>
-            <span className="bg-muted rounded px-2.5 py-0.5 font-mono text-sm font-semibold">
+            <span className="rounded bg-muted px-2.5 py-0.5 font-mono text-sm font-semibold">
               {startPos} mm
             </span>
           </div>
@@ -142,10 +142,10 @@ export default function ControlAndConfigPanel({
                   onClick={() => onStartPosChange(preset.pos)}
                   className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-all ${
                     isSelected
-                      ? "bg-primary text-primary-foreground border-primary"
+                      ? "border-primary bg-primary text-primary-foreground"
                       : isRec
-                        ? "bg-muted/60 hover:bg-muted text-foreground border-border"
-                        : "bg-background hover:bg-muted/40 text-muted-foreground border-border/60"
+                        ? "border-border bg-muted/60 text-foreground hover:bg-muted"
+                        : "border-border/60 bg-background text-muted-foreground hover:bg-muted/40"
                   }`}
                 >
                   {preset.label}
@@ -156,7 +156,7 @@ export default function ControlAndConfigPanel({
         </div>
 
         {/* Tham số tốc độ 6099h, 609Ah, 607Ch */}
-        <div className="border-border/70 space-y-3.5 border-t pt-4">
+        <div className="space-y-3.5 border-t border-border/70 pt-4">
           <div className="space-y-1.5">
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">

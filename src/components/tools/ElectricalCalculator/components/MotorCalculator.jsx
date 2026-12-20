@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo } from "react";
 import {
@@ -76,7 +76,7 @@ export default function MotorCalculator() {
       <Card className="lg:col-span-5">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Cog className="text-primary h-5 w-5" />
+            <Cog className="h-5 w-5 text-primary" />
             Thông số Motor
           </CardTitle>
           <CardDescription>
@@ -180,9 +180,9 @@ export default function MotorCalculator() {
           </div>
 
           {/* Motor gần nhất */}
-          <div className="bg-muted/50 space-y-1 rounded-lg p-3 text-sm">
+          <div className="space-y-1 rounded-lg bg-muted/50 p-3 text-sm">
             <div className="flex flex-row items-center gap-1">
-              <p className="text-foreground font-medium">
+              <p className="font-medium text-foreground">
                 Motor tiêu chuẩn gần nhất:
               </p>
               <Tooltip>
@@ -204,8 +204,8 @@ export default function MotorCalculator() {
               <br />η = {results.motorData.eta}
             </p>
           </div>
-          <div className="bg-muted/50 space-y-1 rounded-lg p-3 text-sm">
-            <p className="text-foreground font-medium">
+          <div className="space-y-1 rounded-lg bg-muted/50 p-3 text-sm">
+            <p className="font-medium text-foreground">
               {powerUnit === "kW"
                 ? "Công thức quy đổi kW -> HP:"
                 : "Công thức quy đổi HP -> kW:"}
@@ -228,9 +228,9 @@ export default function MotorCalculator() {
       {/* OUTPUT */}
       <div className="space-y-6 lg:col-span-7">
         {/* Kết quả chính */}
-        <Card className="bg-primary/5 border-primary/20">
+        <Card className="border-primary/20 bg-primary/5">
           <CardHeader>
-            <CardTitle className="text-primary flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-primary">
               <Zap className="h-5 w-5" />
               Kết Quả Tính Toán
             </CardTitle>
@@ -238,10 +238,10 @@ export default function MotorCalculator() {
           <CardContent className="space-y-4">
             {/* Công thức */}
             <div>
-              <Label className="text-primary text-xs tracking-wider uppercase">
+              <Label className="text-xs tracking-wider text-primary uppercase">
                 Công thức
               </Label>
-              <div className="bg-background bg-grid mt-2 flex min-h-12 items-center justify-center rounded border p-3">
+              <div className="bg-grid mt-2 flex min-h-12 items-center justify-center rounded border bg-background p-3">
                 <MathRendererBlock
                   className="overflow-x-auto sm:overflow-x-hidden"
                   formula={results.formula}
@@ -251,25 +251,25 @@ export default function MotorCalculator() {
 
             {/* Dòng định mức */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="bg-background rounded-lg border p-3">
-                <Label className="text-muted-foreground text-xs tracking-wider uppercase">
+              <div className="rounded-lg border bg-background p-3">
+                <Label className="text-xs tracking-wider text-muted-foreground uppercase">
                   Dòng định mức
                   <MathRenderInline text={`$I_{đm}$`} />
                 </Label>
-                <div className="text-primary mt-1 font-mono text-3xl font-black">
+                <div className="mt-1 font-mono text-3xl font-black text-primary">
                   {results.I_dm.toFixed(2)}{" "}
                   <span className="text-lg font-semibold">A</span>
                 </div>
               </div>
-              <div className="bg-background rounded-lg border p-3">
-                <div className="text-muted-foreground text-xs tracking-wider uppercase">
+              <div className="rounded-lg border bg-background p-3">
+                <div className="text-xs tracking-wider text-muted-foreground uppercase">
                   Dòng khởi động <MathRenderInline text={`$I_{kđ}$`} />
                 </div>
                 <div className="mt-1 font-mono text-3xl font-black text-orange-500">
                   {results.I_start.toFixed(1)}{" "}
                   <span className="text-lg font-semibold">A</span>
                 </div>
-                <p className="text-muted-foreground mt-1 text-xs">
+                <p className="mt-1 text-xs text-muted-foreground">
                   DOL: {results.I_start_DOL.toFixed(1)}A (×
                   {results.startMultiplier})
                 </p>
@@ -288,14 +288,14 @@ export default function MotorCalculator() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="bg-muted/30 flex items-center justify-between rounded-lg border p-3">
-                <span className="text-muted-foreground text-sm">CB / MCCB</span>
+              <div className="flex items-center justify-between rounded-lg border bg-muted/30 p-3">
+                <span className="text-sm text-muted-foreground">CB / MCCB</span>
                 <Badge variant="default" className="px-3 py-1 text-sm">
                   {results.suggestedCB} A
                 </Badge>
               </div>
-              <div className="bg-muted/30 flex items-center justify-between rounded-lg border p-3">
-                <span className="text-muted-foreground text-sm">
+              <div className="flex items-center justify-between rounded-lg border bg-muted/30 p-3">
+                <span className="text-sm text-muted-foreground">
                   Cáp Cu/PVC
                 </span>
                 <Badge
@@ -305,8 +305,8 @@ export default function MotorCalculator() {
                   {results.suggestedWire.size} mm²
                 </Badge>
               </div>
-              <div className="bg-muted/30 flex items-center justify-between rounded-lg border p-3">
-                <span className="text-muted-foreground text-sm">
+              <div className="flex items-center justify-between rounded-lg border bg-muted/30 p-3">
+                <span className="text-sm text-muted-foreground">
                   Relay nhiệt
                 </span>
                 <Badge variant="secondary" className="px-3 py-1 text-sm">
@@ -376,7 +376,7 @@ export default function MotorCalculator() {
                   <TableRow>
                     <TableCell
                       colSpan={2}
-                      className="text-muted-foreground pt-4 pb-2 text-xs font-semibold tracking-wider uppercase"
+                      className="pt-4 pb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
                     >
                       Thông Số Bảo Vệ
                     </TableCell>
@@ -424,7 +424,7 @@ export default function MotorCalculator() {
                 </TableBody>
               </Table>
             </div>
-            <p className="text-muted-foreground mt-3 text-xs">
+            <p className="mt-3 text-xs text-muted-foreground">
               * Các thông số trên là giá trị tham khảo mặc định. Thực tế cần
               điều chỉnh theo hướng dẫn của nhà sản xuất biến tần và đặc tính
               tải cụ thể.

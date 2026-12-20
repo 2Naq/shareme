@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo, useCallback } from "react";
 import {
@@ -68,7 +68,7 @@ export default function ResidentialCalculator() {
       <Card className="lg:col-span-7">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Home className="text-primary h-5 w-5" />
+            <Home className="h-5 w-5 text-primary" />
             Thiết Bị Trong Nhà
           </CardTitle>
           <CardDescription>
@@ -78,14 +78,14 @@ export default function ResidentialCalculator() {
         <CardContent className="space-y-3">
           {processedAppliances.map((appliance) => (
             <div key={appliance.id}>
-              <div className="bg-muted/20 hover:bg-muted/40 flex items-center justify-between rounded-lg border p-3 transition-colors">
+              <div className="flex items-center justify-between rounded-lg border bg-muted/20 p-3 transition-colors hover:bg-muted/40">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="shrink-0 text-xl">{appliance.icon}</span>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">
                       {appliance.name}
                     </p>
-                    <p className="text-muted-foreground text-xs">
+                    <p className="text-xs text-muted-foreground">
                       {appliance.id === "ac" && appliance.qty > 0
                         ? `${appliance.acSuggestion?.label || "—"}`
                         : `${appliance.watts}W — cosφ ${appliance.cosPhi}`}
@@ -139,24 +139,24 @@ export default function ResidentialCalculator() {
                       step={1}
                       className="w-full"
                     />
-                    <div className="text-muted-foreground flex justify-between text-xs">
+                    <div className="flex justify-between text-xs text-muted-foreground">
                       <span>5 m²</span>
                       <span>80 m²</span>
                     </div>
                   </div>
                   {appliance.acSuggestion && (
                     <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="bg-background rounded border p-2">
+                      <div className="rounded border bg-background p-2">
                         <span className="text-muted-foreground">BTU:</span>{" "}
                         <strong>
                           {appliance.acSuggestion.btu.toLocaleString()}
                         </strong>
                       </div>
-                      <div className="bg-background rounded border p-2">
+                      <div className="rounded border bg-background p-2">
                         <span className="text-muted-foreground">HP:</span>{" "}
                         <strong>{appliance.acSuggestion.hp}</strong>
                       </div>
-                      <div className="bg-background col-span-2 rounded border p-2">
+                      <div className="col-span-2 rounded border bg-background p-2">
                         <span className="text-muted-foreground">
                           Công suất điện:
                         </span>{" "}
@@ -185,7 +185,7 @@ export default function ResidentialCalculator() {
               max={100}
               step={5}
             />
-            <p className="text-muted-foreground text-xs">
+            <p className="text-xs text-muted-foreground">
               Hệ số phần trăm thiết bị hoạt động đồng thời. Mặc định 70% là hợp
               lý cho hộ gia đình.
             </p>
@@ -196,34 +196,34 @@ export default function ResidentialCalculator() {
       {/* Kết quả */}
       <div className="space-y-6 lg:col-span-5">
         {/* Tổng hợp */}
-        <Card className="bg-primary/5 border-primary/20">
+        <Card className="border-primary/20 bg-primary/5">
           <CardHeader>
             <CardTitle className="text-primary">Tổng Hợp Phụ Tải</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-background rounded-lg border p-3">
-                <Label className="text-muted-foreground text-xs tracking-wider uppercase">
+              <div className="rounded-lg border bg-background p-3">
+                <Label className="text-xs tracking-wider text-muted-foreground uppercase">
                   Tổng P (tải)
                 </Label>
-                <div className="text-foreground mt-1 font-mono text-2xl font-black">
+                <div className="mt-1 font-mono text-2xl font-black text-foreground">
                   {(results.totalWatts / 1000).toFixed(2)}{" "}
                   <span className="text-sm">kW</span>
                 </div>
               </div>
-              <div className="bg-background rounded-lg border p-3">
-                <Label className="text-muted-foreground text-xs tracking-wider uppercase">
+              <div className="rounded-lg border bg-background p-3">
+                <Label className="text-xs tracking-wider text-muted-foreground uppercase">
                   P tính toán (×{(demandFactor * 100).toFixed(0)}%)
                 </Label>
-                <div className="text-primary mt-1 font-mono text-2xl font-black">
+                <div className="mt-1 font-mono text-2xl font-black text-primary">
                   {(results.demandWatts / 1000).toFixed(2)}{" "}
                   <span className="text-sm">kW</span>
                 </div>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-background rounded-lg border p-3">
-                <Label className="text-muted-foreground text-xs tracking-wider uppercase">
+              <div className="rounded-lg border bg-background p-3">
+                <Label className="text-xs tracking-wider text-muted-foreground uppercase">
                   Tổng dòng I
                 </Label>
                 <div className="mt-1 font-mono text-2xl font-black text-orange-500">
@@ -231,11 +231,11 @@ export default function ResidentialCalculator() {
                   <span className="text-sm">A</span>
                 </div>
               </div>
-              <div className="bg-background rounded-lg border p-3">
-                <Label className="text-muted-foreground text-xs tracking-wider uppercase">
+              <div className="rounded-lg border bg-background p-3">
+                <Label className="text-xs tracking-wider text-muted-foreground uppercase">
                   cosφ trung bình
                 </Label>
-                <div className="text-foreground mt-1 font-mono text-2xl font-black">
+                <div className="mt-1 font-mono text-2xl font-black text-foreground">
                   {results.weightedPF.toFixed(2)}
                 </div>
               </div>
@@ -249,14 +249,14 @@ export default function ResidentialCalculator() {
             <CardTitle>Đề Xuất CB Tổng & Dây</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="bg-muted/30 flex items-center justify-between rounded-lg border p-3">
-              <span className="text-muted-foreground text-sm">CB Tổng</span>
+            <div className="flex items-center justify-between rounded-lg border bg-muted/30 p-3">
+              <span className="text-sm text-muted-foreground">CB Tổng</span>
               <Badge variant="default" className="px-3 py-1 text-sm">
                 {results.mainCB} A
               </Badge>
             </div>
-            <div className="bg-muted/30 flex items-center justify-between rounded-lg border p-3">
-              <span className="text-muted-foreground text-sm">
+            <div className="flex items-center justify-between rounded-lg border bg-muted/30 p-3">
+              <span className="text-sm text-muted-foreground">
                 Dây trục chính (Cu/PVC)
               </span>
               <Badge
@@ -371,7 +371,7 @@ export default function ResidentialCalculator() {
 
         {activeAppliances.length === 0 && (
           <Card>
-            <CardContent className="text-muted-foreground py-12 text-center">
+            <CardContent className="py-12 text-center text-muted-foreground">
               <Home className="mx-auto mb-3 h-12 w-12 opacity-30" />
               <p>Chọn thiết bị ở bên trái để bắt đầu tính toán</p>
             </CardContent>

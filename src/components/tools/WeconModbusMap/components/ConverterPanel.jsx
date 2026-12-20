@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Input } from "@/components/ui/input";
@@ -29,27 +29,27 @@ export function ConverterPanel({
   analysis,
 }) {
   return (
-    <div className="border-border/60 bg-card space-y-4 rounded-2xl border p-4 shadow-xs sm:p-6">
+    <div className="space-y-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs sm:p-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <ArrowLeftRight className="text-primary h-5 w-5" />
-            <h3 className="text-foreground text-base font-bold sm:text-lg">
+            <ArrowLeftRight className="h-5 w-5 text-primary" />
+            <h3 className="text-base font-bold text-foreground sm:text-lg">
               Chuyển Đổi & Tra Cứu 2 Chiều (PLC ⇄ Modbus / Weintek HMI)
             </h3>
           </div>
-          <p className="text-muted-foreground text-xs sm:text-sm">
+          <p className="text-xs text-muted-foreground sm:text-sm">
             Nhập <strong>địa chỉ thiết bị PLC</strong> (VD:{" "}
-            <code className="bg-muted rounded px-1 py-0.5 font-mono">M0</code>,{" "}
-            <code className="bg-muted rounded px-1 py-0.5 font-mono">D100</code>
+            <code className="rounded bg-muted px-1 py-0.5 font-mono">M0</code>,{" "}
+            <code className="rounded bg-muted px-1 py-0.5 font-mono">D100</code>
             ,{" "}
-            <code className="bg-muted rounded px-1 py-0.5 font-mono">X10</code>)
+            <code className="rounded bg-muted px-1 py-0.5 font-mono">X10</code>)
             hoặc <strong>số địa chỉ Modbus / Hex</strong> (VD:{" "}
-            <code className="bg-muted rounded px-1 py-0.5 font-mono">4097</code>
+            <code className="rounded bg-muted px-1 py-0.5 font-mono">4097</code>
             ,{" "}
-            <code className="bg-muted rounded px-1 py-0.5 font-mono">4096</code>
+            <code className="rounded bg-muted px-1 py-0.5 font-mono">4096</code>
             ,{" "}
-            <code className="bg-muted rounded px-1 py-0.5 font-mono">
+            <code className="rounded bg-muted px-1 py-0.5 font-mono">
               0x1000
             </code>
             ) để tra cứu xuôi & ngược tức thì.
@@ -57,7 +57,7 @@ export function ConverterPanel({
         </div>
 
         {/* Chế độ hiển thị Offset cho tra cứu ngược */}
-        <div className="bg-muted/60 border-border/50 flex shrink-0 items-center gap-1 self-start rounded-xl border p-1 sm:self-auto">
+        <div className="flex shrink-0 items-center gap-1 self-start rounded-xl border border-border/50 bg-muted/60 p-1 sm:self-auto">
           {[
             { id: "both", label: "Cả 2 chuẩn (0 & +1)" },
             { id: "1-based", label: "Weintek (+1)" },
@@ -69,7 +69,7 @@ export function ConverterPanel({
               onClick={() => setOffsetPreference(mode.id)}
               className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${
                 offsetPreference === mode.id
-                  ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                  ? "bg-primary font-semibold text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -81,13 +81,13 @@ export function ConverterPanel({
 
       {/* Ô nhập liệu chính */}
       <div className="relative">
-        <Search className="text-muted-foreground absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2" />
+        <Search className="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
         <Input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Nhập M0, D100, X10, Y20, LC0, D2000.E hoặc 4097, 4096, 0x1000..."
-          className="focus-visible:ring-primary/30 h-12 rounded-xl pr-28 pl-12 font-mono text-base font-semibold sm:h-14 sm:text-lg"
+          className="h-12 rounded-xl pr-28 pl-12 font-mono text-base font-semibold focus-visible:ring-primary/30 sm:h-14 sm:text-lg"
         />
         <div className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-1.5">
           {analysis?.isValid && (
@@ -103,7 +103,7 @@ export function ConverterPanel({
               variant="ghost"
               size="icon"
               onClick={() => setQuery("")}
-              className="text-muted-foreground hover:text-foreground h-8 w-8 rounded-full"
+              className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
               title="Xóa ô nhập"
             >
               <X className="h-4 w-4" />
@@ -114,8 +114,8 @@ export function ConverterPanel({
 
       {/* Các gợi ý thử nhanh */}
       <div className="flex flex-wrap items-center gap-1.5 pt-1">
-        <span className="text-muted-foreground mr-1 flex items-center gap-1 text-xs font-medium">
-          <Sparkles className="text-primary h-3.5 w-3.5" />
+        <span className="mr-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
+          <Sparkles className="h-3.5 w-3.5 text-primary" />
           Thử nhanh:
         </span>
         {QUICK_EXAMPLES.map((item) => {
@@ -128,7 +128,7 @@ export function ConverterPanel({
               onClick={() => setQuery(item.value)}
               className={`rounded-lg border px-2.5 py-1 font-mono text-xs transition-all ${
                 isActive
-                  ? "border-primary bg-primary/10 text-primary font-bold"
+                  ? "border-primary bg-primary/10 font-bold text-primary"
                   : "border-border/60 bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground"
               }`}
             >

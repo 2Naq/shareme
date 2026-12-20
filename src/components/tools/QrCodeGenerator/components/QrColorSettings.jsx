@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -84,7 +84,7 @@ export default function QrColorSettings({
               />
             </div>
           ) : (
-            <div className="border-muted space-y-3 border-l-2 pt-1 pl-3">
+            <div className="space-y-3 border-l-2 border-muted pt-1 pl-3">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <Label className="text-xs">Màu bắt đầu:</Label>
@@ -181,7 +181,7 @@ export default function QrColorSettings({
             </div>
           </div>
           {customCornersColor && (
-            <div className="border-muted flex items-center gap-3 border-l-2 pt-1 pl-3">
+            <div className="flex items-center gap-3 border-l-2 border-muted pt-1 pl-3">
               <Input
                 type="color"
                 value={cornersColor}
@@ -219,7 +219,7 @@ export default function QrColorSettings({
             </div>
           </div>
           {customCornersDotColor && (
-            <div className="border-muted flex items-center gap-3 border-l-2 pt-1 pl-3">
+            <div className="flex items-center gap-3 border-l-2 border-muted pt-1 pl-3">
               <Input
                 type="color"
                 value={cornersDotColor}
@@ -257,7 +257,7 @@ export default function QrColorSettings({
             </div>
           </div>
           {!isBgTransparent && (
-            <div className="border-muted flex items-center gap-3 border-l-2 pt-1 pl-3">
+            <div className="flex items-center gap-3 border-l-2 border-muted pt-1 pl-3">
               <Input
                 type="color"
                 value={bgColor}

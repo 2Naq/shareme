@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { Separator } from "../ui/separator";
 import { SidebarTrigger } from "../ui/sidebar";
@@ -13,7 +13,7 @@ export function AppHeader() {
   const isHome = pathname === "/tools";
 
   return (
-    <header className="bg-background flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4">
+    <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-background px-4">
       <div></div>
       <div className="flex items-center gap-2">
         <SidebarTrigger className="-ml-1" />
@@ -25,7 +25,7 @@ export function AppHeader() {
             />
             <Link
               href="/tools"
-              className="text-primary hover:text-primary/80 text-lg font-bold no-underline"
+              className="text-lg font-bold text-primary no-underline hover:text-primary/80"
             >
               <span className="hidden sm:flex"> Về trang chủ</span>
               <Home className="block size-5 sm:hidden"></Home>

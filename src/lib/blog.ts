@@ -1,7 +1,7 @@
-import { blogPosts } from '@/lib/collections';
-import authorsData from '@/data/blog-authors.json';
-import tagsMetaData from '@/data/blog-tags-meta.json';
-import { slugifyTag } from '@/lib/slugify-tag';
+import { blogPosts } from "@/lib/collections";
+import authorsData from "@/data/blog-authors.json";
+import tagsMetaData from "@/data/blog-tags-meta.json";
+import { slugifyTag } from "@/lib/slugify-tag";
 
 export const BLOG_POSTS_PER_PAGE = 24;
 
@@ -15,6 +15,7 @@ export interface BlogAuthor {
   image_url: string;
   email: string;
   page: boolean;
+  isPro?: boolean;
   socials: Record<string, string>;
 }
 
@@ -57,11 +58,11 @@ export function getBlogAuthorByKey(key: string): BlogAuthor {
     key,
     slug: key,
     name: key,
-    title: 'Contributor',
-    description: '',
-    url: '',
-    image_url: 'https://github.com/2Naq.png',
-    email: '',
+    title: "Contributor",
+    description: "",
+    url: "",
+    image_url: "https://github.com/2Naq.png",
+    email: "",
     page: true,
     socials: {},
   };
@@ -82,13 +83,15 @@ export function getAllBlogPosts(): BlogPostEntry[] {
       ? blogPosts
       : [];
   const entries: BlogPostEntry[] = rawEntries.map((post: any) => {
-    const slug = String(post.slug || '').trim();
+    const slug = String(post.slug || "").trim();
     const rawDate =
       post.date instanceof Date
         ? post.date.toISOString().slice(0, 10)
-        : String(post.date || '2026-01-01').slice(0, 10);
+        : String(post.date || "2026-01-01").slice(0, 10);
 
-    const authorKeys: string[] = Array.isArray(post.authors) ? post.authors : ['an'];
+    const authorKeys: string[] = Array.isArray(post.authors)
+      ? post.authors
+      : ["an"];
     const resolvedAuthors = authorKeys.map((k) => getBlogAuthorByKey(k));
 
     const rawTags: string[] = Array.isArray(post.tags) ? post.tags : [];
@@ -110,14 +113,14 @@ export function getAllBlogPosts(): BlogPostEntry[] {
       slug,
       url: `/blog/${slug}`,
       title: post.title,
-      description: post.description || '',
+      description: post.description || "",
       date: rawDate,
       image: post.image,
       authors: resolvedAuthors,
       tags: resolvedTags,
       body: post.body,
       toc: post.toc || [],
-      load: typeof post.load === 'function' ? post.load.bind(post) : undefined,
+      load: typeof post.load === "function" ? post.load.bind(post) : undefined,
       structuredData: post.structuredData,
     };
   });
@@ -141,19 +144,25 @@ export function getAllBlogTags(): BlogTagInfo[] {
     for (const tag of post.tags) {
       if (!map.has(tag.slug)) {
         const metaEntry = Object.values(tagsMeta).find(
-          (m) => m.permalink?.replace(/^\/+|\/+$/g, '') === tag.slug || m.label === tag.label,
+          (m) =>
+            m.permalink?.replace(/^\/+|\/+$/g, "") === tag.slug ||
+            m.label === tag.label,
         );
         map.set(tag.slug, {
           slug: tag.slug,
           label: tag.label,
-          description: metaEntry?.description || `Các bài viết kỹ thuật thuộc chủ đề ${tag.label}`,
+          description:
+            metaEntry?.description ||
+            `Các bài viết kỹ thuật thuộc chủ đề ${tag.label}`,
           count: 0,
         });
       }
       map.get(tag.slug)!.count++;
     }
   }
-  return Array.from(map.values()).sort((a, b) => b.count - a.count || a.slug.localeCompare(b.slug));
+  return Array.from(map.values()).sort(
+    (a, b) => b.count - a.count || a.slug.localeCompare(b.slug),
+  );
 }
 
 export function getPostsByTagSlug(tagSlug: string): {
@@ -161,7 +170,9 @@ export function getPostsByTagSlug(tagSlug: string): {
   posts: BlogPostEntry[];
 } {
   const tag = getAllBlogTags().find((t) => t.slug === tagSlug);
-  const posts = getAllBlogPosts().filter((p) => p.tags.some((t) => t.slug === tagSlug));
+  const posts = getAllBlogPosts().filter((p) =>
+    p.tags.some((t) => t.slug === tagSlug),
+  );
   return { tag, posts };
 }
 
@@ -177,7 +188,10 @@ export function getPostsByAuthorSlug(authorSlug: string): {
   return { author, posts };
 }
 
-export function getBlogArchiveByYear(): { year: string; posts: BlogPostEntry[] }[] {
+export function getBlogArchiveByYear(): {
+  year: string;
+  posts: BlogPostEntry[];
+}[] {
   const groups = new Map<string, BlogPostEntry[]>();
   for (const post of getAllBlogPosts()) {
     const year = post.date.slice(0, 4);
