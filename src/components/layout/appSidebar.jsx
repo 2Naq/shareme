@@ -29,6 +29,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { routeConfig, groups } from "@/routes/routesConfig";
 import { ShareToolsLogo } from "../ShareToolsLogo";
 import { ThemeToggle } from "../ThemeToggle";
+import { useAppVersion } from "@/hooks/use-sw-update";
 import {
   ChevronsUpDown,
   Download,
@@ -41,11 +42,11 @@ import {
 const configData = {
   appName: "Automation Notes",
   appIcon: `${BASE_PATH}/web-app-manifest-192x192.png`,
-  appVersion: "v1.0.0",
   appDescription: "Luyện tập - Thử thách - không ngại khó",
 };
 export function AppSidebar() {
   const location = { pathname: usePathname() || "" };
+  const { versionName } = useAppVersion();
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(false);
 
@@ -174,8 +175,11 @@ export function AppSidebar() {
                       <span className="truncate font-semibold text-foreground">
                         {configData.appName}
                       </span>
-                      <span className="truncate font-mono text-[11px] text-muted-foreground">
-                        {configData.appVersion}
+                      <span
+                        className="truncate font-mono text-[11px] text-muted-foreground"
+                        title={`v${versionName}`}
+                      >
+                        v{versionName}
                       </span>
                     </div>
                     <ChevronsUpDown className="ml-auto size-4 text-muted-foreground" />

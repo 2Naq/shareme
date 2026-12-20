@@ -1,4 +1,20 @@
 import { createMDX } from "fumadocs-mdx/next";
+import {
+  readAppVersion,
+  startDevVersionWatcher,
+  updateAppVersion,
+} from "./scripts/bump-version.mjs";
+
+// In `next dev`, bump once on startup and watch `src/` + `content/` on save.
+// In `next build`, `prebuild` bumps `public/version.json` once before workers spawn;
+// `readAppVersion` ensures main process + all SSG workers + `out/version.json` match 1:1.
+const versionInfo =
+  process.env.NODE_ENV === "development"
+    ? updateAppVersion(process.cwd())
+    : readAppVersion(process.cwd());
+if (process.env.NODE_ENV === "development") {
+  startDevVersionWatcher(process.cwd());
+}
 
 const withMDX = createMDX();
 
@@ -13,6 +29,10 @@ const config = {
   },
   typescript: {
     ignoreBuildErrors: false,
+  },
+  env: {
+    NEXT_PUBLIC_APP_VERSION: versionInfo?.version || "2.0.0",
+    NEXT_PUBLIC_APP_VERSION_NAME: versionInfo?.version_name || "2.0.0",
   },
   // Giữ các trang đã compile lâu hơn trong RAM khi dev để chuyển qua lại không phải compile lại
   onDemandEntries: {
@@ -34,6 +54,19 @@ const config = {
     turbopackLazyDynamicImports: true,
     turbopackLazyDynamicImportsSSR: true,
     turbopackFileSystemCacheForDev: true,
+  },
+  webpack: (webpackConfig, { dev }) => {
+    if (dev) {
+      const prevIgnored = webpackConfig.watchOptions?.ignored;
+      const extraIgnored = ["**/public/version.json"];
+      webpackConfig.watchOptions = {
+        ...webpackConfig.watchOptions,
+        ignored: Array.isArray(prevIgnored)
+          ? [...prevIgnored, ...extraIgnored]
+          : extraIgnored,
+      };
+    }
+    return webpackConfig;
   },
 };
 

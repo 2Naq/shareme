@@ -6,12 +6,13 @@ import { BASE_PATH } from "@/lib/base-path";
 declare global {
   interface Window {
     deferredPrompt?: any;
+    __swRegistration?: ServiceWorkerRegistration;
   }
 }
 
 /**
  * Safely manages PWA install prompt, dynamic manifest switching (`all` | `docs` | `tools`),
- * and Service Worker registration in production ONLY (never on localhost per AGENTS.md Rule 2.B.7).
+ * and Service Worker registration in production ONLY (never on localhost per AGENTS.md Rule 2.B.6).
  */
 export function PwaRegistrar() {
   useEffect(() => {
@@ -51,7 +52,7 @@ export function PwaRegistrar() {
       linkEl.href = `${BASE_PATH}/${manifestFile}`;
     }
 
-    // 2. Capture `beforeinstallprompt` globally for `/pwa` page
+    // 2. Capture `beforeinstallprompt` globally for `/pwa` page and Tools Sidebar
     const onBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       window.deferredPrompt = e;
@@ -60,6 +61,7 @@ export function PwaRegistrar() {
     window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
 
     // 3. Register Service Worker strictly in production (never on localhost)
+    let onVisibilityChange: (() => void) | null = null;
     if ("serviceWorker" in navigator) {
       const host = window.location.hostname;
       const isLocalhost =
@@ -72,12 +74,28 @@ export function PwaRegistrar() {
       } else {
         navigator.serviceWorker
           .register(`${BASE_PATH}/sw.js`, { scope: `${BASE_PATH}/` })
+          .then((reg) => {
+            window.__swRegistration = reg;
+            window.dispatchEvent(
+              new CustomEvent("sw-registered", { detail: reg }),
+            );
+
+            onVisibilityChange = () => {
+              if (document.visibilityState === "visible") {
+                reg.update().catch(() => {});
+              }
+            };
+            document.addEventListener("visibilitychange", onVisibilityChange);
+          })
           .catch(() => {});
       }
     }
 
     return () => {
       window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+      if (onVisibilityChange) {
+        document.removeEventListener("visibilitychange", onVisibilityChange);
+      }
     };
   }, []);
 

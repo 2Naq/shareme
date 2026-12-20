@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/bump-version.mjs",
     "build": "next build --webpack && node scripts/postbuild-ghpages.mjs",
-    "build:turbo": "next build && node scripts/postbuild-ghpages.mjs",
+    "build:turbo": "node scripts/bump-version.mjs && next build && node scripts/postbuild-ghpages.mjs",
+    "version:bump": "node scripts/bump-version.mjs",
     "start": "npx serve@latest out",
     "types:check": "tsc --noEmit",
     "test": "vitest run",
