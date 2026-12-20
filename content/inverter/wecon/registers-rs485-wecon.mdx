@@ -1,10 +1,9 @@
 ---
 title: Bản Đồ Thanh Ghi & Hướng Dẫn Truyền Thông RS-485 Modbus RTU Biến Tần WECON VM
 description: >-
-  Biến tần WECON VM Series tích hợp sẵn cổng truyền thông nối tiếp RS-485 (hỗ
-  trợ giao thức Modbus RTU chuẩn công nghiệp). Tính năng này cho phép điều khiển
-  tập trung biến tần từ hệ thống PLC (Siemens, Mitsubishi, Omron, WECON...) hoặc
-  màn hì…
+  Cấu hình phần cứng S+/S- và RJ45, tham số FC.00 ~ FC.04, quy tắc ghi RAM
+  (0XXXH) vs EEPROM (FXXXH), bảng thanh ghi 1000H/2000H/3000H/8000H/8001H và
+  khung truyền RTU chuẩn WECON VM V2.0.
 sidebar_label: Truyền thông Modbus RS-485
 sidebar_position: 4
 tags:
@@ -15,131 +14,83 @@ tags:
   - communication
 source_path: docs/inverter/wecon/registers-rs485.mdx
 ---
-Biến tần **WECON VM Series** tích hợp sẵn cổng truyền thông nối tiếp **RS-485** (hỗ trợ giao thức **Modbus RTU** chuẩn công nghiệp). Tính năng này cho phép điều khiển tập trung biến tần từ hệ thống PLC (Siemens, Mitsubishi, Omron, WECON...) hoặc màn hình HMI/máy tính SCADA để đọc/ghi lệnh vận hành, giám sát thông số thời gian thực và cài đặt tham số từ xa.
 
-Tài liệu này tổng hợp toàn bộ cấu hình cổng truyền thông, quy tắc chuyển đổi địa chỉ và bản đồ thanh ghi Modbus chuẩn từ **Sổ tay chính thức V2.0 (20251203)**.
-
----
-
-## 1. Cấu hình phần cứng & Tham số truyền thông RS-485
-
-### 1.1 Sơ đồ đấu nối dây vật lý
-
-* **Cầu đấu `S+` và `S-`**: Cầu đấu dạng vặn ốc tiện lợi ngay trên Terminal điều khiển. Nối `S+` tới chân A(+) và `S-` tới chân B(-) của Master.
-* **Cổng `RJ45`**: Chân 1 (Pin 1) tương ứng với tín hiệu `S+`, Chân 2 (Pin 2) tương ứng với `S-`.
-
-```mermaid
-graph LR
-    subgraph "Thiết bị Master (PLC / HMI / SCADA)"
-        MA["Chân tín hiệu A (+)"]
-        MB["Chân tín hiệu B (-)"]
-        MGND["Chân GND chống nhiễu"]
-    end
-
-    subgraph "Biến tần WECON VM (Slave)"
-        TSPlus["Chân S+ (Hoặc Pin 1 RJ45)"]
-        TSMinus["Chân S- (Hoặc Pin 2 RJ45)"]
-        TGND["Chân GND điều khiển"]
-    end
-
-    MA === TSPlus
-    MB === TSMinus
-    MGND -.- TGND
-```
-
-### 1.2 Bảng cài đặt tham số truyền thông trên bàn phím (Nhóm FC)
-
-Trước khi kết nối mạng Modbus, cần cài đặt các tham số thuộc nhóm **FC** trên bàn phím biến tần:
-
-| Mã hàm | Tên thông số | Dải giá trị cài đặt chi tiết | Mặc định | Địa chỉ RAM |
-| :---: | --- | --- | :---: | :---: |
-| **[FC.00](./parameter-configuration.mdx#fc00)** | Modbus Station Address | `1` ~ `247` (Địa chỉ Trạm Slave duy nhất trong mạng) | 1 | 0C00H |
-| **[FC.01](./parameter-configuration.mdx#fc01)** | Communication Baud Rate | `0`: 1200 bps<br/>`1`: 2400 bps<br/>`2`: 4800 bps<br/>`3`: **9600 bps** (Phổ biến)<br/>`4`: 19200 bps<br/>`5`: 38400 bps | 3 | 0C01H |
-| **[FC.02](./parameter-configuration.mdx#fc02)** | Modbus Data Format | `0`: **(N,8,1)** Không Parity, 8 data bits, 1 stop bit<br/>`1`: (E,8,1) Parity chẵn (Even), 8 data bits, 1 stop bit<br/>`2`: (O,8,1) Parity lẻ (Odd), 8 data bits, 1 stop bit<br/>`3`: (N,8,2) Không Parity, 8 data bits, 2 stop bits | 0 | 0C02H |
-| **[FC.03](./parameter-configuration.mdx#fc03)** | Communication Reply Delay | `0` ~ `500 ms` (Thời gian trễ phản hồi tin nhắn) | 1 ms | 0C03H |
-| **[FC.04](./parameter-configuration.mdx#fc04)** | Timeout Alarm Delay | `0.1` ~ `100.0 s` (Thời gian ngắt kết nối trước khi báo lỗi) | 1.0 s | 0C04H |
+Biến tần **WECON VM Series** tích hợp sẵn cổng **RS-485 (Modbus RTU)** cho phép PLC/HMI/SCADA đọc/ghi lệnh chạy dừng, cài đặt tần số, giám sát thông số vận hành và chẩn đoán lỗi tập trung.
 
 ---
 
-## 2. Quy tắc chuyển đổi địa chỉ RAM và EEPROM
+## 1. Đấu nối phần cứng & Tham số nhóm FC
 
-Giao thức Modbus trên biến tần WECON VM sử dụng các mã lệnh chuẩn:
-* **`03H`**: Đọc một hoặc nhiều thanh ghi (Read Holding Registers).
-* **`06H`**: Ghi một thanh ghi đơn (Write Single Register).
-* **`10H`**: Ghi nhiều thanh ghi liên tiếp (Write Multiple Registers).
+* **Cầu đấu vặn ốc**: `S+` nối tới chân `A (+)` và `S-` nối tới chân `B (-)` của Master.
+* **Cổng `RJ45`**: **Pin 1** nối với `S+`, **Pin 2** nối với `S-`.
 
-###  Quy tắc phân biệt địa chỉ RAM và EEPROM:
-1. **Ghi vào bộ nhớ RAM (Địa chỉ dạng `0XXXH`)**:
-   * Giá trị chỉ lưu tạm thời. Khi tắt nguồn biến tần, giá trị sẽ mất và khôi phục lại giá trị cũ.
-   * *Ứng dụng*: Dùng cho lệnh ghi thay đổi tần số liên tục từ PLC để **tránh gây hỏng chip nhớ**.
-2. **Ghi vào bộ nhớ EEPROM (Địa chỉ dạng `FXXXH`)**:
-   * Đổi ký tự **`0`** đầu tiên của địa chỉ RAM thành ký tự **`F`**.
-   * Giá trị sẽ được lưu cố định vào bộ nhớ EEPROM (khởi động lại nguồn vẫn giữ nguyên).
-   * *Ví dụ*: Tham số thời gian tăng tốc `F0.18` có địa chỉ RAM là `0012H`. Nếu muốn lưu vĩnh viễn vào EEPROM, PLC phải ghi vào địa chỉ **`F012H`**.
-
-> [!WARNING]
-> Tuổi thọ ghi của chip nhớ EEPROM trên biến tần đạt khoảng **1 triệu lần**. Nếu hệ thống của bạn liên tục thay đổi giá trị tần số chạy theo tải (ví dụ thuật toán PID của PLC), bạn **bắt buộc phải ghi vào địa chỉ RAM (`1000H` hoặc `0XXXH`)** để bảo vệ phần cứng.
+| Mã hàm | Tên thông số | Dải cài đặt (Manual V2.0) | Mặc định | RAM |
+| :---: | :--- | :--- | :---: | :---: |
+| [`FC.00`](/inverter/wecon/parameter-configuration-wecon#fc00) | Station Address | `1 ~ 247` | 1 | `0C00H` |
+| [`FC.01`](/inverter/wecon/parameter-configuration-wecon#fc01) | Baud Rate | `0`: 1200; `1`: 2400; `2`: 4800; **`3`: 9600**; `4`: 19200; `5`: 38400 bps | 3 | `0C01H` |
+| [`FC.02`](/inverter/wecon/parameter-configuration-wecon#fc02) | Data Format | **`0`: N,8,1**; `1`: E,8,1; `2`: O,8,1; `3`: N,8,2 | 0 | `0C02H` |
+| [`FC.03`](/inverter/wecon/parameter-configuration-wecon#fc03) | Reply Delay | `0 ~ 500 ms` | 1 ms | `0C03H` |
+| [`FC.04`](/inverter/wecon/parameter-configuration-wecon#fc04) | Timeout Delay | `0.1 ~ 100.0 s` | 1.0 s | `0C04H` |
 
 ---
 
-## 3. Bảng thanh ghi điều khiển & Giám sát hệ thống (Modbus Register Map)
+## 2. Quy tắc ghi RAM (`0XXXH`) vs EEPROM (`FXXXH`)
 
-### 3.1 Thanh ghi lệnh điều khiển & Cài đặt tần số
+Khi dùng lệnh ghi **`06H`** xuống các mã tham số chức năng `F0 ~ FE`:
+- **Ghi vào RAM (`0XXXH`)**: Dữ liệu mất khi tắt nguồn — **khuyến nghị dùng** khi PLC ghi thay đổi liên tục theo chu kỳ.
+- **Ghi vào EEPROM (`FXXXH`)**: Đổi chữ số đầu `0` của địa chỉ RAM thành `F` để lưu vĩnh viễn khi mất điện *(ví dụ: `F0.12` RAM `000CH` → EEPROM `F00CH`; `F0.18` RAM `0012H` → EEPROM `F012H`)*.
 
-| Tên thanh ghi | Địa chỉ (Hex) | Hướng | Dải giá trị và Mô tả chi tiết | Đặc tính |
-| :--- | :---: | :---: | --- | :---: |
-| **Set Frequency** | **`1000H`** | R/W | Dải giá trị từ `-10000` đến `10000`, tương ứng với `-100.00%` ~ `100.00%` của tần số tối đa [`F0.10`](./parameter-configuration.mdx#f010) | RAM |
-| **Control Command** | **`2000H`** | Write | • `0001H`: Ra lệnh Chạy Thuận (FWD Running)<br/>• `0002H`: Ra lệnh Chạy Ngược (REV Running)<br/>• `0003H`: Chạy Nhấp Thuận (FWD JOG)<br/>• `0004H`: Chạy Nhấp Ngược (REV JOG)<br/>• `0005H`: Dừng tự do (Free Stop / Coast to Stop)<br/>• `0006H`: Dừng giảm tốc (Deceleration Stop)<br/>• `0007H`: Xóa báo lỗi (Error Reset) | Write Only |
-| **Running Status** | **`3000H`** | Read | • `0001H`: Biến tần đang chạy Thuận (FWD)<br/>• `0002H`: Biến tần đang chạy Ngược (REV)<br/>• `0003H`: Biến tần đã Dừng (Stopped) | Read Only |
-
----
-
-### 3.2 Thanh ghi dữ liệu giám sát thời gian thực (Monitoring Registers)
-
-| Tên thông số giám sát | Địa chỉ (Hex) | Đơn vị & Tỷ lệ hiển thị | Hướng |
-| :--- | :---: | --- | :---: |
-| **Running Frequency** | **`1001H`** | Tần số đầu ra thực tế (Độ phân giải: 2 số thập phân, `5000` = 50.00 Hz) | Read Only |
-| **Set Frequency** | **`1002H`** | Tần số cài đặt hiện tại (Độ phân giải: 2 số thập phân) | Read Only |
-| **Bus Voltage** | **`1003H`** | Điện áp DC Bus thực tế (Độ phân giải: 1 số thập phân, `3105` = 310.5 V) | Read Only |
-| **Output Voltage** | **`1004H`** | Điện áp ngõ ra động cơ (Độ phân giải: 1 số thập phân) | Read Only |
-| **Output Current** | **`1005H`** | Dòng điện đầu ra thực tế (Độ phân giải: 2 số thập phân, `250` = 2.50 A) | Read Only |
-| **DI Input Status** | **`1008H`** | Trạng thái các ngõ vào số (Cộng dồn bit nhị phân: Bit 0 = DI1, Bit 1 = DI2, Bit 2 = DI3, Bit 3 = DI4) | Read Only |
-| **AI Input Voltage** | **`100AH`** | Điện áp ngõ vào Analog AI1 (Độ phân giải: 1 số thập phân) | Read Only |
-| **Potentiometer Voltage** | **`100CH`** | Điện áp chiết áp trên bàn phím (Độ phân giải: 1 số thập phân) | Read Only |
-| **IGBT Temperature** | **`100DH`** | Nhiệt độ khối công suất IGBT (Độ phân giải: 1 số thập phân, `450` = 45.0 °C) | Read Only |
-| **Motor RPM** | **`100FH`** | Tốc độ vòng quay thực tế của motor (Độ phân giải: 1 RPM) | Read Only |
-| **Inner PLC Stage** | **`1012H`** | Cấp bước PLC nội hàm hiện tại (`0` ~ `15`) | Read Only |
-
----
-
-### 3.3 Thanh ghi nhật ký lỗi & Sự cố truyền thông
-
-| Tên thanh ghi | Địa chỉ (Hex) | Mã giá trị đọc về & Ý nghĩa | Hướng |
-| :--- | :---: | --- | :---: |
-| **Error Record Code** | **`8000H`** | • `0000H`: Không có lỗi<br/>• `0002H`: **ERR02** Quá dòng tăng tốc<br/>• `0003H`: **ERR03** Quá dòng giảm tốc<br/>• `0005H`: **ERR05** Quá áp Bus DC khi tăng tốc<br/>• `0006H`: **ERR06** Quá áp Bus DC khi giảm tốc<br/>• `0009H`: **ERR09** Thấp áp Bus DC<br/>• `000AH`: **ERR10** Quá tải biến tần<br/>• `000BH`: **ERR11** Quá tải động cơ<br/>• `000DH`: **ERR13** Mất pha ngõ ra<br/>• `000EH`: **ERR14** Quá nhiệt IGBT<br/>• `000FH`: **ERR15** Lỗi ngõ vào ngoài DI | Read Only |
-| **Comm Failure Record** | **`8001H`** | • `0000H`: Không có lỗi truyền thông<br/>• `0001H`: Sai mã Function Code<br/>• `0002H`: Lỗi truyền dẫn đường truyền<br/>• `0003H`: Sai mã kiểm tra CRC Check<br/>• `0004H`: Địa chỉ thanh ghi không hợp lệ (Invalid Address)<br/>• `0005H`: Dữ liệu gửi không hợp lệ (Invalid Data)<br/>• `0006H`: Cài đặt tham số không hợp lệ<br/>• `0007H`: Hệ thống bị khóa | Read Only |
-
----
-
-## 4. Ví dụ lập trình khung truyền Modbus RTU thực tế
-
-### Ví dụ 1: Gửi lệnh Chạy Thuận (FWD Run)
-Master (PLC) gửi câu lệnh ghi một thanh ghi (`06H`) vào địa chỉ `2000H` với giá trị `0001H`:
-
-* **Frame gửi đi (Master $\rightarrow$ VFD)**: `01 06 20 00 00 01 43 CA` (Địa chỉ 1, Function 06, Register 2000H, Data 0001H, CRC16).
-* **Frame phản hồi (VFD $\rightarrow$ Master)**: `01 06 20 00 00 01 43 CA`.
-
-### Ví dụ 2: Gửi lệnh Dừng giảm tốc (Deceleration Stop)
-Master gửi câu lệnh ghi giá trị `0006H` vào địa chỉ `2000H`:
-
-* **Frame gửi đi**: `01 06 20 00 00 06 03 C8` (Địa chỉ 1, Function 06, Register 2000H, Data 0006H, CRC16).
-
----
-
-## 5. Tài liệu liên quan
-
-:::tip[CÁC TRANG LIÊN QUAN]
-* 📄 **[Sổ Tay Hướng Dẫn Vận Hành WECON VM (Manual.mdx)](./Manual.mdx)**
-* 📋 **[Bảng Tham Số Cài Đặt Chi Tiết F0 - FD (parameter-configuration.mdx)](./parameter-configuration.mdx)**
-* ⚠️ **[Bảng Mã Lỗi & Cách Khắc Phục ERR02 - ERR22 (error-codes.mdx)](./error-codes.mdx)**
+:::warning[Bảo vệ tuổi thọ chip nhớ EEPROM]
+Chip EEPROM chịu được khoảng **1 triệu lần ghi/xóa**. Tuyệt đối **không** ghi liên tục vào vùng `FXXXH` trong mỗi vòng quét PLC; khi thay đổi tần số chạy liên tục hãy ghi vào **`1000H`**.
 :::
+
+---
+
+## 3. Bản đồ thanh ghi Modbus RTU (Table 6-1 — Manual V2.0)
+
+### 3.1 Lệnh điều khiển, Tần số đặt & Trạng thái chạy
+
+| Tên thanh ghi | Địa chỉ | Hướng | Dữ liệu & Ý nghĩa |
+| :--- | :---: | :---: | :--- |
+| **Set Frequency** | **`1000H`** | R/W | `-10000 ~ 10000` tương ứng `±100.00% × F0.10` *(ví dụ `F0.10 = 50.00 Hz`, ghi `5000` = `25.00 Hz`, `10000` = `50.00 Hz`)* |
+| **Control Command** | **`2000H`** | W | `0001H`: Chạy Thuận (`FWD`) • `0002H`: Chạy Ngược (`REV`)<br/>`0003H`: FWD JOG • `0004H`: REV JOG<br/>`0005H`: Dừng tự do (`Free Stop`) • `0006H`: Dừng giảm tốc • `0007H`: Reset lỗi |
+| **Running Status** | **`3000H`** | R | `0001H`: Đang chạy Thuận (`FWD`) • `0002H`: Đang chạy Ngược (`REV`) • `0003H`: Đang dừng (`Stopped`) |
+
+### 3.2 Thanh ghi giám sát vận hành (Read Only)
+
+| Địa chỉ | Thông số giám sát | Độ phân giải |
+| :---: | :--- | :--- |
+| **`1001H`** | Running Frequency (Tần số ngõ ra) | `0.01 Hz` (2 số thập phân) |
+| **`1002H`** | Set Frequency (Tần số cài đặt) | `0.01 Hz` (2 số thập phân) |
+| **`1003H`** | Bus Voltage (Điện áp DC Bus) | `0.1 V` (1 số thập phân) |
+| **`1004H`** | Output Voltage (Điện áp ngõ ra) | `0.1 V` (1 số thập phân) |
+| **`1005H`** | Output Current (Dòng điện ngõ ra) | `0.01 A` (2 số thập phân) |
+| **`1008H`** | DI Input Status (Trạng thái DI1~DI4) | Cộng trọng số bit (`Bit 0~3`) |
+| **`100AH`** | AI1 Input Voltage | `0.1 V` (1 số thập phân) |
+| **`100CH`** | Keypad Potentiometer Voltage | `0.1 V` (1 số thập phân) |
+| **`100DH`** | IGBT Temperature | `0.1 °C` (1 số thập phân) |
+| **`100FH`** | Motor RPM | `0.1` / `1 RPM` |
+| **`1012H`** | Inner PLC Stage | `0 ~ 15` |
+
+### 3.3 Thanh ghi lỗi vận hành (`8000H`) & Lỗi truyền thông (`8001H`)
+
+- **`8000H` (Error Record — Read Only)**: `0000H` (Không lỗi), `0002H` (`ERR02`), `0003H` (`ERR03`), `0004H` (`ERR04`), `0005H` (`ERR05`), `0006H` (`ERR06`), `0007H` (`ERR07`), `0009H` (`ERR09`), `000AH` (`ERR10`), `000BH` (`ERR11`), `000DH` (`ERR13`), `000EH` (`ERR14`), `000FH` (`ERR15`), `0012H` (`ERR18`), `0015H` (`ERR21`).
+- **`8001H` (Communication Failure Record — Read Only)**: `0000H` Không lỗi • `0001H` Sai Function Code • `0002H` Lỗi truyền dẫn • `0003H` Sai CRC • `0004H` Sai địa chỉ thanh ghi • `0005H` Dữ liệu không hợp lệ • `0006H` Tham số không hợp lệ • `0007H` Hệ thống đang khóa • `0008H` Lỗi cài đặt tham số.
+
+---
+
+## 4. Ví dụ khung truyền Modbus RTU (Slave ID = `01`)
+
+| Thao tác | Khung truyền Master gửi (Hex) | Giải thích |
+| :--- | :--- | :--- |
+| **Chạy Thuận (`FWD`)** | `01 06 20 00 00 01 43 CA` | Ghi `0001H` vào `2000H` |
+| **Dừng giảm tốc (`STOP`)** | `01 06 20 00 00 06 03 C8` | Ghi `0006H` vào `2000H` |
+| **Đặt tần số `50%` (`25 Hz` nếu `F0.10=50Hz`)** | `01 06 10 00 13 88 8D 9C` | Ghi `5000` (`1388H`) vào `1000H` |
+
+---
+
+## 5. Trang liên quan
+
+- **[Hướng dẫn sử dụng & Đấu nối WECON VM](/inverter/wecon/wecon-manual)**
+- **[Bảng tham số cài đặt chi tiết F0 - FE, D0, E0](/inverter/wecon/parameter-configuration-wecon)**
+- **[Bảng mã lỗi & Cách khắc phục ERR02 - ERR31](/inverter/wecon/error-codes-wecon)**

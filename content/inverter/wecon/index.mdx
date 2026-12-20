@@ -1,9 +1,9 @@
 ---
 title: Tài liệu kỹ thuật Biến tần WECON VM Series (User Manual V2.0)
 description: >-
-  Trọn bộ sổ tay hướng dẫn vận hành, sơ đồ đấu nối động lực/điều khiển, bảng mã
-  tham số cài đặt (F0 - FD), bản đồ thanh ghi Modbus RS-485 và bảng tra cứu mã
-  lỗi cho dòng biến tần WECON VM Series.
+  Trọn bộ sổ tay hướng dẫn vận hành, thông số kỹ thuật 2S/4T, đấu nối phần
+  cứng, bảng mã tham số cài đặt (F0 - FE, D0, E0), bản đồ thanh ghi Modbus
+  RS-485 và bảng tra cứu mã lỗi chuẩn hãng cho biến tần WECON VM Series V2.0.
 sidebar_label: 00. Tổng quan WECON VM
 sidebar_position: 0
 tags:
@@ -15,17 +15,16 @@ tags:
   - manual
 source_path: docs/inverter/wecon/index.mdx
 ---
-## Giới thiệu tổng quan Biến tần WECON VM Series
 
-**WECON VM Series AC Drive (User Manual V2.0)** là dòng biến tần đa năng kích thước nhỏ gọn của hãng WECON, hỗ trợ điều khiển cả **Động cơ không đồng bộ 3 pha** và **Động cơ 1 pha**, tích hợp điều khiển V/F, Vector vòng hở (Sensorless Vector Control), truyền thông nối tiếp RS-485 chuẩn Modbus RTU và bộ chạy đa cấp tốc độ.
+**WECON VM Series AC Drive (User Manual V2.0 — S/N bắt đầu từ `"X1"`)** là dòng biến tần đa năng nhỏ gọn của hãng WECON, hỗ trợ dải công suất từ **0.75 kW đến 7.5 kW** (nguồn **1 pha 220V** dòng `2S` và **3 pha 380V** dòng `4T`), điều khiển **V/F** cho động cơ không đồng bộ 3 pha và 1 pha, tích hợp sẵn cổng truyền thông **RS-485 Modbus RTU** (cầu đấu `S+/S-` và cổng `RJ45`), PID vòng kín và PLC nội 16 cấp tốc độ.
 
-Bộ tài liệu kỹ thuật dưới đây bao gồm đầy đủ 4 chuyên mục tra cứu từ lắp đặt phần cứng đến giao tiếp truyền thông và xử lý sự cố.
+:::tip[Điểm chính — Chuẩn hóa theo WECON VM V2.0 Manual]
+Toàn bộ thông số kỹ thuật, bảng hàm (`F0 ~ FE`, giám sát `D0`, lưu lỗi `E0`), mã lỗi (`ERR02 ~ ERR22`) và thanh ghi Modbus (`1000H`, `2000H`, `3000H`, `8000H`) trong chuyên mục này đã được đối chiếu trực tiếp từ tài liệu gốc **3 VM AC Drive Manual V2.0** trên WECON Wiki (`docs.we-con.com.cn`).
+:::
 
----
+## Cấu trúc bộ tài liệu WECON VM Series
 
-## Cấu trúc bộ tài liệu Biến tần WECON VM Series
-
-1. **[Sổ tay hướng dẫn vận hành & Đấu nối phần cứng](./Manual.mdx):** Thông số kỹ thuật dòng 2S (1 pha 220V) / 4T (3 pha 380V), sơ đồ đấu nối mạch động lực, cầu đấu điều khiển và hướng dẫn thao tác trên bàn phím LED.
-2. **[Bảng mã tham số cài đặt chi tiết (Function Codes F0 - FD)](./parameter-configuration.mdx):** Danh mục toàn bộ các nhóm hàm chức năng từ `F0` đến `FD`, dải cài đặt, giá trị mặc định nhà sản xuất và địa chỉ RAM tương ứng.
-3. **[Bản đồ thanh ghi & Truyền thông RS-485 Modbus RTU](./registers-rs485.mdx):** Cấu trúc khung truyền Modbus RTU (03H / 06H), địa chỉ lệnh điều khiển Chạy/Dừng, ghi tần số đặt, đọc thông số giám sát `U0` và ví dụ tính CRC-16.
-4. **[Bảng mã lỗi (ERR02 - ERR22) & Hướng dẫn khắc phục sự cố](./error-codes.mdx):** Quy trình chẩn đoán nguyên nhân gốc rễ và hướng dẫn kiểm tra xử lý từng mã bảo vệ quá dòng, quá áp, quá tải, mất pha trên biến tần WECON VM.
+1. **[Hướng dẫn vận hành & Đấu nối phần cứng](/inverter/wecon/wecon-manual):** Bảng model `VM-2S` / `VM-4T`, kích thước lắp đặt, sơ đồ chân động lực (`R/L, S, T/N`, `U, V, W`, `(+)/PB`), cầu đấu điều khiển (`DI1~DI4`, `AI1`, `AO1`, `RA/RB/RC`, `S+/S-`), bàn phím LED và ví dụ cấu hình thực tế.
+2. **[Bảng mã tham số cài đặt (F0 - FE, D0, E0)](/inverter/wecon/parameter-configuration-wecon):** Danh mục các nhóm hàm chức năng (`F0 ~ FE`), tham số giám sát (`D0.00 ~ D0.31`), ghi nhận lỗi (`E0.00 ~ E0.10`), dải cài đặt, giá trị mặc định và địa chỉ RAM Modbus.
+3. **[Bảng mã lỗi & Khắc phục sự cố (ERR02 - ERR22)](/inverter/wecon/error-codes-wecon):** Tra cứu nhanh mã lỗi bàn phím, mã lỗi đọc qua thanh ghi `8000H`, dữ liệu chẩn đoán `E0` và quy trình xử lý tại hiện trường.
+4. **[Truyền thông RS-485 Modbus RTU](/inverter/wecon/registers-rs485-wecon):** Sơ đồ đấu nối `S+/S-` & `RJ45`, cấu hình nhóm `FC`, quy tắc ghi RAM (`0XXXH`) vs EEPROM (`FXXXH`), bản đồ thanh ghi điều khiển/giám sát và ví dụ khung truyền RTU.

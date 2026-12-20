@@ -1,4 +1,3 @@
-import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -7,7 +6,6 @@ import { getAllBlogPosts, getBlogPostBySlug } from "@/lib/blog";
 import { getMDXComponents } from "@/components/mdx";
 import { withBasePath } from "@/lib/base-path";
 import { AuthorAvatar } from "@/components/blog/AuthorCard";
-import { AuthorAvatarStack } from "@/components/blog/AuthorAvatarStack";
 import { SocialLinks } from "@/components/blog/SocialLinks";
 import { BlogTOC } from "@/components/blog/BlogTOC";
 
@@ -67,50 +65,8 @@ export default async function BlogPostDetailPage({
               {post.title}
             </h1>
 
-            {post.description && (
-              <p className="text-muted-foreground mt-3 text-sm leading-relaxed sm:text-base">
-                {post.description}
-              </p>
-            )}
-
             {/* Author Bar */}
             <div className="mt-5 flex flex-wrap items-center gap-4">
-              {/* {post.authors.length === 1 ? (
-                post.authors.map((author) => (
-                  <div
-                    key={author.key}
-                    className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2.5"
-                  >
-                    <AuthorAvatar author={author} sizeClass="size-10" />
-                    <div className="min-w-0">
-                      {author.page ? (
-                        <Link
-                          href={`/blog/authors/${author.slug}`}
-                          className="text-sm font-bold text-foreground no-underline hover:text-primary"
-                        >
-                          {author.name}
-                        </Link>
-                      ) : (
-                        <div className="text-sm font-bold text-foreground">{author.name}</div>
-                      )}
-                      {author.title && (
-                        <div className="text-xs text-muted-foreground">{author.title}</div>
-                      )}
-                    </div>
-                    {author.socials && Object.keys(author.socials).length > 0 && (
-                      <SocialLinks socials={author.socials} className="sm:ml-2" />
-                    )}
-                  </div>
-                ))
-              ) : (
-                <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2.5">
-                  <AuthorAvatarStack authors={post.authors} maxVisible={4} sizeClass="size-9" />
-                  <span className="text-xs text-muted-foreground">
-                    {post.authors.length} tác giả (di chuột vào avatar để xem thông tin & liên hệ)
-                  </span>
-                </div>
-              )} */}
-
               <>
                 {post.authors.map((author) => (
                   <div

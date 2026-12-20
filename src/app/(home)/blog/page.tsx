@@ -8,9 +8,9 @@ import {
 import { BlogIndexView } from "@/components/blog/BlogIndexView";
 
 export const metadata: Metadata = {
-  title: "Blog Kỹ Thuật Tự Động Hóa",
+  title: "Blog Kỹ Thuật",
   description:
-    "Bài viết chuyên sâu về lập trình PLC, Servo EtherCAT, Biến tần, Modbus RS-485, điều khiển PID và thiết kế điện công nghiệp.",
+    "Bài viết về lập trình PLC, Servo EtherCAT, Biến tần, Modbus RS-485, điều khiển PID và thiết kế điện công nghiệp.",
 };
 
 export default function BlogRootPage() {
