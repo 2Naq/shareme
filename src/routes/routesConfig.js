@@ -65,7 +65,7 @@ export const routeConfig = [
   },
   {
     path: "/tools/inverter-faults",
-    label: "Tra Cứu Lỗi & Modbus Biến Tần",
+    label: "Tra Cứu Lỗi Biến Tần & Servo",
     showInSidebar: true,
     icon: Activity,
     group: "data",

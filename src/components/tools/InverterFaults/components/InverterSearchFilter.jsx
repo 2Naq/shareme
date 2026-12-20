@@ -162,23 +162,25 @@ export function InverterSearchFilter({
           <div className="flex items-center gap-1.5 self-end sm:self-auto">
             {/* Filter Popover */}
             <Popover open={isOpen} onOpenChange={setIsOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="relative gap-1.5 rounded-xl text-xs font-medium"
-                >
-                  <Filter className="h-3.5 w-3.5" />
-                  Bộ Lọc
-                  {activeFilterCount > 0 && (
-                    <Badge
-                      variant="secondary"
-                      className="ml-1 h-5 bg-primary/20 px-1.5 text-[10px] font-bold text-primary"
-                    >
-                      {activeFilterCount}
-                    </Badge>
-                  )}
-                </Button>
+              <PopoverTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="relative gap-1.5 rounded-xl text-xs font-medium"
+                  />
+                }
+              >
+                <Filter className="h-3.5 w-3.5" />
+                Bộ Lọc
+                {activeFilterCount > 0 && (
+                  <Badge
+                    variant="secondary"
+                    className="ml-1 h-5 bg-primary/20 px-1.5 text-[10px] font-bold text-primary"
+                  >
+                    {activeFilterCount}
+                  </Badge>
+                )}
               </PopoverTrigger>
               <PopoverContent align="end" className="w-80 space-y-4 p-4">
                 <div className="flex items-center justify-between border-b pb-2">

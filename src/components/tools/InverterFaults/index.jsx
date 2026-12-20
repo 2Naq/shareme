@@ -1,7 +1,11 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
+import { Gauge, Cog } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ALL_FAULTS, ALL_REGISTERS } from "./data";
+import { ALL_SERVO_FAULTS } from "./servo-data";
 import { InverterStats } from "./components/InverterStats";
 import { InverterSearchFilter } from "./components/InverterSearchFilter";
 import { FaultTable } from "./components/FaultTable";
@@ -10,42 +14,41 @@ import { InverterGrid } from "./components/InverterGrid";
 import { FaultDetailModal } from "./components/FaultDetailModal";
 import { RegisterDetailModal } from "./components/RegisterDetailModal";
 import { InverterPagination } from "./components/InverterPagination";
+import { ServoFaultsPanel } from "./components/ServoFaultsPanel";
 
 export default function InverterFaults() {
-  // Navigation & View states
+  // Top-level Domain Tab: "inverter" | "servo"
+  const [deviceDomain, setDeviceDomain] = useState("inverter");
+
+  // Inverter Navigation & View states
   const [activeTab, setActiveTab] = useState("faults"); // "faults" | "registers"
   const [viewMode, setViewMode] = useState("table"); // "table" | "grid"
 
-  // Search & Filter states
+  // Inverter Search & Filter states
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedBrand, setSelectedBrand] = useState("all");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedRegisterType, setSelectedRegisterType] = useState("all");
 
-  // Selection states for Modals
+  // Selection states for Inverter Modals
   const [selectedFault, setSelectedFault] = useState(null);
   const [selectedRegister, setSelectedRegister] = useState(null);
 
-  // Pagination states
+  // Pagination states for Inverter
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // Filter Faults
+  // Filter Inverter Faults
   const filteredFaults = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
     return ALL_FAULTS.filter((fault) => {
-      // 1. Brand filter
       if (selectedBrand !== "all" && fault.brand !== selectedBrand) {
         return false;
       }
-
-      // 2. Category filter
       if (selectedCategory !== "all" && fault.category !== selectedCategory) {
         return false;
       }
-
-      // 3. Search query
       if (query) {
         const matchesCode = fault.code.toLowerCase().includes(query);
         const matchesName = fault.name.toLowerCase().includes(query);
@@ -78,27 +81,20 @@ export default function InverterFaults() {
     });
   }, [searchQuery, selectedBrand, selectedCategory]);
 
-  // Filter Modbus Registers
+  // Filter Inverter Modbus Registers
   const filteredRegisters = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
     return ALL_REGISTERS.filter((reg) => {
-      // 1. Brand filter
       if (selectedBrand !== "all" && reg.brand !== selectedBrand) {
         return false;
       }
-
-      // 2. Category filter
       if (selectedCategory !== "all" && reg.category !== selectedCategory) {
         return false;
       }
-
-      // 3. Register Type filter (coil vs holding)
       if (selectedRegisterType !== "all" && reg.type !== selectedRegisterType) {
         return false;
       }
-
-      // 4. Search query
       if (query) {
         const matchesHex = reg.addressHex0Based.toLowerCase().includes(query);
         const matchesDec = String(reg.addressDec1Based)
@@ -122,7 +118,6 @@ export default function InverterFaults() {
     });
   }, [searchQuery, selectedBrand, selectedCategory, selectedRegisterType]);
 
-  // Reset to page 1 on filter or tab change
   useEffect(() => {
     setCurrentPage(1);
   }, [
@@ -133,7 +128,6 @@ export default function InverterFaults() {
     selectedRegisterType,
   ]);
 
-  // Active items and pagination
   const currentItems =
     activeTab === "faults" ? filteredFaults : filteredRegisters;
 
@@ -145,86 +139,130 @@ export default function InverterFaults() {
 
   return (
     <div className="space-y-6">
-      {/* Header Description */}
-      <div className="space-y-1">
-        <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-          Tra Cứu Mã Lỗi & Toàn Bộ Thanh Ghi Modbus Biến Tần
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Công cụ toàn diện hỗ trợ ní tra cứu mã lỗi, mã Hex/Dec, nguyên nhân,
-          Gợi ý xử lý và đầy đủ thanh ghi cuộn Coil & Holding Register (RS-485
-          Modbus RTU) cho các dòng biến tần Mitsubishi, Omron, Wecon...
-        </p>
-      </div>
+      {/* Header & Top-level Domain Tabs (Biến tần vs AC Servo) */}
+      <Tabs
+        value={deviceDomain}
+        onValueChange={setDeviceDomain}
+        className="space-y-5"
+      >
+        <div className="flex flex-col gap-4 border-b border-border/60 pb-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-1.5">
+            <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              Tra Cứu Mã Lỗi Biến Tần, AC Servo & Thanh Ghi Modbus
+            </h2>
+            <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+              Cơ sở dữ liệu chẩn đoán nguyên nhân, phương pháp xóa lỗi và quy
+              trình khắc phục sự cố cho{" "}
+              <strong className="text-foreground">13 hãng Biến tần</strong> (kèm
+              bản đồ thanh ghi RS-485 Modbus RTU) và{" "}
+              <strong className="text-foreground">6 hãng AC Servo Drive</strong>{" "}
+              đối chiếu trực tiếp từ sổ tay kỹ thuật chính hãng.
+            </p>
+          </div>
 
-      {/* Overview Statistics Cards */}
-      <InverterStats
-        faults={filteredFaults}
-        registers={filteredRegisters}
-        selectedBrand={selectedBrand}
-      />
+          <TabsList className="grid h-11 w-full grid-cols-2 rounded-xl p-1 sm:w-auto sm:min-w-105">
+            <TabsTrigger
+              value="inverter"
+              className="cursor-pointer gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold sm:text-sm"
+            >
+              <Gauge className="h-4 w-4" />
+              <span>Lỗi Biến Tần & Modbus</span>
+              <Badge
+                variant="secondary"
+                className="ml-0.5 hidden px-1.5 py-0 font-mono text-[10px] sm:inline-flex"
+              >
+                {ALL_FAULTS.length}
+              </Badge>
+            </TabsTrigger>
+            <TabsTrigger
+              value="servo"
+              className="cursor-pointer gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold sm:text-sm"
+            >
+              <Cog className="h-4 w-4" />
+              <span>Lỗi AC Servo</span>
+              <Badge
+                variant="secondary"
+                className="ml-0.5 bg-primary/15 px-1.5 py-0 font-mono text-[10px] text-primary"
+              >
+                {ALL_SERVO_FAULTS.length}
+              </Badge>
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
-      {/* Search & Multi-level Filter */}
-      <InverterSearchFilter
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        selectedBrand={selectedBrand}
-        setSelectedBrand={setSelectedBrand}
-        selectedCategory={selectedCategory}
-        setSelectedCategory={setSelectedCategory}
-        selectedRegisterType={selectedRegisterType}
-        setSelectedRegisterType={setSelectedRegisterType}
-        viewMode={viewMode}
-        setViewMode={setViewMode}
-        totalResults={currentItems.length}
-      />
-
-      {/* Main Content Display */}
-      {activeTab === "faults" ? (
-        viewMode === "table" ? (
-          <FaultTable
-            faults={paginatedItems}
-            onSelectFault={setSelectedFault}
+        {/* TAB 1: BIẾN TẦN (INVERTER / VFD) */}
+        <TabsContent value="inverter" className="space-y-5">
+          <InverterStats
+            faults={filteredFaults}
+            registers={filteredRegisters}
+            selectedBrand={selectedBrand}
           />
-        ) : (
-          <InverterGrid
-            items={paginatedItems}
-            activeTab="faults"
-            onSelectItem={setSelectedFault}
+
+          <InverterSearchFilter
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            selectedBrand={selectedBrand}
+            setSelectedBrand={setSelectedBrand}
+            selectedCategory={selectedCategory}
+            setSelectedCategory={setSelectedCategory}
+            selectedRegisterType={selectedRegisterType}
+            setSelectedRegisterType={setSelectedRegisterType}
+            viewMode={viewMode}
+            setViewMode={setViewMode}
+            totalResults={currentItems.length}
           />
-        )
-      ) : viewMode === "table" ? (
-        <ModbusRegisterTable
-          registers={paginatedItems}
-          onSelectRegister={setSelectedRegister}
-        />
-      ) : (
-        <InverterGrid
-          items={paginatedItems}
-          activeTab="registers"
-          onSelectItem={setSelectedRegister}
-        />
-      )}
 
-      {/* Pagination Controls */}
-      <InverterPagination
-        currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
-        pageSize={pageSize}
-        setPageSize={setPageSize}
-        totalItems={currentItems.length}
-      />
+          {activeTab === "faults" ? (
+            viewMode === "table" ? (
+              <FaultTable
+                faults={paginatedItems}
+                onSelectFault={setSelectedFault}
+              />
+            ) : (
+              <InverterGrid
+                items={paginatedItems}
+                activeTab="faults"
+                onSelectItem={setSelectedFault}
+              />
+            )
+          ) : viewMode === "table" ? (
+            <ModbusRegisterTable
+              registers={paginatedItems}
+              onSelectRegister={setSelectedRegister}
+            />
+          ) : (
+            <InverterGrid
+              items={paginatedItems}
+              activeTab="registers"
+              onSelectItem={setSelectedRegister}
+            />
+          )}
 
-      {/* Fault Detail Modal */}
+          <InverterPagination
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            pageSize={pageSize}
+            setPageSize={setPageSize}
+            totalItems={currentItems.length}
+          />
+        </TabsContent>
+
+        {/* TAB 2: AC SERVO DRIVE */}
+        <TabsContent value="servo">
+          <ServoFaultsPanel />
+        </TabsContent>
+      </Tabs>
+
+      {/* Inverter Fault Detail Modal */}
       <FaultDetailModal
         fault={selectedFault}
         isOpen={Boolean(selectedFault)}
         onClose={() => setSelectedFault(null)}
       />
 
-      {/* Modbus Register Detail Modal */}
+      {/* Inverter Modbus Register Detail Modal */}
       <RegisterDetailModal
         register={selectedRegister}
         isOpen={Boolean(selectedRegister)}

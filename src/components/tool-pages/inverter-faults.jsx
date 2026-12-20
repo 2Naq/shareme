@@ -7,10 +7,8 @@ import InverterFaults from "@/components/tools/InverterFaults";
 export default function InverterFaultsPage() {
   return (
     <ToolLayout
-      title="Tra Cứu Mã Lỗi & Thanh Ghi Modbus Biến Tần"
-      description="Công cụ toàn diện hỗ trợ ní tra cứu mã lỗi, mã Hex/Dec, nguyên nhân,
-          Gợi ý xử lý và đầy đủ thanh ghi cuộn Coil & Holding Register (RS-485
-          Modbus RTU) cho các dòng biến tần Mitsubishi, Omron, Wecon..."
+      title="Tra Cứu Mã Lỗi Biến Tần, AC Servo & Thanh Ghi Modbus"
+      description="Công cụ tra cứu mã lỗi, phân tích nguyên nhân, phương thức xóa lỗi và quy trình khắc phục sự cố cho 13 hãng Biến tần (kèm thanh ghi RS-485 Modbus RTU) và 6 hãng AC Servo (WECON, Mitsubishi, Yaskawa, Delta, Panasonic, Omron)."
     >
       <InverterFaults />
     </ToolLayout>
