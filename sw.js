@@ -1,4 +1,4 @@
-const CACHE_NAME = "shareme-unified-cache-2.0.0.202612220700";
+const CACHE_NAME = "shareme-unified-cache-2.0.0.202612220710";
 const PRECACHE_ASSETS = [
   "/shareme/",
   "/shareme/docs",
