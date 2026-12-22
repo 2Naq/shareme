@@ -33,6 +33,21 @@ export default function HomePage() {
             <span className="mb-0.5 leading-none">Get started</span>
             <ArrowRight className="size-5" />
           </Link>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground/80">
+            <span>ShareMe · {myData.brand_name}</span>
+            <span>·</span>
+            <Link
+              href="/privacy"
+              className="hover:text-primary hover:underline"
+            >
+              Privacy Policy
+            </Link>
+            <span>·</span>
+            <Link href="/terms" className="hover:text-primary hover:underline">
+              Terms of Service
+            </Link>
+          </div>
         </main>
       </div>
     </>

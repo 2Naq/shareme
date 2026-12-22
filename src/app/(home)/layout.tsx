@@ -132,6 +132,16 @@ export default function MarketingHomeLayout({
                     </Link>
                   </li>
                   <li>
+                    <Link href="/privacy" className="hover:text-primary">
+                      Chính sách bảo mật (Privacy)
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/terms" className="hover:text-primary">
+                      Điều khoản sử dụng (Terms)
+                    </Link>
+                  </li>
+                  <li>
                     <a
                       href="/shareme/blog/rss.xml"
                       className="hover:text-primary"

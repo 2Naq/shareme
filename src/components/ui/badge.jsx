@@ -29,7 +29,12 @@ const badgeVariants = cva(
   },
 );
 
-function Badge({ className, variant = "default", render, ...props }) {
+function Badge({
+  className = undefined,
+  variant = "default",
+  render = undefined,
+  ...props
+}) {
   return useRender({
     defaultTagName: "span",
     props: mergeProps(

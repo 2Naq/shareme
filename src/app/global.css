@@ -253,3 +253,32 @@ body:has([role="dialog"][aria-modal="true"]) main {
   width: 3px;
   animation: barcode-scan 4.8s ease-in-out infinite;
 }
+
+/* ShareMe Notes Deep-Link Highlight (W3C CSS Custom Highlight API + Block Flash) */
+::highlight(shareme-note-active) {
+  background-color: rgba(245, 158, 11, 0.35);
+  color: inherit;
+}
+
+.dark ::highlight(shareme-note-active) {
+  background-color: rgba(251, 191, 36, 0.32);
+  color: inherit;
+}
+
+@keyframes shareme-flash-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+  }
+  25%,
+  75% {
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+  }
+}
+
+.shareme-note-flash {
+  border-radius: 6px;
+  background-color: rgba(245, 158, 11, 0.1);
+  animation: shareme-flash-pulse 1.8s ease-in-out 2;
+  transition: background-color 0.4s ease;
+}

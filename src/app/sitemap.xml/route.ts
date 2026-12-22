@@ -20,6 +20,8 @@ export async function GET() {
     "/",
     "/docs",
     "/about",
+    "/privacy",
+    "/terms",
     "/pwa",
     "/search",
     "/markdown-page",

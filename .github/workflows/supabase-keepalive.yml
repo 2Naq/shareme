@@ -1,0 +1,55 @@
+name: Supabase Keep-Alive Ping
+
+on:
+  schedule:
+    # Chạy tự động mỗi 3 ngày lúc 02:00 UTC (09:00 sáng giờ Việt Nam)
+    # để giữ database Supabase gói Free luôn hoạt động, không bị pause sau 7 ngày.
+    - cron: "0 2 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - name: Ping Supabase Postgres keepalive_ping() RPC
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Chưa cấu hình GitHub Secrets NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY — bỏ qua ping."
+            exit 0
+          fi
+
+          BASE_URL="${SUPABASE_URL%/}"
+          echo "Pinging Supabase keepalive_ping() at $BASE_URL ..."
+
+          # Hỗ trợ cả Publishable Key mới (sb_publishable_...) lẫn Legacy Anon JWT (eyJ...)
+          case "$SUPABASE_ANON_KEY" in
+            sb_publishable_*)
+              HTTP_CODE=$(curl -s -o /tmp/sb_resp.json -w "%{http_code}" \
+                -X POST "$BASE_URL/rest/v1/rpc/keepalive_ping" \
+                -H "apikey: $SUPABASE_ANON_KEY" \
+                -H "Content-Type: application/json" \
+                -d '{}')
+              ;;
+            *)
+              HTTP_CODE=$(curl -s -o /tmp/sb_resp.json -w "%{http_code}" \
+                -X POST "$BASE_URL/rest/v1/rpc/keepalive_ping" \
+                -H "apikey: $SUPABASE_ANON_KEY" \
+                -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+                -H "Content-Type: application/json" \
+                -d '{}')
+              ;;
+          esac
+
+          cat /tmp/sb_resp.json || true
+          echo ""
+
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "✅ Keep-alive RPC thành công (HTTP 200)."
+            exit 0
+          fi
+
+          echo "❌ Keep-alive RPC thất bại với mã HTTP $HTTP_CODE."
+          exit 1

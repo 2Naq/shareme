@@ -5,14 +5,25 @@ import { BASE_PATH, FULL_SITE_URL, SITE_URL } from "@/lib/base-path";
 import { myData } from "@/constants/my-data";
 import "./global.css";
 
+const GOOGLE_SITE_VERIFICATION = (
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || ""
+).trim();
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${myData.brand_name} — Tài Liệu PLC, Servo EtherCAT, Biến Tần & Công Cụ Tự Động Hóa`,
+    default: `${myData.brand_name} (ShareMe) — Tài Liệu PLC, Servo EtherCAT, Biến Tần & Công Cụ Tự Động Hóa`,
     template: `%s | ${myData.brand_name}`,
   },
   description:
     "Cổng tài liệu kỹ thuật tiếng Việt chuyên sâu về PLC WECON / Mitsubishi / OMRON, Servo mạng EtherCAT CiA 402, Biến tần, Blog thực chiến và Công cụ tính toán kỹ thuật.",
+  ...(GOOGLE_SITE_VERIFICATION
+    ? {
+        verification: {
+          google: GOOGLE_SITE_VERIFICATION,
+        },
+      }
+    : {}),
   alternates: {
     types: {
       "application/rss+xml": `${FULL_SITE_URL}/blog/rss.xml`,
