@@ -27,11 +27,12 @@ function CopyValueBox({
   return (
     <div
       onClick={() => onCopy(String(value))}
-      className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border p-3.5 transition-all hover:shadow-md ${
-        highlight
-          ? "border-primary/40 bg-primary/5 hover:border-primary"
-          : "border-border/60 bg-background/60 hover:border-foreground/30"
-      }`}
+      className={`group relative flex cursor-pointer flex-col justify-between
+        rounded-xl border p-3.5 transition-all hover:shadow-md ${
+          highlight
+            ? "border-primary/40 bg-primary/5 hover:border-primary"
+            : "border-border/60 bg-background/60 hover:border-foreground/30"
+        }`}
       title={`Nhấn để sao chép: ${value}`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -47,7 +48,10 @@ function CopyValueBox({
               {badgeText}
             </Badge>
           )}
-          <span className="rounded p-0.5 text-muted-foreground transition-colors group-hover:text-foreground">
+          <span
+            className="rounded p-0.5 text-muted-foreground transition-colors
+              group-hover:text-foreground"
+          >
             {isCopied ? (
               <Check className="h-3.5 w-3.5 text-emerald-500" />
             ) : (
@@ -98,7 +102,7 @@ function ReverseMatchItem({
               ? "border-indigo-500/30 bg-indigo-500/5"
               : "border-emerald-500/30 bg-emerald-500/5"
             : "border-border/50 bg-muted/20"
-        }`}
+          }`}
       >
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
@@ -106,9 +110,11 @@ function ReverseMatchItem({
               variant="outline"
               className={`font-mono text-xs ${
                 isBit
-                  ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
-                  : "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-              }`}
+                  ? `border-indigo-500/30 bg-indigo-500/10 text-indigo-600
+                    dark:text-indigo-400`
+                  : `border-emerald-500/30 bg-emerald-500/10 text-emerald-600
+                    dark:text-emerald-400`
+                }`}
             >
               {spaceTitle}
             </Badge>
@@ -123,7 +129,10 @@ function ReverseMatchItem({
             <div className="pt-1">
               <div className="flex items-center justify-between">
                 <div className="flex items-baseline gap-2">
-                  <span className="font-mono text-2xl font-extrabold text-foreground sm:text-3xl">
+                  <span
+                    className="font-mono text-2xl font-extrabold text-foreground
+                      sm:text-3xl"
+                  >
                     {match.device}
                   </span>
                   {match.radix === 8 && (
@@ -179,7 +188,11 @@ function ReverseMatchItem({
               </p>
 
               {match.isReservedGap && (
-                <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-300">
+                <div
+                  className="mt-2 flex items-start gap-1.5 rounded-lg border
+                    border-amber-500/30 bg-amber-500/10 p-2 text-xs
+                    text-amber-700 dark:text-amber-300"
+                >
                   <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span>
                     Lưu ý: Địa chỉ này nằm trong vùng dự phòng mở rộng của{" "}
@@ -199,7 +212,11 @@ function ReverseMatchItem({
         </div>
 
         {match.found && (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-2.5 font-mono text-[11px] text-muted-foreground">
+          <div
+            className="mt-3 flex flex-wrap items-center justify-between gap-2
+              border-t border-border/50 pt-2.5 font-mono text-[11px]
+              text-muted-foreground"
+          >
             <span>Weintek: {match.weintekTag}</span>
             <span>0-based: {addr0}</span>
             <span>Hex: {hex}</span>
@@ -215,9 +232,12 @@ function ReverseMatchItem({
         isHighlight
           ? "border-primary/40 bg-card shadow-sm"
           : "border-border/60 bg-card/60"
-      }`}
+        }`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-b
+          pb-3"
+      >
         <div>
           <div className="flex items-center gap-2">
             <h4 className="text-sm font-bold text-foreground sm:text-base">
@@ -273,8 +293,13 @@ export function ConversionResultCard({
 
   if (!analysis.isValid) {
     return (
-      <div className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-amber-800 dark:text-amber-300">
-        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+      <div
+        className="flex items-start gap-3 rounded-2xl border border-amber-500/40
+          bg-amber-500/10 p-4 text-amber-800 dark:text-amber-300"
+      >
+        <AlertTriangle
+          className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400"
+        />
         <div className="space-y-1 text-sm">
           <p className="font-semibold">Không thể ánh xạ địa chỉ</p>
           <p className="text-xs leading-relaxed">{analysis.error}</p>
@@ -292,21 +317,30 @@ export function ConversionResultCard({
           return (
             <div
               key={`${item.space}-${item.device}`}
-              className="space-y-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs sm:p-6"
+              className="space-y-4 rounded-2xl border border-border/60 bg-card
+                p-4 shadow-xs sm:p-6"
             >
               {/* Header của từng vùng nhớ (Bit hoặc Word) */}
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/50 pb-3.5">
+              <div
+                className="flex flex-wrap items-start justify-between gap-3
+                  border-b border-border/50 pb-3.5"
+              >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-2xl font-extrabold text-primary sm:text-3xl">
+                    <span
+                      className="font-mono text-2xl font-extrabold text-primary
+                        sm:text-3xl"
+                    >
                       {item.device}
                     </span>
                     <Badge
                       variant="outline"
                       className={`font-mono text-xs ${
                         isBit
-                          ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
-                          : "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                          ? `border-indigo-500/30 bg-indigo-500/10
+                            text-indigo-600 dark:text-indigo-400`
+                          : `border-emerald-500/30 bg-emerald-500/10
+                            text-emerald-600 dark:text-emerald-400`
                       }`}
                     >
                       {item.spaceLabel}
@@ -317,14 +351,20 @@ export function ConversionResultCard({
                       </Badge>
                     )}
                     {item.is32Bit && (
-                      <Badge className="border-amber-500/30 bg-amber-500/15 font-mono text-xs text-amber-700 dark:text-amber-300">
+                      <Badge
+                        className="border-amber-500/30 bg-amber-500/15 font-mono
+                          text-xs text-amber-700 dark:text-amber-300"
+                      >
                         32-bit (Chiếm 2 Word liên tiếp)
                       </Badge>
                     )}
                   </div>
                   <p className="text-sm font-medium text-foreground">
                     {item.rule.label} • Phạm vi chuẩn:{" "}
-                    <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
+                    <code
+                      className="rounded bg-muted px-1.5 py-0.5 font-mono
+                        text-xs"
+                    >
                       {item.rule.rangeText}
                     </code>
                   </p>
@@ -338,7 +378,8 @@ export function ConversionResultCard({
                   {item.inStandardRange ? (
                     <Badge
                       variant="outline"
-                      className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                      className="gap-1 border-emerald-500/30 bg-emerald-500/10
+                        text-emerald-600 dark:text-emerald-400"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       Trong phạm vi chuẩn
@@ -346,7 +387,8 @@ export function ConversionResultCard({
                   ) : (
                     <Badge
                       variant="outline"
-                      className="gap-1 border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                      className="gap-1 border-amber-500/40 bg-amber-500/10
+                        text-amber-600 dark:text-amber-400"
                     >
                       <AlertTriangle className="h-3.5 w-3.5" />
                       Vượt phạm vi chuẩn ({item.rule.rangeText})
@@ -361,7 +403,9 @@ export function ConversionResultCard({
               </div>
 
               {/* 4 Ô kết quả chính (Click để Copy) */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div
+                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+              >
                 <CopyValueBox
                   label="Modbus 1-Based (HMI Weintek)"
                   sublabel="Cộng +1 (Bắt đầu từ 1 trên EasyBuilder Pro / SCADA)"
@@ -401,7 +445,11 @@ export function ConversionResultCard({
               </div>
 
               {/* Giải thích công thức tính */}
-              <div className="flex flex-col justify-between gap-2 rounded-xl border border-border/50 bg-muted/50 px-3.5 py-2.5 text-xs sm:flex-row sm:items-center">
+              <div
+                className="flex flex-col justify-between gap-2 rounded-xl border
+                  border-border/50 bg-muted/50 px-3.5 py-2.5 text-xs sm:flex-row
+                  sm:items-center"
+              >
                 <div className="flex items-center gap-2">
                   <Info className="h-4 w-4 shrink-0 text-primary" />
                   <span className="text-muted-foreground">
@@ -412,7 +460,10 @@ export function ConversionResultCard({
                   </code>
                 </div>
                 {item.is32Bit && (
-                  <span className="font-mono text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                  <span
+                    className="font-mono text-[11px] font-medium text-amber-600
+                      dark:text-amber-400"
+                  >
                     Low Word = {item.addr0} (+1: {item.addr1}) | High Word ={" "}
                     {item.highWordAddr0} (+1: {item.highWordAddr1})
                   </span>

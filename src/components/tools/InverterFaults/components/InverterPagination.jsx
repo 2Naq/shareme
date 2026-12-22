@@ -65,7 +65,10 @@ export function InverterPagination({
   };
 
   return (
-    <div className="flex flex-col items-center justify-between gap-3 px-1 py-2 sm:flex-row">
+    <div
+      className="flex flex-col items-center justify-between gap-3 px-1 py-2
+        sm:flex-row"
+    >
       {/* Items count display */}
       <div className="text-xs text-muted-foreground">
         Hiển thị{" "}
@@ -138,7 +141,8 @@ export function InverterPagination({
                     key={p}
                     variant={currentPage === p ? "default" : "outline"}
                     size="sm"
-                    className="h-8 min-w-8 rounded-lg px-2.5 text-xs font-semibold"
+                    className="h-8 min-w-8 rounded-lg px-2.5 text-xs
+                      font-semibold"
                     onClick={() => setCurrentPage(p)}
                   >
                     {p}

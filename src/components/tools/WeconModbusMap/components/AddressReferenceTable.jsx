@@ -15,8 +15,14 @@ export function AddressReferenceTable({ onSelectExample }) {
   const [activeTab, setActiveTab] = useState("all");
 
   const renderTable = (title, subtitle, badgeText, items, isBit) => (
-    <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-muted/30 px-4 py-3.5 sm:px-6">
+    <div
+      className="overflow-hidden rounded-2xl border border-border/60 bg-card
+        shadow-xs"
+    >
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-b
+          border-border/60 bg-muted/30 px-4 py-3.5 sm:px-6"
+      >
         <div>
           <div className="flex items-center gap-2">
             <h3 className="text-base font-bold text-foreground">{title}</h3>
@@ -24,9 +30,11 @@ export function AddressReferenceTable({ onSelectExample }) {
               variant="outline"
               className={`font-mono text-xs ${
                 isBit
-                  ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
-                  : "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-              }`}
+                  ? `border-indigo-500/30 bg-indigo-500/10 text-indigo-600
+                    dark:text-indigo-400`
+                  : `border-emerald-500/30 bg-emerald-500/10 text-emerald-600
+                    dark:text-emerald-400`
+                }`}
             >
               {badgeText}
             </Badge>
@@ -41,7 +49,10 @@ export function AddressReferenceTable({ onSelectExample }) {
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-border/60 bg-muted/60 text-xs font-semibold text-muted-foreground uppercase">
+          <thead
+            className="border-b border-border/60 bg-muted/60 text-xs
+              font-semibold text-muted-foreground uppercase"
+          >
             <tr>
               <th className="px-4 py-3">Thiết bị (Address Type)</th>
               <th className="px-4 py-3">Kích thước (Occupation)</th>
@@ -64,12 +75,16 @@ export function AddressReferenceTable({ onSelectExample }) {
                 <tr
                   key={`${item.type}-${item.prefix}`}
                   onClick={() => onSelectExample(sampleDevice)}
-                  className="group cursor-pointer transition-colors hover:bg-muted/40"
+                  className="group cursor-pointer transition-colors
+                    hover:bg-muted/40"
                   title={`Nhấn để thử nghiệm ${sampleDevice}`}
                 >
                   <td className="px-4 py-3">
                     <div className="flex flex-col">
-                      <span className="font-mono font-bold text-foreground transition-colors group-hover:text-primary">
+                      <span
+                        className="font-mono font-bold text-foreground
+                          transition-colors group-hover:text-primary"
+                      >
                         {item.rangeText}
                       </span>
                       <span className="text-xs text-muted-foreground">
@@ -98,7 +113,8 @@ export function AddressReferenceTable({ onSelectExample }) {
                   <td className="px-4 py-3 font-mono text-xs">
                     <Badge
                       variant="secondary"
-                      className="border-primary/20 bg-primary/10 font-mono text-xs font-bold text-primary"
+                      className="border-primary/20 bg-primary/10 font-mono
+                        text-xs font-bold text-primary"
                     >
                       {item.weintekPrefix} {startDec1} ~ {endDec1}
                     </Badge>
@@ -113,14 +129,20 @@ export function AddressReferenceTable({ onSelectExample }) {
                         {item.radix === 8 ? "Octal (0~7)" : "Decimal (10)"}
                       </Badge>
                       {item.step === 2 && (
-                        <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                        <span
+                          className="text-[10px] font-semibold text-amber-600
+                            dark:text-amber-400"
+                        >
                           32-bit (2 Word/pt)
                         </span>
                       )}
                     </div>
                   </td>
 
-                  <td className="px-4 py-3 text-center font-mono text-xs text-muted-foreground">
+                  <td
+                    className="px-4 py-3 text-center font-mono text-xs
+                      text-muted-foreground"
+                  >
                     {item.reservedSize}
                   </td>
                 </tr>
@@ -143,7 +165,10 @@ export function AddressReferenceTable({ onSelectExample }) {
           </h3>
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl border border-border/50 bg-muted/60 p-1">
+        <div
+          className="flex items-center gap-1 rounded-xl border border-border/50
+            bg-muted/60 p-1"
+        >
           {[
             { id: "all", label: "Tất cả (Bit & Word)", icon: Layers },
             { id: "bit", label: "Bảng Bit (Coil 0x)", icon: Binary },

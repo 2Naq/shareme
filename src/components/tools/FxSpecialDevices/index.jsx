@@ -84,7 +84,10 @@ export default function FxSpecialDevices() {
     <div className="space-y-6">
       {/* Header Description */}
       <div className="space-y-1">
-        <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+        <h2
+          className="text-xl font-bold tracking-tight text-foreground
+            sm:text-2xl"
+        >
           Tra Cứu Special Bit & Word Devices PLC Mitsubishi FX Series
         </h2>
         <p className="text-sm text-muted-foreground">

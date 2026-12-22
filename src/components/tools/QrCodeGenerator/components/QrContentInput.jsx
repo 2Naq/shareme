@@ -84,7 +84,8 @@ export default function QrContentInput({
                 type="button"
                 onClick={() => setContentType(type.id)}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1.5 rounded-lg border p-2 text-center transition-all",
+                  `flex flex-col items-center justify-center gap-1.5 rounded-lg
+                  border p-2 text-center transition-all`,
                   active
                     ? "border-primary bg-primary/10 font-medium text-primary"
                     : "border-border text-muted-foreground hover:bg-muted",

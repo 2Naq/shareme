@@ -77,13 +77,24 @@ export default function WiringDiagram({
 
       <CardContent className="p-4 sm:p-8" ref={containerRef}>
         {/* Main layout container (Horizontal on Desktop, Vertical on Mobile) */}
-        <div className="relative mx-auto flex max-w-5xl flex-col items-center justify-between gap-6 md:flex-row md:gap-4">
+        <div
+          className="relative mx-auto flex max-w-5xl flex-col items-center
+            justify-between gap-6 md:flex-row md:gap-4"
+        >
           {/* ==================== TRẠM NGUỒN ==================== */}
-          <div className="fade-cascade relative flex min-h-35 w-full flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-primary/20 bg-background/50 p-5 text-center shadow-xs md:w-64">
+          <div
+            className="fade-cascade relative flex min-h-35 w-full flex-col
+              items-center justify-center overflow-hidden rounded-2xl border-2
+              border-primary/20 bg-background/50 p-5 text-center shadow-xs
+              md:w-64"
+          >
             <div className="absolute top-0 right-0 p-2 opacity-5">
               <Zap className="h-16 w-16 text-primary" />
             </div>
-            <span className="mb-2 text-[10px] font-bold tracking-wider text-muted-foreground/60 uppercase">
+            <span
+              className="mb-2 text-[10px] font-bold tracking-wider
+                text-muted-foreground/60 uppercase"
+            >
               TRẠM / NGUỒN PHÁT
             </span>
             <div className="text-3xl font-extrabold tracking-tight text-primary">
@@ -95,7 +106,10 @@ export default function WiringDiagram({
           </div>
 
           {/* ==================== WIRING / CONDUCTION ZONE (DESKTOP) ==================== */}
-          <div className="relative z-10 hidden w-full flex-1 flex-col items-center justify-center px-4 md:flex">
+          <div
+            className="relative z-10 hidden w-full flex-1 flex-col items-center
+              justify-center px-4 md:flex"
+          >
             {/* Conductors container */}
             <div className="flex w-full flex-col gap-5 py-4">
               {Array.from({ length: conductorCount }).map((_, idx) => {
@@ -116,7 +130,10 @@ export default function WiringDiagram({
                     className="relative flex h-8 w-full items-center"
                   >
                     {/* Label for wire */}
-                    <div className="absolute -top-4 right-0 left-0 flex items-center justify-between text-[9px] font-bold">
+                    <div
+                      className="absolute -top-4 right-0 left-0 flex
+                        items-center justify-between text-[9px] font-bold"
+                    >
                       <span className="text-muted-foreground/70">
                         {wireTitle}
                       </span>
@@ -185,7 +202,8 @@ export default function WiringDiagram({
                       {loadCurrent > 0 && (
                         <>
                           <circle
-                            className={`h-particle ${isReverse ? "h-particle-reverse" : "h-particle-forward"}`}
+                            className={`h-particle
+                            ${isReverse ? "h-particle-reverse" : "h-particle-forward"}`}
                             cx="0"
                             cy="8"
                             r={isReverse ? "3" : "3.5"}
@@ -193,7 +211,8 @@ export default function WiringDiagram({
                             filter={`url(#glow-h-${idx})`}
                           />
                           <circle
-                            className={`h-particle ${isReverse ? "h-particle-reverse" : "h-particle-forward"}`}
+                            className={`h-particle
+                            ${isReverse ? "h-particle-reverse" : "h-particle-forward"}`}
                             cx="0"
                             cy="8"
                             r={isReverse ? "3" : "3.5"}
@@ -201,7 +220,8 @@ export default function WiringDiagram({
                             filter={`url(#glow-h-${idx})`}
                           />
                           <circle
-                            className={`h-particle ${isReverse ? "h-particle-reverse" : "h-particle-forward"}`}
+                            className={`h-particle
+                            ${isReverse ? "h-particle-reverse" : "h-particle-forward"}`}
                             cx="0"
                             cy="8"
                             r={isReverse ? "3" : "3.5"}
@@ -217,8 +237,15 @@ export default function WiringDiagram({
             </div>
 
             {/* Spec / Dim tag (Beige engineering paper style callout) */}
-            <div className="fade-cascade flex max-w-70 flex-col items-center gap-1 rounded-xl border border-[#e5dfd9] bg-[#f4efeb] p-3 text-center shadow-xs dark:border-border dark:bg-muted/40">
-              <span className="text-[10px] font-bold tracking-wide text-[#44403c] uppercase dark:text-muted-foreground/80">
+            <div
+              className="fade-cascade flex max-w-70 flex-col items-center gap-1
+                rounded-xl border border-[#e5dfd9] bg-[#f4efeb] p-3 text-center
+                shadow-xs dark:border-border dark:bg-muted/40"
+            >
+              <span
+                className="text-[10px] font-bold tracking-wide text-[#44403c]
+                  uppercase dark:text-muted-foreground/80"
+              >
                 Cáp {wireMaterial === "Cu" ? "Đồng (Cu)" : "Nhôm (Al)"}{" "}
                 {activeWireSize} mm²
               </span>
@@ -232,8 +259,15 @@ export default function WiringDiagram({
           {/* ==================== WIRING / CONDUCTION ZONE (MOBILE) ==================== */}
           <div className="flex w-full flex-col items-center py-2 md:hidden">
             {/* Spec tag */}
-            <div className="fade-cascade mb-4 flex w-full max-w-62.5 flex-col items-center rounded-xl border border-[#e5dfd9] bg-[#f4efeb] p-2 text-center dark:border-border dark:bg-muted/40">
-              <span className="text-[9px] font-bold tracking-wide text-[#44403c] uppercase dark:text-muted-foreground/80">
+            <div
+              className="fade-cascade mb-4 flex w-full max-w-62.5 flex-col
+                items-center rounded-xl border border-[#e5dfd9] bg-[#f4efeb] p-2
+                text-center dark:border-border dark:bg-muted/40"
+            >
+              <span
+                className="text-[9px] font-bold tracking-wide text-[#44403c]
+                  uppercase dark:text-muted-foreground/80"
+              >
                 Cáp {wireMaterial === "Cu" ? "Đồng (Cu)" : "Nhôm (Al)"}{" "}
                 {activeWireSize} mm²
               </span>
@@ -255,7 +289,10 @@ export default function WiringDiagram({
                     key={`v-wire-${idx}`}
                     className="relative flex h-full w-8 flex-col items-center"
                   >
-                    <span className="mb-1 flex flex-col items-center text-[8px] font-bold text-muted-foreground/60">
+                    <span
+                      className="mb-1 flex flex-col items-center text-[8px]
+                        font-bold text-muted-foreground/60"
+                    >
                       <span>{label}</span>
                       <span>{isReverse ? "↑" : "↓"}</span>
                     </span>
@@ -295,21 +332,24 @@ export default function WiringDiagram({
                       {loadCurrent > 0 && (
                         <>
                           <circle
-                            className={`v-particle ${isReverse ? "v-particle-reverse" : "v-particle-forward"}`}
+                            className={`v-particle
+                            ${isReverse ? "v-particle-reverse" : "v-particle-forward"}`}
                             cx="4"
                             cy="0"
                             r="3.5"
                             fill={particleColor}
                           />
                           <circle
-                            className={`v-particle ${isReverse ? "v-particle-reverse" : "v-particle-forward"}`}
+                            className={`v-particle
+                            ${isReverse ? "v-particle-reverse" : "v-particle-forward"}`}
                             cx="4"
                             cy="0"
                             r="3.5"
                             fill={particleColor}
                           />
                           <circle
-                            className={`v-particle ${isReverse ? "v-particle-reverse" : "v-particle-forward"}`}
+                            className={`v-particle
+                            ${isReverse ? "v-particle-reverse" : "v-particle-forward"}`}
                             cx="4"
                             cy="0"
                             r="3.5"
@@ -326,10 +366,15 @@ export default function WiringDiagram({
 
           {/* ==================== PHỤ TẢI TERMINAL ==================== */}
           <div
-            className="fade-cascade relative flex min-h-35 w-full flex-col items-center justify-center overflow-hidden rounded-2xl border-2 bg-background/50 p-5 text-center shadow-xs md:w-64"
+            className="fade-cascade relative flex min-h-35 w-full flex-col
+              items-center justify-center overflow-hidden rounded-2xl border-2
+              bg-background/50 p-5 text-center shadow-xs md:w-64"
             style={{ borderColor: `${statusColor}30` }}
           >
-            <span className="mb-2 text-[10px] font-bold tracking-wider text-muted-foreground/60 uppercase">
+            <span
+              className="mb-2 text-[10px] font-bold tracking-wider
+                text-muted-foreground/60 uppercase"
+            >
               PHỤ TẢI TIÊU THỤ
             </span>
             <div
@@ -345,9 +390,15 @@ export default function WiringDiagram({
         </div>
 
         {/* ==================== BOTTOM METRICS SUMMARY (Responsive grid) ==================== */}
-        <div className="mx-auto mt-8 grid max-w-5xl grid-cols-2 gap-4 border-t pt-6 text-center md:grid-cols-4">
+        <div
+          className="mx-auto mt-8 grid max-w-5xl grid-cols-2 gap-4 border-t pt-6
+            text-center md:grid-cols-4"
+        >
           <div className="fade-cascade rounded-xl border bg-muted/20 p-3">
-            <div className="mb-1 text-[10px] font-bold text-muted-foreground uppercase">
+            <div
+              className="mb-1 text-[10px] font-bold text-muted-foreground
+                uppercase"
+            >
               Sụt Áp Trên Dây
             </div>
             <div
@@ -356,13 +407,18 @@ export default function WiringDiagram({
             >
               −{deltaU.toFixed(2)} V
             </div>
-            <div className="mt-0.5 text-[10px] font-semibold text-muted-foreground">
+            <div
+              className="mt-0.5 text-[10px] font-semibold text-muted-foreground"
+            >
               ({deltaU_percent.toFixed(2)}%)
             </div>
           </div>
 
           <div className="fade-cascade rounded-xl border bg-muted/20 p-3">
-            <div className="mb-1 text-[10px] font-bold text-muted-foreground uppercase">
+            <div
+              className="mb-1 text-[10px] font-bold text-muted-foreground
+                uppercase"
+            >
               Hao Tổn Công Suất
             </div>
             <div className="text-lg font-extrabold text-destructive">
@@ -370,25 +426,33 @@ export default function WiringDiagram({
                 ? `${(deltaP / 1000).toFixed(2)} kW`
                 : `${deltaP.toFixed(0)} W`}
             </div>
-            <div className="mt-0.5 text-[10px] font-semibold text-muted-foreground">
+            <div
+              className="mt-0.5 text-[10px] font-semibold text-muted-foreground"
+            >
               Hiệu suất: {efficiency.toFixed(1)}%
             </div>
           </div>
 
           <div className="fade-cascade rounded-xl border bg-muted/20 p-3">
-            <div className="mb-1 text-[10px] font-bold text-muted-foreground uppercase">
+            <div
+              className="mb-1 text-[10px] font-bold text-muted-foreground
+                uppercase"
+            >
               Dòng Điện Tải
             </div>
             <div className="text-lg font-extrabold text-foreground">
               {loadCurrent.toFixed(1)} A
             </div>
-            <div className="mt-0.5 text-[10px] font-semibold text-muted-foreground">
+            <div
+              className="mt-0.5 text-[10px] font-semibold text-muted-foreground"
+            >
               Định mức
             </div>
           </div>
 
           <div
-            className={`fade-cascade flex flex-col items-center justify-center rounded-xl border p-3 ${statusBg}`}
+            className={`fade-cascade flex flex-col items-center justify-center
+              rounded-xl border p-3 ${statusBg}`}
           >
             <div className="mb-1 flex items-center gap-1">
               <ShieldAlert className="h-3.5 w-3.5" />

@@ -114,7 +114,10 @@ export default function AnalogScaling() {
             </div>
           </div>
           {/* Result */}
-          <div className="bg-grid flex flex-col items-center justify-center rounded-lg border bg-white/10 p-4">
+          <div
+            className="bg-grid flex flex-col items-center justify-center
+              rounded-lg border bg-white/10 p-4"
+          >
             <MathRendererBlock
               formula={`\\frac{(${inputValue} - ${rawMin}) \\times (${engMax} - ${engMin})}{${rawMax} - ${rawMin}} + ${engMin}`}
             />

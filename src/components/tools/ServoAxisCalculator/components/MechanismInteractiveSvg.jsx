@@ -177,9 +177,15 @@ export default function MechanismInteractiveSvg({ mechanism, calcResult }) {
   const curPulses = Math.round(ratioPos * calcResult.totalCommandPulses);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+    <div
+      className="overflow-hidden rounded-2xl border border-border bg-card
+        shadow-sm"
+    >
       {/* Header điều khiển hoạt ảnh */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-muted/40 px-4 py-3">
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 border-b
+          border-border/70 bg-muted/40 px-4 py-3"
+      >
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="text-sm font-semibold text-foreground sm:text-base">
             Mô Hình Nguyên Lý Cơ Khí Trực Quan
@@ -218,7 +224,10 @@ export default function MechanismInteractiveSvg({ mechanism, calcResult }) {
       </div>
 
       {/* Canvas SVG Minh họa theo từng cơ cấu */}
-      <div className="w-full overflow-x-auto bg-linear-to-b from-slate-950/2 to-slate-950/6 dark:from-slate-950/60 dark:to-slate-900/80">
+      <div
+        className="w-full overflow-x-auto bg-linear-to-b from-slate-950/2
+          to-slate-950/6 dark:from-slate-950/60 dark:to-slate-900/80"
+      >
         <svg
           viewBox="0 0 940 288"
           className="h-auto w-full min-w-170 select-none"

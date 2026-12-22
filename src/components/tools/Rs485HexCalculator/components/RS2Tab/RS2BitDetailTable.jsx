@@ -82,12 +82,14 @@ export default function RS2BitDetailTable({ activeRegister, bitState }) {
                 Data length
               </TableCell>
               <TableCell
-                className={`border-r text-center transition-colors ${dataLength === "0" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                className={`border-r text-center transition-colors
+                  ${dataLength === "0" ? "bg-primary/15 font-bold text-primary" : ""}`}
               >
                 7-bit
               </TableCell>
               <TableCell
-                className={`text-center transition-colors ${dataLength === "1" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                className={`text-center transition-colors
+                  ${dataLength === "1" ? "bg-primary/15 font-bold text-primary" : ""}`}
               >
                 8-bit
               </TableCell>
@@ -107,17 +109,20 @@ export default function RS2BitDetailTable({ activeRegister, bitState }) {
                     b2 b1
                   </div>
                   <div
-                    className={`rounded px-1 transition-colors ${parity === "00" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                    className={`rounded px-1 transition-colors
+                      ${parity === "00" ? "bg-primary/15 font-bold text-primary" : ""}`}
                   >
                     (0, 0) : Not provided (None)
                   </div>
                   <div
-                    className={`rounded px-1 transition-colors ${parity === "01" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                    className={`rounded px-1 transition-colors
+                      ${parity === "01" ? "bg-primary/15 font-bold text-primary" : ""}`}
                   >
                     (0, 1) : Odd (Lẻ)
                   </div>
                   <div
-                    className={`rounded px-1 transition-colors ${parity === "11" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                    className={`rounded px-1 transition-colors
+                      ${parity === "11" ? "bg-primary/15 font-bold text-primary" : ""}`}
                   >
                     (1, 1) : Even (Chẵn)
                   </div>
@@ -130,12 +135,14 @@ export default function RS2BitDetailTable({ activeRegister, bitState }) {
               <TableCell className="border-r font-mono font-bold">B3</TableCell>
               <TableCell className="border-r font-medium">Stop bit</TableCell>
               <TableCell
-                className={`border-r text-center transition-colors ${stopBit === "0" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                className={`border-r text-center transition-colors
+                  ${stopBit === "0" ? "bg-primary/15 font-bold text-primary" : ""}`}
               >
                 1-bit
               </TableCell>
               <TableCell
-                className={`text-center transition-colors ${stopBit === "1" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                className={`text-center transition-colors
+                  ${stopBit === "1" ? "bg-primary/15 font-bold text-primary" : ""}`}
               >
                 2-bit
               </TableCell>
@@ -160,44 +167,54 @@ export default function RS2BitDetailTable({ activeRegister, bitState }) {
                   <div className="mb-1 font-semibold text-muted-foreground">
                     b7 b6 b5 b4
                   </div>
-                  <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
+                  <div
+                    className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2"
+                  >
                     <div
-                      className={`rounded px-1 transition-colors ${baud === "0011" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                      className={`rounded px-1 transition-colors
+                        ${baud === "0011" ? "bg-primary/15 font-bold text-primary" : ""}`}
                     >
                       &#123;0, 0, 1, 1&#125;: 300
                     </div>
                     <div
-                      className={`rounded px-1 transition-colors ${baud === "0111" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                      className={`rounded px-1 transition-colors
+                        ${baud === "0111" ? "bg-primary/15 font-bold text-primary" : ""}`}
                     >
                       &#123;0, 1, 1, 1&#125;: 4800
                     </div>
                     <div
-                      className={`rounded px-1 transition-colors ${baud === "0100" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                      className={`rounded px-1 transition-colors
+                        ${baud === "0100" ? "bg-primary/15 font-bold text-primary" : ""}`}
                     >
                       &#123;0, 1, 0, 0&#125;: 600
                     </div>
                     <div
-                      className={`rounded px-1 transition-colors ${baud === "1000" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                      className={`rounded px-1 transition-colors
+                        ${baud === "1000" ? "bg-primary/15 font-bold text-primary" : ""}`}
                     >
                       &#123;1, 0, 0, 0&#125;: 9600
                     </div>
                     <div
-                      className={`rounded px-1 transition-colors ${baud === "0101" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                      className={`rounded px-1 transition-colors
+                        ${baud === "0101" ? "bg-primary/15 font-bold text-primary" : ""}`}
                     >
                       &#123;0, 1, 0, 1&#125;: 1200
                     </div>
                     <div
-                      className={`rounded px-1 transition-colors ${baud === "1001" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                      className={`rounded px-1 transition-colors
+                        ${baud === "1001" ? "bg-primary/15 font-bold text-primary" : ""}`}
                     >
                       &#123;1, 0, 0, 1&#125;: 19200
                     </div>
                     <div
-                      className={`rounded px-1 transition-colors ${baud === "0110" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                      className={`rounded px-1 transition-colors
+                        ${baud === "0110" ? "bg-primary/15 font-bold text-primary" : ""}`}
                     >
                       &#123;0, 1, 1, 0&#125;: 2400
                     </div>
                     <div
-                      className={`rounded px-1 transition-colors ${baud === "1010" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                      className={`rounded px-1 transition-colors
+                        ${baud === "1010" ? "bg-primary/15 font-bold text-primary" : ""}`}
                     >
                       &#123;1, 0, 1, 0&#125;: 38400
                     </div>
@@ -211,12 +228,14 @@ export default function RS2BitDetailTable({ activeRegister, bitState }) {
               <TableCell className="border-r font-mono font-bold">B8</TableCell>
               <TableCell className="border-r font-medium">Header</TableCell>
               <TableCell
-                className={`border-r text-center transition-colors ${header === "0" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                className={`border-r text-center transition-colors
+                  ${header === "0" ? "bg-primary/15 font-bold text-primary" : ""}`}
               >
                 Not provided
               </TableCell>
               <TableCell
-                className={`text-center transition-colors ${header === "1" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                className={`text-center transition-colors
+                  ${header === "1" ? "bg-primary/15 font-bold text-primary" : ""}`}
               >
                 Provided<sup>*1</sup>
               </TableCell>
@@ -227,12 +246,14 @@ export default function RS2BitDetailTable({ activeRegister, bitState }) {
               <TableCell className="border-r font-mono font-bold">B9</TableCell>
               <TableCell className="border-r font-medium">Terminator</TableCell>
               <TableCell
-                className={`border-r text-center transition-colors ${terminator === "0" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                className={`border-r text-center transition-colors
+                  ${terminator === "0" ? "bg-primary/15 font-bold text-primary" : ""}`}
               >
                 Not provided
               </TableCell>
               <TableCell
-                className={`text-center transition-colors ${terminator === "1" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                className={`text-center transition-colors
+                  ${terminator === "1" ? "bg-primary/15 font-bold text-primary" : ""}`}
               >
                 Provided<sup>*1</sup>
               </TableCell>
@@ -257,30 +278,35 @@ export default function RS2BitDetailTable({ activeRegister, bitState }) {
                   </div>
                   <div className="space-y-1">
                     <div
-                      className={`rounded px-1 transition-colors ${controlLine === "000" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                      className={`rounded px-1 transition-colors
+                        ${controlLine === "000" ? "bg-primary/15 font-bold text-primary" : ""}`}
                     >
                       &#123;0, 0, 0&#125;: Not provided &lt;RS-232C
                       interface&gt;
                     </div>
                     <div
-                      className={`rounded px-1 transition-colors ${controlLine === "001" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                      className={`rounded px-1 transition-colors
+                        ${controlLine === "001" ? "bg-primary/15 font-bold text-primary" : ""}`}
                     >
                       &#123;0, 0, 1&#125;: Standard mode &lt;RS-232C
                       interface&gt;
                     </div>
                     <div
-                      className={`rounded px-1 transition-colors ${controlLine === "010" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                      className={`rounded px-1 transition-colors
+                        ${controlLine === "010" ? "bg-primary/15 font-bold text-primary" : ""}`}
                     >
                       &#123;0, 1, 0&#125;: Interlink mode &lt;RS-232C
                       interface&gt;
                     </div>
                     <div
-                      className={`rounded px-1 transition-colors ${controlLine === "011" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                      className={`rounded px-1 transition-colors
+                        ${controlLine === "011" ? "bg-primary/15 font-bold text-primary" : ""}`}
                     >
                       &#123;0, 1, 1&#125;: Modem mode &lt;RS-232C interface&gt;
                     </div>
                     <div
-                      className={`rounded px-1 transition-colors ${controlLine === "111" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                      className={`rounded px-1 transition-colors
+                        ${controlLine === "111" ? "bg-primary/15 font-bold text-primary" : ""}`}
                     >
                       &#123;1, 1, 1&#125;: Communication in accordance with
                       RS-485 &lt;RS-485/RS-422 interface&gt;
@@ -297,12 +323,14 @@ export default function RS2BitDetailTable({ activeRegister, bitState }) {
               </TableCell>
               <TableCell className="border-r font-medium">Sum check</TableCell>
               <TableCell
-                className={`border-r text-center transition-colors ${sumCheck === "0" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                className={`border-r text-center transition-colors
+                  ${sumCheck === "0" ? "bg-primary/15 font-bold text-primary" : ""}`}
               >
                 Not added
               </TableCell>
               <TableCell
-                className={`text-center transition-colors ${sumCheck === "1" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                className={`text-center transition-colors
+                  ${sumCheck === "1" ? "bg-primary/15 font-bold text-primary" : ""}`}
               >
                 Added<sup>*4</sup>
               </TableCell>
@@ -315,12 +343,14 @@ export default function RS2BitDetailTable({ activeRegister, bitState }) {
               </TableCell>
               <TableCell className="border-r font-medium">Protocol</TableCell>
               <TableCell
-                className={`border-r text-center transition-colors ${protocol === "0" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                className={`border-r text-center transition-colors
+                  ${protocol === "0" ? "bg-primary/15 font-bold text-primary" : ""}`}
               >
                 Not used
               </TableCell>
               <TableCell
-                className={`text-center transition-colors ${protocol === "1" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                className={`text-center transition-colors
+                  ${protocol === "1" ? "bg-primary/15 font-bold text-primary" : ""}`}
               >
                 Used
               </TableCell>
@@ -335,12 +365,14 @@ export default function RS2BitDetailTable({ activeRegister, bitState }) {
                 Control procedure (CR, LF)
               </TableCell>
               <TableCell
-                className={`border-r text-center transition-colors ${controlProcedure === "0" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                className={`border-r text-center transition-colors
+                  ${controlProcedure === "0" ? "bg-primary/15 font-bold text-primary" : ""}`}
               >
                 CR, LF: Not used (Format 1)
               </TableCell>
               <TableCell
-                className={`text-center transition-colors ${controlProcedure === "1" ? "bg-primary/15 font-bold text-primary" : ""}`}
+                className={`text-center transition-colors
+                  ${controlProcedure === "1" ? "bg-primary/15 font-bold text-primary" : ""}`}
               >
                 CR, LF: Used (Format 4)
               </TableCell>

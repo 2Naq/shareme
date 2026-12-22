@@ -92,17 +92,22 @@ export function InverterSearchFilter({
     <>
       <div ref={sentinelRef} className="h-0 w-full" />
       <div
-        className={`sticky top-0 z-20 space-y-3 rounded-2xl border border-border/80 bg-card/95 p-3.5 backdrop-blur-md transition-all duration-200 ${
-          isStuck
-            ? "rounded-none border border-t-0 border-border/80"
-            : "rounded-2xl border border-border/60"
-        }`}
+        className={`sticky top-0 z-20 space-y-3 rounded-2xl border
+          border-border/80 bg-card/95 p-3.5 backdrop-blur-md transition-all
+          duration-200 ${
+            isStuck
+              ? "rounded-none border border-t-0 border-border/80"
+              : "rounded-2xl border border-border/60"
+          }`}
       >
         {/* Main Bar: Search + Tab Switcher + View Mode Toggle */}
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           {/* Search Input Box */}
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4
+                -translate-y-1/2 text-muted-foreground"
+            />
             <Input
               type="text"
               placeholder={
@@ -118,7 +123,8 @@ export function InverterSearchFilter({
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 p-0.5 text-muted-foreground hover:text-foreground"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 p-0.5
+                  text-muted-foreground hover:text-foreground"
                 title="Xóa tìm kiếm"
               >
                 <X className="h-4 w-4" />
@@ -127,18 +133,22 @@ export function InverterSearchFilter({
           </div>
 
           {/* Tab Switcher: Lỗi vs Modbus */}
-          <div className="flex items-center rounded-xl border border-border/60 bg-muted/60 p-1">
+          <div
+            className="flex items-center rounded-xl border border-border/60
+              bg-muted/60 p-1"
+          >
             <button
               type="button"
               onClick={() => {
                 setActiveTab("faults");
                 setSelectedCategory("all");
               }}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                activeTab === "faults"
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold
+                transition-all ${
+                  activeTab === "faults"
+                    ? "bg-background text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
             >
               Mã Lỗi Biến Tần
             </button>
@@ -148,11 +158,12 @@ export function InverterSearchFilter({
                 setActiveTab("registers");
                 setSelectedCategory("all");
               }}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                activeTab === "registers"
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold
+                transition-all ${
+                  activeTab === "registers"
+                    ? "bg-background text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
             >
               Thanh Ghi Modbus
             </button>
@@ -176,7 +187,8 @@ export function InverterSearchFilter({
                 {activeFilterCount > 0 && (
                   <Badge
                     variant="secondary"
-                    className="ml-1 h-5 bg-primary/20 px-1.5 text-[10px] font-bold text-primary"
+                    className="ml-1 h-5 bg-primary/20 px-1.5 text-[10px]
+                      font-bold text-primary"
                   >
                     {activeFilterCount}
                   </Badge>
@@ -184,7 +196,9 @@ export function InverterSearchFilter({
               </PopoverTrigger>
               <PopoverContent align="end" className="w-80 space-y-4 p-4">
                 <div className="flex items-center justify-between border-b pb-2">
-                  <div className="flex items-center gap-1.5 text-sm font-semibold">
+                  <div
+                    className="flex items-center gap-1.5 text-sm font-semibold"
+                  >
                     <SlidersHorizontal className="h-4 w-4" />
                     Tùy chọn lọc
                   </div>
@@ -207,7 +221,9 @@ export function InverterSearchFilter({
                   <select
                     value={selectedBrand}
                     onChange={(e) => setSelectedBrand(e.target.value)}
-                    className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-foreground outline-hidden"
+                    className="w-full rounded-lg border border-input
+                      bg-background px-2.5 py-1.5 text-xs text-foreground
+                      outline-hidden"
                   >
                     {BRANDS.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -226,7 +242,9 @@ export function InverterSearchFilter({
                   <select
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
-                    className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-foreground outline-hidden"
+                    className="w-full rounded-lg border border-input
+                      bg-background px-2.5 py-1.5 text-xs text-foreground
+                      outline-hidden"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -245,7 +263,9 @@ export function InverterSearchFilter({
                     <select
                       value={selectedRegisterType}
                       onChange={(e) => setSelectedRegisterType(e.target.value)}
-                      className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-foreground outline-hidden"
+                      className="w-full rounded-lg border border-input
+                        bg-background px-2.5 py-1.5 text-xs text-foreground
+                        outline-hidden"
                     >
                       {REGISTER_TYPES.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -259,7 +279,10 @@ export function InverterSearchFilter({
             </Popover>
 
             {/* View Mode Toggle Button */}
-            <div className="flex items-center rounded-xl border border-border/60 bg-muted/60 p-0.5">
+            <div
+              className="flex items-center rounded-xl border border-border/60
+                bg-muted/60 p-0.5"
+            >
               <Button
                 variant={viewMode === "table" ? "secondary" : "ghost"}
                 size="icon"
@@ -311,7 +334,8 @@ export function InverterSearchFilter({
                 variant="ghost"
                 size="sm"
                 onClick={handleResetFilters}
-                className="h-5 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+                className="h-5 gap-1 px-2 text-xs text-muted-foreground
+                  hover:text-foreground"
               >
                 <RotateCcw className="h-3 w-3" />
                 Đặt lại

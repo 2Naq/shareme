@@ -23,11 +23,12 @@ function LedBit({ label, active, color = "emerald", sub }) {
 
   return (
     <div
-      className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs transition-colors sm:text-sm ${
-        active
-          ? activeMap[color]
-          : "border-border/70 bg-muted/30 text-muted-foreground"
-      }`}
+      className={`flex items-center justify-between rounded-lg border px-3 py-2
+        text-xs transition-colors sm:text-sm ${
+          active
+            ? activeMap[color]
+            : "border-border/70 bg-muted/30 text-muted-foreground"
+        }`}
     >
       <div className="flex items-center gap-2">
         <span
@@ -85,22 +86,32 @@ export default function DriveTelemetryPanel({
 
       <CardContent className="space-y-4">
         {/* Mặt Panel LED 5 chữ số đặc trưng của VD3E */}
-        <div className="flex items-center justify-between rounded-xl border border-slate-700 bg-slate-950 p-3.5 shadow-inner">
+        <div
+          className="flex items-center justify-between rounded-xl border
+            border-slate-700 bg-slate-950 p-3.5 shadow-inner"
+        >
           <div>
-            <div className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
+            <div
+              className="text-xs font-semibold tracking-wider text-slate-400
+                uppercase"
+            >
               WECON VD3E Panel
             </div>
             <div className="mt-0.5 text-sm text-slate-200">{ledLabel}</div>
           </div>
-          <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-black px-4 py-2">
+          <div
+            className="flex items-center gap-2 rounded-lg border
+              border-slate-800 bg-black px-4 py-2"
+          >
             <span
               className={`font-mono text-2xl font-bold tracking-widest ${
                 isError
                   ? "text-red-500 drop-shadow-[0_0_6px_rgba(239,68,68,0.8)]"
                   : isDone
-                    ? "text-emerald-400 drop-shadow-[0_0_6px_rgba(52,211,153,0.8)]"
+                    ? `text-emerald-400
+                      drop-shadow-[0_0_6px_rgba(52,211,153,0.8)]`
                     : "text-rose-500 drop-shadow-[0_0_6px_rgba(244,63,94,0.8)]"
-              }`}
+                }`}
             >
               {ledDisplay}
             </span>
@@ -113,7 +124,10 @@ export default function DriveTelemetryPanel({
             <div className="text-xs text-muted-foreground sm:text-sm">
               Vị trí thực (<code className="font-mono">6064h</code>)
             </div>
-            <div className="mt-0.5 font-mono text-lg font-bold text-foreground sm:text-xl">
+            <div
+              className="mt-0.5 font-mono text-lg font-bold text-foreground
+                sm:text-xl"
+            >
               {frame ? frame.logicalPos.toFixed(2) : "0.00"}{" "}
               <span className="text-sm font-normal text-muted-foreground">
                 mm
@@ -124,7 +138,10 @@ export default function DriveTelemetryPanel({
             <div className="text-xs text-muted-foreground sm:text-sm">
               Vận tốc (<code className="font-mono">606Ch</code>)
             </div>
-            <div className="mt-0.5 font-mono text-lg font-bold text-foreground sm:text-xl">
+            <div
+              className="mt-0.5 font-mono text-lg font-bold text-foreground
+                sm:text-xl"
+            >
               {frame
                 ? `${frame.v >= 0 ? "+" : ""}${frame.v.toFixed(1)}`
                 : "0.0"}{" "}
@@ -141,7 +158,10 @@ export default function DriveTelemetryPanel({
             <span className="font-medium text-muted-foreground">
               Statusword <code className="font-mono">6041h</code>
             </span>
-            <code className="rounded bg-muted px-2 py-0.5 font-mono text-xs font-semibold">
+            <code
+              className="rounded bg-muted px-2 py-0.5 font-mono text-xs
+                font-semibold"
+            >
               0x
               {(frame?.statusword ?? 0x0437)
                 .toString(16)

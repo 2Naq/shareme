@@ -14,7 +14,8 @@ export default function Svg2DView({
 }) {
   return (
     <div
-      className={`overflow-hidden rounded-md border border-border bg-[#0d1418] ${className}`}
+      className={`overflow-hidden rounded-md border border-border bg-[#0d1418]
+        ${className}`}
     >
       <svg
         viewBox={viewBox}

@@ -168,8 +168,14 @@ export function PulseSimulation() {
   const getPercentage = (pos: number) => ((pos + 500) / 1000) * 100;
 
   return (
-    <div className="not-prose my-8 overflow-hidden rounded-2xl border border-border bg-card font-sans shadow-xs">
-      <div className="flex items-center justify-between bg-linear-to-r from-emerald-600 to-teal-700 px-6 py-4 text-white">
+    <div
+      className="not-prose my-8 overflow-hidden rounded-2xl border border-border
+        bg-card font-sans shadow-xs"
+    >
+      <div
+        className="flex items-center justify-between bg-linear-to-r
+          from-emerald-600 to-teal-700 px-6 py-4 text-white"
+      >
         <div>
           <h4 className="m-0 text-lg font-bold text-white">
             Mô phỏng Lệnh Phát Xung: DRVI vs DRVA
@@ -178,14 +184,20 @@ export function PulseSimulation() {
             Trực quan hóa sự khác biệt giữa vị trí Tương đối & Tuyệt đối
           </p>
         </div>
-        <span className="rounded-md bg-white/20 px-2.5 py-1 font-mono text-xs font-medium text-white">
+        <span
+          className="rounded-md bg-white/20 px-2.5 py-1 font-mono text-xs
+            font-medium text-white"
+        >
           Mitsubishi FX
         </span>
       </div>
 
       <div className="space-y-6 p-6">
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          <div className="flex items-center justify-between rounded-xl border border-border bg-muted/40 p-3">
+          <div
+            className="flex items-center justify-between rounded-xl border
+              border-border bg-muted/40 p-3"
+          >
             <span className="text-xs font-semibold text-muted-foreground">
               Vị trí thực tế (X)
             </span>
@@ -194,7 +206,10 @@ export function PulseSimulation() {
             </span>
           </div>
 
-          <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/40 p-3">
+          <div
+            className="flex items-center gap-3 rounded-xl border border-border
+              bg-muted/40 p-3"
+          >
             <div
               className={clsx(
                 "size-4 rounded-full shadow-md transition-all duration-75",
@@ -213,10 +228,14 @@ export function PulseSimulation() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/40 p-3">
+          <div
+            className="flex items-center gap-3 rounded-xl border border-border
+              bg-muted/40 p-3"
+          >
             <div
               className={clsx(
-                "flex size-4 items-center justify-center rounded-full transition-all duration-300",
+                `flex size-4 items-center justify-center rounded-full
+                transition-all duration-300`,
                 isMoving
                   ? directionActive
                     ? "bg-emerald-500 shadow-emerald-500/50"
@@ -245,7 +264,10 @@ export function PulseSimulation() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/40 p-3">
+          <div
+            className="flex items-center gap-3 rounded-xl border border-border
+              bg-muted/40 p-3"
+          >
             <div
               className={clsx(
                 "size-4 rounded-full transition-all duration-300",
@@ -265,12 +287,23 @@ export function PulseSimulation() {
           </div>
         </div>
 
-        <div className="relative rounded-xl border border-border bg-muted/30 p-8">
-          <div className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        <div
+          className="relative rounded-xl border border-border bg-muted/30 p-8"
+        >
+          <div
+            className="mb-3 text-xs font-semibold tracking-wide
+              text-muted-foreground uppercase"
+          >
             Mô hình băng tải tịnh tiến
           </div>
-          <div className="relative flex h-12 w-full items-center overflow-visible rounded-lg border border-border bg-muted">
-            <div className="absolute top-1 right-0 left-0 flex justify-between px-2 font-mono text-[9px] text-muted-foreground">
+          <div
+            className="relative flex h-12 w-full items-center overflow-visible
+              rounded-lg border border-border bg-muted"
+          >
+            <div
+              className="absolute top-1 right-0 left-0 flex justify-between px-2
+                font-mono text-[9px] text-muted-foreground"
+            >
               <span>-500</span>
               <span>-250</span>
               <span className="font-bold text-foreground">0 (Origin)</span>
@@ -278,19 +311,28 @@ export function PulseSimulation() {
               <span>500</span>
             </div>
 
-            <div className="absolute -top-4.5 left-1/2 flex -translate-x-1/2 flex-col items-center">
+            <div
+              className="absolute -top-4.5 left-1/2 flex -translate-x-1/2
+                flex-col items-center"
+            >
               <div className="size-1.5 rounded-full bg-emerald-500" />
               <div className="h-3 w-px bg-emerald-500" />
             </div>
 
             <div
-              className="absolute flex h-6 w-12 flex-col items-center justify-center rounded-sm border border-zinc-700 bg-zinc-800 shadow-lg transition-all duration-300 ease-out dark:border-zinc-400 dark:bg-zinc-200"
+              className="absolute flex h-6 w-12 flex-col items-center
+                justify-center rounded-sm border border-zinc-700 bg-zinc-800
+                shadow-lg transition-all duration-300 ease-out
+                dark:border-zinc-400 dark:bg-zinc-200"
               style={{
                 left: `calc(${getPercentage(currentPos)}% - 24px)`,
                 top: "18px",
               }}
             >
-              <div className="font-mono text-[10px] font-bold text-white dark:text-zinc-900">
+              <div
+                className="font-mono text-[10px] font-bold text-white
+                  dark:text-zinc-900"
+              >
                 {currentPos}
               </div>
             </div>
@@ -299,7 +341,10 @@ export function PulseSimulation() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="space-y-4">
-            <h5 className="border-b border-border pb-2 text-sm font-bold tracking-wide text-foreground uppercase">
+            <h5
+              className="border-b border-border pb-2 text-sm font-bold
+                tracking-wide text-foreground uppercase"
+            >
               Cấu hình lệnh
             </h5>
 
@@ -314,7 +359,8 @@ export function PulseSimulation() {
                     setTargetInput(m === "DRVI" ? 200 : 0);
                   }}
                   className={clsx(
-                    "cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+                    `cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold
+                    transition-colors`,
                     mode === m
                       ? "bg-background text-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground",
@@ -341,7 +387,8 @@ export function PulseSimulation() {
                 disabled={isMoving}
                 value={targetInput}
                 onChange={(e) => setTargetInput(e.target.value)}
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm text-foreground"
+                className="w-full rounded-lg border border-border bg-background
+                  px-3 py-2 font-mono text-sm text-foreground"
               />
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {(mode === "DRVI"
@@ -363,7 +410,9 @@ export function PulseSimulation() {
                     type="button"
                     disabled={isMoving}
                     onClick={() => !isMoving && setTargetInput(item.val)}
-                    className="cursor-pointer rounded-md border border-border bg-muted/60 px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-muted"
+                    className="cursor-pointer rounded-md border border-border
+                      bg-muted/60 px-2.5 py-1 text-[11px] font-medium
+                      text-foreground hover:bg-muted"
                   >
                     {item.label}
                   </button>
@@ -383,10 +432,12 @@ export function PulseSimulation() {
                     disabled={isMoving}
                     onClick={() => setSpeed(s)}
                     className={clsx(
-                      "cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors",
+                      `cursor-pointer rounded-lg border px-3 py-1.5 text-xs
+                      font-semibold transition-colors`,
                       speed === s
                         ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-background text-foreground hover:bg-muted",
+                        : `border-border bg-background text-foreground
+                          hover:bg-muted`,
                     )}
                   >
                     {s === "slow"
@@ -401,7 +452,10 @@ export function PulseSimulation() {
           </div>
 
           <div className="flex h-full flex-col space-y-4">
-            <h5 className="border-b border-border pb-2 text-sm font-bold tracking-wide text-foreground uppercase">
+            <h5
+              className="border-b border-border pb-2 text-sm font-bold
+                tracking-wide text-foreground uppercase"
+            >
               Điều khiển & Trạng thái
             </h5>
 
@@ -410,7 +464,9 @@ export function PulseSimulation() {
                 type="button"
                 onClick={handleStart}
                 disabled={isMoving}
-                className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center
+                  justify-center rounded-lg bg-emerald-600 px-3 py-2 text-xs
+                  font-bold text-white hover:bg-emerald-500 disabled:opacity-50"
               >
                 <Play className="mr-1 size-3.5 fill-current" />
                 Chạy Lệnh
@@ -419,7 +475,9 @@ export function PulseSimulation() {
                 type="button"
                 onClick={() => stopMovement(true)}
                 disabled={!isMoving}
-                className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-red-600 px-3 py-2 text-xs font-bold text-white hover:bg-red-500 disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center
+                  justify-center rounded-lg bg-red-600 px-3 py-2 text-xs
+                  font-bold text-white hover:bg-red-500 disabled:opacity-50"
               >
                 <Square className="mr-1 size-3.5 fill-current" />
                 Dừng Khẩn
@@ -427,21 +485,36 @@ export function PulseSimulation() {
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground hover:bg-muted"
+                className="inline-flex cursor-pointer items-center
+                  justify-center rounded-lg border border-border bg-background
+                  px-3 py-2 text-xs font-semibold text-foreground
+                  hover:bg-muted"
               >
                 <RotateCcw className="mr-1 size-3.5" />
                 Về Origin
               </button>
             </div>
 
-            <div className="flex min-h-40 flex-1 flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-              <div className="flex items-center gap-1.5 border-b border-zinc-800 bg-zinc-950 px-3 py-1.5">
+            <div
+              className="flex min-h-40 flex-1 flex-col overflow-hidden
+                rounded-xl border border-zinc-800 bg-zinc-900"
+            >
+              <div
+                className="flex items-center gap-1.5 border-b border-zinc-800
+                  bg-zinc-950 px-3 py-1.5"
+              >
                 <Terminal className="size-3 text-zinc-500" />
-                <span className="font-mono text-[10px] font-bold tracking-wider text-zinc-400 uppercase">
+                <span
+                  className="font-mono text-[10px] font-bold tracking-wider
+                    text-zinc-400 uppercase"
+                >
                   Console Log
                 </span>
               </div>
-              <div className="max-h-45 flex-1 space-y-1.5 overflow-y-auto p-3 font-mono text-[11px]">
+              <div
+                className="max-h-45 flex-1 space-y-1.5 overflow-y-auto p-3
+                  font-mono text-[11px]"
+              >
                 {logs.map((log) => (
                   <div
                     key={log.id}
@@ -461,8 +534,14 @@ export function PulseSimulation() {
           </div>
         </div>
 
-        <div className="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-xs text-foreground">
-          <AlertCircle className="mt-0.5 size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <div
+          className="flex items-start gap-3 rounded-xl border
+            border-emerald-500/20 bg-emerald-500/5 p-4 text-xs text-foreground"
+        >
+          <AlertCircle
+            className="mt-0.5 size-5 shrink-0 text-emerald-600
+              dark:text-emerald-400"
+          />
           <div className="space-y-1">
             <div className="font-bold text-emerald-700 dark:text-emerald-400">
               Cách so sánh đơn giản:

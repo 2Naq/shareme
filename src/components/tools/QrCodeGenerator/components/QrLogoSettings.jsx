@@ -38,7 +38,8 @@ export default function QrLogoSettings({
               <Button
                 nativeButton={false}
                 variant="outline"
-                className="flex h-fit! cursor-pointer flex-col items-center justify-center gap-2 p-2 shadow"
+                className="flex h-fit! cursor-pointer flex-col items-center
+                  justify-center gap-2 p-2 shadow"
                 render={
                   <Label htmlFor="logo-upload">
                     <Upload className="h-4 w-4" />
@@ -62,7 +63,10 @@ export default function QrLogoSettings({
         {logoFile && (
           <div className="space-y-4 border-t pt-3">
             {/* Trực quan hóa xem trước logo */}
-            <div className="flex items-center gap-3 rounded-lg border bg-muted/30 p-2.5">
+            <div
+              className="flex items-center gap-3 rounded-lg border bg-muted/30
+                p-2.5"
+            >
               <img
                 src={logoFile}
                 alt="Logo Preview"

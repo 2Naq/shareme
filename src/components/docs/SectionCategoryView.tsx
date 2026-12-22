@@ -54,10 +54,15 @@ export function SectionCategoryView({
             <Link
               key={item.href + item.label}
               href={item.href}
-              className="group flex flex-col justify-between rounded-xl border border-border bg-card p-4 no-underline shadow-2xs transition-all hover:border-primary/50 hover:shadow-md"
+              className="group flex flex-col justify-between rounded-xl border
+                border-border bg-card p-4 no-underline shadow-2xs transition-all
+                hover:border-primary/50 hover:shadow-md"
             >
               <div>
-                <div className="flex items-center gap-2 text-sm font-bold text-foreground group-hover:text-primary">
+                <div
+                  className="flex items-center gap-2 text-sm font-bold
+                    text-foreground group-hover:text-primary"
+                >
                   {item.isFolder ? (
                     <FolderOpen className="size-4 shrink-0 text-amber-500" />
                   ) : (
@@ -68,14 +73,23 @@ export function SectionCategoryView({
                   </span>
                 </div>
                 {item.description && (
-                  <p className="mt-2 mb-0 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                  <p
+                    className="mt-2 mb-0 line-clamp-2 text-xs leading-relaxed
+                      text-muted-foreground"
+                  >
                     {item.description}
                   </p>
                 )}
               </div>
-              <div className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary">
+              <div
+                className="mt-3 inline-flex items-center gap-1 text-xs
+                  font-medium text-primary"
+              >
                 Xem chi tiết{" "}
-                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight
+                  className="size-3.5 transition-transform
+                    group-hover:translate-x-0.5"
+                />
               </div>
             </Link>
           ))}

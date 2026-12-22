@@ -59,7 +59,9 @@ export function DocImage({
         {...props}
       />
       {caption && (
-        <figcaption className="mt-2 text-center text-xs text-muted-foreground italic">
+        <figcaption
+          className="mt-2 text-center text-xs text-muted-foreground italic"
+        >
           {caption}
         </figcaption>
       )}

@@ -34,7 +34,8 @@ export function AuthorAvatar({
       src={withBasePath(author.image_url)}
       alt={author.name}
       className={cn(
-        "aspect-square shrink-0 rounded-full border border-border/60 bg-muted object-cover select-none",
+        `aspect-square shrink-0 rounded-full border border-border/60 bg-muted
+        object-cover select-none`,
         sizeClass,
         className,
       )}
@@ -44,7 +45,8 @@ export function AuthorAvatar({
   if (showProRing && author.isPro) {
     return (
       <span
-        className="inline-flex shrink-0 items-center justify-center rounded-full p-0.75 transition-transform duration-200"
+        className="inline-flex shrink-0 items-center justify-center rounded-full
+          p-0.75 transition-transform duration-200"
         style={{
           background:
             "conic-gradient(from -45deg, #ea4335 0deg 90deg, #4285f4 90deg 180deg, #34a853 180deg 270deg, #fbbc04 270deg 360deg)",
@@ -113,7 +115,9 @@ export function AuthorCard({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-between rounded-2xl border border-border bg-card p-6 text-center shadow-2xs transition-all duration-200 hover:shadow-sm",
+        `flex flex-col items-center justify-between rounded-2xl border
+        border-border bg-card p-6 text-center shadow-2xs transition-all
+        duration-200 hover:shadow-sm`,
         className,
       )}
     >
@@ -142,7 +146,10 @@ export function AuthorCard({
               )}
             </h3>
             {count !== undefined && (
-              <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
+              <span
+                className="rounded-full bg-secondary px-2.5 py-0.5 text-xs
+                  font-medium text-secondary-foreground"
+              >
                 {count} bài
               </span>
             )}
@@ -155,7 +162,10 @@ export function AuthorCard({
           )}
 
           {variant === "large" && author.description && (
-            <p className="m-0 mt-1 max-w-md text-center text-sm leading-relaxed text-muted-foreground">
+            <p
+              className="m-0 mt-1 max-w-md text-center text-sm leading-relaxed
+                text-muted-foreground"
+            >
               {author.description}
             </p>
           )}

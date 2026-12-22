@@ -162,22 +162,37 @@ export default function MechanicalStageSvg({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+    <div
+      className="relative overflow-hidden rounded-2xl border border-border
+        bg-card shadow-sm"
+    >
       {/* Thanh trạng thái trên cùng của Stage */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-muted/40 px-4 py-3 text-sm">
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-b
+          border-border/70 bg-muted/40 px-4 py-3 text-sm"
+      >
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-semibold text-foreground">
             Mô hình Cơ khí Trục Vít Me Bi — WECON VD3E
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-3 py-0.5 font-mono text-xs">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border
+              border-border bg-background/80 px-3 py-0.5 font-mono text-xs"
+          >
             <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
             Tốc độ H (6099h:01)
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-3 py-0.5 font-mono text-xs">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border
+              border-border bg-background/80 px-3 py-0.5 font-mono text-xs"
+          >
             <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
             Tốc độ bò L (6099h:02)
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-3 py-0.5 font-mono text-xs">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border
+              border-border bg-background/80 px-3 py-0.5 font-mono text-xs"
+          >
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
             Điểm gốc chốt
           </span>
@@ -190,7 +205,10 @@ export default function MechanicalStageSvg({
       </div>
 
       {/* Canvas SVG Kỹ thuật */}
-      <div className="w-full overflow-x-auto bg-linear-to-b from-slate-950/2 to-slate-950/6 dark:from-slate-950/60 dark:to-slate-900/80">
+      <div
+        className="w-full overflow-x-auto bg-linear-to-b from-slate-950/2
+          to-slate-950/6 dark:from-slate-950/60 dark:to-slate-900/80"
+      >
         <svg
           ref={svgRef}
           viewBox="0 0 1000 375"
@@ -335,7 +353,8 @@ export default function MechanicalStageSvg({
               x={startPx}
               y="20"
               textAnchor="middle"
-              className="fill-slate-600 text-[13px] font-semibold dark:fill-slate-200"
+              className="fill-slate-600 text-[13px] font-semibold
+                dark:fill-slate-200"
             >
               Start ({startPos}mm)
             </text>
@@ -778,7 +797,7 @@ export default function MechanicalStageSvg({
                   frame?.not
                     ? "fill-red-500"
                     : "fill-slate-600 dark:fill-slate-300"
-                }`}
+                  }`}
               >
                 NOT ({frame?.not ?? 0})
               </text>
@@ -831,7 +850,7 @@ export default function MechanicalStageSvg({
                   frame?.hw
                     ? "fill-blue-500"
                     : "fill-slate-600 dark:fill-slate-300"
-                }`}
+                  }`}
               >
                 HW / HOMEORG ({frame?.hw ?? 0})
               </text>
@@ -872,7 +891,7 @@ export default function MechanicalStageSvg({
                   frame?.pot
                     ? "fill-orange-500"
                     : "fill-slate-600 dark:fill-slate-300"
-                }`}
+                  }`}
               >
                 POT ({frame?.pot ?? 0})
               </text>
@@ -893,7 +912,8 @@ export default function MechanicalStageSvg({
               x={RAIL_LEFT - 10}
               y="14"
               textAnchor="end"
-              className="fill-emerald-600 font-mono text-[12.5px] font-bold dark:fill-emerald-400"
+              className="fill-emerald-600 font-mono text-[12.5px] font-bold
+                dark:fill-emerald-400"
             >
               Xung Z (6mm/v)
             </text>

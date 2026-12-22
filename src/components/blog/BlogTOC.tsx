@@ -15,7 +15,10 @@ export function BlogTOC({ toc }: { toc: TOCItemType[] }) {
         aria-label="Mục lục bài viết"
         className="sticky top-20 flex max-h-[calc(100vh-6rem)] flex-col"
       >
-        <h3 className="mb-2 inline-flex items-center gap-1.5 text-sm font-normal text-fd-muted-foreground">
+        <h3
+          className="mb-2 inline-flex items-center gap-1.5 text-sm font-normal
+            text-fd-muted-foreground"
+        >
           <TextAlignStart className="size-4" />
           Mục lục bài viết
         </h3>

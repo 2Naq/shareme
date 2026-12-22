@@ -42,7 +42,11 @@ export default function LivePhaseNarration({
       <CardContent className="space-y-3">
         {/* Cảnh báo Overtravel nếu có */}
         {hasError && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-500/10 p-3.5 text-sm text-red-600 dark:text-red-400">
+          <div
+            className="flex items-start gap-2.5 rounded-xl border
+              border-red-500/40 bg-red-500/10 p-3.5 text-sm text-red-600
+              dark:text-red-400"
+          >
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
             <div>
               <div className="font-semibold">
@@ -67,10 +71,12 @@ export default function LivePhaseNarration({
                 key={`${phase.id}-${idx}`}
                 type="button"
                 onClick={() => onSeekTime && onSeekTime(phase.startTime)}
-                className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all ${
+                className={`flex flex-col justify-between rounded-xl border
+                p-3.5 text-left transition-all ${
                   isActive
                     ? isDoneStep && !hasError
-                      ? "border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500/30"
+                      ? `border-emerald-500 bg-emerald-500/10 ring-1
+                        ring-emerald-500/30`
                       : "border-primary bg-primary/10 ring-1 ring-primary/30"
                     : isPast
                       ? "border-emerald-500/30 bg-emerald-500/4"
@@ -79,11 +85,13 @@ export default function LivePhaseNarration({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-xs font-bold ${
+                    className={`inline-flex items-center gap-1 rounded px-2
+                    py-0.5 font-mono text-xs font-bold ${
                       isActive
                         ? "bg-primary text-primary-foreground"
                         : isPast
-                          ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+                          ? `bg-emerald-500/20 text-emerald-600
+                            dark:text-emerald-400`
                           : "bg-muted text-muted-foreground"
                     }`}
                   >
@@ -99,10 +107,16 @@ export default function LivePhaseNarration({
                   </span>
                 </div>
 
-                <div className="mt-2 text-sm leading-snug font-semibold text-foreground">
+                <div
+                  className="mt-2 text-sm leading-snug font-semibold
+                    text-foreground"
+                >
                   {phase.label}
                 </div>
-                <div className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                <div
+                  className="mt-1.5 text-xs leading-relaxed
+                    text-muted-foreground sm:text-sm"
+                >
                   {phase.detail}
                 </div>
               </button>

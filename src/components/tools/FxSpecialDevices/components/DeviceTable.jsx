@@ -19,7 +19,10 @@ export function DeviceTable({ devices, onSelectDevice }) {
 
   if (!devices || devices.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/50 p-12 text-center">
+      <div
+        className="flex flex-col items-center justify-center rounded-2xl border
+          border-dashed border-border bg-card/50 p-12 text-center"
+      >
         <p className="text-sm font-medium text-muted-foreground">
           Không tìm thấy thiết bị nào phù hợp với bộ lọc.
         </p>
@@ -32,9 +35,15 @@ export function DeviceTable({ devices, onSelectDevice }) {
   }
 
   return (
-    <div className="w-full overflow-x-auto rounded-2xl border border-border/60 bg-card">
+    <div
+      className="w-full overflow-x-auto rounded-2xl border border-border/60
+        bg-card"
+    >
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-border/60 bg-muted/60 text-xs font-semibold text-muted-foreground uppercase">
+        <thead
+          className="border-b border-border/60 bg-muted/60 text-xs font-semibold
+            text-muted-foreground uppercase"
+        >
           <tr>
             <th scope="col" className="w-28 px-4 py-3.5">
               Mã Device
@@ -70,12 +79,16 @@ export function DeviceTable({ devices, onSelectDevice }) {
               <tr
                 key={device.id}
                 onClick={() => onSelectDevice(device)}
-                className="group cursor-pointer transition-colors hover:bg-muted/40"
+                className="group cursor-pointer transition-colors
+                  hover:bg-muted/40"
               >
                 {/* Device Code */}
                 <td className="px-4 py-3 font-mono font-bold text-foreground">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-base transition-colors group-hover:text-primary">
+                    <span
+                      className="text-base transition-colors
+                        group-hover:text-primary"
+                    >
                       {device.id}
                     </span>
                   </div>
@@ -87,8 +100,10 @@ export function DeviceTable({ devices, onSelectDevice }) {
                     variant="outline"
                     className={`font-mono text-[11px] uppercase ${
                       isBit
-                        ? "border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
-                        : "border-purple-500/20 bg-purple-500/10 text-purple-600 dark:text-purple-400"
+                        ? `border-indigo-500/20 bg-indigo-500/10 text-indigo-600
+                          dark:text-indigo-400`
+                        : `border-purple-500/20 bg-purple-500/10 text-purple-600
+                          dark:text-purple-400`
                     }`}
                   >
                     {isBit ? "Bit (M)" : "Word (D)"}
@@ -101,7 +116,10 @@ export function DeviceTable({ devices, onSelectDevice }) {
                 </td>
 
                 {/* Summary */}
-                <td className="line-clamp-2 px-4 py-3 text-xs text-muted-foreground">
+                <td
+                  className="line-clamp-2 px-4 py-3 text-xs
+                    text-muted-foreground"
+                >
                   {device.summary}
                 </td>
 
@@ -124,7 +142,8 @@ export function DeviceTable({ devices, onSelectDevice }) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                      className="h-7 w-7 text-muted-foreground
+                        hover:text-foreground"
                       onClick={(e) => handleCopy(e, device.id)}
                       title={`Sao chép ${device.id}`}
                     >
@@ -137,7 +156,8 @@ export function DeviceTable({ devices, onSelectDevice }) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-7 w-7 text-muted-foreground hover:text-primary"
+                      className="h-7 w-7 text-muted-foreground
+                        hover:text-primary"
                       onClick={() => onSelectDevice(device)}
                       title="Xem chi tiết"
                     >

@@ -154,7 +154,9 @@ export function AdminDashboardClient() {
   // 1. Đang kiểm tra phiên đăng nhập
   if (!isAuthReady) {
     return (
-      <main className="mx-auto flex max-w-lg items-center justify-center px-4 py-24">
+      <main
+        className="mx-auto flex max-w-lg items-center justify-center px-4 py-24"
+      >
         <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin text-primary" />
           <span>Đang xác thực quyền Quản trị viên...</span>
@@ -167,9 +169,16 @@ export function AdminDashboardClient() {
   if (!user) {
     return (
       <main className="mx-auto max-w-md px-4 py-16">
-        <div className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+        <div
+          className="space-y-5 rounded-2xl border border-border bg-card p-6
+            shadow-sm sm:p-8"
+        >
           <div className="space-y-1.5 text-center">
-            <div className="_bg-green-600 mx-auto mb-2 flex size-11 items-center justify-center rounded-full border border-green-500 text-primary dark:bg-green-100">
+            <div
+              className="_bg-green-600 mx-auto mb-2 flex size-11 items-center
+                justify-center rounded-full border border-green-500 text-primary
+                dark:bg-green-100"
+            >
               <ShieldCheck className="size-5 text-green-500 dark:text-green-700" />
             </div>
             <h1 className="text-lg font-bold text-foreground">
@@ -232,8 +241,14 @@ export function AdminDashboardClient() {
   if ((profile && profile.role !== "admin") || serverDeniedMsg) {
     return (
       <main className="mx-auto max-w-md px-4 py-16">
-        <div className="space-y-4 rounded-2xl border border-destructive/30 bg-card p-6 text-center shadow-sm sm:p-8">
-          <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+        <div
+          className="space-y-4 rounded-2xl border border-destructive/30 bg-card
+            p-6 text-center shadow-sm sm:p-8"
+        >
+          <div
+            className="mx-auto flex size-11 items-center justify-center
+              rounded-full bg-destructive/10 text-destructive"
+          >
             <ShieldAlert className="size-5" />
           </div>
           <div className="space-y-1">
@@ -271,13 +286,23 @@ export function AdminDashboardClient() {
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-xs sm:flex-row sm:items-center">
+      <div
+        className="flex flex-col justify-between gap-4 rounded-2xl border
+          border-border bg-card p-5 shadow-xs sm:flex-row sm:items-center"
+      >
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+          <div
+            className="inline-flex items-center gap-1.5 rounded-full
+              bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold
+              text-emerald-600 dark:text-emerald-400"
+          >
             <ShieldCheck className="size-3.5" />
             <span>Phiên Quản trị viên đã xác thực tầng Database</span>
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          <h1
+            className="text-xl font-bold tracking-tight text-foreground
+              sm:text-2xl"
+          >
             Quản Trị Tài Khoản &amp; Hạn Mức Sổ Tay
           </h1>
           <p className="text-xs text-muted-foreground">
@@ -312,7 +337,8 @@ export function AdminDashboardClient() {
             variant="ghost"
             size="sm"
             onClick={() => signOut()}
-            className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-destructive"
+            className="h-8 gap-1.5 text-xs text-muted-foreground
+              hover:text-destructive"
           >
             <LogOut className="size-3.5" />
             <span>Đăng xuất</span>
@@ -323,7 +349,10 @@ export function AdminDashboardClient() {
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div
+            className="flex items-center justify-between text-xs
+              text-muted-foreground"
+          >
             <span>Tổng tài khoản</span>
             <Users className="size-4 text-primary" />
           </div>
@@ -336,7 +365,10 @@ export function AdminDashboardClient() {
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div
+            className="flex items-center justify-between text-xs
+              text-muted-foreground"
+          >
             <span>Tài khoản đang khóa</span>
             <Ban className="size-4 text-destructive" />
           </div>
@@ -349,7 +381,10 @@ export function AdminDashboardClient() {
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div
+            className="flex items-center justify-between text-xs
+              text-muted-foreground"
+          >
             <span>Tổng ghi chú toàn hệ thống</span>
             <FileStack className="size-4 text-amber-500" />
           </div>
@@ -362,7 +397,10 @@ export function AdminDashboardClient() {
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div
+            className="flex items-center justify-between text-xs
+              text-muted-foreground"
+          >
             <span>Dung lượng ghi chú</span>
             <Database className="size-4 text-emerald-500" />
           </div>
@@ -377,9 +415,15 @@ export function AdminDashboardClient() {
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs sm:flex-row sm:items-center">
+      <div
+        className="flex flex-col justify-between gap-3 rounded-2xl border
+          border-border bg-card p-4 shadow-xs sm:flex-row sm:items-center"
+      >
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-4
+              -translate-y-1/2 text-muted-foreground"
+          />
           <Input
             type="text"
             placeholder="Tìm kiếm theo email, tên người dùng hoặc phương thức đăng nhập..."
@@ -402,10 +446,12 @@ export function AdminDashboardClient() {
               key={f.id}
               type="button"
               onClick={() => setFilterMode(f.id)}
-              className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+              className={`cursor-pointer rounded-full border px-3 py-1 text-xs
+              font-medium transition-colors ${
                 filterMode === f.id
                   ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-muted/50 text-muted-foreground hover:text-foreground"
+                  : `border-border bg-muted/50 text-muted-foreground
+                    hover:text-foreground`
               }`}
             >
               {f.label}
@@ -415,11 +461,17 @@ export function AdminDashboardClient() {
       </div>
 
       {/* Accounts Table */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
+      <div
+        className="overflow-hidden rounded-2xl border border-border bg-card
+          shadow-xs"
+      >
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-border bg-muted/40 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+              <tr
+                className="border-b border-border bg-muted/40 text-[11px]
+                  font-semibold tracking-wider text-muted-foreground uppercase"
+              >
                 <th className="px-4 py-3">Tài khoản</th>
                 <th className="px-4 py-3">Vai trò</th>
                 <th className="px-4 py-3">Sử dụng / Giới hạn Note</th>
@@ -435,7 +487,9 @@ export function AdminDashboardClient() {
                     colSpan={6}
                     className="px-4 py-12 text-center text-muted-foreground"
                   >
-                    <Loader2 className="mx-auto mb-2 size-5 animate-spin text-primary" />
+                    <Loader2
+                      className="mx-auto mb-2 size-5 animate-spin text-primary"
+                    />
                     Đang tải danh sách tài khoản...
                   </td>
                 </tr>
@@ -471,10 +525,15 @@ export function AdminDashboardClient() {
                             <img
                               src={acc.avatar_url}
                               alt=""
-                              className="size-8 shrink-0 rounded-full border border-border object-cover"
+                              className="size-8 shrink-0 rounded-full border
+                                border-border object-cover"
                             />
                           ) : (
-                            <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 font-bold text-primary uppercase">
+                            <div
+                              className="flex size-8 shrink-0 items-center
+                                justify-center rounded-full bg-primary/10
+                                font-bold text-primary uppercase"
+                            >
                               {(acc.display_name || acc.email || "U").slice(
                                 0,
                                 1,
@@ -482,10 +541,15 @@ export function AdminDashboardClient() {
                             </div>
                           )}
                           <div className="min-w-0">
-                            <div className="truncate font-semibold text-foreground">
+                            <div
+                              className="truncate font-semibold text-foreground"
+                            >
                               {acc.display_name || "Chưa đặt tên"}
                             </div>
-                            <div className="truncate text-[11px] text-muted-foreground">
+                            <div
+                              className="truncate text-[11px]
+                                text-muted-foreground"
+                            >
                               {acc.email} ·{" "}
                               <span className="capitalize">{acc.provider}</span>
                             </div>
@@ -497,14 +561,16 @@ export function AdminDashboardClient() {
                         {acc.is_owner ? (
                           <Badge
                             variant="default"
-                            className="bg-amber-500/15 text-[11px] text-amber-600 dark:text-amber-400"
+                            className="bg-amber-500/15 text-[11px]
+                              text-amber-600 dark:text-amber-400"
                           >
                             SupperAdmin
                           </Badge>
                         ) : acc.role === "admin" ? (
                           <Badge
                             variant="default"
-                            className="bg-green-500/15 text-[11px] text-green-600 dark:text-green-400"
+                            className="bg-green-500/15 text-[11px]
+                              text-green-600 dark:text-green-400"
                           >
                             Admin
                           </Badge>
@@ -517,7 +583,10 @@ export function AdminDashboardClient() {
 
                       <td className="px-4 py-3">
                         <div className="w-40 space-y-1">
-                          <div className="flex items-center justify-between font-mono text-[11px]">
+                          <div
+                            className="flex items-center justify-between
+                              font-mono text-[11px]"
+                          >
                             <span className="font-semibold text-foreground">
                               {acc.active_notes_count}
                             </span>
@@ -525,7 +594,10 @@ export function AdminDashboardClient() {
                               / {acc.note_limit} note
                             </span>
                           </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                          <div
+                            className="h-1.5 w-full overflow-hidden rounded-full
+                              bg-muted"
+                          >
                             <div
                               style={{ width: `${pct}%` }}
                               className={`h-full rounded-full ${
@@ -534,24 +606,36 @@ export function AdminDashboardClient() {
                                   : pct >= 75
                                     ? "bg-amber-500"
                                     : "bg-emerald-500"
-                              }`}
+                                }`}
                             />
                           </div>
                         </div>
                       </td>
 
-                      <td className="px-4 py-3 font-mono text-[11px] text-muted-foreground">
+                      <td
+                        className="px-4 py-3 font-mono text-[11px]
+                          text-muted-foreground"
+                      >
                         {formatBytes(acc.storage_bytes)}
                       </td>
 
                       <td className="px-4 py-3">
                         {acc.is_suspended ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive">
+                          <span
+                            className="inline-flex items-center gap-1
+                              rounded-full bg-destructive/10 px-2 py-0.5
+                              text-[11px] font-medium text-destructive"
+                          >
                             <Ban className="size-3" />
                             Đang khóa
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                          <span
+                            className="inline-flex items-center gap-1
+                              rounded-full bg-emerald-500/10 px-2 py-0.5
+                              text-[11px] font-medium text-emerald-600
+                              dark:text-emerald-400"
+                          >
                             Hoạt động
                           </span>
                         )}

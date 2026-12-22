@@ -102,7 +102,10 @@ export default function ConfigForm({
         </div>
 
         {/* Vật liệu cáp & Nhiệt độ */}
-        <div className="grid grid-cols-1 gap-4 rounded-xl border bg-muted/30 p-4 sm:grid-cols-3">
+        <div
+          className="grid grid-cols-1 gap-4 rounded-xl border bg-muted/30 p-4
+            sm:grid-cols-3"
+        >
           <div className="flex flex-col justify-between space-y-2">
             <Label>Vật liệu cáp</Label>
             <Select value={wireMaterial} onValueChange={setWireMaterial}>
@@ -214,14 +217,17 @@ export default function ConfigForm({
         <div className="space-y-4 rounded-xl border bg-muted/20 p-4">
           <div className="flex items-center justify-between border-b pb-2">
             <Label className="text-sm font-semibold">Thông số phụ tải</Label>
-            <div className="flex items-center gap-2 rounded-md bg-muted p-1 text-xs">
+            <div
+              className="flex items-center gap-2 rounded-md bg-muted p-1
+                text-xs"
+            >
               <button
                 type="button"
                 className={`rounded px-3 py-1 transition-colors ${
                   inputMode === "I"
                     ? "animate-none bg-background font-semibold shadow-xs"
                     : "text-muted-foreground"
-                }`}
+                  }`}
                 onClick={() => setInputMode("I")}
               >
                 Theo Dòng điện (I)
@@ -232,7 +238,7 @@ export default function ConfigForm({
                   inputMode === "P"
                     ? "animate-none bg-background font-semibold shadow-xs"
                     : "text-muted-foreground"
-                }`}
+                  }`}
                 onClick={() => setInputMode("P")}
               >
                 Theo Công suất (P)
@@ -301,7 +307,8 @@ export default function ConfigForm({
             />
             <label
               htmlFor="reactance"
-              className="cursor-pointer text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+              className="cursor-pointer text-sm leading-none font-medium
+                peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
             >
               <span className="flex items-center gap-1">
                 Bao gồm cảm kháng đường dây {MathRenderInline("$X_L$")}
@@ -310,7 +317,10 @@ export default function ConfigForm({
           </div>
 
           {includeReactance && (
-            <div className="grid grid-cols-1 gap-4 rounded-lg border border-yellow-500/10 bg-yellow-500/5 p-3 sm:grid-cols-2">
+            <div
+              className="grid grid-cols-1 gap-4 rounded-lg border
+                border-yellow-500/10 bg-yellow-500/5 p-3 sm:grid-cols-2"
+            >
               <div className="space-y-2">
                 <Label className="text-xs text-muted-foreground">
                   Điện kháng đơn vị (x) (Ω/m)

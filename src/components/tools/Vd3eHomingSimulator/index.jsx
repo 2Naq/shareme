@@ -242,9 +242,15 @@ export default function Vd3eHomingSimulator() {
   return (
     <div className="mx-auto space-y-5">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        className="flex flex-col gap-3 sm:flex-row sm:items-center
+          sm:justify-between"
+      >
         <div className="space-y-1">
-          <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1
+            className="flex items-center gap-2.5 text-2xl font-bold
+              tracking-tight text-foreground sm:text-3xl"
+          >
             <Crosshair className="h-7 w-7 shrink-0 text-primary" />
             Mô Phỏng Về Gốc Servo WECON VD3E (CiA 402 Homing)
           </h1>
@@ -303,8 +309,13 @@ export default function Vd3eHomingSimulator() {
               />
 
               {/* Thanh tua Timeline nhanh */}
-              <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
-                <span className="shrink-0 font-mono text-sm text-muted-foreground">
+              <div
+                className="flex items-center gap-3 rounded-xl border
+                  border-border bg-card px-4 py-3"
+              >
+                <span
+                  className="shrink-0 font-mono text-sm text-muted-foreground"
+                >
                   Timeline
                 </span>
                 <Slider
@@ -319,7 +330,10 @@ export default function Vd3eHomingSimulator() {
                     }
                   }}
                 />
-                <span className="shrink-0 font-mono text-sm font-semibold text-foreground">
+                <span
+                  className="shrink-0 font-mono text-sm font-semibold
+                    text-foreground"
+                >
                   {(simulation.frames[currentFrameIdx]?.t ?? 0).toFixed(2)}s
                 </span>
               </div>
@@ -399,13 +413,22 @@ export default function Vd3eHomingSimulator() {
       </Tabs>
 
       {/* Ghi chú kỹ thuật chuẩn WECON VD3E */}
-      <div className="space-y-2.5 rounded-2xl border border-border/60 bg-muted/30 p-5 text-sm">
-        <div className="flex items-center gap-2 text-base font-semibold text-foreground">
+      <div
+        className="space-y-2.5 rounded-2xl border border-border/60 bg-muted/30
+          p-5 text-sm"
+      >
+        <div
+          className="flex items-center gap-2 text-base font-semibold
+            text-foreground"
+        >
           <Info className="h-5 w-5 text-primary" />
           Lưu ý thực tế khi cấu hình Homing Mode (6060h = 6) trên Servo WECON
           VD3E:
         </div>
-        <ul className="list-disc space-y-1 pl-5 leading-relaxed text-muted-foreground">
+        <ul
+          className="list-disc space-y-1 pl-5 leading-relaxed
+            text-muted-foreground"
+        >
           <li>
             <strong>Kích hoạt qua EtherCAT:</strong> Khi Servo đã bật nguồn (
             <code className="font-mono">6040h = 0x000F</code>), chuyển{" "}

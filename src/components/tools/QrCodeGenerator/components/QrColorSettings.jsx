@@ -181,7 +181,10 @@ export default function QrColorSettings({
             </div>
           </div>
           {customCornersColor && (
-            <div className="flex items-center gap-3 border-l-2 border-muted pt-1 pl-3">
+            <div
+              className="flex items-center gap-3 border-l-2 border-muted pt-1
+                pl-3"
+            >
               <Input
                 type="color"
                 value={cornersColor}
@@ -219,7 +222,10 @@ export default function QrColorSettings({
             </div>
           </div>
           {customCornersDotColor && (
-            <div className="flex items-center gap-3 border-l-2 border-muted pt-1 pl-3">
+            <div
+              className="flex items-center gap-3 border-l-2 border-muted pt-1
+                pl-3"
+            >
               <Input
                 type="color"
                 value={cornersDotColor}
@@ -257,7 +263,10 @@ export default function QrColorSettings({
             </div>
           </div>
           {!isBgTransparent && (
-            <div className="flex items-center gap-3 border-l-2 border-muted pt-1 pl-3">
+            <div
+              className="flex items-center gap-3 border-l-2 border-muted pt-1
+                pl-3"
+            >
               <Input
                 type="color"
                 value={bgColor}

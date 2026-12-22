@@ -30,12 +30,20 @@ export function BlogIndexView({
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-border pb-8 md:flex-row md:items-end">
+      <div
+        className="flex flex-col justify-between gap-4 border-b border-border
+          pb-8 md:flex-row md:items-end"
+      >
         <div>
-          <div className="text-xs font-bold tracking-wider text-primary uppercase">
+          <div
+            className="text-xs font-bold tracking-wider text-primary uppercase"
+          >
             Blog · {totalPosts} Bài Viết
           </div>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+          <h1
+            className="mt-1 text-3xl font-extrabold tracking-tight
+              text-foreground sm:text-4xl"
+          >
             Góc Kỹ Thuật
           </h1>
         </div>
@@ -43,21 +51,30 @@ export function BlogIndexView({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/blog/authors"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+            className="inline-flex items-center gap-1.5 rounded-xl border
+              border-border bg-card px-3 py-2 text-xs font-semibold
+              text-foreground transition-colors hover:border-primary/40
+              hover:text-primary"
           >
             <Users className="size-3.5" />
             Tác giả
           </Link>
           <Link
             href="/blog/tags"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+            className="inline-flex items-center gap-1.5 rounded-xl border
+              border-border bg-card px-3 py-2 text-xs font-semibold
+              text-foreground transition-colors hover:border-primary/40
+              hover:text-primary"
           >
             <Tag className="size-3.5" />
             Chủ đề
           </Link>
           <Link
             href="/blog/archive"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+            className="inline-flex items-center gap-1.5 rounded-xl border
+              border-border bg-card px-3 py-2 text-xs font-semibold
+              text-foreground transition-colors hover:border-primary/40
+              hover:text-primary"
           >
             <Archive className="size-3.5" />
             Lưu trữ
@@ -67,7 +84,10 @@ export function BlogIndexView({
             target="_blank"
             rel="noopener noreferrer"
             title="RSS Feed"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-amber-600 transition-colors hover:border-amber-500/40 dark:text-amber-400"
+            className="inline-flex items-center gap-1.5 rounded-xl border
+              border-border bg-card px-3 py-2 text-xs font-semibold
+              text-amber-600 transition-colors hover:border-amber-500/40
+              dark:text-amber-400"
           >
             <Rss className="size-3.5" />
             RSS
@@ -85,7 +105,9 @@ export function BlogIndexView({
             <Link
               key={t.slug}
               href={`/blog/tags/${t.slug}`}
-              className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+              className="rounded-lg border border-border bg-card px-2.5 py-1
+                text-xs font-medium text-muted-foreground transition-colors
+                hover:border-primary/40 hover:text-primary"
             >
               #{t.label}{" "}
               <span className="font-mono text-[10px] opacity-75">
@@ -95,7 +117,8 @@ export function BlogIndexView({
           ))}
           <Link
             href="/blog/tags"
-            className="px-2 py-1 text-xs font-semibold text-primary hover:underline"
+            className="px-2 py-1 text-xs font-semibold text-primary
+              hover:underline"
           >
             Tất cả chủ đề →
           </Link>
@@ -117,14 +140,17 @@ export function BlogIndexView({
       {totalPages > 1 && (
         <nav
           aria-label="Phân trang Blog"
-          className="mt-12 flex items-center justify-center gap-2 border-t border-border pt-8"
+          className="mt-12 flex items-center justify-center gap-2 border-t
+            border-border pt-8"
         >
           {currentPage > 1 && (
             <Link
               href={
                 currentPage === 2 ? "/blog" : `/blog/page/${currentPage - 1}`
               }
-              className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground hover:border-primary/40"
+              className="inline-flex items-center gap-1 rounded-xl border
+                border-border bg-card px-3.5 py-2 text-xs font-semibold
+                text-foreground hover:border-primary/40"
             >
               <ChevronLeft className="size-4" />
               Trang trước
@@ -138,10 +164,12 @@ export function BlogIndexView({
               <Link
                 key={p}
                 href={href}
-                className={`inline-flex size-9 items-center justify-center rounded-xl font-mono text-xs font-bold transition-colors ${
+                className={`inline-flex size-9 items-center justify-center
+                rounded-xl font-mono text-xs font-bold transition-colors ${
                   active
                     ? "bg-primary text-primary-foreground"
-                    : "border border-border bg-card text-foreground hover:border-primary/40"
+                    : `border border-border bg-card text-foreground
+                      hover:border-primary/40`
                 }`}
               >
                 {p}
@@ -152,7 +180,9 @@ export function BlogIndexView({
           {currentPage < totalPages && (
             <Link
               href={`/blog/page/${currentPage + 1}`}
-              className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground hover:border-primary/40"
+              className="inline-flex items-center gap-1 rounded-xl border
+                border-border bg-card px-3.5 py-2 text-xs font-semibold
+                text-foreground hover:border-primary/40"
             >
               Trang tiếp
               <ChevronRight className="size-4" />

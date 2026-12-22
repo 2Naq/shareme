@@ -148,7 +148,10 @@ export default function FloatRegisterConverter() {
           {result ? (
             <>
               <div>
-                <span className="mb-1 block text-xs tracking-wider text-muted-foreground uppercase">
+                <span
+                  className="mb-1 block text-xs tracking-wider
+                    text-muted-foreground uppercase"
+                >
                   Giá trị Float
                 </span>
                 <div className="font-mono text-3xl font-black text-primary">
@@ -179,7 +182,10 @@ export default function FloatRegisterConverter() {
                   </div>
                 </div>
               </div>
-              <div className="space-y-1 border-t pt-2 text-xs text-muted-foreground">
+              <div
+                className="space-y-1 border-t pt-2 text-xs
+                  text-muted-foreground"
+              >
                 <div>
                   IEEE 754 Bytes:{" "}
                   <span className="font-mono">

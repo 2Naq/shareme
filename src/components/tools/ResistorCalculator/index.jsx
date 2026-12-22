@@ -21,7 +21,10 @@ export default function ResistorCalculator() {
 
       <Tabs defaultValue="braking">
         <ScrollArea>
-          <TabsList className="no-scrollbar flex overflow-y-hidden group-data-horizontal/tabs:h-12 sm:w-auto">
+          <TabsList
+            className="no-scrollbar flex overflow-y-hidden
+              group-data-horizontal/tabs:h-12 sm:w-auto"
+          >
             <TabsTrigger value="braking">Điện Trở Xả (Biến tần)</TabsTrigger>
             <TabsTrigger value="color-band">Thang Màu (4-5 vòng)</TabsTrigger>
             <TabsTrigger value="smd">Điện Trở dán SMD</TabsTrigger>

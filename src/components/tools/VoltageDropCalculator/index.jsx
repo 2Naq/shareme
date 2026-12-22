@@ -163,9 +163,15 @@ export default function VoltageDropCalculator() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        className="flex flex-col gap-3 sm:flex-row sm:items-center
+          sm:justify-between"
+      >
         <div>
-          <h1 className="mb-2 flex items-center gap-2 text-3xl font-bold text-foreground">
+          <h1
+            className="mb-2 flex items-center gap-2 text-3xl font-bold
+              text-foreground"
+          >
             <Zap className="h-8 w-8 text-primary" />
             Tính Độ Sụt Áp & Hao Hụt Đường Dây
           </h1>

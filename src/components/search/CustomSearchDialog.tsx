@@ -204,16 +204,20 @@ export default function CustomSearchDialog(props: SharedProps) {
 
         <SearchDialogList items={mergedItems} />
 
-        <SearchDialogFooter className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <SearchDialogFooter
+          className="flex flex-wrap items-center justify-between gap-2 text-xs
+            text-muted-foreground"
+        >
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setEngine("hybrid")}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 font-medium transition-colors ${
-                engine === "hybrid"
-                  ? "bg-primary/10 text-primary"
-                  : "text-muted-foreground hover:bg-muted"
-              }`}
+              className={`inline-flex cursor-pointer items-center gap-1
+                rounded-md px-2 py-1 font-medium transition-colors ${
+                  engine === "hybrid"
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:bg-muted"
+                }`}
             >
               <Cloud className="size-3.5" />
               Algolia + Orama
@@ -221,11 +225,12 @@ export default function CustomSearchDialog(props: SharedProps) {
             <button
               type="button"
               onClick={() => setEngine("static")}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 font-medium transition-colors ${
-                engine === "static"
-                  ? "bg-primary/10 text-primary"
-                  : "text-muted-foreground hover:bg-muted"
-              }`}
+              className={`inline-flex cursor-pointer items-center gap-1
+                rounded-md px-2 py-1 font-medium transition-colors ${
+                  engine === "static"
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:bg-muted"
+                }`}
             >
               <HardDrive className="size-3.5" />
               Offline Index

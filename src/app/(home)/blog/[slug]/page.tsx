@@ -34,7 +34,8 @@ export default async function BlogPostDetailPage({
       <div className="mb-6">
         <Link
           href="/blog"
-          className="text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-xs font-semibold transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold
+            text-muted-foreground transition-colors hover:text-primary"
         >
           <ArrowLeft className="size-3.5" />
           Quay lại danh sách Blog
@@ -44,24 +45,31 @@ export default async function BlogPostDetailPage({
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         {/* Main Article Column */}
         <div className="min-w-0 lg:col-span-9">
-          <header className="border-border border-b pb-6">
-            <div className="text-muted-foreground flex flex-wrap items-center gap-2.5 text-xs">
+          <header className="border-b border-border pb-6">
+            <div
+              className="flex flex-wrap items-center gap-2.5 text-xs
+                text-muted-foreground"
+            >
               <span className="inline-flex items-center gap-1 font-mono">
-                <Calendar className="text-primary size-3.5" />
+                <Calendar className="size-3.5 text-primary" />
                 {post.date}
               </span>
               {post.tags.map((tag) => (
                 <Link
                   key={tag.slug}
                   href={`/blog/tags/${tag.slug}`}
-                  className="bg-primary/10 text-primary hover:bg-primary/20 rounded-md px-2.5 py-0.5 text-xs font-medium"
+                  className="rounded-md bg-primary/10 px-2.5 py-0.5 text-xs
+                    font-medium text-primary hover:bg-primary/20"
                 >
                   #{tag.label}
                 </Link>
               ))}
             </div>
 
-            <h1 className="text-foreground mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl">
+            <h1
+              className="mt-3 text-2xl font-extrabold tracking-tight
+                text-foreground sm:text-4xl"
+            >
               {post.title}
             </h1>
 
@@ -71,26 +79,38 @@ export default async function BlogPostDetailPage({
                 {post.authors.map((author) => (
                   <div
                     key={author.key}
-                    className="border-border bg-card flex w-full flex-col items-center justify-center gap-3 rounded-2xl border px-4 py-2.5 md:min-h-42 md:w-fit md:min-w-55"
+                    className="flex w-full flex-col items-center justify-center
+                      gap-3 rounded-2xl border border-border bg-card px-4 py-2.5
+                      md:min-h-42 md:w-fit md:min-w-55"
                   >
-                    <div className="flex size-12.5 shrink-0 items-center justify-center">
+                    <div
+                      className="flex size-12.5 shrink-0 items-center
+                        justify-center"
+                    >
                       <AuthorAvatar author={author} sizeClass="size-10" />
                     </div>
-                    <div className="flex min-w-0 flex-1 flex-col items-center justify-center">
+                    <div
+                      className="flex min-w-0 flex-1 flex-col items-center
+                        justify-center"
+                    >
                       {author.page ? (
                         <Link
                           href={`/blog/authors/${author.slug}`}
-                          className="text-foreground hover:text-primary text-sm font-bold no-underline"
+                          className="text-sm font-bold text-foreground
+                            no-underline hover:text-primary"
                         >
                           {author.name}
                         </Link>
                       ) : (
-                        <div className="text-foreground text-sm font-bold">
+                        <div className="text-sm font-bold text-foreground">
                           {author.name}
                         </div>
                       )}
                       {author.title && (
-                        <div className="text-muted-foreground line-clamp-2 w-fit text-xs wrap-break-word md:max-w-55">
+                        <div
+                          className="line-clamp-2 w-fit text-xs wrap-break-word
+                            text-muted-foreground md:max-w-55"
+                        >
                           {author.title}
                         </div>
                       )}
@@ -113,7 +133,10 @@ export default async function BlogPostDetailPage({
 
           {/* Cover Image */}
           {post.image && (
-            <div className="border-border bg-muted mt-6 overflow-hidden rounded-2xl border">
+            <div
+              className="mt-6 overflow-hidden rounded-2xl border border-border
+                bg-muted"
+            >
               <img
                 src={withBasePath(post.image)}
                 alt={post.title}
@@ -123,14 +146,23 @@ export default async function BlogPostDetailPage({
           )}
 
           {/* MDX Content */}
-          <article className="docsearch-content dark:prose-invert prose mt-8 max-w-none">
+          <article
+            className="docsearch-content dark:prose-invert prose mt-8
+              max-w-none"
+          >
             <MDX components={getMDXComponents()} />
           </article>
 
           {/* Tags Footer */}
           {post.tags.length > 0 && (
-            <div className="border-border mt-10 flex flex-wrap items-center gap-2 border-t pt-6">
-              <span className="text-muted-foreground inline-flex items-center gap-1 text-xs font-semibold">
+            <div
+              className="mt-10 flex flex-wrap items-center gap-2 border-t
+                border-border pt-6"
+            >
+              <span
+                className="inline-flex items-center gap-1 text-xs font-semibold
+                  text-muted-foreground"
+              >
                 <Tag className="size-3.5" />
                 Chủ đề bài viết:
               </span>
@@ -138,7 +170,9 @@ export default async function BlogPostDetailPage({
                 <Link
                   key={tag.slug}
                   href={`/blog/tags/${tag.slug}`}
-                  className="border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-primary rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors"
+                  className="rounded-lg border border-border bg-card px-2.5 py-1
+                    text-xs font-medium text-muted-foreground transition-colors
+                    hover:border-primary/40 hover:text-primary"
                 >
                   #{tag.label}
                 </Link>
@@ -148,17 +182,28 @@ export default async function BlogPostDetailPage({
 
           {/* Prev / Next Post Navigation */}
           {(newerPost || olderPost) && (
-            <nav className="border-border mt-8 grid grid-cols-1 gap-4 border-t pt-8 sm:grid-cols-2">
+            <nav
+              className="mt-8 grid grid-cols-1 gap-4 border-t border-border pt-8
+                sm:grid-cols-2"
+            >
               {newerPost ? (
                 <Link
                   href={newerPost.url}
-                  className="group border-border bg-card hover:border-primary/50 flex flex-col justify-between rounded-2xl border p-4 no-underline transition-all"
+                  className="group flex flex-col justify-between rounded-2xl
+                    border border-border bg-card p-4 no-underline transition-all
+                    hover:border-primary/50"
                 >
-                  <span className="text-muted-foreground inline-flex items-center gap-1 text-xs font-medium">
+                  <span
+                    className="inline-flex items-center gap-1 text-xs
+                      font-medium text-muted-foreground"
+                  >
                     <ArrowLeft className="size-3.5" />
                     Bài mới hơn
                   </span>
-                  <span className="text-foreground group-hover:text-primary mt-1.5 line-clamp-2 text-sm font-bold">
+                  <span
+                    className="mt-1.5 line-clamp-2 text-sm font-bold
+                      text-foreground group-hover:text-primary"
+                  >
                     {newerPost.title}
                   </span>
                 </Link>
@@ -169,13 +214,21 @@ export default async function BlogPostDetailPage({
               {olderPost && (
                 <Link
                   href={olderPost.url}
-                  className="group border-border bg-card hover:border-primary/50 flex flex-col justify-between rounded-2xl border p-4 text-right no-underline transition-all"
+                  className="group flex flex-col justify-between rounded-2xl
+                    border border-border bg-card p-4 text-right no-underline
+                    transition-all hover:border-primary/50"
                 >
-                  <span className="text-muted-foreground inline-flex items-center justify-end gap-1 text-xs font-medium">
+                  <span
+                    className="inline-flex items-center justify-end gap-1
+                      text-xs font-medium text-muted-foreground"
+                  >
                     Bài cũ hơn
                     <ArrowRight className="size-3.5" />
                   </span>
-                  <span className="text-foreground group-hover:text-primary mt-1.5 line-clamp-2 text-sm font-bold">
+                  <span
+                    className="mt-1.5 line-clamp-2 text-sm font-bold
+                      text-foreground group-hover:text-primary"
+                  >
                     {olderPost.title}
                   </span>
                 </Link>

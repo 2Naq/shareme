@@ -42,9 +42,15 @@ export default function WeconModbusMap() {
   return (
     <div className="mx-auto space-y-6">
       {/* Tiêu đề trang */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div
+        className="flex flex-col gap-3 sm:flex-row sm:items-start
+          sm:justify-between"
+      >
         <div className="space-y-1.5">
-          <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1
+            className="flex items-center gap-2.5 text-2xl font-bold
+              tracking-tight text-foreground sm:text-3xl"
+          >
             <ArrowLeftRight className="h-7 w-7 shrink-0 text-primary" />
             Chuyển Đổi & Tra Cứu Địa Chỉ Modbus PLC WECON (LX6V / LX6A / LX5V)
           </h1>
@@ -103,12 +109,18 @@ export default function WeconModbusMap() {
       </Tabs>
 
       {/* Ghi chú kỹ thuật quan trọng */}
-      <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/30 p-4 text-xs">
+      <div
+        className="space-y-2 rounded-2xl border border-border/60 bg-muted/30 p-4
+          text-xs"
+      >
         <div className="flex items-center gap-2 font-semibold text-foreground">
           <Info className="h-4 w-4 text-primary" />
           Lưu ý kỹ thuật khi kết nối Modbus PLC WECON với HMI Weintek / SCADA:
         </div>
-        <ul className="list-disc space-y-1 pl-5 leading-relaxed text-muted-foreground">
+        <ul
+          className="list-disc space-y-1 pl-5 leading-relaxed
+            text-muted-foreground"
+        >
           <li>
             <strong>Độ lệch +1 (1-Based Addressing):</strong> Khi chọn driver{" "}
             <em>Modbus RTU / Modbus TCP (Zero-based hay 1-based)</em> trên phần

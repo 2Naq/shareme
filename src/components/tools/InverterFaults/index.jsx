@@ -145,12 +145,21 @@ export default function InverterFaults() {
         onValueChange={setDeviceDomain}
         className="space-y-5"
       >
-        <div className="flex flex-col gap-4 border-b border-border/60 pb-5 lg:flex-row lg:items-end lg:justify-between">
+        <div
+          className="flex flex-col gap-4 border-b border-border/60 pb-5
+            lg:flex-row lg:items-end lg:justify-between"
+        >
           <div className="space-y-1.5">
-            <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            <h2
+              className="text-xl font-bold tracking-tight text-foreground
+                sm:text-2xl"
+            >
               Tra Cứu Mã Lỗi Biến Tần, AC Servo & Thanh Ghi Modbus
             </h2>
-            <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            <p
+              className="max-w-3xl text-sm leading-relaxed
+                text-muted-foreground"
+            >
               Cơ sở dữ liệu chẩn đoán nguyên nhân, phương pháp xóa lỗi và quy
               trình khắc phục sự cố cho{" "}
               <strong className="text-foreground">13 hãng Biến tần</strong> (kèm
@@ -160,29 +169,37 @@ export default function InverterFaults() {
             </p>
           </div>
 
-          <TabsList className="inline-flex w-full shrink-0 items-center rounded-xl border border-border/60 bg-muted/60 p-1 group-data-horizontal/tabs:h-auto sm:w-auto">
+          <TabsList
+            className="inline-flex w-full shrink-0 items-center rounded-xl
+              border border-border/60 bg-muted/60 p-1
+              group-data-horizontal/tabs:h-auto sm:w-auto"
+          >
             <TabsTrigger
               value="inverter"
-              className="h-9 flex-1 cursor-pointer gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold sm:flex-initial sm:text-sm"
+              className="h-9 flex-1 cursor-pointer gap-2 rounded-lg px-3.5
+                py-1.5 text-xs font-semibold sm:flex-initial sm:text-sm"
             >
               <Gauge className="h-4 w-4 shrink-0" />
               <span>Lỗi Biến Tần & Modbus</span>
               <Badge
                 variant="secondary"
-                className="ml-0.5 hidden px-1.5 py-0 font-mono text-[10px] sm:inline-flex"
+                className="ml-0.5 hidden px-1.5 py-0 font-mono text-[10px]
+                  sm:inline-flex"
               >
                 {ALL_FAULTS.length}
               </Badge>
             </TabsTrigger>
             <TabsTrigger
               value="servo"
-              className="h-9 flex-1 cursor-pointer gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold sm:flex-initial sm:text-sm"
+              className="h-9 flex-1 cursor-pointer gap-2 rounded-lg px-3.5
+                py-1.5 text-xs font-semibold sm:flex-initial sm:text-sm"
             >
               <Cog className="h-4 w-4 shrink-0" />
               <span>Lỗi AC Servo</span>
               <Badge
                 variant="secondary"
-                className="ml-0.5 bg-primary/15 px-1.5 py-0 font-mono text-[10px] text-primary"
+                className="ml-0.5 bg-primary/15 px-1.5 py-0 font-mono
+                  text-[10px] text-primary"
               >
                 {ALL_SERVO_FAULTS.length}
               </Badge>

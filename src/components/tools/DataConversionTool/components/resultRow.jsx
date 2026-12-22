@@ -13,7 +13,10 @@ export default function ResultRow({
   if (!value && value !== 0) return null;
   const display = String(value);
   return (
-    <div className="flex items-center justify-between gap-2 border-b py-2 last:border-b-0">
+    <div
+      className="flex items-center justify-between gap-2 border-b py-2
+        last:border-b-0"
+    >
       <span className="text-xs text-muted-foreground">{label}</span>
       <div className="flex items-center gap-1">
         {badge ? (

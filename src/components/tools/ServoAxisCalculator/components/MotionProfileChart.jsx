@@ -50,7 +50,10 @@ export default function MotionProfileChart({ result, curveType }) {
 
   return (
     <Card className="border-border shadow-sm">
-      <CardHeader className="flex flex-col gap-2 pb-2 sm:flex-row sm:items-center sm:justify-between">
+      <CardHeader
+        className="flex flex-col gap-2 pb-2 sm:flex-row sm:items-center
+          sm:justify-between"
+      >
         <div>
           <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
             <TrendingUp className="h-5 w-5 text-primary" />

@@ -143,7 +143,11 @@ function BarcodeCameraTab({ onScanSuccess }) {
 
   if (hasPermission === false) {
     return (
-      <div className="flex flex-col items-center justify-center space-y-4 rounded-xl border-2 border-dashed border-destructive/30 bg-destructive/5 p-8 text-center">
+      <div
+        className="flex flex-col items-center justify-center space-y-4
+          rounded-xl border-2 border-dashed border-destructive/30
+          bg-destructive/5 p-8 text-center"
+      >
         <AlertTriangle className="h-12 w-12 animate-pulse text-destructive" />
         <h3 className="text-lg font-semibold text-foreground">
           Không có quyền truy cập Camera
@@ -171,7 +175,8 @@ function BarcodeCameraTab({ onScanSuccess }) {
             id="barcode-camera-select"
             value={selectedCameraId}
             onChange={handleCameraChange}
-            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none"
+            className="w-full rounded-md border border-input bg-background px-3
+              py-1.5 text-sm text-foreground focus:outline-none"
           >
             {cameras.map((c) => (
               <option key={c.id} value={c.id}>
@@ -183,13 +188,18 @@ function BarcodeCameraTab({ onScanSuccess }) {
       )}
 
       <div
-        className="relative mx-auto flex w-full items-center justify-center overflow-hidden rounded-xl border bg-black shadow-inner"
+        className="relative mx-auto flex w-full items-center justify-center
+          overflow-hidden rounded-xl border bg-black shadow-inner"
         style={{ aspectRatio: "16/9", maxHeight: "260px" }}
       >
         <div id={containerId} className="h-full w-full" />
 
         {!isScanning && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center space-y-4 bg-muted/90 p-4 text-center text-muted-foreground">
+          <div
+            className="absolute inset-0 z-10 flex flex-col items-center
+              justify-center space-y-4 bg-muted/90 p-4 text-center
+              text-muted-foreground"
+          >
             <Barcode className="h-16 w-16 animate-pulse opacity-40" />
             <div>
               <p className="font-medium text-foreground">Camera đang tắt</p>
@@ -200,7 +210,10 @@ function BarcodeCameraTab({ onScanSuccess }) {
             <button
               onClick={() => startScanning()}
               disabled={isLoading || !selectedCameraId}
-              className="flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-md transition-all hover:bg-primary/95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex cursor-pointer items-center gap-2 rounded-lg
+                bg-primary px-4 py-2 text-sm font-medium text-primary-foreground
+                shadow-md transition-all hover:bg-primary/95
+                disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isLoading ? (
                 <RefreshCw className="h-4 w-4 animate-spin" />
@@ -227,29 +240,59 @@ function BarcodeCameraTab({ onScanSuccess }) {
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="relative h-[30%] w-[88%]">
                 {/* Viền mờ */}
-                <div className="absolute inset-0 rounded border border-yellow-400/30" />
+                <div
+                  className="absolute inset-0 rounded border
+                    border-yellow-400/30"
+                />
 
                 {/* Góc vàng pulse */}
                 <div className="absolute -top-0.5 -left-0.5 h-5 w-5">
-                  <div className="absolute inset-0 rounded-tl border-t-[3px] border-l-[3px] border-yellow-400" />
-                  <div className="absolute inset-0 animate-ping rounded-tl border-t-[3px] border-l-[3px] border-yellow-400/50" />
+                  <div
+                    className="absolute inset-0 rounded-tl border-t-[3px]
+                      border-l-[3px] border-yellow-400"
+                  />
+                  <div
+                    className="absolute inset-0 animate-ping rounded-tl
+                      border-t-[3px] border-l-[3px] border-yellow-400/50"
+                  />
                 </div>
                 <div className="absolute -top-0.5 -right-0.5 h-5 w-5">
-                  <div className="absolute inset-0 rounded-tr border-t-[3px] border-r-[3px] border-yellow-400" />
-                  <div className="absolute inset-0 animate-ping rounded-tr border-t-[3px] border-r-[3px] border-yellow-400/50" />
+                  <div
+                    className="absolute inset-0 rounded-tr border-t-[3px]
+                      border-r-[3px] border-yellow-400"
+                  />
+                  <div
+                    className="absolute inset-0 animate-ping rounded-tr
+                      border-t-[3px] border-r-[3px] border-yellow-400/50"
+                  />
                 </div>
                 <div className="absolute -bottom-0.5 -left-0.5 h-5 w-5">
-                  <div className="absolute inset-0 rounded-bl border-b-[3px] border-l-[3px] border-yellow-400" />
-                  <div className="absolute inset-0 animate-ping rounded-bl border-b-[3px] border-l-[3px] border-yellow-400/50" />
+                  <div
+                    className="absolute inset-0 rounded-bl border-b-[3px]
+                      border-l-[3px] border-yellow-400"
+                  />
+                  <div
+                    className="absolute inset-0 animate-ping rounded-bl
+                      border-b-[3px] border-l-[3px] border-yellow-400/50"
+                  />
                 </div>
                 <div className="absolute -right-0.5 -bottom-0.5 h-5 w-5">
-                  <div className="absolute inset-0 rounded-br border-r-[3px] border-b-[3px] border-yellow-400" />
-                  <div className="absolute inset-0 animate-ping rounded-br border-r-[3px] border-b-[3px] border-yellow-400/50" />
+                  <div
+                    className="absolute inset-0 rounded-br border-r-[3px]
+                      border-b-[3px] border-yellow-400"
+                  />
+                  <div
+                    className="absolute inset-0 animate-ping rounded-br
+                      border-r-[3px] border-b-[3px] border-yellow-400/50"
+                  />
                 </div>
 
                 {/* ── Laser quét ngang trái → phải → trái ── */}
                 {/* Container tương đối chứa laser ngang */}
-                <div className="pointer-events-none absolute inset-0 overflow-hidden rounded">
+                <div
+                  className="pointer-events-none absolute inset-0
+                    overflow-hidden rounded"
+                >
                   <div className="scan-laser-barcode">
                     {/* Dải laser chính */}
                     <div
@@ -281,7 +324,9 @@ function BarcodeCameraTab({ onScanSuccess }) {
           <button
             onClick={stopScanning}
             disabled={isLoading}
-            className="flex cursor-pointer items-center gap-2 rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-white shadow-md transition-all hover:bg-destructive/90 disabled:opacity-50"
+            className="flex cursor-pointer items-center gap-2 rounded-lg
+              bg-destructive px-4 py-2 text-sm font-medium text-white shadow-md
+              transition-all hover:bg-destructive/90 disabled:opacity-50"
           >
             <CameraOff className="h-4 w-4" />
             Tắt Camera
@@ -380,11 +425,14 @@ function BarcodeImageTab({ onScanSuccess }) {
           onDragLeave={handleDrag}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`flex min-h-65 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition-all ${
-            dragActive
-              ? "scale-[0.99] border-primary bg-primary/5"
-              : "border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50"
-          }`}
+          className={`flex min-h-65 cursor-pointer flex-col items-center
+            justify-center rounded-xl border-2 border-dashed p-8 text-center
+            transition-all ${
+              dragActive
+                ? "scale-[0.99] border-primary bg-primary/5"
+                : `border-muted-foreground/25 hover:border-primary/50
+                  hover:bg-muted/50`
+            }`}
         >
           <input
             ref={fileInputRef}
@@ -393,30 +441,42 @@ function BarcodeImageTab({ onScanSuccess }) {
             onChange={handleFileChange}
             className="hidden"
           />
-          <Barcode className="mb-4 h-12 w-12 animate-pulse text-muted-foreground/60" />
+          <Barcode
+            className="mb-4 h-12 w-12 animate-pulse text-muted-foreground/60"
+          />
           <h3 className="mb-1 text-base font-semibold text-foreground">
             Kéo thả ảnh mã vạch vào đây
           </h3>
           <p className="mb-3 max-w-xs text-sm text-muted-foreground">
             Hoặc nhấp vào đây để chọn hình ảnh chứa mã vạch từ máy của bạn
           </p>
-          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
+          <span
+            className="rounded-full bg-secondary px-3 py-1 text-xs font-medium
+              text-secondary-foreground"
+          >
             Hỗ trợ PNG, JPG, JPEG, WEBP
           </span>
         </div>
       ) : (
-        <div className="relative flex flex-col items-center overflow-hidden rounded-xl border bg-muted/30 p-4">
+        <div
+          className="relative flex flex-col items-center overflow-hidden
+            rounded-xl border bg-muted/30 p-4"
+        >
           <button
             onClick={handleClear}
             disabled={isScanning}
-            className="absolute top-3 right-3 cursor-pointer rounded-full border bg-background/80 p-1.5 text-foreground shadow transition-all hover:bg-background disabled:opacity-50"
+            className="absolute top-3 right-3 cursor-pointer rounded-full border
+              bg-background/80 p-1.5 text-foreground shadow transition-all
+              hover:bg-background disabled:opacity-50"
             title="Chọn ảnh khác"
           >
             <X className="h-4 w-4" />
           </button>
 
           <div
-            className="relative flex w-full max-w-xs items-center justify-center overflow-hidden rounded-lg border bg-black/5 shadow-inner dark:bg-black/40"
+            className="relative flex w-full max-w-xs items-center justify-center
+              overflow-hidden rounded-lg border bg-black/5 shadow-inner
+              dark:bg-black/40"
             style={{ minHeight: "140px" }}
           >
             <img
@@ -425,7 +485,11 @@ function BarcodeImageTab({ onScanSuccess }) {
               className="max-h-52 max-w-full object-contain"
             />
             {isScanning && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center space-y-2 bg-black/60 text-white backdrop-blur-xs">
+              <div
+                className="absolute inset-0 flex flex-col items-center
+                  justify-center space-y-2 bg-black/60 text-white
+                  backdrop-blur-xs"
+              >
                 <RefreshCw className="h-8 w-8 animate-spin text-yellow-400" />
                 <span className="text-sm font-medium">
                   Đang quét mã vạch...
@@ -447,13 +511,18 @@ function BarcodeImageTab({ onScanSuccess }) {
             <div className="mt-4 flex gap-3">
               <button
                 onClick={handleClear}
-                className="cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium text-foreground shadow-xs transition-all hover:bg-background"
+                className="cursor-pointer rounded-lg border px-4 py-2 text-sm
+                  font-medium text-foreground shadow-xs transition-all
+                  hover:bg-background"
               >
                 Chọn ảnh khác
               </button>
               <button
                 onClick={() => processFile(selectedFile)}
-                className="flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-all hover:bg-primary/95"
+                className="flex cursor-pointer items-center gap-2 rounded-lg
+                  bg-primary px-4 py-2 text-sm font-medium
+                  text-primary-foreground shadow-sm transition-all
+                  hover:bg-primary/95"
               >
                 <RefreshCw className="h-4 w-4" />
                 Quét lại
@@ -504,22 +573,24 @@ export default function BarcodeScanner({
       <div className="flex gap-2">
         <button
           onClick={() => onInnerTabChange("camera")}
-          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-            innerTab === "camera"
-              ? "bg-primary text-primary-foreground shadow"
-              : "bg-muted text-muted-foreground hover:bg-accent"
-          }`}
+          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs
+            font-semibold transition-all ${
+              innerTab === "camera"
+                ? "bg-primary text-primary-foreground shadow"
+                : "bg-muted text-muted-foreground hover:bg-accent"
+            }`}
         >
           <Camera className="h-3.5 w-3.5" />
           Camera
         </button>
         <button
           onClick={() => onInnerTabChange("image")}
-          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-            innerTab === "image"
-              ? "bg-primary text-primary-foreground shadow"
-              : "bg-muted text-muted-foreground hover:bg-accent"
-          }`}
+          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs
+            font-semibold transition-all ${
+              innerTab === "image"
+                ? "bg-primary text-primary-foreground shadow"
+                : "bg-muted text-muted-foreground hover:bg-accent"
+            }`}
         >
           <Upload className="h-3.5 w-3.5" />
           Tải ảnh lên

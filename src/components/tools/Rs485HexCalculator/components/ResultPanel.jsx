@@ -54,7 +54,10 @@ export default function ResultPanel({
           <Label className="text-xs tracking-wider text-primary uppercase">
             Chuỗi nhị phân 16-bit
           </Label>
-          <div className="mt-1 font-mono text-lg font-bold tracking-widest text-foreground">
+          <div
+            className="mt-1 font-mono text-lg font-bold tracking-widest
+              text-foreground"
+          >
             {binaryFormatted}
           </div>
         </div>
@@ -73,13 +76,15 @@ export default function ResultPanel({
               className={`h-12 font-mono text-2xl font-black tracking-wider ${
                 hexError
                   ? "border-destructive text-destructive"
-                  : "border-primary/30 text-primary focus-visible:ring-primary/30"
-              }`}
+                  : `border-primary/30 text-primary
+                    focus-visible:ring-primary/30`
+                }`}
             />
             <Button
               variant="outline"
               size="icon"
-              className="h-12 w-12 shrink-0 text-muted-foreground hover:text-foreground"
+              className="h-12 w-12 shrink-0 text-muted-foreground
+                hover:text-foreground"
               onClick={() => copyToClipboard(hexCode)}
               title="Sao chép mã Hex"
             >
@@ -100,14 +105,20 @@ export default function ResultPanel({
           <Label className="text-xs tracking-wider text-primary uppercase">
             Ví dụ
           </Label>
-          <div className="mt-1 flex w-full items-center justify-between gap-2 rounded-lg border bg-secondary p-3">
-            <span className="truncate font-mono text-base text-secondary-foreground">
+          <div
+            className="mt-1 flex w-full items-center justify-between gap-2
+              rounded-lg border bg-secondary p-3"
+          >
+            <span
+              className="truncate font-mono text-base text-secondary-foreground"
+            >
               {ladderCommand}
             </span>
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
+              className="h-8 w-8 shrink-0 text-muted-foreground
+                hover:text-foreground"
               onClick={() => copyToClipboard(ladderCommand)}
               title="Sao chép lệnh"
             >
@@ -124,23 +135,37 @@ export default function ResultPanel({
           <Label className="text-xs tracking-wider text-primary uppercase">
             Chương trình Ladder
           </Label>
-          <div className="mt-2 overflow-x-auto rounded-lg border bg-background p-3">
+          <div
+            className="mt-2 overflow-x-auto rounded-lg border bg-background p-3"
+          >
             {/* Hàng trên: Rung ladder */}
             <div className="flex items-center gap-0 font-mono text-xs">
               {/* Contact M8002 */}
               <div className="flex flex-col items-center">
-                <div className="rounded border border-foreground/30 px-1.5 py-0.5 text-[10px] font-semibold text-foreground">
+                <div
+                  className="rounded border border-foreground/30 px-1.5 py-0.5
+                    text-[10px] font-semibold text-foreground"
+                >
                   M8002
                 </div>
               </div>
               {/* Line */}
               <div className="h-px flex-1 bg-foreground/30" />
               {/* Coil MOV */}
-              <div className="flex items-center overflow-hidden rounded border border-foreground/30">
-                <div className="border-r border-foreground/30 bg-muted px-2 py-1 text-center">
+              <div
+                className="flex items-center overflow-hidden rounded border
+                  border-foreground/30"
+              >
+                <div
+                  className="border-r border-foreground/30 bg-muted px-2 py-1
+                    text-center"
+                >
                   <div className="font-bold text-foreground">MOV</div>
                 </div>
-                <div className="border-r border-foreground/30 px-2 py-1 text-center">
+                <div
+                  className="border-r border-foreground/30 px-2 py-1
+                    text-center"
+                >
                   <div className="font-bold text-primary">H{pureHex}</div>
                 </div>
                 <div className="px-2 py-1 text-center">
@@ -166,7 +191,10 @@ export default function ResultPanel({
                       </div>
                     )}
                     {i === nibbles.length - 1 && (
-                      <div className="mb-0.5 ml-auto text-[9px] text-muted-foreground">
+                      <div
+                        className="mb-0.5 ml-auto text-[9px]
+                          text-muted-foreground"
+                      >
                         b0
                       </div>
                     )}
@@ -176,7 +204,11 @@ export default function ResultPanel({
                       </div>
                     )}
                     {/* Binary */}
-                    <div className="rounded-sm border border-foreground/20 bg-muted/50 px-1.5 py-0.5 font-semibold tracking-wider text-foreground">
+                    <div
+                      className="rounded-sm border border-foreground/20
+                        bg-muted/50 px-1.5 py-0.5 font-semibold tracking-wider
+                        text-foreground"
+                    >
                       {nibble.binary}
                     </div>
                     {/* Hex digit */}

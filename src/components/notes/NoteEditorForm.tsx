@@ -128,7 +128,8 @@ export function NoteEditorForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-3 rounded-2xl border border-primary/25 bg-card p-3.5 shadow-sm"
+      className="space-y-3 rounded-2xl border border-primary/25 bg-card p-3.5
+        shadow-sm"
     >
       {/* Switcher: Internal ShareMe vs External Web */}
       {!isEditing && (
@@ -136,7 +137,8 @@ export function NoteEditorForm({
           <button
             type="button"
             onClick={() => setSourceType("internal")}
-            className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-all ${
+            className={`inline-flex cursor-pointer items-center justify-center
+            gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-all ${
               sourceType === "internal"
                 ? "bg-background text-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -148,7 +150,8 @@ export function NoteEditorForm({
           <button
             type="button"
             onClick={() => setSourceType("external")}
-            className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-all ${
+            className={`inline-flex cursor-pointer items-center justify-center
+            gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-all ${
               sourceType === "external"
                 ? "bg-background text-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -181,13 +184,17 @@ export function NoteEditorForm({
               <img
                 src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(extDomain)}&sz=32`}
                 alt=""
-                className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 rounded-xs"
+                className="pointer-events-none absolute top-1/2 right-2.5 size-4
+                  -translate-y-1/2 rounded-xs"
               />
             )}
           </div>
         </div>
       ) : (
-        <div className="flex items-center gap-1.5 rounded-lg bg-muted/60 px-2.5 py-1.5 font-mono text-[11px] text-muted-foreground">
+        <div
+          className="flex items-center gap-1.5 rounded-lg bg-muted/60 px-2.5
+            py-1.5 font-mono text-[11px] text-muted-foreground"
+        >
           <MapPin className="size-3.5 shrink-0 text-primary" />
           <span className="truncate">
             {initialDraft.url || defaultInternalUrl}
@@ -243,9 +250,15 @@ export function NoteEditorForm({
       </div>
 
       {/* Tags & Color Picker */}
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        className="flex flex-col gap-2.5 sm:flex-row sm:items-center
+          sm:justify-between"
+      >
         <div className="relative flex-1">
-          <TagIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <TagIcon
+            className="pointer-events-none absolute top-1/2 left-2.5 size-3.5
+              -translate-y-1/2 text-muted-foreground"
+          />
           <Input
             type="text"
             placeholder="Thẻ: plc, wecon, servo..."
@@ -262,9 +275,11 @@ export function NoteEditorForm({
               type="button"
               onClick={() => setColor(c.id)}
               title={c.label}
-              className={`flex size-5 cursor-pointer items-center justify-center rounded-full transition-transform ${c.dotClass} ${
+              className={`flex size-5 cursor-pointer items-center justify-center
+              rounded-full transition-transform ${c.dotClass} ${
                 color === c.id
-                  ? "scale-110 ring-2 ring-foreground ring-offset-2 ring-offset-background"
+                  ? `scale-110 ring-2 ring-foreground ring-offset-2
+                    ring-offset-background`
                   : "opacity-65 hover:opacity-100"
               }`}
             />

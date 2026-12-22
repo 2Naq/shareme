@@ -183,7 +183,9 @@ export default function RS2Tab() {
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
         <Card className="sm:col-span-2">
           <CardHeader>
-            <CardTitle className="flex items-center justify-between text-xl font-bold">
+            <CardTitle
+              className="flex items-center justify-between text-xl font-bold"
+            >
               <span>Communication setting for RS2 instruction</span>
             </CardTitle>
             <CardDescription>

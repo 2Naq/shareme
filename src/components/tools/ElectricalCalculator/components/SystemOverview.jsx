@@ -319,7 +319,9 @@ export default function SystemOverview() {
                             step="0.01"
                           />
                         </TableCell>
-                        <TableCell className="text-right font-mono font-semibold">
+                        <TableCell
+                          className="text-right font-mono font-semibold"
+                        >
                           {totalW.toLocaleString()}
                         </TableCell>
                         <TableCell>
@@ -348,10 +350,15 @@ export default function SystemOverview() {
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <Card className="border-primary/20 bg-primary/5">
               <CardContent className="pt-6">
-                <Label className="text-xs tracking-wider text-muted-foreground uppercase">
+                <Label
+                  className="text-xs tracking-wider text-muted-foreground
+                    uppercase"
+                >
                   Tổng công suất
                 </Label>
-                <div className="mt-1 font-mono text-2xl font-black text-foreground">
+                <div
+                  className="mt-1 font-mono text-2xl font-black text-foreground"
+                >
                   {(results.totalWatts / 1000).toFixed(2)}{" "}
                   <span className="text-sm">kW</span>
                 </div>
@@ -359,10 +366,15 @@ export default function SystemOverview() {
             </Card>
             <Card className="border-primary/20 bg-primary/5">
               <CardContent className="pt-6">
-                <Label className="text-xs tracking-wider text-muted-foreground uppercase">
+                <Label
+                  className="text-xs tracking-wider text-muted-foreground
+                    uppercase"
+                >
                   Tổng dòng điện
                 </Label>
-                <div className="mt-1 font-mono text-2xl font-black text-orange-500">
+                <div
+                  className="mt-1 font-mono text-2xl font-black text-orange-500"
+                >
                   {results.totalCurrent.toFixed(1)}{" "}
                   <span className="text-sm">A</span>
                 </div>
@@ -370,7 +382,10 @@ export default function SystemOverview() {
             </Card>
             <Card>
               <CardContent className="flex flex-col pt-6">
-                <Label className="text-xs tracking-wider text-muted-foreground uppercase">
+                <Label
+                  className="text-xs tracking-wider text-muted-foreground
+                    uppercase"
+                >
                   CB Tổng
                 </Label>
                 <div className="mt-2">
@@ -382,7 +397,10 @@ export default function SystemOverview() {
             </Card>
             <Card>
               <CardContent className="flex flex-col pt-6">
-                <Label className="text-xs tracking-wider text-muted-foreground uppercase">
+                <Label
+                  className="text-xs tracking-wider text-muted-foreground
+                    uppercase"
+                >
                   Dây trục chính
                 </Label>
                 <div className="mt-2">
@@ -448,7 +466,8 @@ export default function SystemOverview() {
 
                 {/* Status */}
                 <div
-                  className={`flex items-start gap-3 rounded-lg border p-3 ${voltageDropResult.status.color}`}
+                  className={`flex items-start gap-3 rounded-lg border p-3
+                  ${voltageDropResult.status.color}`}
                 >
                   {voltageDropResult.deltaU_percent <= 3 ? (
                     <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
@@ -469,8 +488,14 @@ export default function SystemOverview() {
 
                 {/* Gợi ý nâng cấp dây nếu sụt áp lớn */}
                 {voltageDropResult.recommendedWireSize && (
-                  <div className="mt-4 rounded-lg border border-green-500/30 bg-green-500/5 p-3">
-                    <p className="text-sm font-medium text-green-600 dark:text-green-400">
+                  <div
+                    className="mt-4 rounded-lg border border-green-500/30
+                      bg-green-500/5 p-3"
+                  >
+                    <p
+                      className="text-sm font-medium text-green-600
+                        dark:text-green-400"
+                    >
                       💡 Gợi ý: Nâng tiết diện dây lên{" "}
                       <strong>
                         {voltageDropResult.recommendedWireSize} mm²

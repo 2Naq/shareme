@@ -119,7 +119,10 @@ export function NotesWorkspaceClient() {
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       {/* Top Workspace Header */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-xs lg:flex-row lg:items-center">
+      <div
+        className="flex flex-col justify-between gap-4 rounded-2xl border
+          border-border bg-card p-5 shadow-xs lg:flex-row lg:items-center"
+      >
         <div className="flex items-start gap-3.5">
           {user ? (
             <Avatar className="size-11">
@@ -129,30 +132,46 @@ export function NotesWorkspaceClient() {
                   alt={userInfo.displayName}
                 />
               )}
-              <AvatarFallback className="bg-primary/15 text-sm font-bold text-primary">
+              <AvatarFallback
+                className="bg-primary/15 text-sm font-bold text-primary"
+              >
                 {userInfo.initials}
               </AvatarFallback>
             </Avatar>
           ) : (
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <div
+              className="flex size-11 shrink-0 items-center justify-center
+                rounded-full bg-primary/10 text-primary"
+            >
               <FolderKanban className="size-5" />
             </div>
           )}
 
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              <h1
+                className="text-xl font-bold tracking-tight text-foreground
+                  sm:text-2xl"
+              >
                 Quản Lý Sổ Tay Ghi Chú
               </h1>
               {user ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <span
+                  className="inline-flex items-center gap-1 rounded-full
+                    bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold
+                    text-emerald-600 dark:text-emerald-400"
+                >
                   <Cloud className="size-3" />
                   {syncState === "syncing"
                     ? "Đang đồng bộ..."
                     : `${userInfo.displayName} (${notes.length}/${noteLimit})`}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                <span
+                  className="inline-flex items-center gap-1 rounded-full
+                    bg-muted px-2.5 py-0.5 text-[11px] font-medium
+                    text-muted-foreground"
+                >
                   <HardDrive className="size-3" />
                   Đang lưu trên thiết bị này ({notes.length})
                 </span>
@@ -233,8 +252,14 @@ export function NotesWorkspaceClient() {
       )}
 
       {/* Filter & Search Bar */}
-      <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
-        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+      <div
+        className="space-y-3 rounded-2xl border border-border bg-card p-4
+          shadow-xs"
+      >
+        <div
+          className="flex flex-col justify-between gap-3 md:flex-row
+            md:items-center"
+        >
           {/* Category Tabs */}
           <div className="flex flex-wrap items-center gap-1.5">
             {(
@@ -255,10 +280,12 @@ export function NotesWorkspaceClient() {
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                className={`cursor-pointer rounded-full border px-3 py-1 text-xs
+                font-medium transition-colors ${
                   tab === item.id
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-muted/50 text-muted-foreground hover:text-foreground"
+                    : `border-border bg-muted/50 text-muted-foreground
+                      hover:text-foreground`
                 }`}
               >
                 {item.label}
@@ -277,9 +304,11 @@ export function NotesWorkspaceClient() {
                     type="button"
                     onClick={() => setSelectedColor(active ? null : c.id)}
                     title={`Lọc màu: ${c.label}`}
-                    className={`size-4 cursor-pointer rounded-full transition-transform ${c.dotClass} ${
+                    className={`size-4 cursor-pointer rounded-full
+                    transition-transform ${c.dotClass} ${
                       active
-                        ? "scale-125 ring-2 ring-foreground ring-offset-2 ring-offset-background"
+                        ? `scale-125 ring-2 ring-foreground ring-offset-2
+                          ring-offset-background`
                         : "opacity-60 hover:opacity-100"
                     }`}
                   />
@@ -288,7 +317,10 @@ export function NotesWorkspaceClient() {
             </div>
 
             <div className="relative min-w-60 flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 size-3.5
+                  -translate-y-1/2 text-muted-foreground"
+              />
               <Input
                 type="text"
                 placeholder="Tìm tiêu đề, đoạn trích, nội dung, #thẻ..."
@@ -300,7 +332,8 @@ export function NotesWorkspaceClient() {
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute top-1/2 right-2 -translate-y-1/2
+                    text-muted-foreground hover:text-foreground"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -311,7 +344,10 @@ export function NotesWorkspaceClient() {
 
         {/* Tag Filter Chips */}
         {allTags.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 border-t border-border/60 pt-2.5">
+          <div
+            className="flex flex-wrap items-center gap-1.5 border-t
+              border-border/60 pt-2.5"
+          >
             <span className="text-[11px] font-medium text-muted-foreground">
               Thẻ phân loại:
             </span>
@@ -322,7 +358,8 @@ export function NotesWorkspaceClient() {
                   key={tag}
                   type="button"
                   onClick={() => setSelectedTag(active ? null : tag)}
-                  className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                  className={`cursor-pointer rounded-full px-2.5 py-0.5
+                  text-[11px] font-medium transition-colors ${
                     active
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted text-muted-foreground hover:text-foreground"
@@ -340,7 +377,8 @@ export function NotesWorkspaceClient() {
                   setSelectedColor(null);
                   setSearchQuery("");
                 }}
-                className="ml-auto cursor-pointer text-[11px] font-medium text-primary hover:underline"
+                className="ml-auto cursor-pointer text-[11px] font-medium
+                  text-primary hover:underline"
               >
                 Xóa bộ lọc
               </button>
@@ -351,20 +389,28 @@ export function NotesWorkspaceClient() {
 
       {/* Notes Grid */}
       {filteredNotes.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card/50 px-6 py-16 text-center">
+        <div
+          className="rounded-2xl border border-dashed border-border bg-card/50
+            px-6 py-16 text-center"
+        >
           <NotebookPen className="mx-auto mb-3 size-9 text-muted-foreground/50" />
           <h2 className="text-sm font-bold text-foreground">
             {notes.length === 0
               ? "Chưa có ghi chú nào trong Sổ tay của bạn"
               : "Không tìm thấy ghi chú khớp bộ lọc"}
           </h2>
-          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-muted-foreground">
+          <p
+            className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed
+              text-muted-foreground"
+          >
             {notes.length === 0
               ? "Khi đọc bất kỳ tài liệu PLC, Servo, Biến tần hay bài Blog nào trên ShareMe, hãy bôi đen đoạn văn quan trọng để lưu lại và nhảy thẳng tới đúng vị trí đó bất cứ lúc nào."
               : "Hãy thử đổi nhóm lọc hoặc xóa từ khóa tìm kiếm."}
           </p>
           {notes.length === 0 && (
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <div
+              className="mt-4 flex flex-wrap items-center justify-center gap-2"
+            >
               <Button
                 size="sm"
                 nativeButton={false}
@@ -396,13 +442,19 @@ export function NotesWorkspaceClient() {
             return (
               <div
                 key={note.id}
-                className={`flex flex-col justify-between rounded-2xl border border-l-4 border-border/80 bg-card p-4 shadow-xs transition-all hover:border-border hover:shadow-md ${colorCfg.borderClass}`}
+                className={`flex flex-col justify-between rounded-2xl border
+                  border-l-4 border-border/80 bg-card p-4 shadow-xs
+                  transition-all hover:border-border hover:shadow-md
+                  ${colorCfg.borderClass}`}
               >
                 <div>
                   {/* Source + Actions */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                      <div
+                        className="flex items-center gap-1.5 text-[11px]
+                          text-muted-foreground"
+                      >
                         {note.sourceType === "external" ? (
                           <>
                             {extDomain ? (
@@ -428,7 +480,10 @@ export function NotesWorkspaceClient() {
                         )}
                       </div>
 
-                      <h3 className="mt-1 line-clamp-2 text-sm leading-snug font-bold text-foreground">
+                      <h3
+                        className="mt-1 line-clamp-2 text-sm leading-snug
+                          font-bold text-foreground"
+                      >
                         {note.noteTitle || note.pageTitle || note.url}
                       </h3>
                     </div>
@@ -437,11 +492,13 @@ export function NotesWorkspaceClient() {
                       <button
                         type="button"
                         onClick={() => togglePinNote(note.id)}
-                        className={`cursor-pointer rounded-md p-1.5 transition-colors ${
-                          note.isPinned
-                            ? "text-amber-500"
-                            : "text-muted-foreground/60 hover:bg-muted hover:text-foreground"
-                        }`}
+                        className={`cursor-pointer rounded-md p-1.5
+                          transition-colors ${
+                            note.isPinned
+                              ? "text-amber-500"
+                              : `text-muted-foreground/60 hover:bg-muted
+                                hover:text-foreground`
+                          }`}
                         title={note.isPinned ? "Bỏ ghim" : "Ghim lên đầu"}
                       >
                         <Pin className="size-3.5" />
@@ -463,7 +520,9 @@ export function NotesWorkspaceClient() {
                             isPinned: note.isPinned,
                           })
                         }
-                        className="cursor-pointer rounded-md p-1.5 text-muted-foreground/60 transition-colors hover:bg-muted hover:text-foreground"
+                        className="cursor-pointer rounded-md p-1.5
+                          text-muted-foreground/60 transition-colors
+                          hover:bg-muted hover:text-foreground"
                         title="Chỉnh sửa"
                       >
                         <Pencil className="size-3.5" />
@@ -471,7 +530,9 @@ export function NotesWorkspaceClient() {
                       <button
                         type="button"
                         onClick={() => deleteNote(note.id)}
-                        className="cursor-pointer rounded-md p-1.5 text-muted-foreground/60 transition-colors hover:bg-destructive/10 hover:text-destructive"
+                        className="cursor-pointer rounded-md p-1.5
+                          text-muted-foreground/60 transition-colors
+                          hover:bg-destructive/10 hover:text-destructive"
                         title="Xóa ghi chú"
                       >
                         <Trash2 className="size-3.5" />
@@ -483,7 +544,10 @@ export function NotesWorkspaceClient() {
                   {note.quote && (
                     <blockquote
                       onClick={() => jumpToNote(note)}
-                      className={`mt-2.5 line-clamp-4 cursor-pointer rounded-xl border px-3 py-2 text-xs leading-relaxed text-foreground/85 italic transition-opacity hover:opacity-85 ${colorCfg.quoteBgClass}`}
+                      className={`mt-2.5 line-clamp-4 cursor-pointer rounded-xl
+                        border px-3 py-2 text-xs leading-relaxed
+                        text-foreground/85 italic transition-opacity
+                        hover:opacity-85 ${colorCfg.quoteBgClass}`}
                       title="Nhấn để nhảy thẳng tới đoạn trích này"
                     >
                       “{note.quote}”
@@ -492,14 +556,20 @@ export function NotesWorkspaceClient() {
 
                   {/* Content */}
                   {note.content && (
-                    <p className="mt-2.5 line-clamp-5 text-xs leading-relaxed whitespace-pre-line text-foreground/90">
+                    <p
+                      className="mt-2.5 line-clamp-5 text-xs leading-relaxed
+                        whitespace-pre-line text-foreground/90"
+                    >
                       {note.content}
                     </p>
                   )}
                 </div>
 
                 {/* Footer */}
-                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5">
+                <div
+                  className="mt-3.5 flex flex-wrap items-center justify-between
+                    gap-2 border-t border-border/60 pt-2.5"
+                >
                   <div className="flex flex-wrap items-center gap-1">
                     {note.tags.map((tag) => (
                       <Badge
@@ -521,7 +591,10 @@ export function NotesWorkspaceClient() {
                   <button
                     type="button"
                     onClick={() => jumpToNote(note)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                    className="inline-flex cursor-pointer items-center gap-1
+                      rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold
+                      text-primary transition-colors hover:bg-primary
+                      hover:text-primary-foreground"
                   >
                     {note.sourceType === "external" ? (
                       <>

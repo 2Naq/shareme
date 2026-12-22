@@ -207,7 +207,10 @@ export default function WiringDiagram({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="w-full overflow-x-auto rounded-xl border bg-[hsl(var(--muted)/0.15)] p-2">
+        <div
+          className="w-full overflow-x-auto rounded-xl border
+            bg-[hsl(var(--muted)/0.15)] p-2"
+        >
           <svg
             ref={svgRef}
             viewBox={`0 0 820 ${diagramHeight}`}

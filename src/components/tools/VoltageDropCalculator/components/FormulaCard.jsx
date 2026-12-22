@@ -13,7 +13,10 @@ export default function FormulaCard({ calculations }) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="bg-grid flex min-h-17.5 items-center justify-center overflow-x-auto rounded-lg border bg-background p-3">
+        <div
+          className="bg-grid flex min-h-17.5 items-center justify-center
+            overflow-x-auto rounded-lg border bg-background p-3"
+        >
           <MathRendererBlock formula={calculations.latexFormula} />
         </div>
         <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">

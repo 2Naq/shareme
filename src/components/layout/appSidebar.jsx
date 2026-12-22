@@ -133,7 +133,10 @@ export function AppSidebar() {
 
           return (
             <SidebarGroup key={group.id} className="py-2">
-              <SidebarGroupLabel className="px-3 text-xs font-semibold tracking-wider text-muted-foreground/75">
+              <SidebarGroupLabel
+                className="px-3 text-xs font-semibold tracking-wider
+                  text-muted-foreground/75"
+              >
                 {group.label}
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -181,7 +184,9 @@ export function AppSidebar() {
                   <SidebarMenuButton
                     render={<div />}
                     size="lg"
-                    className="cursor-pointer data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                    className="cursor-pointer
+                      data-[state=open]:bg-sidebar-accent
+                      data-[state=open]:text-sidebar-accent-foreground"
                   >
                     <Avatar className="h-8 w-8 rounded-lg">
                       <AvatarImage
@@ -192,7 +197,10 @@ export function AppSidebar() {
                         }
                         alt={user ? userInfo.displayName : configData.appName}
                       />
-                      <AvatarFallback className="rounded-lg bg-primary text-xs font-bold text-primary-foreground">
+                      <AvatarFallback
+                        className="rounded-lg bg-primary text-xs font-bold
+                          text-primary-foreground"
+                      >
                         {user ? userInfo.initials : "AN"}
                       </AvatarFallback>
                     </Avatar>
@@ -202,7 +210,9 @@ export function AppSidebar() {
                           {user ? userInfo.displayName : configData.appName}
                         </span>
                         {userInfo.isAdmin && (
-                          <ShieldCheck className="size-3.5 shrink-0 text-primary" />
+                          <ShieldCheck
+                            className="size-3.5 shrink-0 text-primary"
+                          />
                         )}
                       </div>
                       <span
@@ -212,7 +222,9 @@ export function AppSidebar() {
                         {user ? userInfo.email : `Khách · v${versionName}`}
                       </span>
                     </div>
-                    <ChevronsUpDown className="ml-auto size-4 text-muted-foreground" />
+                    <ChevronsUpDown
+                      className="ml-auto size-4 text-muted-foreground"
+                    />
                   </SidebarMenuButton>
                 }
               />
@@ -228,7 +240,10 @@ export function AppSidebar() {
                   <DropdownMenuLabel className="p-1.5 font-normal">
                     {user ? (
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2.5 text-left text-sm">
+                        <div
+                          className="flex items-center gap-2.5 text-left
+                            text-sm"
+                        >
                           <Avatar className="h-9 w-9 rounded-lg">
                             {userInfo.avatarUrl && (
                               <AvatarImage
@@ -236,56 +251,84 @@ export function AppSidebar() {
                                 alt={userInfo.displayName}
                               />
                             )}
-                            <AvatarFallback className="rounded-lg bg-primary text-xs font-bold text-primary-foreground">
+                            <AvatarFallback
+                              className="rounded-lg bg-primary text-xs font-bold
+                                text-primary-foreground"
+                            >
                               {userInfo.initials}
                             </AvatarFallback>
                           </Avatar>
                           <div className="min-w-0 flex-1 leading-tight">
                             <div className="flex items-center gap-1.5">
-                              <span className="truncate text-xs font-bold text-foreground">
+                              <span
+                                className="truncate text-xs font-bold
+                                  text-foreground"
+                              >
                                 {userInfo.displayName}
                               </span>
                               {userInfo.isAdmin && (
                                 <Badge
                                   variant="default"
-                                  className="h-4 bg-primary/15 px-1.5 py-0 text-[10px] text-primary"
+                                  className="h-4 bg-primary/15 px-1.5 py-0
+                                    text-[10px] text-primary"
                                 >
                                   Admin
                                 </Badge>
                               )}
                             </div>
-                            <div className="truncate text-[11px] text-muted-foreground">
+                            <div
+                              className="truncate text-[11px]
+                                text-muted-foreground"
+                            >
                               {userInfo.email}
                             </div>
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between rounded-lg bg-muted/60 px-2.5 py-1 text-[11px]">
+                        <div
+                          className="flex items-center justify-between
+                            rounded-lg bg-muted/60 px-2.5 py-1 text-[11px]"
+                        >
                           <span className="text-muted-foreground">
                             Ghi chú: {notes.length}/{noteLimit}
                           </span>
-                          <span className="font-mono text-[10px] text-muted-foreground">
+                          <span
+                            className="font-mono text-[10px]
+                              text-muted-foreground"
+                          >
                             v{versionName}
                           </span>
                         </div>
                       </div>
                     ) : (
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2.5 text-left text-sm">
+                        <div
+                          className="flex items-center gap-2.5 text-left
+                            text-sm"
+                        >
                           <Avatar className="h-9 w-9 rounded-lg">
                             <AvatarImage
                               src={configData.appIcon}
                               alt={configData.appName}
                             />
-                            <AvatarFallback className="rounded-lg bg-primary font-bold text-primary-foreground">
+                            <AvatarFallback
+                              className="rounded-lg bg-primary font-bold
+                                text-primary-foreground"
+                            >
                               AN
                             </AvatarFallback>
                           </Avatar>
                           <div className="min-w-0 flex-1 leading-tight">
-                            <div className="truncate text-xs font-bold text-foreground">
+                            <div
+                              className="truncate text-xs font-bold
+                                text-foreground"
+                            >
                               {configData.appName}
                             </div>
-                            <div className="truncate text-[11px] text-muted-foreground">
+                            <div
+                              className="truncate text-[11px]
+                                text-muted-foreground"
+                            >
                               Chưa đăng nhập · v{versionName}
                             </div>
                           </div>
@@ -325,18 +368,24 @@ export function AppSidebar() {
                 {/* 2. Không gian cá nhân & Quản trị */}
                 <DropdownMenuGroup>
                   <DropdownMenuItem
-                    className="cursor-pointer rounded-lg py-1.5 text-xs font-medium"
+                    className="cursor-pointer rounded-lg py-1.5 text-xs
+                      font-medium"
                     render={
                       <Link
                         href="/notes"
-                        className="flex w-full items-center gap-2 text-foreground no-underline"
+                        className="flex w-full items-center gap-2
+                          text-foreground no-underline"
                       />
                     }
                   >
                     <FolderKanban className="h-4 w-4 text-amber-500" />
                     <span>Trang quản lý Ghi chú</span>
                     {notes.length > 0 && (
-                      <span className="ml-auto rounded-full bg-amber-500/15 px-1.5 py-0 font-mono text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                      <span
+                        className="ml-auto rounded-full bg-amber-500/15 px-1.5
+                          py-0 font-mono text-[10px] font-semibold
+                          text-amber-600 dark:text-amber-400"
+                      >
                         {notes.length}
                       </span>
                     )}
@@ -344,7 +393,8 @@ export function AppSidebar() {
 
                   <DropdownMenuItem
                     onClick={() => setIsDrawerOpen(true)}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg py-1.5 text-xs font-medium"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg
+                      py-1.5 text-xs font-medium"
                   >
                     <NotebookPen className="h-4 w-4 text-primary" />
                     <span>Mở ngăn Sổ tay nhanh</span>
@@ -352,11 +402,13 @@ export function AppSidebar() {
 
                   {userInfo.isAdmin && (
                     <DropdownMenuItem
-                      className="cursor-pointer rounded-lg py-1.5 text-xs font-semibold text-primary"
+                      className="cursor-pointer rounded-lg py-1.5 text-xs
+                        font-semibold text-primary"
                       render={
                         <Link
                           href="/admin"
-                          className="flex w-full items-center gap-2 no-underline"
+                          className="flex w-full items-center gap-2
+                            no-underline"
                         />
                       }
                     >
@@ -373,7 +425,9 @@ export function AppSidebar() {
                   <DropdownMenuGroup>
                     <DropdownMenuItem
                       onClick={handleInstall}
-                      className="flex cursor-pointer items-center gap-2 rounded-lg py-1.5 text-xs font-medium text-emerald-500 focus:bg-emerald-500/10 focus:text-emerald-500"
+                      className="flex cursor-pointer items-center gap-2
+                        rounded-lg py-1.5 text-xs font-medium text-emerald-500
+                        focus:bg-emerald-500/10 focus:text-emerald-500"
                     >
                       <Download className="h-4 w-4" />
                       <span>Cài đặt PWA Tools</span>
@@ -385,7 +439,8 @@ export function AppSidebar() {
                   <DropdownMenuGroup>
                     <DropdownMenuItem
                       disabled
-                      className="flex items-center gap-2 py-1.5 text-xs text-emerald-500/80"
+                      className="flex items-center gap-2 py-1.5 text-xs
+                        text-emerald-500/80"
                     >
                       <ShieldCheck className="h-4 w-4 text-emerald-500" />
                       <span>Đã cài đặt PWA Tools</span>
@@ -396,7 +451,9 @@ export function AppSidebar() {
                 <DropdownMenuGroup>
                   <DropdownMenuItem
                     onClick={handleCheckUpdate}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg py-1.5 text-xs font-medium text-blue-500 focus:bg-blue-500/10 focus:text-blue-500"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg
+                      py-1.5 text-xs font-medium text-blue-500
+                      focus:bg-blue-500/10 focus:text-blue-500"
                   >
                     <RotateCw className="h-4 w-4" />
                     <span>Kiểm tra cập nhật</span>
@@ -407,7 +464,8 @@ export function AppSidebar() {
                     render={
                       <Link
                         href="/docs"
-                        className="flex w-full items-center gap-2 text-foreground no-underline"
+                        className="flex w-full items-center gap-2
+                          text-foreground no-underline"
                       />
                     }
                   >
@@ -423,7 +481,8 @@ export function AppSidebar() {
                       <DropdownMenuItem
                         variant="destructive"
                         onClick={() => signOut()}
-                        className="flex cursor-pointer items-center gap-2 rounded-lg py-1.5 text-xs"
+                        className="flex cursor-pointer items-center gap-2
+                          rounded-lg py-1.5 text-xs"
                       >
                         <LogOut className="h-4 w-4" />
                         <span>Đăng xuất tài khoản</span>
@@ -435,7 +494,10 @@ export function AppSidebar() {
                 <DropdownMenuSeparator className="my-1 sm:hidden" />
 
                 {/* Theme Toggle row on mobile */}
-                <div className="flex items-center justify-between px-2 py-1 sm:hidden">
+                <div
+                  className="flex items-center justify-between px-2 py-1
+                    sm:hidden"
+                >
                   <span className="text-xs font-medium text-muted-foreground">
                     Chế độ (Dark/Light)
                   </span>

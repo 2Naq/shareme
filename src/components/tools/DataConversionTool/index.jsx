@@ -47,7 +47,10 @@ export default function DataConversionTool() {
   return (
     <div className="mx-auto space-y-6">
       <div>
-        <h1 className="mb-2 flex items-center gap-2 text-3xl font-bold text-foreground">
+        <h1
+          className="mb-2 flex items-center gap-2 text-3xl font-bold
+            text-foreground"
+        >
           <Binary className="h-8 w-8 text-primary" />
           Công Cụ Chuyển Đổi Dữ Liệu
         </h1>

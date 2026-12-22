@@ -50,7 +50,10 @@ export function Mermaid({ chart }: { chart: string }) {
 
   if (error) {
     return (
-      <pre className="my-4 overflow-x-auto rounded-xl border border-destructive/40 bg-destructive/5 p-4 font-mono text-xs text-destructive">
+      <pre
+        className="my-4 overflow-x-auto rounded-xl border border-destructive/40
+          bg-destructive/5 p-4 font-mono text-xs text-destructive"
+      >
         {chart}
       </pre>
     );
@@ -58,7 +61,10 @@ export function Mermaid({ chart }: { chart: string }) {
 
   if (!svg) {
     return (
-      <div className="my-6 flex min-h-32 items-center justify-center rounded-xl border bg-muted/30 p-6 text-xs text-muted-foreground">
+      <div
+        className="my-6 flex min-h-32 items-center justify-center rounded-xl
+          border bg-muted/30 p-6 text-xs text-muted-foreground"
+      >
         Đang dựng sơ đồ kỹ thuật...
       </div>
     );
@@ -66,7 +72,8 @@ export function Mermaid({ chart }: { chart: string }) {
 
   return (
     <div
-      className="not-prose my-6 flex justify-center overflow-x-auto rounded-xl border bg-card p-4 shadow-xs [&_svg]:max-w-full"
+      className="not-prose my-6 flex justify-center overflow-x-auto rounded-xl
+        border bg-card p-4 shadow-xs [&_svg]:max-w-full"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );

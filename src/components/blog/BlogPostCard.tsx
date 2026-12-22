@@ -25,16 +25,17 @@ export function BlogPostCard({
 }) {
   return (
     <article
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xs transition-all hover:border-primary/50 hover:shadow-md ${
-        featured ? "md:col-span-2 md:flex-row" : ""
-      }`}
+      className={`group flex flex-col overflow-hidden rounded-2xl border
+        border-border bg-card shadow-2xs transition-all hover:border-primary/50
+        hover:shadow-md ${featured ? "md:col-span-2 md:flex-row" : ""}`}
     >
       {post.image && (
         <Link
           href={post.url}
           className={`relative block overflow-hidden border-border bg-muted ${
             featured
-              ? "aspect-video w-full border-b md:aspect-auto md:w-1/2 md:border-r md:border-b-0"
+              ? `aspect-video w-full border-b md:aspect-auto md:w-1/2
+                md:border-r md:border-b-0`
               : "aspect-video w-full border-b"
           }`}
         >
@@ -42,14 +43,18 @@ export function BlogPostCard({
             src={withBasePath(post.image)}
             alt={post.title}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-103"
+            className="h-full w-full object-cover transition-transform
+              duration-300 group-hover:scale-103"
           />
         </Link>
       )}
 
       <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
         <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <div
+            className="flex flex-wrap items-center gap-2 text-xs
+              text-muted-foreground"
+          >
             <span className="inline-flex items-center gap-1 font-mono">
               <Calendar className="size-3.5" />
               {post.date}
@@ -58,7 +63,9 @@ export function BlogPostCard({
               <Link
                 key={tag.slug}
                 href={`/blog/tags/${tag.slug}`}
-                className="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary/20"
+                className="rounded-md bg-primary/10 px-2 py-0.5 text-[11px]
+                  font-medium text-primary transition-colors
+                  hover:bg-primary/20"
               >
                 #{tag.label}
               </Link>
@@ -67,11 +74,12 @@ export function BlogPostCard({
 
           <Link href={post.url} className="mt-2.5 block no-underline">
             <h2
-              className={`leading-snug font-bold text-foreground transition-colors group-hover:text-primary ${
-                featured
-                  ? "text-xl sm:text-2xl"
-                  : "line-clamp-2 text-base sm:text-lg"
-              }`}
+              className={`leading-snug font-bold text-foreground
+                transition-colors group-hover:text-primary ${
+                  featured
+                    ? "text-xl sm:text-2xl"
+                    : "line-clamp-2 text-base sm:text-lg"
+                }`}
             >
               {post.title}
             </h2>
@@ -90,12 +98,16 @@ export function BlogPostCard({
           )}
         </div>
 
-        <div className="mt-5 flex items-center justify-between gap-3 border-t border-border/60 pt-3.5">
+        <div
+          className="mt-5 flex items-center justify-between gap-3 border-t
+            border-border/60 pt-3.5"
+        >
           <AuthorAvatarStack authors={post.authors} maxVisible={4} />
 
           <Link
             href={post.url}
-            className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary no-underline hover:underline"
+            className="inline-flex shrink-0 items-center gap-1 text-xs
+              font-semibold text-primary no-underline hover:underline"
           >
             Đọc bài <ArrowRight className="size-3.5" />
           </Link>

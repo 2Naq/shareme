@@ -295,7 +295,10 @@ export default function QrCodeGenerator() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-12">
       <div>
-        <h1 className="mb-2 flex items-center gap-2 text-3xl font-bold text-foreground">
+        <h1
+          className="mb-2 flex items-center gap-2 text-3xl font-bold
+            text-foreground"
+        >
           <QrCode className="h-8 w-8 text-primary" />
           Tạo Mã QR Code
         </h1>

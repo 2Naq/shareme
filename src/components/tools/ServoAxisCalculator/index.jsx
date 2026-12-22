@@ -186,9 +186,15 @@ export default function ServoAxisCalculator() {
   return (
     <div className="mx-auto space-y-5">
       {/* Header trang công cụ */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div
+        className="flex flex-col gap-3 lg:flex-row lg:items-center
+          lg:justify-between"
+      >
         <div className="space-y-1">
-          <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1
+            className="flex items-center gap-2.5 text-2xl font-bold
+              tracking-tight text-foreground sm:text-3xl"
+          >
             <Cog className="h-7 w-7 shrink-0 text-primary" />
             Tính Toán Xung, Tần Số, Tỷ Số Truyền & Cấu Hình Servo
           </h1>
@@ -221,8 +227,13 @@ export default function ServoAxisCalculator() {
       </div>
 
       {/* Thanh chọn Kịch bản mẫu ngoài thực tế */}
-      <div className="space-y-2 rounded-2xl border border-border bg-card p-3.5 shadow-sm">
-        <div className="flex items-center gap-2 text-xs font-semibold sm:text-sm">
+      <div
+        className="space-y-2 rounded-2xl border border-border bg-card p-3.5
+          shadow-sm"
+      >
+        <div
+          className="flex items-center gap-2 text-xs font-semibold sm:text-sm"
+        >
           <Sparkles className="h-4 w-4 text-primary" />
           <span>Bài toán mẫu thực tế (Nhấn để nạp nhanh thông số):</span>
         </div>
@@ -234,9 +245,11 @@ export default function ServoAxisCalculator() {
                 key={sc.id}
                 type="button"
                 onClick={() => handleApplyScenario(sc)}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition-all sm:text-sm ${
+                className={`rounded-xl border px-3 py-1.5 text-xs font-medium
+                transition-all sm:text-sm ${
                   isSelected
-                    ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                    ? `border-primary bg-primary text-primary-foreground
+                      shadow-xs`
                     : "border-border bg-muted/40 text-foreground hover:bg-muted"
                 }`}
               >
@@ -295,7 +308,11 @@ export default function ServoAxisCalculator() {
               <ServoResultsPanel result={calcResult} />
               <Suspense
                 fallback={
-                  <div className="flex h-80 items-center justify-center rounded-2xl border border-border bg-card text-sm text-muted-foreground">
+                  <div
+                    className="flex h-80 items-center justify-center rounded-2xl
+                      border border-border bg-card text-sm
+                      text-muted-foreground"
+                  >
                     Đang tải biểu đồ động học...
                   </div>
                 }

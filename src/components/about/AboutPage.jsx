@@ -56,8 +56,14 @@ export function HeaderAbout() {
   const isDark = mounted && resolvedTheme === "dark";
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-edge bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex items-center justify-between px-4 py-3 font-mono md:max-w-3xl">
+    <header
+      className="sticky top-0 z-50 w-full border-b border-edge bg-background/80
+        backdrop-blur-md"
+    >
+      <div
+        className="mx-auto flex items-center justify-between px-4 py-3 font-mono
+          md:max-w-3xl"
+      >
         <div className="flex-1"></div>
         <div className="flex items-center gap-1">
           <Link href="/blog" className={cn(tw.btn)}>
@@ -77,7 +83,9 @@ export function HeaderAbout() {
           <button
             onClick={() => setTheme(isDark ? "light" : "dark")}
             type="button"
-            className="flex cursor-pointer items-center justify-center rounded-md border-none bg-transparent p-2 text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
+            className="flex cursor-pointer items-center justify-center
+              rounded-md border-none bg-transparent p-2 text-foreground/80
+              transition-colors hover:bg-muted hover:text-foreground"
             title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
             aria-label="Toggle Theme"
           >
@@ -136,15 +144,20 @@ function ProjectCard({ project }) {
         "hover:border-primary/30",
       )}
     >
-      <div className="relative h-44 w-full shrink-0 overflow-hidden bg-muted/20 sm:h-auto sm:w-52">
+      <div
+        className="relative h-44 w-full shrink-0 overflow-hidden bg-muted/20
+          sm:h-auto sm:w-52"
+      >
         <img
           src={withBasePath(project.image)}
           alt={project.title}
-          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform
+            duration-500 ease-out group-hover:scale-105"
         />
         <span
           className={cn(
-            "absolute top-2.5 right-2.5 rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase",
+            `absolute top-2.5 right-2.5 rounded-full border px-2 py-0.5
+            text-[10px] font-bold tracking-wider uppercase`,
             statusColors[project.status] || statusColors.Active,
           )}
         >
@@ -154,13 +167,23 @@ function ProjectCard({ project }) {
 
       <div className="flex min-w-0 flex-1 flex-col p-4 sm:py-4 sm:pr-4 sm:pl-0">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="m-0 line-clamp-1 text-base font-bold text-foreground transition-colors group-hover:text-primary sm:text-lg">
+          <h3
+            className="m-0 line-clamp-1 text-base font-bold text-foreground
+              transition-colors group-hover:text-primary sm:text-lg"
+          >
             {project.title}
           </h3>
-          <ArrowUpRight className="size-4 shrink-0 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+          <ArrowUpRight
+            className="size-4 shrink-0 text-muted-foreground opacity-0
+              transition-all group-hover:translate-x-0.5
+              group-hover:-translate-y-0.5 group-hover:opacity-100"
+          />
         </div>
 
-        <div className="mt-1.5 flex items-center gap-3 text-[11px] text-muted-foreground">
+        <div
+          className="mt-1.5 flex items-center gap-3 text-[11px]
+            text-muted-foreground"
+        >
           <span className="inline-flex items-center gap-1">
             <Calendar className="size-3" />
             {project.date}
@@ -171,7 +194,10 @@ function ProjectCard({ project }) {
           </span>
         </div>
 
-        <p className="m-0 mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:line-clamp-3 sm:text-sm">
+        <p
+          className="m-0 mt-2 line-clamp-2 text-xs leading-relaxed
+            text-muted-foreground sm:line-clamp-3 sm:text-sm"
+        >
           {project.description}
         </p>
 
@@ -179,7 +205,8 @@ function ProjectCard({ project }) {
           {project.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-md border border-input/30 bg-muted/60 px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+              className="rounded-md border border-input/30 bg-muted/60 px-2
+                py-0.5 text-[10px] font-medium text-muted-foreground"
             >
               {tag}
             </span>
@@ -220,7 +247,10 @@ const infor = [
 
 export function MainAbout() {
   return (
-    <main className="max-w-screen overflow-x-hidden bg-background px-2 font-mono text-foreground">
+    <main
+      className="max-w-screen overflow-x-hidden bg-background px-2 font-mono
+        text-foreground"
+    >
       <div className="flex p-5">
         <div
           className={cn(
@@ -232,7 +262,13 @@ export function MainAbout() {
           )}
         >
           <div className="shimmer">
-            <h1 className="bg-linear-to-b from-zinc-950 via-slate-900 to-zinc-700 bg-clip-text text-4xl font-black tracking-tight text-transparent drop-shadow-[0_4px_12px_rgba(0,0,0,0.25)] sm:text-6xl md:text-7xl dark:from-white dark:via-zinc-200 dark:to-zinc-500 dark:drop-shadow-[0_0_20px_rgba(255,255,255,0.15)]">
+            <h1
+              className="bg-linear-to-b from-zinc-950 via-slate-900 to-zinc-700
+                bg-clip-text text-4xl font-black tracking-tight text-transparent
+                drop-shadow-[0_4px_12px_rgba(0,0,0,0.25)] sm:text-6xl
+                md:text-7xl dark:from-white dark:via-zinc-200 dark:to-zinc-500
+                dark:drop-shadow-[0_0_20px_rgba(255,255,255,0.15)]"
+            >
               {myData.brand_name}
             </h1>
           </div>
@@ -249,7 +285,8 @@ export function MainAbout() {
               <img
                 src={myData.avt}
                 alt="Avatar"
-                className="size-32 rounded-full ring-1 ring-border ring-offset-2 ring-offset-background select-none sm:size-40"
+                className="size-32 rounded-full ring-1 ring-border ring-offset-2
+                  ring-offset-background select-none sm:size-40"
               />
             </div>
           </div>
@@ -257,7 +294,9 @@ export function MainAbout() {
           <div className="flex w-full flex-1 flex-col sm:w-2/3">
             <Separator className="bg-separator grow border-none before:hidden" />
             <div className="border-t border-edge p-4">
-              <h1 className="mb-1 flex items-center gap-2 text-3xl font-semibold">
+              <h1
+                className="mb-1 flex items-center gap-2 text-3xl font-semibold"
+              >
                 {`${myData.fullName || "anTng"} (${myData.user_name})`}
                 <VerifiedIcon className="size-[0.6em] text-blue-500" />
               </h1>
@@ -270,7 +309,9 @@ export function MainAbout() {
         <Separator />
 
         <div className="p-2 sm:p-4">
-          <div className="overflow-hidden rounded-xl border border-edge bg-card/30">
+          <div
+            className="overflow-hidden rounded-xl border border-edge bg-card/30"
+          >
             <div className="grid grid-cols-1 sm:grid-cols-2">
               {infor.map((item, index) => {
                 const isEven = index % 2 === 0;
@@ -293,27 +334,45 @@ export function MainAbout() {
                         : undefined
                     }
                     className={cn(
-                      "flex items-start gap-3.5 border-edge p-4 text-inherit no-underline",
+                      `flex items-start gap-3.5 border-edge p-4 text-inherit
+                      no-underline`,
                       item.link &&
-                        "group cursor-pointer transition-colors hover:bg-muted/30",
+                        `group cursor-pointer transition-colors
+                        hover:bg-muted/30`,
                       isEven && "sm:border-r",
                       !isLastRowOnDesktop && "border-b",
                       !isLast && "max-sm:border-b",
                     )}
                   >
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-input/30 bg-muted/40 text-foreground/80 transition-colors group-hover:text-foreground">
+                    <div
+                      className="flex size-9 shrink-0 items-center
+                        justify-center rounded-lg border border-input/30
+                        bg-muted/40 text-foreground/80 transition-colors
+                        group-hover:text-foreground"
+                    >
                       <Icon className="size-4" />
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col">
-                      <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                      <span
+                        className="text-[11px] font-semibold tracking-wider
+                          text-muted-foreground uppercase"
+                      >
                         {item.name}
                       </span>
-                      <span className="line-clamp-2 text-sm font-semibold text-foreground">
+                      <span
+                        className="line-clamp-2 text-sm font-semibold
+                          text-foreground"
+                      >
                         {item.value}
                       </span>
                     </div>
                     {item.link && (
-                      <ArrowUpRight className="ml-auto hidden size-3 shrink-0 text-muted-foreground/60 transition-all group-hover:flex group-hover:translate-x-1 group-hover:text-foreground/50" />
+                      <ArrowUpRight
+                        className="ml-auto hidden size-3 shrink-0
+                          text-muted-foreground/60 transition-all
+                          group-hover:flex group-hover:translate-x-1
+                          group-hover:text-foreground/50"
+                      />
                     )}
                   </Component>
                 );
@@ -326,10 +385,17 @@ export function MainAbout() {
 
         <div className="p-2 sm:p-4">
           <div className="mb-4 flex items-center gap-2">
-            <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-input/30 bg-muted/40 text-foreground/80">
+            <div
+              className="flex size-7 shrink-0 items-center justify-center
+                rounded-md border border-input/30 bg-muted/40
+                text-foreground/80"
+            >
               <FolderKanban className="size-3.5" />
             </div>
-            <h2 className="m-0 text-sm font-bold tracking-wide text-muted-foreground uppercase">
+            <h2
+              className="m-0 text-sm font-bold tracking-wide
+                text-muted-foreground uppercase"
+            >
               Projects
             </h2>
           </div>
@@ -340,7 +406,10 @@ export function MainAbout() {
 
         <div className="mx-auto max-w-3xl p-6">
           <Link
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gray-900 px-6 py-3 font-semibold text-white no-underline transition-opacity hover:opacity-90 sm:w-auto dark:bg-white dark:text-black"
+            className="inline-flex w-full items-center justify-center gap-2
+              rounded-lg bg-gray-900 px-6 py-3 font-semibold text-white
+              no-underline transition-opacity hover:opacity-90 sm:w-auto
+              dark:bg-white dark:text-black"
             href="/docs"
           >
             Xem tài liệu

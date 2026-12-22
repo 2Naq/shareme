@@ -130,12 +130,20 @@ export function NotesDrawer() {
     <Sheet open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
       <SheetContent
         side="right"
-        className="flex h-full flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:max-w-full data-[side=right]:sm:w-112 data-[side=right]:sm:max-w-md"
+        className="flex h-full flex-col gap-0 p-0 data-[side=right]:w-full
+          data-[side=right]:max-w-full data-[side=right]:sm:w-112
+          data-[side=right]:sm:max-w-md"
       >
         {/* Header */}
         <SheetHeader className="border-b border-border/70 px-4 pt-4 pb-3">
-          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pr-9">
-            <SheetTitle className="flex items-center gap-2 text-sm font-bold whitespace-nowrap sm:text-base">
+          <div
+            className="flex flex-wrap items-center justify-between gap-x-2
+              gap-y-1.5 pr-9"
+          >
+            <SheetTitle
+              className="flex items-center gap-2 text-sm font-bold
+                whitespace-nowrap sm:text-base"
+            >
               <NotebookPen className="size-4 shrink-0 text-primary" />
               <span>Sổ tay ghi chú</span>
               <Badge
@@ -149,13 +157,17 @@ export function NotesDrawer() {
             <button
               type="button"
               onClick={() => setShowSyncSettings((v) => !v)}
-              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
-                user
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                  : showSyncSettings
-                    ? "border-primary/30 bg-primary/10 text-primary"
-                    : "border-border bg-muted/60 text-muted-foreground hover:text-foreground"
-              }`}
+              className={`inline-flex shrink-0 cursor-pointer items-center
+                gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium
+                whitespace-nowrap transition-colors ${
+                  user
+                    ? `border-emerald-500/30 bg-emerald-500/10 text-emerald-600
+                      dark:text-emerald-400`
+                    : showSyncSettings
+                      ? "border-primary/30 bg-primary/10 text-primary"
+                      : `border-border bg-muted/60 text-muted-foreground
+                        hover:text-foreground`
+                }`}
               title={
                 user
                   ? "Đã bật tự động đồng bộ giữa các thiết bị"
@@ -254,7 +266,10 @@ export function NotesDrawer() {
 
             {/* Filter Tabs + Search */}
             <div className="space-y-2">
-              <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted/70 p-1 text-[11px] font-medium min-[360px]:grid-cols-4">
+              <div
+                className="grid grid-cols-2 gap-1 rounded-xl bg-muted/70 p-1
+                  text-[11px] font-medium min-[360px]:grid-cols-4"
+              >
                 {(
                   [
                     {
@@ -273,9 +288,11 @@ export function NotesDrawer() {
                     key={t.id}
                     type="button"
                     onClick={() => setFilterTab(t.id)}
-                    className={`cursor-pointer truncate rounded-lg px-1.5 py-1.5 transition-all ${
+                    className={`cursor-pointer truncate rounded-lg px-1.5 py-1.5
+                    transition-all ${
                       filterTab === t.id
-                        ? "bg-background font-semibold text-foreground shadow-xs"
+                        ? `bg-background font-semibold text-foreground
+                          shadow-xs`
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -285,7 +302,10 @@ export function NotesDrawer() {
               </div>
 
               <div className="relative">
-                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-2.5
+                    size-3.5 -translate-y-1/2 text-muted-foreground"
+                />
                 <Input
                   type="text"
                   placeholder="Tìm trong ghi chú, đoạn trích, #tag, tên trang..."
@@ -297,7 +317,8 @@ export function NotesDrawer() {
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    className="absolute top-1/2 right-2 -translate-y-1/2
+                      text-muted-foreground hover:text-foreground"
                   >
                     <X className="size-3.5" />
                   </button>
@@ -313,10 +334,12 @@ export function NotesDrawer() {
                         key={tag}
                         type="button"
                         onClick={() => setSelectedTag(active ? null : tag)}
-                        className={`cursor-pointer rounded-full px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                        className={`cursor-pointer rounded-full px-2 py-0.5
+                        text-[10px] font-medium transition-colors ${
                           active
                             ? "bg-primary text-primary-foreground"
-                            : "bg-muted text-muted-foreground hover:text-foreground"
+                            : `bg-muted text-muted-foreground
+                              hover:text-foreground`
                         }`}
                       >
                         #{tag} ({count})
@@ -329,14 +352,22 @@ export function NotesDrawer() {
 
             {/* Notes List */}
             {filteredNotes.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border bg-muted/20 px-4 py-10 text-center">
-                <NotebookPen className="mx-auto mb-2 size-7 text-muted-foreground/50" />
+              <div
+                className="rounded-2xl border border-dashed border-border
+                  bg-muted/20 px-4 py-10 text-center"
+              >
+                <NotebookPen
+                  className="mx-auto mb-2 size-7 text-muted-foreground/50"
+                />
                 <p className="text-xs font-medium text-foreground">
                   {notes.length === 0
                     ? "Chưa có ghi chú nào trong Sổ tay"
                     : "Không có ghi chú khớp bộ lọc"}
                 </p>
-                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                <p
+                  className="mt-1 text-[11px] leading-relaxed
+                    text-muted-foreground"
+                >
                   {notes.length === 0
                     ? "Hãy bôi đen bất kỳ đoạn văn bản nào khi đọc tài liệu trên ShareMe để hiện nút Ghi chú & nhảy thẳng lại sau này!"
                     : "Thử đổi tab lọc hoặc xóa từ khóa tìm kiếm."}
@@ -356,12 +387,18 @@ export function NotesDrawer() {
                   return (
                     <div
                       key={note.id}
-                      className={`group rounded-xl border border-l-4 border-border/70 bg-card p-3 shadow-xs transition-all hover:border-border hover:shadow-sm ${colorCfg.borderClass}`}
+                      className={`group rounded-xl border border-l-4
+                        border-border/70 bg-card p-3 shadow-xs transition-all
+                        hover:border-border hover:shadow-sm
+                        ${colorCfg.borderClass}`}
                     >
                       {/* Top row: Source badge + Pin/Edit/Delete */}
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                          <div
+                            className="flex items-center gap-1.5 text-[10px]
+                              text-muted-foreground"
+                          >
                             {note.sourceType === "external" ? (
                               <>
                                 {extDomain ? (
@@ -371,7 +408,9 @@ export function NotesDrawer() {
                                     className="size-3.5 shrink-0 rounded-xs"
                                   />
                                 ) : (
-                                  <Globe className="size-3 shrink-0 text-blue-500" />
+                                  <Globe
+                                    className="size-3 shrink-0 text-blue-500"
+                                  />
                                 )}
                                 <span className="truncate font-medium">
                                   {extDomain || "Web ngoài"}
@@ -379,7 +418,9 @@ export function NotesDrawer() {
                               </>
                             ) : (
                               <>
-                                <BookOpen className="size-3 shrink-0 text-primary" />
+                                <BookOpen
+                                  className="size-3 shrink-0 text-primary"
+                                />
                                 <span className="truncate">
                                   {note.pageTitle || note.url}
                                 </span>
@@ -387,7 +428,10 @@ export function NotesDrawer() {
                             )}
                           </div>
 
-                          <h4 className="mt-0.5 line-clamp-2 text-xs leading-snug font-semibold text-foreground">
+                          <h4
+                            className="mt-0.5 line-clamp-2 text-xs leading-snug
+                              font-semibold text-foreground"
+                          >
                             {note.noteTitle || note.pageTitle || note.url}
                           </h4>
                         </div>
@@ -396,11 +440,13 @@ export function NotesDrawer() {
                           <button
                             type="button"
                             onClick={() => togglePinNote(note.id)}
-                            className={`cursor-pointer rounded-md p-1 transition-colors ${
-                              note.isPinned
-                                ? "text-amber-500"
-                                : "text-muted-foreground/60 hover:bg-muted hover:text-foreground"
-                            }`}
+                            className={`cursor-pointer rounded-md p-1
+                              transition-colors ${
+                                note.isPinned
+                                  ? "text-amber-500"
+                                  : `text-muted-foreground/60 hover:bg-muted
+                                    hover:text-foreground`
+                              }`}
                             title={note.isPinned ? "Bỏ ghim" : "Ghim lên đầu"}
                           >
                             <Pin className="size-3.5" />
@@ -408,7 +454,9 @@ export function NotesDrawer() {
                           <button
                             type="button"
                             onClick={() => handleEditNote(note)}
-                            className="cursor-pointer rounded-md p-1 text-muted-foreground/60 transition-colors hover:bg-muted hover:text-foreground"
+                            className="cursor-pointer rounded-md p-1
+                              text-muted-foreground/60 transition-colors
+                              hover:bg-muted hover:text-foreground"
                             title="Chỉnh sửa"
                           >
                             <Pencil className="size-3.5" />
@@ -416,7 +464,9 @@ export function NotesDrawer() {
                           <button
                             type="button"
                             onClick={() => deleteNote(note.id)}
-                            className="cursor-pointer rounded-md p-1 text-muted-foreground/60 transition-colors hover:bg-destructive/10 hover:text-destructive"
+                            className="cursor-pointer rounded-md p-1
+                              text-muted-foreground/60 transition-colors
+                              hover:bg-destructive/10 hover:text-destructive"
                             title="Xóa ghi chú"
                           >
                             <Trash2 className="size-3.5" />
@@ -428,7 +478,11 @@ export function NotesDrawer() {
                       {note.quote && (
                         <blockquote
                           onClick={() => jumpToNote(note)}
-                          className={`mt-2 line-clamp-3 cursor-pointer rounded-lg border px-2.5 py-1.5 text-[11px] leading-relaxed text-foreground/85 italic transition-opacity hover:opacity-85 ${colorCfg.quoteBgClass}`}
+                          className={`mt-2 line-clamp-3 cursor-pointer
+                            rounded-lg border px-2.5 py-1.5 text-[11px]
+                            leading-relaxed text-foreground/85 italic
+                            transition-opacity hover:opacity-85
+                            ${colorCfg.quoteBgClass}`}
                           title="Nhấn để nhảy thẳng tới đoạn trích này"
                         >
                           “{note.quote}”
@@ -437,13 +491,19 @@ export function NotesDrawer() {
 
                       {/* User's Note Content */}
                       {note.content && (
-                        <p className="mt-2 text-xs leading-relaxed whitespace-pre-line text-foreground/90">
+                        <p
+                          className="mt-2 text-xs leading-relaxed
+                            whitespace-pre-line text-foreground/90"
+                        >
                           {note.content}
                         </p>
                       )}
 
                       {/* Footer: Tags + Jump Button */}
-                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-2">
+                      <div
+                        className="mt-2.5 flex flex-wrap items-center
+                          justify-between gap-2 border-t border-border/50 pt-2"
+                      >
                         <div className="flex flex-wrap items-center gap-1">
                           {note.tags.map((tag) => (
                             <span
@@ -451,7 +511,9 @@ export function NotesDrawer() {
                               onClick={() =>
                                 setSelectedTag(selectedTag === tag ? null : tag)
                               }
-                              className="cursor-pointer rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground hover:text-foreground"
+                              className="cursor-pointer rounded-md bg-muted
+                                px-1.5 py-0.5 text-[10px] font-medium
+                                text-muted-foreground hover:text-foreground"
                             >
                               #{tag}
                             </span>
@@ -466,7 +528,11 @@ export function NotesDrawer() {
                         <button
                           type="button"
                           onClick={() => jumpToNote(note)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                          className="inline-flex cursor-pointer items-center
+                            gap-1 rounded-lg bg-primary/10 px-2.5 py-1
+                            text-[11px] font-semibold text-primary
+                            transition-colors hover:bg-primary
+                            hover:text-primary-foreground"
                         >
                           {note.sourceType === "external" ? (
                             <>

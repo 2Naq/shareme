@@ -20,7 +20,10 @@ export function FaultTable({ faults, onSelectFault }) {
 
   if (!faults || faults.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/50 p-12 text-center">
+      <div
+        className="flex flex-col items-center justify-center rounded-2xl border
+          border-dashed border-border bg-card/50 p-12 text-center"
+      >
         <p className="text-sm font-medium text-muted-foreground">
           Không tìm thấy mã lỗi nào phù hợp với bộ lọc.
         </p>
@@ -33,9 +36,15 @@ export function FaultTable({ faults, onSelectFault }) {
   }
 
   return (
-    <div className="w-full overflow-x-auto rounded-2xl border border-border/60 bg-card shadow-xs">
+    <div
+      className="w-full overflow-x-auto rounded-2xl border border-border/60
+        bg-card shadow-xs"
+    >
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-border/60 bg-muted/60 text-xs font-semibold text-muted-foreground uppercase">
+        <thead
+          className="border-b border-border/60 bg-muted/60 text-xs font-semibold
+            text-muted-foreground uppercase"
+        >
           <tr>
             <th scope="col" className="w-28 px-4 py-3.5">
               Mã Lỗi (PU)
@@ -68,18 +77,24 @@ export function FaultTable({ faults, onSelectFault }) {
               <tr
                 key={fault.id}
                 onClick={() => onSelectFault(fault)}
-                className="group cursor-pointer transition-colors hover:bg-muted/40"
+                className="group cursor-pointer transition-colors
+                  hover:bg-muted/40"
               >
                 {/* Fault Code */}
                 <td className="px-4 py-3 font-mono font-bold text-foreground">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-base transition-colors group-hover:text-primary">
+                    <span
+                      className="text-base transition-colors
+                        group-hover:text-primary"
+                    >
                       {fault.code}
                     </span>
                     <button
                       type="button"
                       onClick={(e) => handleCopy(e, fault.code)}
-                      className="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-foreground"
+                      className="text-muted-foreground opacity-0
+                        transition-opacity group-hover:opacity-100
+                        hover:text-foreground"
                       title="Sao chép mã lỗi"
                     >
                       {copiedId === fault.code ? (
@@ -95,7 +110,8 @@ export function FaultTable({ faults, onSelectFault }) {
                 <td className="px-4 py-3">
                   <Badge
                     variant="outline"
-                    className={`text-[11px] font-semibold ${brandConfig?.color || ""}`}
+                    className={`text-[11px] font-semibold
+                    ${brandConfig?.color || ""}`}
                   >
                     {brandConfig?.badge || fault.brand}
                   </Badge>

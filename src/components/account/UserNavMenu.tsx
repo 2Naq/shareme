@@ -102,7 +102,7 @@ export function UserNavMenu() {
           <button
             type="button"
             aria-label="Mở menu Tài khoản & Không gian cá nhân"
-            className="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border/80 bg-muted/40 p-0.5 pr-2 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus:outline-hidden"
+            className="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border/80 bg-muted/40 p-0.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus:outline-hidden"
           />
         }
       >
@@ -131,14 +131,6 @@ export function UserNavMenu() {
             <span className="flex size-6 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <UserCircle2 className="size-4" />
             </span>
-            <span className="text-xs font-medium text-muted-foreground">
-              Sổ tay
-            </span>
-            {notes.length > 0 && (
-              <span className="rounded-full bg-amber-500/15 px-1.5 py-0 font-mono text-[10px] font-bold text-amber-600 dark:text-amber-400">
-                {notes.length}
-              </span>
-            )}
           </>
         )}
       </DropdownMenuTrigger>

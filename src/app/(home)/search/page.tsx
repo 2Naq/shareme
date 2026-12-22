@@ -47,14 +47,19 @@ export default function SearchPage() {
 
       <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
         <div className="relative flex items-center">
-          <Search className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground" />
+          <Search
+            className="pointer-events-none absolute left-3.5 size-4
+              text-muted-foreground"
+          />
           <input
             type="search"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Nhập lệnh PLC (MC_Power, DRVI), mã lỗi (E.OC1, Er.1b0), thanh ghi (0x6040)..."
             autoFocus
-            className="w-full rounded-xl border border-border bg-background py-3 pr-4 pl-10 text-sm text-foreground outline-none focus:border-primary"
+            className="w-full rounded-xl border border-border bg-background py-3
+              pr-4 pl-10 text-sm text-foreground outline-none
+              focus:border-primary"
           />
         </div>
 
@@ -66,10 +71,12 @@ export default function SearchPage() {
                 key={tab.label}
                 type="button"
                 onClick={() => setTag(tab.value)}
-                className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                className={`cursor-pointer rounded-lg px-3 py-1 text-xs
+                font-semibold transition-colors ${
                   active
                     ? "bg-primary text-primary-foreground"
-                    : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    : `bg-muted/60 text-muted-foreground hover:bg-muted
+                      hover:text-foreground`
                 }`}
               >
                 {tab.label}
@@ -84,21 +91,27 @@ export default function SearchPage() {
           <div className="grid grid-cols-1 gap-3 pt-4 sm:grid-cols-3">
             <Link
               href="/docs"
-              className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm font-semibold text-foreground hover:border-primary/40"
+              className="flex items-center gap-3 rounded-xl border border-border
+                bg-card p-4 text-sm font-semibold text-foreground
+                hover:border-primary/40"
             >
               <BookOpen className="size-5 text-primary" />
               Trung tâm Tài liệu Hãng
             </Link>
             <Link
               href="/tools"
-              className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm font-semibold text-foreground hover:border-primary/40"
+              className="flex items-center gap-3 rounded-xl border border-border
+                bg-card p-4 text-sm font-semibold text-foreground
+                hover:border-primary/40"
             >
               <Calculator className="size-5 text-primary" />
               {TOOLS_REGISTRY.length} Công cụ Kỹ thuật
             </Link>
             <Link
               href="/blog"
-              className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm font-semibold text-foreground hover:border-primary/40"
+              className="flex items-center gap-3 rounded-xl border border-border
+                bg-card p-4 text-sm font-semibold text-foreground
+                hover:border-primary/40"
             >
               <Newspaper className="size-5 text-primary" />
               Bài viết Blog mới nhất
@@ -109,7 +122,10 @@ export default function SearchPage() {
             Đang tìm kiếm...
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-xl border border-border bg-card py-12 text-center text-sm text-muted-foreground">
+          <div
+            className="rounded-xl border border-border bg-card py-12 text-center
+              text-sm text-muted-foreground"
+          >
             Không tìm thấy kết quả phù hợp cho &ldquo;{search}&rdquo;.
           </div>
         ) : (
@@ -117,7 +133,9 @@ export default function SearchPage() {
             <Link
               key={item.id}
               href={item.url}
-              className="block rounded-xl border border-border bg-card p-4 no-underline transition-colors hover:border-primary/50 hover:bg-accent/40"
+              className="block rounded-xl border border-border bg-card p-4
+                no-underline transition-colors hover:border-primary/50
+                hover:bg-accent/40"
             >
               <div className="text-sm font-semibold text-foreground">
                 {item.content}

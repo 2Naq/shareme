@@ -38,7 +38,10 @@ export async function SectionDocPageView({
           <DocsDescription>{meta.description}</DocsDescription>
           <DocsBody>
             <div className="not-prose space-y-6">
-              <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4">
+              <div
+                className="flex flex-wrap items-center gap-3 rounded-2xl border
+                  border-primary/20 bg-primary/5 p-4"
+              >
                 <BookOpen className="size-5 text-primary" />
                 <span className="text-sm text-foreground">
                   Xem toàn bộ sổ tay kỹ thuật được gom theo từng Thương hiệu tại{" "}
@@ -57,19 +60,30 @@ export async function SectionDocPageView({
                   <Link
                     key={p.url}
                     href={p.url}
-                    className="group flex flex-col justify-between rounded-xl border border-border bg-card p-4 no-underline transition-all hover:border-primary/50 hover:shadow-sm"
+                    className="group flex flex-col justify-between rounded-xl
+                      border border-border bg-card p-4 no-underline
+                      transition-all hover:border-primary/50 hover:shadow-sm"
                   >
                     <div>
-                      <div className="text-sm font-semibold text-foreground group-hover:text-primary">
+                      <div
+                        className="text-sm font-semibold text-foreground
+                          group-hover:text-primary"
+                      >
                         {p.data.title}
                       </div>
                       {p.data.description && (
-                        <p className="mt-1 mb-0 line-clamp-2 text-xs text-muted-foreground">
+                        <p
+                          className="mt-1 mb-0 line-clamp-2 text-xs
+                            text-muted-foreground"
+                        >
                           {p.data.description}
                         </p>
                       )}
                     </div>
-                    <div className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary">
+                    <div
+                      className="mt-3 inline-flex items-center gap-1 text-xs
+                        font-medium text-primary"
+                    >
                       Đọc tài liệu <ArrowRight className="size-3.5" />
                     </div>
                   </Link>
@@ -110,7 +124,10 @@ export async function SectionDocPageView({
         </article>
 
         {(rawTags.length > 0 || sourcePath) && (
-          <div className="not-prose mt-10 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div
+            className="not-prose mt-10 flex flex-col gap-4 border-t
+              border-border pt-6 sm:flex-row sm:items-center sm:justify-between"
+          >
             {rawTags.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <Tag className="mr-1 size-3.5 text-muted-foreground" />
@@ -120,7 +137,10 @@ export async function SectionDocPageView({
                     <Link
                       key={tSlug}
                       href={`/${section}/tags/${tSlug}`}
-                      className="rounded-md border border-border bg-muted/50 px-2.5 py-0.5 text-xs font-medium text-muted-foreground no-underline transition-colors hover:border-primary/40 hover:text-primary"
+                      className="rounded-md border border-border bg-muted/50
+                        px-2.5 py-0.5 text-xs font-medium text-muted-foreground
+                        no-underline transition-colors hover:border-primary/40
+                        hover:text-primary"
                     >
                       {t}
                     </Link>
@@ -134,7 +154,8 @@ export async function SectionDocPageView({
                 href={`${myData.repo_url}/tree/main/content/${section}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-medium text-muted-foreground hover:text-primary"
+                className="text-xs font-medium text-muted-foreground
+                  hover:text-primary"
               >
                 Chỉnh sửa trang này trên GitHub →
               </a>

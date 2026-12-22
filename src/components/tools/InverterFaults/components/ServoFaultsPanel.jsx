@@ -218,7 +218,10 @@ export function ServoFaultsPanel() {
     <div className="space-y-5">
       {/* Stats Summary */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3.5 shadow-xs">
+        <div
+          className="flex items-center gap-3 rounded-2xl border border-border/60
+            bg-card p-3.5 shadow-xs"
+        >
           <div className="rounded-xl bg-red-500/10 p-2.5 text-red-500">
             <AlertCircle className="h-5 w-5" />
           </div>
@@ -232,7 +235,10 @@ export function ServoFaultsPanel() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3.5 shadow-xs">
+        <div
+          className="flex items-center gap-3 rounded-2xl border border-border/60
+            bg-card p-3.5 shadow-xs"
+        >
           <div className="rounded-xl bg-rose-500/10 p-2.5 text-rose-500">
             <Power className="h-5 w-5" />
           </div>
@@ -246,7 +252,10 @@ export function ServoFaultsPanel() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3.5 shadow-xs">
+        <div
+          className="flex items-center gap-3 rounded-2xl border border-border/60
+            bg-card p-3.5 shadow-xs"
+        >
           <div className="rounded-xl bg-emerald-500/10 p-2.5 text-emerald-500">
             <RotateCcw className="h-5 w-5" />
           </div>
@@ -260,12 +269,17 @@ export function ServoFaultsPanel() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3.5 shadow-xs">
+        <div
+          className="flex items-center gap-3 rounded-2xl border border-border/60
+            bg-card p-3.5 shadow-xs"
+        >
           <div className="rounded-xl bg-sky-500/10 p-2.5 text-sky-500">
             <Layers className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <div className="truncate font-mono text-xl font-bold text-foreground">
+            <div
+              className="truncate font-mono text-xl font-bold text-foreground"
+            >
               {selectedBrand === "all"
                 ? "6 Hãng"
                 : activeBrandObj?.badge || selectedBrand}
@@ -280,9 +294,19 @@ export function ServoFaultsPanel() {
       </div>
 
       {/* Verified Source Control & Related Servo Tools Bar */}
-      <div className="flex flex-col gap-2.5 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-2 text-muted-foreground sm:items-center">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 sm:mt-0 dark:text-emerald-400" />
+      <div
+        className="flex flex-col gap-2.5 rounded-2xl border
+          border-emerald-500/25 bg-emerald-500/5 px-4 py-3 text-xs sm:flex-row
+          sm:items-center sm:justify-between"
+      >
+        <div
+          className="flex items-start gap-2 text-muted-foreground
+            sm:items-center"
+        >
+          <ShieldCheck
+            className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 sm:mt-0
+              dark:text-emerald-400"
+          />
           <span>
             <strong className="text-foreground">Dữ liệu kiểm chứng:</strong> Đối
             chiếu trực tiếp từ sổ tay Troubleshooting chính hãng{" "}
@@ -296,14 +320,20 @@ export function ServoFaultsPanel() {
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
           <Link
             href="/tools/servo-axis-calculator"
-            className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-foreground no-underline transition-colors hover:border-primary/40 hover:text-primary"
+            className="inline-flex items-center gap-1 rounded-lg border
+              border-border bg-background px-2.5 py-1 text-[11px] font-medium
+              text-foreground no-underline transition-colors
+              hover:border-primary/40 hover:text-primary"
           >
             <Cog className="h-3 w-3 text-primary" />
             Tính Electronic Gear
           </Link>
           <Link
             href="/tools/vd3e-homing-simulator"
-            className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-foreground no-underline transition-colors hover:border-primary/40 hover:text-primary"
+            className="inline-flex items-center gap-1 rounded-lg border
+              border-border bg-background px-2.5 py-1 text-[11px] font-medium
+              text-foreground no-underline transition-colors
+              hover:border-primary/40 hover:text-primary"
           >
             <Crosshair className="h-3 w-3 text-primary" />
             Mô phỏng Homing VD3E
@@ -314,16 +344,20 @@ export function ServoFaultsPanel() {
       {/* Sticky Search & Filter Bar */}
       <div ref={sentinelRef} className="h-0 w-full" />
       <div
-        className={`sticky top-0 z-20 space-y-3 border bg-card/95 p-3.5 backdrop-blur-md transition-all duration-200 ${
-          isStuck
-            ? "rounded-none border-t-0 border-border/80"
-            : "rounded-2xl border-border/60"
-        }`}
+        className={`sticky top-0 z-20 space-y-3 border bg-card/95 p-3.5
+          backdrop-blur-md transition-all duration-200 ${
+            isStuck
+              ? "rounded-none border-t-0 border-border/80"
+              : "rounded-2xl border-border/60"
+          }`}
       >
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           {/* Search Input */}
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4
+                -translate-y-1/2 text-muted-foreground"
+            />
             <Input
               type="text"
               placeholder="Tìm mã lỗi Servo (Er.20, AL.52, A.810, AL009, Err24.0, 24.0...), tham số (6065h, PC01, Pn520), triệu chứng..."
@@ -335,7 +369,8 @@ export function ServoFaultsPanel() {
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 p-0.5 text-muted-foreground hover:text-foreground"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 p-0.5
+                  text-muted-foreground hover:text-foreground"
                 title="Xóa tìm kiếm"
               >
                 <X className="h-4 w-4" />
@@ -360,7 +395,8 @@ export function ServoFaultsPanel() {
                 {activeFilterCount > 0 && (
                   <Badge
                     variant="secondary"
-                    className="ml-1 h-5 bg-primary/20 px-1.5 text-[10px] font-bold text-primary"
+                    className="ml-1 h-5 bg-primary/20 px-1.5 text-[10px]
+                      font-bold text-primary"
                   >
                     {activeFilterCount}
                   </Badge>
@@ -368,7 +404,9 @@ export function ServoFaultsPanel() {
               </PopoverTrigger>
               <PopoverContent align="end" className="w-80 space-y-4 p-4">
                 <div className="flex items-center justify-between border-b pb-2">
-                  <div className="flex items-center gap-1.5 text-sm font-semibold">
+                  <div
+                    className="flex items-center gap-1.5 text-sm font-semibold"
+                  >
                     <SlidersHorizontal className="h-4 w-4" />
                     Bộ lọc lỗi AC Servo
                   </div>
@@ -390,7 +428,9 @@ export function ServoFaultsPanel() {
                   <select
                     value={selectedBrand}
                     onChange={(e) => setSelectedBrand(e.target.value)}
-                    className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-foreground outline-hidden"
+                    className="w-full rounded-lg border border-input
+                      bg-background px-2.5 py-1.5 text-xs text-foreground
+                      outline-hidden"
                   >
                     {SERVO_BRANDS.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -407,7 +447,9 @@ export function ServoFaultsPanel() {
                   <select
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
-                    className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-foreground outline-hidden"
+                    className="w-full rounded-lg border border-input
+                      bg-background px-2.5 py-1.5 text-xs text-foreground
+                      outline-hidden"
                   >
                     {SERVO_FAULT_CATEGORIES.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -424,7 +466,9 @@ export function ServoFaultsPanel() {
                   <select
                     value={selectedResetType}
                     onChange={(e) => setSelectedResetType(e.target.value)}
-                    className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-foreground outline-hidden"
+                    className="w-full rounded-lg border border-input
+                      bg-background px-2.5 py-1.5 text-xs text-foreground
+                      outline-hidden"
                   >
                     {SERVO_RESET_TYPES.map((r) => (
                       <option key={r.id} value={r.id}>
@@ -436,7 +480,10 @@ export function ServoFaultsPanel() {
               </PopoverContent>
             </Popover>
 
-            <div className="flex items-center rounded-xl border border-border/60 bg-muted/60 p-0.5">
+            <div
+              className="flex items-center rounded-xl border border-border/60
+                bg-muted/60 p-0.5"
+            >
               <Button
                 variant={viewMode === "table" ? "secondary" : "ghost"}
                 size="icon"
@@ -468,10 +515,12 @@ export function ServoFaultsPanel() {
                 key={brand.id}
                 type="button"
                 onClick={() => setSelectedBrand(brand.id)}
-                className={`cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`cursor-pointer rounded-full px-2.5 py-1 text-xs
+                font-medium transition-all ${
                   isSelected
                     ? "bg-primary text-primary-foreground shadow-xs"
-                    : "bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    : `bg-muted/70 text-muted-foreground hover:bg-muted
+                      hover:text-foreground`
                 }`}
               >
                 {brand.badge}
@@ -485,7 +534,8 @@ export function ServoFaultsPanel() {
                 variant="ghost"
                 size="sm"
                 onClick={handleResetFilters}
-                className="h-5 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+                className="h-5 gap-1 px-2 text-xs text-muted-foreground
+                  hover:text-foreground"
               >
                 <RotateCcw className="h-3 w-3" />
                 Đặt lại
@@ -500,7 +550,10 @@ export function ServoFaultsPanel() {
 
       {/* Main Results: Empty / Table / Grid */}
       {paginatedFaults.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/50 p-12 text-center">
+        <div
+          className="flex flex-col items-center justify-center rounded-2xl
+            border border-dashed border-border bg-card/50 p-12 text-center"
+        >
           <p className="text-sm font-medium text-muted-foreground">
             Không tìm thấy mã lỗi Servo nào khớp với điều kiện lọc.
           </p>
@@ -510,9 +563,15 @@ export function ServoFaultsPanel() {
           </p>
         </div>
       ) : viewMode === "table" ? (
-        <div className="w-full overflow-x-auto rounded-2xl border border-border/60 bg-card shadow-xs">
+        <div
+          className="w-full overflow-x-auto rounded-2xl border border-border/60
+            bg-card shadow-xs"
+        >
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-border/60 bg-muted/60 text-xs font-semibold text-muted-foreground uppercase">
+            <thead
+              className="border-b border-border/60 bg-muted/60 text-xs
+                font-semibold text-muted-foreground uppercase"
+            >
               <tr>
                 <th scope="col" className="w-32 px-4 py-3.5">
                   Mã Lỗi LED
@@ -545,17 +604,25 @@ export function ServoFaultsPanel() {
                   <tr
                     key={fault.id}
                     onClick={() => setSelectedFault(fault)}
-                    className="group cursor-pointer transition-colors hover:bg-muted/40"
+                    className="group cursor-pointer transition-colors
+                      hover:bg-muted/40"
                   >
-                    <td className="px-4 py-3 font-mono font-bold text-foreground">
+                    <td
+                      className="px-4 py-3 font-mono font-bold text-foreground"
+                    >
                       <div className="flex items-center gap-1.5">
-                        <span className="text-base transition-colors group-hover:text-primary">
+                        <span
+                          className="text-base transition-colors
+                            group-hover:text-primary"
+                        >
                           {fault.code}
                         </span>
                         <button
                           type="button"
                           onClick={(e) => handleCopy(e, fault.code)}
-                          className="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-foreground"
+                          className="text-muted-foreground opacity-0
+                            transition-opacity group-hover:opacity-100
+                            hover:text-foreground"
                           title="Sao chép mã lỗi"
                         >
                           {copiedId === fault.code ? (
@@ -570,7 +637,8 @@ export function ServoFaultsPanel() {
                     <td className="px-4 py-3">
                       <Badge
                         variant="outline"
-                        className={`text-[11px] font-semibold ${brandConfig?.color || ""}`}
+                        className={`text-[11px] font-semibold
+                          ${brandConfig?.color || ""}`}
                       >
                         {brandConfig?.badge || fault.brand}
                       </Badge>
@@ -602,7 +670,8 @@ export function ServoFaultsPanel() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-8 gap-1 rounded-lg px-2 text-xs font-medium"
+                        className="h-8 gap-1 rounded-lg px-2 text-xs
+                          font-medium"
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedFault(fault);
@@ -628,28 +697,39 @@ export function ServoFaultsPanel() {
               <div
                 key={fault.id}
                 onClick={() => setSelectedFault(fault)}
-                className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-border/60 bg-card p-4 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
+                className="group flex cursor-pointer flex-col justify-between
+                  rounded-2xl border border-border/60 bg-card p-4 shadow-xs
+                  transition-all hover:border-primary/40 hover:shadow-md"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="rounded-lg bg-red-500/10 p-1.5 text-red-500">
+                      <div
+                        className="rounded-lg bg-red-500/10 p-1.5 text-red-500"
+                      >
                         <AlertCircle className="h-4 w-4" />
                       </div>
-                      <span className="font-mono text-lg font-bold text-foreground transition-colors group-hover:text-primary">
+                      <span
+                        className="font-mono text-lg font-bold text-foreground
+                          transition-colors group-hover:text-primary"
+                      >
                         {fault.code}
                       </span>
                     </div>
                     <Badge
                       variant="outline"
-                      className={`text-[11px] font-semibold ${brandConfig?.color || ""}`}
+                      className={`text-[11px] font-semibold
+                        ${brandConfig?.color || ""}`}
                     >
                       {brandConfig?.badge || fault.brand}
                     </Badge>
                   </div>
 
                   <div>
-                    <h3 className="line-clamp-2 text-sm leading-snug font-semibold text-foreground">
+                    <h3
+                      className="line-clamp-2 text-sm leading-snug font-semibold
+                        text-foreground"
+                    >
                       {fault.name}
                     </h3>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -670,11 +750,17 @@ export function ServoFaultsPanel() {
                   </p>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-border/40 pt-3 text-xs text-muted-foreground">
+                <div
+                  className="mt-4 flex items-center justify-between border-t
+                    border-border/40 pt-3 text-xs text-muted-foreground"
+                >
                   <span className="max-w-45 truncate">
                     {fault.models.join(", ")}
                   </span>
-                  <span className="flex items-center gap-1 font-medium text-primary transition-transform group-hover:translate-x-0.5">
+                  <span
+                    className="flex items-center gap-1 font-medium text-primary
+                      transition-transform group-hover:translate-x-0.5"
+                  >
                     Chẩn đoán <ArrowRight className="h-3 w-3" />
                   </span>
                 </div>

@@ -20,7 +20,10 @@ export function ModbusRegisterTable({ registers, onSelectRegister }) {
 
   if (!registers || registers.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/50 p-12 text-center">
+      <div
+        className="flex flex-col items-center justify-center rounded-2xl border
+          border-dashed border-border bg-card/50 p-12 text-center"
+      >
         <p className="text-sm font-medium text-muted-foreground">
           Không tìm thấy thanh ghi Modbus nào phù hợp với bộ lọc.
         </p>
@@ -33,9 +36,15 @@ export function ModbusRegisterTable({ registers, onSelectRegister }) {
   }
 
   return (
-    <div className="w-full overflow-x-auto rounded-2xl border border-border/60 bg-card shadow-xs">
+    <div
+      className="w-full overflow-x-auto rounded-2xl border border-border/60
+        bg-card shadow-xs"
+    >
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-border/60 bg-muted/60 text-xs font-semibold text-muted-foreground uppercase">
+        <thead
+          className="border-b border-border/60 bg-muted/60 text-xs font-semibold
+            text-muted-foreground uppercase"
+        >
           <tr>
             <th scope="col" className="w-36 px-4 py-3.5">
               Địa Chỉ Modbus
@@ -75,18 +84,24 @@ export function ModbusRegisterTable({ registers, onSelectRegister }) {
               <tr
                 key={reg.id}
                 onClick={() => onSelectRegister(reg)}
-                className="group cursor-pointer transition-colors hover:bg-muted/40"
+                className="group cursor-pointer transition-colors
+                  hover:bg-muted/40"
               >
                 {/* Modbus Address (Dec + Hex) */}
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-1.5 font-mono font-bold">
-                    <span className="text-sm text-foreground transition-colors group-hover:text-primary">
+                    <span
+                      className="text-sm text-foreground transition-colors
+                        group-hover:text-primary"
+                    >
                       {reg.addressHex0Based}
                     </span>
                     <button
                       type="button"
                       onClick={(e) => handleCopy(e, reg.addressHex0Based)}
-                      className="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-foreground"
+                      className="text-muted-foreground opacity-0
+                        transition-opacity group-hover:opacity-100
+                        hover:text-foreground"
                       title="Sao chép địa chỉ Hex"
                     >
                       {copiedId === reg.addressHex0Based ? (
@@ -105,7 +120,8 @@ export function ModbusRegisterTable({ registers, onSelectRegister }) {
                 <td className="px-4 py-3">
                   <Badge
                     variant="outline"
-                    className={`text-[11px] font-semibold ${brandConfig?.color || ""}`}
+                    className={`text-[11px] font-semibold
+                    ${brandConfig?.color || ""}`}
                   >
                     {brandConfig?.badge || reg.brand}
                   </Badge>
@@ -125,7 +141,8 @@ export function ModbusRegisterTable({ registers, onSelectRegister }) {
                     variant="secondary"
                     className={`text-[11px] ${
                       isCoil
-                        ? "bg-purple-500/10 text-purple-600 dark:text-purple-400"
+                        ? `bg-purple-500/10 text-purple-600
+                          dark:text-purple-400`
                         : "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400"
                     }`}
                   >

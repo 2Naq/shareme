@@ -114,13 +114,22 @@ export default function TimingOscilloscope({
       : null;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-muted/40 px-4 py-2.5 text-sm">
+    <div
+      className="overflow-hidden rounded-2xl border border-border bg-card
+        shadow-sm"
+    >
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-b
+          border-border/70 bg-muted/40 px-4 py-2.5 text-sm"
+      >
         <div className="flex items-center gap-2">
           <span className="font-semibold text-foreground">
             Giản Đồ Xung & Vận Tốc Thời Gian Thực (Logic Oscilloscope)
           </span>
-          <span className="rounded bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">
+          <span
+            className="rounded bg-muted px-2 py-0.5 font-mono text-xs
+              text-muted-foreground"
+          >
             t = {currentFrame ? currentFrame.t.toFixed(2) : "0.00"}s /{" "}
             {duration.toFixed(2)}s
           </span>
@@ -130,7 +139,9 @@ export default function TimingOscilloscope({
         </span>
       </div>
 
-      <div className="w-full overflow-x-auto bg-slate-950/2 dark:bg-slate-950/70">
+      <div
+        className="w-full overflow-x-auto bg-slate-950/2 dark:bg-slate-950/70"
+      >
         <svg
           ref={svgRef}
           viewBox="0 0 920 232"

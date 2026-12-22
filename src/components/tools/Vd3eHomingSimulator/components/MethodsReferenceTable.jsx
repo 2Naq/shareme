@@ -19,7 +19,10 @@ export default function MethodsReferenceTable({
   onSelectAndRun,
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+    <div
+      className="overflow-hidden rounded-2xl border border-border bg-card
+        shadow-sm"
+    >
       <div className="border-b border-border/70 bg-muted/30 px-4 py-3.5">
         <h3 className="text-base font-semibold text-foreground">
           Bảng Tra Cứu Nhanh 30 Phương Pháp Homing Chuẩn CiA 402 — WECON VD3E
@@ -76,7 +79,8 @@ export default function MethodsReferenceTable({
                       variant={m.usesZ ? "default" : "secondary"}
                       className={`text-xs ${
                         m.usesZ
-                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                          ? `bg-emerald-500/15 text-emerald-600
+                            dark:text-emerald-400`
                           : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
                       }`}
                     >

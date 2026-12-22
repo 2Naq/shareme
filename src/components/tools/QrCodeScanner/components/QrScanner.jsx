@@ -42,22 +42,24 @@ export default function QrScanner({
       <div className="flex gap-2">
         <button
           onClick={() => onInnerTabChange("camera")}
-          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-            innerTab === "camera"
-              ? "bg-primary text-primary-foreground shadow"
-              : "bg-muted text-muted-foreground hover:bg-accent"
-          }`}
+          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs
+            font-semibold transition-all ${
+              innerTab === "camera"
+                ? "bg-primary text-primary-foreground shadow"
+                : "bg-muted text-muted-foreground hover:bg-accent"
+            }`}
         >
           <Camera className="h-3.5 w-3.5" />
           Camera
         </button>
         <button
           onClick={() => onInnerTabChange("image")}
-          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-            innerTab === "image"
-              ? "bg-primary text-primary-foreground shadow"
-              : "bg-muted text-muted-foreground hover:bg-accent"
-          }`}
+          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs
+            font-semibold transition-all ${
+              innerTab === "image"
+                ? "bg-primary text-primary-foreground shadow"
+                : "bg-muted text-muted-foreground hover:bg-accent"
+            }`}
         >
           <Upload className="h-3.5 w-3.5" />
           Tải ảnh lên

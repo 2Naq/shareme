@@ -31,7 +31,10 @@ export default function MethodSelectorPanel({
   return (
     <Card className="border-border shadow-sm">
       <CardHeader className="pb-3">
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          className="flex flex-col gap-2.5 sm:flex-row sm:items-center
+            sm:justify-between"
+        >
           <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
             <Compass className="h-5 w-5 text-primary" />
             Chọn Phương Pháp Về Gốc (
@@ -39,7 +42,9 @@ export default function MethodSelectorPanel({
             402
           </CardTitle>
           <div className="relative w-full sm:w-72">
-            <Search className="absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
+            <Search
+              className="absolute top-2.5 left-3 h-4 w-4 text-muted-foreground"
+            />
             <Input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -54,11 +59,13 @@ export default function MethodSelectorPanel({
           <button
             type="button"
             onClick={() => setActiveCat("all")}
-            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
-              activeCat === "all"
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-muted/40 text-muted-foreground hover:bg-muted"
-            }`}
+            className={`rounded-full border px-3 py-1.5 text-xs font-medium
+              transition-colors sm:text-sm ${
+                activeCat === "all"
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : `border-border bg-muted/40 text-muted-foreground
+                    hover:bg-muted`
+              }`}
           >
             Tất cả (30)
           </button>
@@ -67,10 +74,12 @@ export default function MethodSelectorPanel({
               key={cat.id}
               type="button"
               onClick={() => setActiveCat(cat.id)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+              className={`rounded-full border px-3 py-1.5 text-xs font-medium
+              transition-colors sm:text-sm ${
                 activeCat === cat.id
                   ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-muted/40 text-muted-foreground hover:bg-muted"
+                  : `border-border bg-muted/40 text-muted-foreground
+                    hover:bg-muted`
               }`}
             >
               {cat.shortLabel} ({cat.methods.length})
@@ -80,7 +89,10 @@ export default function MethodSelectorPanel({
       </CardHeader>
 
       <CardContent>
-        <div className="grid max-h-85 grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          className="grid max-h-85 grid-cols-1 gap-2.5 overflow-y-auto pr-1
+            sm:grid-cols-2 lg:grid-cols-3"
+        >
           {filteredMethods.map((m) => {
             const isSelected = m.id === selectedMethodId;
             return (
@@ -88,7 +100,8 @@ export default function MethodSelectorPanel({
                 key={m.id}
                 type="button"
                 onClick={() => onSelectMethod(m.id)}
-                className={`group flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all ${
+                className={`group flex flex-col justify-between rounded-xl
+                border p-3.5 text-left transition-all ${
                   isSelected
                     ? "border-primary bg-primary/10 ring-1 ring-primary/30"
                     : "border-border/80 bg-card hover:bg-muted/50"
@@ -96,7 +109,8 @@ export default function MethodSelectorPanel({
               >
                 <div className="flex items-start justify-between gap-2">
                   <span
-                    className={`rounded-md px-2.5 py-0.5 font-mono text-xs font-bold sm:text-sm ${
+                    className={`rounded-md px-2.5 py-0.5 font-mono text-xs
+                    font-bold sm:text-sm ${
                       isSelected
                         ? "bg-primary text-primary-foreground"
                         : "bg-muted text-foreground"
@@ -109,7 +123,8 @@ export default function MethodSelectorPanel({
                       variant={m.usesZ ? "default" : "secondary"}
                       className={`px-2 py-0.5 text-xs ${
                         m.usesZ
-                          ? "bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/20 dark:text-emerald-400"
+                          ? `bg-emerald-500/15 text-emerald-600
+                            hover:bg-emerald-500/20 dark:text-emerald-400`
                           : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
                       }`}
                     >
@@ -121,14 +136,22 @@ export default function MethodSelectorPanel({
                   </div>
                 </div>
 
-                <div className="mt-2 text-sm leading-snug font-semibold text-foreground">
+                <div
+                  className="mt-2 text-sm leading-snug font-semibold
+                    text-foreground"
+                >
                   {m.shortName}
                 </div>
 
-                <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
+                <div
+                  className="mt-2 flex items-center justify-between text-xs
+                    text-muted-foreground"
+                >
                   <span>{m.decelSignal}</span>
                   {m.safetyReversal && (
-                    <span className="font-mono text-xs font-medium text-blue-500">
+                    <span
+                      className="font-mono text-xs font-medium text-blue-500"
+                    >
                       Đảo {m.safetyReversal}
                     </span>
                   )}
@@ -138,7 +161,10 @@ export default function MethodSelectorPanel({
           })}
 
           {filteredMethods.length === 0 && (
-            <div className="col-span-full py-8 text-center text-sm text-muted-foreground">
+            <div
+              className="col-span-full py-8 text-center text-sm
+                text-muted-foreground"
+            >
               Không tìm thấy phương pháp Homing nào khớp với "{searchTerm}".
             </div>
           )}

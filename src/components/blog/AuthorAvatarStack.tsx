@@ -128,7 +128,9 @@ export function AuthorAvatarStack({
               src={withBasePath(author.image_url)}
               alt={author.name}
               className={cn(
-                "aspect-square shrink-0 rounded-full bg-muted object-cover ring-2 ring-card transition-transform duration-150 hover:z-10 hover:scale-110",
+                `aspect-square shrink-0 rounded-full bg-muted object-cover
+                ring-2 ring-card transition-transform duration-150 hover:z-10
+                hover:scale-110`,
                 sizeClass,
               )}
             />
@@ -139,7 +141,8 @@ export function AuthorAvatarStack({
               <Link
                 href={href}
                 aria-label={author.name}
-                className="relative inline-flex rounded-full focus:z-10 focus:outline-hidden"
+                className="relative inline-flex rounded-full focus:z-10
+                  focus:outline-hidden"
               />
             ) : (
               <a
@@ -147,7 +150,8 @@ export function AuthorAvatarStack({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={author.name}
-                className="relative inline-flex rounded-full focus:z-10 focus:outline-hidden"
+                className="relative inline-flex rounded-full focus:z-10
+                  focus:outline-hidden"
               />
             )
           ) : (
@@ -155,7 +159,8 @@ export function AuthorAvatarStack({
               role="button"
               tabIndex={0}
               aria-label={author.name}
-              className="relative inline-flex cursor-pointer rounded-full focus:z-10 focus:outline-hidden"
+              className="relative inline-flex cursor-pointer rounded-full
+                focus:z-10 focus:outline-hidden"
             />
           );
 
@@ -172,7 +177,8 @@ export function AuthorAvatarStack({
                 side="top"
                 align="start"
                 sideOffset={8}
-                className="w-72 rounded-2xl border border-border bg-popover p-4 shadow-xl ring-0"
+                className="w-72 rounded-2xl border border-border bg-popover p-4
+                  shadow-xl ring-0"
               >
                 <AuthorTooltipBody author={author} />
               </HoverCardContent>
@@ -191,7 +197,10 @@ export function AuthorAvatarStack({
                   tabIndex={0}
                   aria-label={`Xem thêm ${hidden.length} tác giả`}
                   className={cn(
-                    "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground ring-2 ring-card transition-transform hover:z-10 hover:scale-105",
+                    `relative inline-flex shrink-0 cursor-pointer items-center
+                    justify-center rounded-full bg-muted text-xs font-semibold
+                    text-muted-foreground ring-2 ring-card transition-transform
+                    hover:z-10 hover:scale-105`,
                     sizeClass,
                   )}
                 />
@@ -203,7 +212,8 @@ export function AuthorAvatarStack({
               side="top"
               align="start"
               sideOffset={8}
-              className="w-72 rounded-2xl border border-border bg-popover p-3.5 shadow-xl ring-0"
+              className="w-72 rounded-2xl border border-border bg-popover p-3.5
+                shadow-xl ring-0"
             >
               <div className="space-y-3">
                 {hidden.map((author) => (
@@ -218,7 +228,8 @@ export function AuthorAvatarStack({
                         {author.page ? (
                           <Link
                             href={`/blog/authors/${author.slug}`}
-                            className="block truncate text-sm font-bold text-foreground no-underline hover:text-primary"
+                            className="block truncate text-sm font-bold
+                              text-foreground no-underline hover:text-primary"
                           >
                             {author.name}
                           </Link>
@@ -227,17 +238,24 @@ export function AuthorAvatarStack({
                             href={author.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="block truncate text-sm font-bold text-foreground no-underline hover:text-primary"
+                            className="block truncate text-sm font-bold
+                              text-foreground no-underline hover:text-primary"
                           >
                             {author.name}
                           </a>
                         ) : (
-                          <div className="truncate text-sm font-bold text-foreground">
+                          <div
+                            className="truncate text-sm font-bold
+                              text-foreground"
+                          >
                             {author.name}
                           </div>
                         )}
                         {author.title && (
-                          <div className="truncate text-[11px] text-muted-foreground">
+                          <div
+                            className="truncate text-[11px]
+                              text-muted-foreground"
+                          >
                             {author.title}
                           </div>
                         )}

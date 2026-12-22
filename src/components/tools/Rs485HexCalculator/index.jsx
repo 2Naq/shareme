@@ -66,7 +66,8 @@ export default function Rs485HexCalculator() {
             <TabsTrigger
               key={tab.value}
               value={tab.value}
-              className="border-0 border-r group-data-vertical/tabs:after:-right-px"
+              className="border-0 border-r
+                group-data-vertical/tabs:after:-right-px"
             >
               {tab.name}
             </TabsTrigger>

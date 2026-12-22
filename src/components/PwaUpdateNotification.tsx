@@ -87,7 +87,10 @@ export default function PwaUpdateNotification({
       >
         <DialogHeader className="items-center text-center">
           {/* Animated SVG illustration */}
-          <div className="mx-auto flex min-h-50 w-full items-center justify-center overflow-hidden rounded-lg bg-muted/30 dark:bg-white">
+          <div
+            className="mx-auto flex min-h-50 w-full items-center justify-center
+              overflow-hidden rounded-lg bg-muted/30 dark:bg-white"
+          >
             <SvgLoading />
           </div>
 
@@ -96,20 +99,35 @@ export default function PwaUpdateNotification({
           </DialogTitle>
 
           {/* Live version comparison badge */}
-          <div className="mt-1 flex flex-wrap items-center justify-center gap-1.5">
+          <div
+            className="mt-1 flex flex-wrap items-center justify-center gap-1.5"
+          >
             {isChecking ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/50 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full border
+                  border-border/60 bg-muted/50 px-2.5 py-0.5 font-mono
+                  text-[11px] text-muted-foreground"
+              >
                 <Loader2 className="size-3 animate-spin" />
                 Đang kiểm tra phiên bản...
               </span>
             ) : hasNewerVersion ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-blue-600 dark:text-blue-400">
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full border
+                  border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 font-mono
+                  text-[11px] font-medium text-blue-600 dark:text-blue-400"
+              >
                 <span>v{currentVersion}</span>
                 <ArrowRight className="size-3" />
                 <span className="font-semibold">v{latestVersion}</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full border
+                  border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5
+                  font-mono text-[11px] font-medium text-emerald-600
+                  dark:text-emerald-400"
+              >
                 <CheckCircle2 className="size-3" />
                 <span>v{latestVersion || currentVersion} (Mới nhất)</span>
               </span>
@@ -131,7 +149,9 @@ export default function PwaUpdateNotification({
               value={activeProgress}
               className="w-full max-w-sm"
             >
-              <ProgressLabel className="animate-pulse text-xs text-muted-foreground">
+              <ProgressLabel
+                className="animate-pulse text-xs text-muted-foreground"
+              >
                 Đang dọn dẹp và cập nhật tài nguyên mới...
               </ProgressLabel>
               <ProgressValue className="text-xs" />
@@ -141,7 +161,10 @@ export default function PwaUpdateNotification({
 
         {/* Action buttons — hidden during update */}
         {!activeIsUpdating && (
-          <DialogFooter className="mt-2 flex-row gap-2 border-t-0 bg-transparent sm:justify-center">
+          <DialogFooter
+            className="mt-2 flex-row gap-2 border-t-0 bg-transparent
+              sm:justify-center"
+          >
             <Button
               variant="outline"
               onClick={handleDismiss}

@@ -103,7 +103,8 @@ export default function AsciiHexConverter() {
             ].map(([ch, code]) => (
               <div
                 key={code}
-                className="flex items-center justify-between gap-1 rounded border bg-muted/40 p-1.5"
+                className="flex items-center justify-between gap-1 rounded
+                  border bg-muted/40 p-1.5"
               >
                 <span className="font-bold">{ch}</span>
                 <span className="font-mono text-muted-foreground">

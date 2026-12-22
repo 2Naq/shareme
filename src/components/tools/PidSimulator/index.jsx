@@ -125,7 +125,10 @@ export default function PidSimulator() {
   return (
     <div className="mx-auto space-y-5">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        className="flex flex-col gap-3 sm:flex-row sm:items-center
+          sm:justify-between"
+      >
         <div>
           <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
             Mô phỏng Bộ điều khiển PID
@@ -159,7 +162,10 @@ export default function PidSimulator() {
         <div className="space-y-5 lg:col-span-8">
           <Suspense
             fallback={
-              <div className="flex h-80 items-center justify-center rounded-xl border border-border bg-card text-sm text-muted-foreground">
+              <div
+                className="flex h-80 items-center justify-center rounded-xl
+                  border border-border bg-card text-sm text-muted-foreground"
+              >
                 Đang tải biểu đồ...
               </div>
             }

@@ -8,14 +8,19 @@ export default function RS2NotesCard() {
   return (
     <Card className="border-amber-500/30 bg-amber-500/5 dark:bg-amber-950/10">
       <CardHeader className="pb-2">
-        <CardTitle className="flex items-center gap-2 text-sm font-semibold text-amber-600 dark:text-amber-400">
+        <CardTitle
+          className="flex items-center gap-2 text-sm font-semibold
+            text-amber-600 dark:text-amber-400"
+        >
           <Info className="h-4 w-4 shrink-0" />
           Ghi chú kỹ thuật quan trọng cho lệnh RS2
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2 text-xs text-muted-foreground">
         <div className="flex gap-2">
-          <span className="shrink-0 font-bold text-amber-600 dark:text-amber-400">
+          <span
+            className="shrink-0 font-bold text-amber-600 dark:text-amber-400"
+          >
             *1.
           </span>
           <span>
@@ -24,7 +29,9 @@ export default function RS2NotesCard() {
           </span>
         </div>
         <div className="flex gap-2">
-          <span className="shrink-0 font-bold text-amber-600 dark:text-amber-400">
+          <span
+            className="shrink-0 font-bold text-amber-600 dark:text-amber-400"
+          >
             *2.
           </span>
           <span>
@@ -34,7 +41,9 @@ export default function RS2NotesCard() {
           </span>
         </div>
         <div className="flex gap-2">
-          <span className="shrink-0 font-bold text-amber-600 dark:text-amber-400">
+          <span
+            className="shrink-0 font-bold text-amber-600 dark:text-amber-400"
+          >
             *3.
           </span>
           <span>
@@ -43,7 +52,9 @@ export default function RS2NotesCard() {
           </span>
         </div>
         <div className="flex gap-2">
-          <span className="shrink-0 font-bold text-amber-600 dark:text-amber-400">
+          <span
+            className="shrink-0 font-bold text-amber-600 dark:text-amber-400"
+          >
             *4.
           </span>
           <span>

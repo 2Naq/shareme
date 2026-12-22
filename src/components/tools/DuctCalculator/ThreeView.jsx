@@ -207,14 +207,18 @@ export default function ThreeView({ buildScene, deps = [], height = 360 }) {
 
   return (
     <div
-      className="relative overflow-hidden rounded-md border border-border bg-[#10151a]"
+      className="relative overflow-hidden rounded-md border border-border
+        bg-[#10151a]"
       style={{ cursor: "grab" }}
     >
       <div
         ref={containerRef}
         style={{ height: `${height}px`, touchAction: "none" }}
       />
-      <div className="pointer-events-none absolute right-3 bottom-2 rounded bg-black/60 px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+      <div
+        className="pointer-events-none absolute right-3 bottom-2 rounded
+          bg-black/60 px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
+      >
         Kéo để xoay · lăn chuột để zoom
       </div>
     </div>

@@ -66,7 +66,7 @@ export function ClassicNavbar() {
         <button
           type="button"
           onClick={() => setOpenSearch(true)}
-          className="ml-1 flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 text-sm text-muted-foreground hover:text-foreground"
+          className="ml-1 flex h-9 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-muted-foreground hover:text-foreground md:border md:border-border md:bg-muted/50"
           aria-label="Search"
         >
           <Search className="size-4" />

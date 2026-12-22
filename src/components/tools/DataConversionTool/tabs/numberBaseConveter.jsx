@@ -123,7 +123,8 @@ export default function NumberBaseConverter() {
                   </span>
                   <Badge
                     variant={bit === "1" ? "default" : "outline"}
-                    className="flex h-7 w-7 items-center justify-center rounded-md p-0 font-mono text-xs"
+                    className="flex h-7 w-7 items-center justify-center
+                      rounded-md p-0 font-mono text-xs"
                   >
                     {bit}
                   </Badge>

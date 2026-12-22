@@ -152,12 +152,17 @@ export function TextSelectionToolbar() {
         // Giữ nguyên vùng bôi đen khi click vào nút trên thanh nổi
         e.preventDefault();
       }}
-      className="fixed z-60 flex -translate-x-1/2 animate-in items-center gap-1 rounded-full border border-border/80 bg-popover/95 p-1 text-popover-foreground shadow-xl ring-1 ring-foreground/10 backdrop-blur-md duration-150 fade-in-0 zoom-in-95"
+      className="fixed z-60 flex -translate-x-1/2 animate-in items-center gap-1
+        rounded-full border border-border/80 bg-popover/95 p-1
+        text-popover-foreground shadow-xl ring-1 ring-foreground/10
+        backdrop-blur-md duration-150 fade-in-0 zoom-in-95"
     >
       <button
         type="button"
         onClick={handleOpenNoteEditor}
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full
+          bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground
+          transition-opacity hover:opacity-90"
       >
         <NotebookPen className="size-3.5" />
         <span>Ghi chú</span>
@@ -165,7 +170,9 @@ export function TextSelectionToolbar() {
       <button
         type="button"
         onClick={handleQuickHighlightSave}
-        className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+        className="inline-flex cursor-pointer items-center gap-1 rounded-full
+          px-2.5 py-1 text-xs font-medium text-foreground transition-colors
+          hover:bg-muted"
         title="Lưu nhanh đoạn bôi đen này (1 chạm)"
       >
         <BookmarkPlus className="size-3.5 text-amber-500" />

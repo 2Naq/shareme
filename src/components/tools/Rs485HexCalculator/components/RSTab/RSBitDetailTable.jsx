@@ -85,7 +85,7 @@ export default function RSBitDetailTable({ bitState }) {
                   dataLength === "0"
                     ? "bg-primary/15 font-bold text-primary"
                     : ""
-                }`}
+                  }`}
               >
                 7 bit
               </TableCell>
@@ -94,7 +94,7 @@ export default function RSBitDetailTable({ bitState }) {
                   dataLength === "1"
                     ? "bg-primary/15 font-bold text-primary"
                     : ""
-                }`}
+                  }`}
               >
                 8 bit
               </TableCell>
@@ -118,7 +118,7 @@ export default function RSBitDetailTable({ bitState }) {
                       parity === "00"
                         ? "bg-primary/15 font-bold text-primary"
                         : ""
-                    }`}
+                      }`}
                   >
                     (0, 0) : None
                   </div>
@@ -127,7 +127,7 @@ export default function RSBitDetailTable({ bitState }) {
                       parity === "01"
                         ? "bg-primary/15 font-bold text-primary"
                         : ""
-                    }`}
+                      }`}
                   >
                     (0, 1) : Odd (Lẻ)
                   </div>
@@ -136,7 +136,7 @@ export default function RSBitDetailTable({ bitState }) {
                       parity === "11"
                         ? "bg-primary/15 font-bold text-primary"
                         : ""
-                    }`}
+                      }`}
                   >
                     (1, 1) : Even (Chẵn)
                   </div>
@@ -151,14 +151,14 @@ export default function RSBitDetailTable({ bitState }) {
               <TableCell
                 className={`border-r text-center transition-colors ${
                   stopBit === "0" ? "bg-primary/15 font-bold text-primary" : ""
-                }`}
+                  }`}
               >
                 1 bit
               </TableCell>
               <TableCell
                 className={`text-center transition-colors ${
                   stopBit === "1" ? "bg-primary/15 font-bold text-primary" : ""
-                }`}
+                  }`}
               >
                 2 bit
               </TableCell>
@@ -183,13 +183,15 @@ export default function RSBitDetailTable({ bitState }) {
                   <div className="mb-1 font-semibold text-muted-foreground">
                     b7 b6 b5 b4
                   </div>
-                  <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
+                  <div
+                    className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2"
+                  >
                     <div
                       className={`rounded px-1 transition-colors ${
                         baud === "0011"
                           ? "bg-primary/15 font-bold text-primary"
                           : ""
-                      }`}
+                        }`}
                     >
                       &#123;0, 0, 1, 1&#125;: 300
                     </div>
@@ -198,7 +200,7 @@ export default function RSBitDetailTable({ bitState }) {
                         baud === "0111"
                           ? "bg-primary/15 font-bold text-primary"
                           : ""
-                      }`}
+                        }`}
                     >
                       &#123;0, 1, 1, 1&#125;: 4800
                     </div>
@@ -207,7 +209,7 @@ export default function RSBitDetailTable({ bitState }) {
                         baud === "0100"
                           ? "bg-primary/15 font-bold text-primary"
                           : ""
-                      }`}
+                        }`}
                     >
                       &#123;0, 1, 0, 0&#125;: 600
                     </div>
@@ -216,7 +218,7 @@ export default function RSBitDetailTable({ bitState }) {
                         baud === "1000"
                           ? "bg-primary/15 font-bold text-primary"
                           : ""
-                      }`}
+                        }`}
                     >
                       &#123;1, 0, 0, 0&#125;: 9600
                     </div>
@@ -225,7 +227,7 @@ export default function RSBitDetailTable({ bitState }) {
                         baud === "0101"
                           ? "bg-primary/15 font-bold text-primary"
                           : ""
-                      }`}
+                        }`}
                     >
                       &#123;0, 1, 0, 1&#125;: 1200
                     </div>
@@ -234,7 +236,7 @@ export default function RSBitDetailTable({ bitState }) {
                         baud === "1001"
                           ? "bg-primary/15 font-bold text-primary"
                           : ""
-                      }`}
+                        }`}
                     >
                       &#123;1, 0, 0, 1&#125;: 19200
                     </div>
@@ -243,7 +245,7 @@ export default function RSBitDetailTable({ bitState }) {
                         baud === "0110"
                           ? "bg-primary/15 font-bold text-primary"
                           : ""
-                      }`}
+                        }`}
                     >
                       &#123;0, 1, 1, 0&#125;: 2400
                     </div>
@@ -259,14 +261,14 @@ export default function RSBitDetailTable({ bitState }) {
               <TableCell
                 className={`border-r text-center transition-colors ${
                   header === "0" ? "bg-primary/15 font-bold text-primary" : ""
-                }`}
+                  }`}
               >
                 None
               </TableCell>
               <TableCell
                 className={`text-center transition-colors ${
                   header === "1" ? "bg-primary/15 font-bold text-primary" : ""
-                }`}
+                  }`}
               >
                 Effective (D8124)
                 <br />
@@ -285,7 +287,7 @@ export default function RSBitDetailTable({ bitState }) {
                   terminator === "0"
                     ? "bg-primary/15 font-bold text-primary"
                     : ""
-                }`}
+                  }`}
               >
                 None
               </TableCell>
@@ -294,7 +296,7 @@ export default function RSBitDetailTable({ bitState }) {
                   terminator === "1"
                     ? "bg-primary/15 font-bold text-primary"
                     : ""
-                }`}
+                  }`}
               >
                 Effective (D8125)
                 <br />
@@ -325,7 +327,7 @@ export default function RSBitDetailTable({ bitState }) {
                         protocol === "0"
                           ? "text-primary"
                           : "text-muted-foreground"
-                      }`}
+                        }`}
                     >
                       No protocol (b14=0) — b12 b11 b10:
                     </div>
@@ -335,7 +337,7 @@ export default function RSBitDetailTable({ bitState }) {
                           protocol === "0" && controlLine === "000"
                             ? "bg-primary/15 font-bold text-primary"
                             : ""
-                        }`}
+                          }`}
                       >
                         &#123;0, 0, 0&#125;: Không sử dụng (RS-232C)
                       </div>
@@ -344,7 +346,7 @@ export default function RSBitDetailTable({ bitState }) {
                           protocol === "0" && controlLine === "001"
                             ? "bg-primary/15 font-bold text-primary"
                             : ""
-                        }`}
+                          }`}
                       >
                         &#123;0, 0, 1&#125;: Terminal mode (RS-232C)
                       </div>
@@ -353,7 +355,7 @@ export default function RSBitDetailTable({ bitState }) {
                           protocol === "0" && controlLine === "010"
                             ? "bg-primary/15 font-bold text-primary"
                             : ""
-                        }`}
+                          }`}
                       >
                         &#123;0, 1, 0&#125;: Interlink mode (RS-232C, FX2N
                         V2.00+)
@@ -363,7 +365,7 @@ export default function RSBitDetailTable({ bitState }) {
                           protocol === "0" && controlLine === "011"
                             ? "bg-primary/15 font-bold text-primary"
                             : ""
-                        }`}
+                          }`}
                       >
                         &#123;0, 1, 1&#125;: Normal mode 1 (RS-232C / RS-485)
                       </div>
@@ -372,7 +374,7 @@ export default function RSBitDetailTable({ bitState }) {
                           protocol === "0" && controlLine === "101"
                             ? "bg-primary/15 font-bold text-primary"
                             : ""
-                        }`}
+                          }`}
                       >
                         &#123;1, 0, 1&#125;: Normal mode 2 (RS-232C, FX/FX2c
                         only)
@@ -386,7 +388,7 @@ export default function RSBitDetailTable({ bitState }) {
                         protocol === "1"
                           ? "text-primary"
                           : "text-muted-foreground"
-                      }`}
+                        }`}
                     >
                       Computer link (b14=1) — b12 b11 b10:
                     </div>
@@ -396,7 +398,7 @@ export default function RSBitDetailTable({ bitState }) {
                           protocol === "1" && controlLine === "000"
                             ? "bg-primary/15 font-bold text-primary"
                             : ""
-                        }`}
+                          }`}
                       >
                         &#123;0, 0, 0&#125;: RS-485 (RS-422) interface
                       </div>
@@ -405,7 +407,7 @@ export default function RSBitDetailTable({ bitState }) {
                           protocol === "1" && controlLine === "010"
                             ? "bg-primary/15 font-bold text-primary"
                             : ""
-                        }`}
+                          }`}
                       >
                         &#123;0, 1, 0&#125;: RS-232C interface
                       </div>
@@ -424,14 +426,14 @@ export default function RSBitDetailTable({ bitState }) {
               <TableCell
                 className={`border-r text-center transition-colors ${
                   sumCheck === "0" ? "bg-primary/15 font-bold text-primary" : ""
-                }`}
+                  }`}
               >
                 Không thêm mã kiểm tra
               </TableCell>
               <TableCell
                 className={`text-center transition-colors ${
                   sumCheck === "1" ? "bg-primary/15 font-bold text-primary" : ""
-                }`}
+                  }`}
               >
                 Thêm tự động
               </TableCell>
@@ -446,14 +448,14 @@ export default function RSBitDetailTable({ bitState }) {
               <TableCell
                 className={`border-r text-center transition-colors ${
                   protocol === "0" ? "bg-primary/15 font-bold text-primary" : ""
-                }`}
+                  }`}
               >
                 No protocol
               </TableCell>
               <TableCell
                 className={`text-center transition-colors ${
                   protocol === "1" ? "bg-primary/15 font-bold text-primary" : ""
-                }`}
+                  }`}
               >
                 Dedicated protocol
               </TableCell>
@@ -472,7 +474,7 @@ export default function RSBitDetailTable({ bitState }) {
                   transmissionControl === "0"
                     ? "bg-primary/15 font-bold text-primary"
                     : ""
-                }`}
+                  }`}
               >
                 Protocol format 1
               </TableCell>
@@ -481,7 +483,7 @@ export default function RSBitDetailTable({ bitState }) {
                   transmissionControl === "1"
                     ? "bg-primary/15 font-bold text-primary"
                     : ""
-                }`}
+                  }`}
               >
                 Protocol format 4
               </TableCell>

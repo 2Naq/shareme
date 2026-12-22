@@ -65,7 +65,7 @@ export default function LE3UBitDetailTable({ bitState }) {
             <TableRow
               className={`transition-colors ${
                 dataLength === "0" || dataLength === "1" ? "bg-primary/5" : ""
-              }`}
+                }`}
             >
               <TableCell className="border-r font-mono font-bold">B0</TableCell>
               <TableCell className="border-r font-medium">
@@ -76,7 +76,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                   dataLength === "0"
                     ? "bg-primary/15 font-bold text-primary"
                     : ""
-                }`}
+                  }`}
               >
                 7 bit
               </TableCell>
@@ -85,7 +85,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                   dataLength === "1"
                     ? "bg-primary/15 font-bold text-primary"
                     : ""
-                }`}
+                  }`}
               >
                 8 bit
               </TableCell>
@@ -108,7 +108,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                       parity === "00"
                         ? "bg-primary/15 font-bold text-primary"
                         : ""
-                    }`}
+                      }`}
                   >
                     (0, 0) : None
                   </div>
@@ -117,7 +117,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                       parity === "01"
                         ? "bg-primary/15 font-bold text-primary"
                         : ""
-                    }`}
+                      }`}
                   >
                     (0, 1) : Odd (Lẻ)
                   </div>
@@ -126,7 +126,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                       parity === "11"
                         ? "bg-primary/15 font-bold text-primary"
                         : ""
-                    }`}
+                      }`}
                   >
                     (1, 1) : Even (Chẵn)
                   </div>
@@ -140,14 +140,14 @@ export default function LE3UBitDetailTable({ bitState }) {
               <TableCell
                 className={`border-r text-center transition-colors ${
                   stopBit === "0" ? "bg-primary/15 font-bold text-primary" : ""
-                }`}
+                  }`}
               >
                 1 bit
               </TableCell>
               <TableCell
                 className={`text-center transition-colors ${
                   stopBit === "1" ? "bg-primary/15 font-bold text-primary" : ""
-                }`}
+                  }`}
               >
                 2 bit
               </TableCell>
@@ -171,13 +171,15 @@ export default function LE3UBitDetailTable({ bitState }) {
                   <div className="mb-1 font-semibold text-muted-foreground">
                     b7 b6 b5 b4
                   </div>
-                  <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
+                  <div
+                    className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2"
+                  >
                     <div
                       className={`rounded px-1 transition-colors ${
                         baud === "0011"
                           ? "bg-primary/15 font-bold text-primary"
                           : ""
-                      }`}
+                        }`}
                     >
                       &#123;0, 0, 1, 1&#125;: 300
                     </div>
@@ -186,7 +188,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                         baud === "0111"
                           ? "bg-primary/15 font-bold text-primary"
                           : ""
-                      }`}
+                        }`}
                     >
                       &#123;0, 1, 1, 1&#125;: 4800
                     </div>
@@ -195,7 +197,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                         baud === "0100"
                           ? "bg-primary/15 font-bold text-primary"
                           : ""
-                      }`}
+                        }`}
                     >
                       &#123;0, 1, 0, 0&#125;: 600
                     </div>
@@ -204,7 +206,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                         baud === "1000"
                           ? "bg-primary/15 font-bold text-primary"
                           : ""
-                      }`}
+                        }`}
                     >
                       &#123;1, 0, 0, 0&#125;: 9600
                     </div>
@@ -213,7 +215,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                         baud === "0101"
                           ? "bg-primary/15 font-bold text-primary"
                           : ""
-                      }`}
+                        }`}
                     >
                       &#123;0, 1, 0, 1&#125;: 1200
                     </div>
@@ -222,7 +224,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                         baud === "1001"
                           ? "bg-primary/15 font-bold text-primary"
                           : ""
-                      }`}
+                        }`}
                     >
                       &#123;1, 0, 0, 1&#125;: 19200
                     </div>
@@ -283,7 +285,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                       protocol === "0000"
                         ? "bg-primary/15 font-bold text-primary"
                         : ""
-                    }`}
+                      }`}
                   >
                     &#123;0, 0, 0, 0&#125;: MITSUBISHI FX2N protocol (from
                     machine)
@@ -293,7 +295,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                       protocol === "0100"
                         ? "bg-primary/15 font-bold text-primary"
                         : ""
-                    }`}
+                      }`}
                   >
                     &#123;0, 1, 0, 0&#125;: MODBUS Slave (from machine)
                   </div>
@@ -302,7 +304,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                       protocol === "1000"
                         ? "bg-primary/15 font-bold text-primary"
                         : ""
-                    }`}
+                      }`}
                   >
                     &#123;1, 0, 0, 0&#125;: MODBUS RTU (Master, IVRD, IVWR
                     instruction)
@@ -312,7 +314,7 @@ export default function LE3UBitDetailTable({ bitState }) {
                       protocol === "1100"
                         ? "bg-primary/15 font-bold text-primary"
                         : ""
-                    }`}
+                      }`}
                   >
                     &#123;1, 1, 0, 0&#125;: Free communication (RS instruction,
                     with CCD check)

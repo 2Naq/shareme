@@ -62,7 +62,8 @@ export default function ServoConfigPanel({ config, onChange }) {
                   key={m.id}
                   type="button"
                   onClick={() => update("mechanism", m.id)}
-                  className={`flex flex-col rounded-xl border p-3 text-left transition-all ${
+                  className={`flex flex-col rounded-xl border p-3 text-left
+                  transition-all ${
                     active
                       ? "border-primary bg-primary/10 ring-1 ring-primary/30"
                       : "border-border/80 bg-card hover:bg-muted/50"
@@ -72,11 +73,17 @@ export default function ServoConfigPanel({ config, onChange }) {
                     <span className="text-sm font-semibold text-foreground">
                       {m.name}
                     </span>
-                    <span className="rounded bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">
+                    <span
+                      className="rounded bg-muted px-2 py-0.5 font-mono text-xs
+                        text-muted-foreground"
+                    >
                       {m.axisMode}
                     </span>
                   </div>
-                  <span className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  <span
+                    className="mt-1 text-xs leading-relaxed
+                      text-muted-foreground"
+                  >
                     {m.shortDesc}
                   </span>
                 </button>
@@ -93,11 +100,13 @@ export default function ServoConfigPanel({ config, onChange }) {
               <button
                 type="button"
                 onClick={() => update("controlMode", "ethercat")}
-                className={`rounded-xl border p-2.5 text-left text-xs font-medium transition-all sm:text-sm ${
-                  config.controlMode === "ethercat"
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-muted/40 text-foreground hover:bg-muted"
-                }`}
+                className={`rounded-xl border p-2.5 text-left text-xs
+                  font-medium transition-all sm:text-sm ${
+                    config.controlMode === "ethercat"
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : `border-border bg-muted/40 text-foreground
+                        hover:bg-muted`
+                  }`}
               >
                 <div className="font-semibold">Bus EtherCAT / Motion</div>
                 <div className="mt-0.5 text-xs opacity-85">
@@ -107,11 +116,13 @@ export default function ServoConfigPanel({ config, onChange }) {
               <button
                 type="button"
                 onClick={() => update("controlMode", "pto")}
-                className={`rounded-xl border p-2.5 text-left text-xs font-medium transition-all sm:text-sm ${
-                  config.controlMode === "pto"
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-muted/40 text-foreground hover:bg-muted"
-                }`}
+                className={`rounded-xl border p-2.5 text-left text-xs
+                  font-medium transition-all sm:text-sm ${
+                    config.controlMode === "pto"
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : `border-border bg-muted/40 text-foreground
+                        hover:bg-muted`
+                  }`}
               >
                 <div className="font-semibold">Phát Xung PTO + EGR</div>
                 <div className="mt-0.5 text-xs opacity-85">
@@ -148,7 +159,8 @@ export default function ServoConfigPanel({ config, onChange }) {
                   encoderPpr: found?.ppr ?? prev.encoderPpr,
                 }));
               }}
-              className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground"
+              className="h-10 w-full rounded-lg border border-input
+                bg-background px-3 text-sm text-foreground"
             >
               {ENCODER_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -171,7 +183,10 @@ export default function ServoConfigPanel({ config, onChange }) {
                 }}
                 className="font-mono text-sm"
               />
-              <span className="shrink-0 font-mono text-xs text-muted-foreground sm:text-sm">
+              <span
+                className="shrink-0 font-mono text-xs text-muted-foreground
+                  sm:text-sm"
+              >
                 pulse/rev
               </span>
             </div>
@@ -179,7 +194,10 @@ export default function ServoConfigPanel({ config, onChange }) {
 
           {/* Tùy chọn thông số riêng của từng cơ cấu */}
           {config.mechanism === "ball_screw" && (
-            <div className="space-y-2 rounded-xl border border-border/70 bg-muted/30 p-3.5">
+            <div
+              className="space-y-2 rounded-xl border border-border/70
+                bg-muted/30 p-3.5"
+            >
               <div className="flex items-center justify-between">
                 <Label className="text-sm font-semibold">
                   Bước vít me bi (<code className="font-mono">Pb</code>)
@@ -202,7 +220,8 @@ export default function ServoConfigPanel({ config, onChange }) {
                     key={pb}
                     type="button"
                     onClick={() => update("screwLeadMm", pb)}
-                    className={`rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+                    className={`rounded-md border px-2.5 py-1 font-mono text-xs
+                    transition-colors ${
                       Number(config.screwLeadMm) === pb
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background hover:bg-muted"
@@ -216,12 +235,16 @@ export default function ServoConfigPanel({ config, onChange }) {
           )}
 
           {config.mechanism === "timing_belt" && (
-            <div className="space-y-3 rounded-xl border border-border/70 bg-muted/30 p-3.5">
+            <div
+              className="space-y-3 rounded-xl border border-border/70
+                bg-muted/30 p-3.5"
+            >
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => update("beltInputMode", "teeth")}
-                  className={`flex-1 rounded-lg border py-1.5 text-xs font-medium sm:text-sm ${
+                  className={`flex-1 rounded-lg border py-1.5 text-xs
+                  font-medium sm:text-sm ${
                     config.beltInputMode === "teeth"
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-background"
@@ -232,7 +255,8 @@ export default function ServoConfigPanel({ config, onChange }) {
                 <button
                   type="button"
                   onClick={() => update("beltInputMode", "diameter")}
-                  className={`flex-1 rounded-lg border py-1.5 text-xs font-medium sm:text-sm ${
+                  className={`flex-1 rounded-lg border py-1.5 text-xs
+                  font-medium sm:text-sm ${
                     config.beltInputMode === "diameter"
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-background"
@@ -255,11 +279,13 @@ export default function ServoConfigPanel({ config, onChange }) {
                           key={bp.label}
                           type="button"
                           onClick={() => update("beltPitchMm", bp.pitch)}
-                          className={`rounded-md border px-2 py-1 text-xs font-medium ${
-                            Number(config.beltPitchMm) === bp.pitch
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-border bg-background"
-                          }`}
+                          className={`rounded-md border px-2 py-1 text-xs
+                            font-medium ${
+                              Number(config.beltPitchMm) === bp.pitch
+                                ? `border-primary bg-primary
+                                  text-primary-foreground`
+                                : "border-border bg-background"
+                            }`}
                         >
                           {bp.label}
                         </button>
@@ -307,7 +333,10 @@ export default function ServoConfigPanel({ config, onChange }) {
           )}
 
           {config.mechanism === "rack_pinion" && (
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-border/70 bg-muted/30 p-3.5">
+            <div
+              className="grid grid-cols-2 gap-3 rounded-xl border
+                border-border/70 bg-muted/30 p-3.5"
+            >
               <div>
                 <Label className="text-xs sm:text-sm">Mô-đun răng (m)</Label>
                 <Input
@@ -333,7 +362,10 @@ export default function ServoConfigPanel({ config, onChange }) {
           )}
 
           {config.mechanism === "rotary_table" && (
-            <div className="space-y-2 rounded-xl border border-border/70 bg-muted/30 p-3.5">
+            <div
+              className="space-y-2 rounded-xl border border-border/70
+                bg-muted/30 p-3.5"
+            >
               <Label className="text-sm font-semibold">
                 Đơn vị hiển thị 1 vòng bàn xoay (Cycle of rotation)
               </Label>
@@ -346,7 +378,8 @@ export default function ServoConfigPanel({ config, onChange }) {
                     key={opt.val}
                     type="button"
                     onClick={() => update("rotaryUnitPerRev", opt.val)}
-                    className={`flex-1 rounded-lg border py-1.5 text-xs font-medium sm:text-sm ${
+                    className={`flex-1 rounded-lg border py-1.5 text-xs
+                    font-medium sm:text-sm ${
                       Number(config.rotaryUnitPerRev) === opt.val
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background"
@@ -360,7 +393,10 @@ export default function ServoConfigPanel({ config, onChange }) {
           )}
 
           {config.mechanism === "feed_roller" && (
-            <div className="space-y-1.5 rounded-xl border border-border/70 bg-muted/30 p-3.5">
+            <div
+              className="space-y-1.5 rounded-xl border border-border/70
+                bg-muted/30 p-3.5"
+            >
               <Label className="text-sm font-semibold">
                 Đường kính con lăn kéo màng ØD (mm)
               </Label>
@@ -389,7 +425,10 @@ export default function ServoConfigPanel({ config, onChange }) {
             </div>
 
             {config.useGearbox && (
-              <div className="space-y-2.5 rounded-xl border border-border/70 bg-muted/30 p-3.5">
+              <div
+                className="space-y-2.5 rounded-xl border border-border/70
+                  bg-muted/30 p-3.5"
+              >
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label className="text-xs sm:text-sm">
@@ -439,7 +478,8 @@ export default function ServoConfigPanel({ config, onChange }) {
                       key={st}
                       type="button"
                       onClick={() => update("desiredStepSize", st)}
-                      className={`rounded-md border px-2.5 py-1 font-mono text-xs ${
+                      className={`rounded-md border px-2.5 py-1 font-mono
+                      text-xs ${
                         Number(config.desiredStepSize) === st
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-background"
@@ -468,7 +508,8 @@ export default function ServoConfigPanel({ config, onChange }) {
                   onChange={(e) =>
                     update("plcPortMaxHz", Number(e.target.value))
                   }
-                  className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground"
+                  className="h-10 w-full rounded-lg border border-input
+                    bg-background px-3 text-sm text-foreground"
                 >
                   {PLC_PORT_LIMITS.map((port) => (
                     <option key={port.id} value={port.maxHz}>
@@ -553,7 +594,8 @@ export default function ServoConfigPanel({ config, onChange }) {
                   key={c.id}
                   type="button"
                   onClick={() => update("velocityCurve", c.id)}
-                  className={`rounded-lg border p-2 text-center transition-all ${
+                  className={`rounded-lg border p-2 text-center transition-all
+                  ${
                     config.velocityCurve === c.id
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-muted/30 hover:bg-muted"

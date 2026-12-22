@@ -136,14 +136,24 @@ export default function PwaInstallHubPage() {
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
       {/* Header */}
       <div className="text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-primary uppercase">
+        <div
+          className="inline-flex items-center gap-2 rounded-full border
+            border-primary/25 bg-primary/10 px-3.5 py-1 text-xs font-semibold
+            tracking-wider text-primary uppercase"
+        >
           <Sparkles className="size-3.5" />
           Progressive Web App · Offline Ready
         </div>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+        <h1
+          className="mt-4 text-3xl font-extrabold tracking-tight text-foreground
+            sm:text-5xl"
+        >
           Cài Đặt Ứng Dụng ShareMe PWA
         </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+        <p
+          className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed
+            text-muted-foreground sm:text-base"
+        >
           Cài đặt trực tiếp lên màn hình điện thoại hoặc máy tính của bạn. Tra
           cứu sổ tay PLC/Servo và chạy công cụ tính toán ngay tại tủ điện nhà
           máy ngay cả khi mất sóng mạng.
@@ -151,8 +161,14 @@ export default function PwaInstallHubPage() {
       </div>
 
       {/* Active Manifest Banner */}
-      <div className="mx-auto mt-8 flex max-w-3xl items-center gap-3.5 rounded-2xl border border-primary/25 bg-primary/5 p-4">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+      <div
+        className="mx-auto mt-8 flex max-w-3xl items-center gap-3.5 rounded-2xl
+          border border-primary/25 bg-primary/5 p-4"
+      >
+        <div
+          className="flex size-10 shrink-0 items-center justify-center
+            rounded-xl bg-primary/15 text-primary"
+        >
           <Info className="size-5" />
         </div>
         <div className="text-xs sm:text-sm">
@@ -179,21 +195,30 @@ export default function PwaInstallHubPage() {
           return (
             <div
               key={profile.id}
-              className={`relative flex flex-col justify-between rounded-2xl border bg-card p-6 transition-all ${
+              className={`relative flex flex-col justify-between rounded-2xl
+              border bg-card p-6 transition-all ${
                 isSelected
                   ? "scale-102 border-primary shadow-md ring-2 ring-primary/20"
                   : "border-border hover:border-primary/40"
               }`}
             >
               {isSelected && (
-                <span className="absolute top-0 right-5 -translate-y-1/2 rounded-full bg-primary px-3 py-0.5 font-mono text-[10px] font-bold tracking-wider text-primary-foreground uppercase">
+                <span
+                  className="absolute top-0 right-5 -translate-y-1/2
+                    rounded-full bg-primary px-3 py-0.5 font-mono text-[10px]
+                    font-bold tracking-wider text-primary-foreground uppercase"
+                >
                   Đang Kích Hoạt
                 </span>
               )}
 
               <div>
                 <div className="flex items-center justify-between">
-                  <div className="flex size-12 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+                  <div
+                    className="flex size-12 items-center justify-center
+                      rounded-xl border border-primary/20 bg-primary/10
+                      text-primary"
+                  >
                     <Icon className="size-6" />
                   </div>
                   <span className="font-mono text-[11px] text-muted-foreground">
@@ -204,7 +229,10 @@ export default function PwaInstallHubPage() {
                 <h2 className="mt-4 text-xl font-bold text-foreground">
                   {profile.title}
                 </h2>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                <p
+                  className="mt-2 text-xs leading-relaxed text-muted-foreground
+                    sm:text-sm"
+                >
                   {profile.description}
                 </p>
 
@@ -212,7 +240,8 @@ export default function PwaInstallHubPage() {
                   {profile.features.map((feat) => (
                     <li
                       key={feat}
-                      className="flex items-start gap-2 text-xs text-foreground/90"
+                      className="flex items-start gap-2 text-xs
+                        text-foreground/90"
                     >
                       <Check className="mt-0.5 size-4 shrink-0 text-emerald-500" />
                       <span>{feat}</span>
@@ -226,11 +255,15 @@ export default function PwaInstallHubPage() {
                   <button
                     type="button"
                     onClick={handleInstallClick}
-                    className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold transition-all sm:text-sm ${
-                      canInstall
-                        ? "bg-primary text-primary-foreground shadow-sm hover:opacity-92"
-                        : "border border-border bg-muted text-muted-foreground"
-                    }`}
+                    className={`flex w-full cursor-pointer items-center
+                      justify-center gap-2 rounded-xl px-4 py-3 text-xs
+                      font-bold transition-all sm:text-sm ${
+                        canInstall
+                          ? `bg-primary text-primary-foreground shadow-sm
+                            hover:opacity-92`
+                          : `border border-border bg-muted
+                            text-muted-foreground`
+                      }`}
                   >
                     <Download className="size-4" />
                     {canInstall
@@ -241,7 +274,10 @@ export default function PwaInstallHubPage() {
                   <button
                     type="button"
                     onClick={() => handleSwitchMode(profile.id)}
-                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary/35 bg-primary/5 px-4 py-3 text-xs font-semibold text-primary transition-colors hover:bg-primary/12 sm:text-sm"
+                    className="flex w-full cursor-pointer items-center
+                      justify-center gap-2 rounded-xl border border-primary/35
+                      bg-primary/5 px-4 py-3 text-xs font-semibold text-primary
+                      transition-colors hover:bg-primary/12 sm:text-sm"
                   >
                     Chuyển sang cấu hình này
                     <ArrowRight className="size-4" />
@@ -250,7 +286,8 @@ export default function PwaInstallHubPage() {
 
                 <Link
                   href={profile.previewHref}
-                  className="block text-center text-xs font-medium text-muted-foreground hover:text-primary"
+                  className="block text-center text-xs font-medium
+                    text-muted-foreground hover:text-primary"
                 >
                   {profile.previewLabel} →
                 </Link>
@@ -262,18 +299,27 @@ export default function PwaInstallHubPage() {
 
       {/* Device Instructions */}
       <div className="mt-12 rounded-2xl border border-border bg-card p-6 sm:p-8">
-        <h2 className="flex items-center gap-2.5 text-xl font-bold text-foreground">
+        <h2
+          className="flex items-center gap-2.5 text-xl font-bold
+            text-foreground"
+        >
           <Smartphone className="size-5 text-primary" />
           Hướng Dẫn Cài Đặt Theo Thiết Bị
         </h2>
 
         <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2">
           <div>
-            <h3 className="flex items-center gap-2 text-sm font-bold text-foreground">
+            <h3
+              className="flex items-center gap-2 text-sm font-bold
+                text-foreground"
+            >
               <Monitor className="size-4 text-primary" />
               Máy tính (Chrome, Edge, Brave)
             </h3>
-            <ol className="mt-3 list-inside list-decimal space-y-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+            <ol
+              className="mt-3 list-inside list-decimal space-y-2 text-xs
+                leading-relaxed text-muted-foreground sm:text-sm"
+            >
               <li>Chọn cấu hình PWA mong muốn ở 1 trong 3 thẻ phía trên.</li>
               <li>
                 Nhấn trực tiếp nút{" "}
@@ -282,7 +328,10 @@ export default function PwaInstallHubPage() {
               </li>
               <li>
                 Hoặc nhấp biểu tượng cài đặt{" "}
-                <span className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs font-bold text-foreground">
+                <span
+                  className="rounded border border-border bg-muted px-1.5 py-0.5
+                    font-mono text-xs font-bold text-foreground"
+                >
                   ⊕
                 </span>{" "}
                 ở góc phải thanh địa chỉ URL và chọn{" "}
@@ -292,11 +341,17 @@ export default function PwaInstallHubPage() {
           </div>
 
           <div>
-            <h3 className="flex items-center gap-2 text-sm font-bold text-foreground">
+            <h3
+              className="flex items-center gap-2 text-sm font-bold
+                text-foreground"
+            >
               <Smartphone className="size-4 text-primary" />
               Điện thoại (Android Chrome & iOS Safari)
             </h3>
-            <ul className="mt-3 space-y-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+            <ul
+              className="mt-3 space-y-2 text-xs leading-relaxed
+                text-muted-foreground sm:text-sm"
+            >
               <li>
                 <strong className="text-foreground">Android (Chrome):</strong>{" "}
                 Nhấn nút <strong className="text-foreground">Cài đặt</strong>{" "}

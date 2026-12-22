@@ -241,7 +241,10 @@ export default function MotorCalculator() {
               <Label className="text-xs tracking-wider text-primary uppercase">
                 Công thức
               </Label>
-              <div className="bg-grid mt-2 flex min-h-12 items-center justify-center rounded border bg-background p-3">
+              <div
+                className="bg-grid mt-2 flex min-h-12 items-center
+                  justify-center rounded border bg-background p-3"
+              >
                 <MathRendererBlock
                   className="overflow-x-auto sm:overflow-x-hidden"
                   formula={results.formula}
@@ -252,7 +255,10 @@ export default function MotorCalculator() {
             {/* Dòng định mức */}
             <div className="grid grid-cols-2 gap-4">
               <div className="rounded-lg border bg-background p-3">
-                <Label className="text-xs tracking-wider text-muted-foreground uppercase">
+                <Label
+                  className="text-xs tracking-wider text-muted-foreground
+                    uppercase"
+                >
                   Dòng định mức
                   <MathRenderInline text={`$I_{đm}$`} />
                 </Label>
@@ -262,10 +268,15 @@ export default function MotorCalculator() {
                 </div>
               </div>
               <div className="rounded-lg border bg-background p-3">
-                <div className="text-xs tracking-wider text-muted-foreground uppercase">
+                <div
+                  className="text-xs tracking-wider text-muted-foreground
+                    uppercase"
+                >
                   Dòng khởi động <MathRenderInline text={`$I_{kđ}$`} />
                 </div>
-                <div className="mt-1 font-mono text-3xl font-black text-orange-500">
+                <div
+                  className="mt-1 font-mono text-3xl font-black text-orange-500"
+                >
                   {results.I_start.toFixed(1)}{" "}
                   <span className="text-lg font-semibold">A</span>
                 </div>
@@ -288,13 +299,19 @@ export default function MotorCalculator() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="flex items-center justify-between rounded-lg border bg-muted/30 p-3">
+              <div
+                className="flex items-center justify-between rounded-lg border
+                  bg-muted/30 p-3"
+              >
                 <span className="text-sm text-muted-foreground">CB / MCCB</span>
                 <Badge variant="default" className="px-3 py-1 text-sm">
                   {results.suggestedCB} A
                 </Badge>
               </div>
-              <div className="flex items-center justify-between rounded-lg border bg-muted/30 p-3">
+              <div
+                className="flex items-center justify-between rounded-lg border
+                  bg-muted/30 p-3"
+              >
                 <span className="text-sm text-muted-foreground">
                   Cáp Cu/PVC
                 </span>
@@ -305,7 +322,10 @@ export default function MotorCalculator() {
                   {results.suggestedWire.size} mm²
                 </Badge>
               </div>
-              <div className="flex items-center justify-between rounded-lg border bg-muted/30 p-3">
+              <div
+                className="flex items-center justify-between rounded-lg border
+                  bg-muted/30 p-3"
+              >
                 <span className="text-sm text-muted-foreground">
                   Relay nhiệt
                 </span>
@@ -376,7 +396,8 @@ export default function MotorCalculator() {
                   <TableRow>
                     <TableCell
                       colSpan={2}
-                      className="pt-4 pb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                      className="pt-4 pb-2 text-xs font-semibold tracking-wider
+                        text-muted-foreground uppercase"
                     >
                       Thông Số Bảo Vệ
                     </TableCell>

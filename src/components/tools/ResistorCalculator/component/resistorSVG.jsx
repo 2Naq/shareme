@@ -139,7 +139,8 @@ export default function ResistorSVG({ bands, bandCount, onBandClick }) {
               x={pos.x + bandW / 2}
               y={bodyY + bodyH + 16}
               textAnchor="middle"
-              className="pointer-events-none fill-muted-foreground text-[9px] font-medium"
+              className="pointer-events-none fill-muted-foreground text-[9px]
+                font-medium"
             >
               {pos.label}
             </text>
@@ -147,7 +148,8 @@ export default function ResistorSVG({ bands, bandCount, onBandClick }) {
               x={pos.x + bandW / 2}
               y={bodyY + bodyH + 26}
               textAnchor="middle"
-              className="pointer-events-none fill-muted-foreground/60 text-[7px]"
+              className="pointer-events-none fill-muted-foreground/60
+                text-[7px]"
             >
               {pos.sub}
             </text>

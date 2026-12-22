@@ -131,7 +131,10 @@ export default function IndustrialCalculator() {
     <div className="space-y-8">
       {/* ===== PHẦN 1: TÍNH TOÁN CƠ BẢN ===== */}
       <div>
-        <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold text-foreground">
+        <h2
+          className="mb-4 flex items-center gap-2 text-xl font-semibold
+            text-foreground"
+        >
           <Zap className="h-5 w-5 text-primary" />
           Tính Toán Thông Số Cơ Bản
         </h2>
@@ -243,18 +246,28 @@ export default function IndustrialCalculator() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <Label className="text-xs tracking-wider text-primary uppercase">
+                  <Label
+                    className="text-xs tracking-wider text-primary uppercase"
+                  >
                     Công thức áp dụng
                   </Label>
-                  <div className="bg-grid mt-2 flex min-h-15 items-center justify-center overflow-x-auto rounded border bg-background p-2">
+                  <div
+                    className="bg-grid mt-2 flex min-h-15 items-center
+                      justify-center overflow-x-auto rounded border
+                      bg-background p-2"
+                  >
                     <MathRendererBlock formula={basicResult.formula} />
                   </div>
                 </div>
                 <div>
-                  <Label className="text-xs tracking-wider text-primary uppercase">
+                  <Label
+                    className="text-xs tracking-wider text-primary uppercase"
+                  >
                     {TARGET_OPTIONS.find((o) => o.value === calcTarget)?.label}
                   </Label>
-                  <div className="mt-1 font-mono text-4xl font-black text-primary">
+                  <div
+                    className="mt-1 font-mono text-4xl font-black text-primary"
+                  >
                     {calcTarget === "I" && (
                       <>
                         {basicResult.resultI}{" "}
@@ -324,7 +337,10 @@ export default function IndustrialCalculator() {
 
       {/* ===== PHẦN 2: BẢNG PHỤ TẢI CÔNG NGHIỆP ===== */}
       <div>
-        <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold text-foreground">
+        <h2
+          className="mb-4 flex items-center gap-2 text-xl font-semibold
+            text-foreground"
+        >
           <Factory className="h-5 w-5 text-primary" />
           Bảng Tổng Hợp Phụ Tải Công Nghiệp
         </h2>
@@ -457,7 +473,10 @@ export default function IndustrialCalculator() {
                         <TableCell className="text-right font-mono">
                           {totalP.toFixed(1)}
                         </TableCell>
-                        <TableCell className="text-right font-mono font-semibold text-primary">
+                        <TableCell
+                          className="text-right font-mono font-semibold
+                            text-primary"
+                        >
                           {demandP.toFixed(1)}
                         </TableCell>
                         <TableCell>
@@ -480,13 +499,20 @@ export default function IndustrialCalculator() {
         </Card>
 
         {/* Kết quả tổng hợp */}
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div
+          className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4"
+        >
           <Card className="border-primary/20 bg-primary/5">
             <CardContent className="pt-6">
-              <Label className="text-xs tracking-wider text-muted-foreground uppercase">
+              <Label
+                className="text-xs tracking-wider text-muted-foreground
+                  uppercase"
+              >
                 Tổng P đặt
               </Label>
-              <div className="mt-1 font-mono text-2xl font-black text-foreground">
+              <div
+                className="mt-1 font-mono text-2xl font-black text-foreground"
+              >
                 {industrialResult.totalP.toFixed(1)}{" "}
                 <span className="text-sm">kW</span>
               </div>
@@ -494,7 +520,10 @@ export default function IndustrialCalculator() {
           </Card>
           <Card className="border-primary/20 bg-primary/5">
             <CardContent className="pt-6">
-              <Label className="text-xs tracking-wider text-muted-foreground uppercase">
+              <Label
+                className="text-xs tracking-wider text-muted-foreground
+                  uppercase"
+              >
                 P tính toán
               </Label>
               <div className="mt-1 font-mono text-2xl font-black text-primary">
@@ -505,10 +534,15 @@ export default function IndustrialCalculator() {
           </Card>
           <Card className="border-primary/20 bg-primary/5">
             <CardContent className="pt-6">
-              <Label className="text-xs tracking-wider text-muted-foreground uppercase">
+              <Label
+                className="text-xs tracking-wider text-muted-foreground
+                  uppercase"
+              >
                 Dòng tính toán (380V)
               </Label>
-              <div className="mt-1 font-mono text-2xl font-black text-orange-500">
+              <div
+                className="mt-1 font-mono text-2xl font-black text-orange-500"
+              >
                 {industrialResult.totalI.toFixed(1)}{" "}
                 <span className="text-sm">A</span>
               </div>
@@ -516,10 +550,15 @@ export default function IndustrialCalculator() {
           </Card>
           <Card className="border-primary/20 bg-primary/5">
             <CardContent className="pt-6">
-              <Label className="text-xs tracking-wider text-muted-foreground uppercase">
+              <Label
+                className="text-xs tracking-wider text-muted-foreground
+                  uppercase"
+              >
                 MBA Gợi Ý
               </Label>
-              <div className="mt-1 font-mono text-2xl font-black text-foreground">
+              <div
+                className="mt-1 font-mono text-2xl font-black text-foreground"
+              >
                 {industrialResult.suggestedTransformer}{" "}
                 <span className="text-sm">kVA</span>
               </div>

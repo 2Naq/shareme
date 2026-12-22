@@ -114,7 +114,10 @@ export default function Crc16Calculator() {
             {crc !== null ? (
               <>
                 <div>
-                  <span className="mb-1 block text-xs tracking-wider text-muted-foreground uppercase">
+                  <span
+                    className="mb-1 block text-xs tracking-wider
+                      text-muted-foreground uppercase"
+                  >
                     CRC Value
                   </span>
                   <div className="font-mono text-4xl font-black text-primary">
@@ -133,11 +136,19 @@ export default function Crc16Calculator() {
                   value={`0x${toHex(crcHi, 2)} (${crcHi})`}
                 />
                 <div className="space-y-1 border-t pt-2">
-                  <span className="block text-xs tracking-wider text-muted-foreground uppercase">
+                  <span
+                    className="block text-xs tracking-wider
+                      text-muted-foreground uppercase"
+                  >
                     Full Frame (kèm CRC)
                   </span>
-                  <div className="flex items-center justify-between gap-2 rounded-lg border bg-background p-2">
-                    <span className="font-mono text-sm break-all text-foreground">
+                  <div
+                    className="flex items-center justify-between gap-2
+                      rounded-lg border bg-background p-2"
+                  >
+                    <span
+                      className="font-mono text-sm break-all text-foreground"
+                    >
                       {fullFrame}
                     </span>
                     <CopyBtn value={fullFrame} />

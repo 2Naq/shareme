@@ -21,7 +21,9 @@ export default function DuctCalculator() {
       </div>
 
       <Tabs defaultValue="offset1">
-        <TabsList className="w-full flex-wrap group-data-horizontal/tabs:h-12 sm:w-fit">
+        <TabsList
+          className="w-full flex-wrap group-data-horizontal/tabs:h-12 sm:w-fit"
+        >
           <TabsTrigger value="offset1">Lệch tầng 1 khúc</TabsTrigger>
           {/* <TabsTrigger value="offset2">Lệch tầng 2 khúc</TabsTrigger>
           <TabsTrigger value="elbow">Co ngang</TabsTrigger>
@@ -46,7 +48,10 @@ export default function DuctCalculator() {
         </TabsContent>
       </Tabs>
 
-      <footer className="border-t border-border pt-2 text-center text-xs text-muted-foreground">
+      <footer
+        className="border-t border-border pt-2 text-center text-xs
+          text-muted-foreground"
+      >
         Công cụ tham khảo kỹ thuật - luôn kiểm tra lại số đo trên vật liệu thực
         tế trước khi cắt.
       </footer>

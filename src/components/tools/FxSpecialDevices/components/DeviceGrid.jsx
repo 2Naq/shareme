@@ -26,7 +26,10 @@ export function DeviceGrid({ devices, onSelectDevice }) {
 
   if (!devices || devices.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/50 p-12 text-center">
+      <div
+        className="flex flex-col items-center justify-center rounded-2xl border
+          border-dashed border-border bg-card/50 p-12 text-center"
+      >
         <p className="text-sm font-medium text-muted-foreground">
           Không tìm thấy thiết bị nào phù hợp với bộ lọc.
         </p>
@@ -53,20 +56,26 @@ export function DeviceGrid({ devices, onSelectDevice }) {
           <Card
             key={device.id}
             onClick={() => onSelectDevice(device)}
-            className="group flex cursor-pointer flex-col justify-between transition-all hover:border-primary/50 hover:shadow-md"
+            className="group flex cursor-pointer flex-col justify-between
+              transition-all hover:border-primary/50 hover:shadow-md"
           >
             <CardHeader className="p-4 pb-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-lg font-bold text-foreground transition-colors group-hover:text-primary">
+                  <span
+                    className="font-mono text-lg font-bold text-foreground
+                      transition-colors group-hover:text-primary"
+                  >
                     {device.id}
                   </span>
                   <Badge
                     variant="outline"
                     className={`font-mono text-[10px] uppercase ${
                       isBit
-                        ? "border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
-                        : "border-purple-500/20 bg-purple-500/10 text-purple-600 dark:text-purple-400"
+                        ? `border-indigo-500/20 bg-indigo-500/10 text-indigo-600
+                          dark:text-indigo-400`
+                        : `border-purple-500/20 bg-purple-500/10 text-purple-600
+                          dark:text-purple-400`
                     }`}
                   >
                     {isBit ? "Bit (M)" : "Word (D)"}
@@ -79,17 +88,29 @@ export function DeviceGrid({ devices, onSelectDevice }) {
                   {device.rw}
                 </Badge>
               </div>
-              <CardTitle className="mt-1 line-clamp-1 text-sm font-semibold text-foreground">
+              <CardTitle
+                className="mt-1 line-clamp-1 text-sm font-semibold
+                  text-foreground"
+              >
                 {device.name}
               </CardTitle>
             </CardHeader>
 
-            <CardContent className="line-clamp-3 p-4 pt-1 pb-3 text-xs text-muted-foreground">
+            <CardContent
+              className="line-clamp-3 p-4 pt-1 pb-3 text-xs
+                text-muted-foreground"
+            >
               {device.summary}
             </CardContent>
 
-            <CardFooter className="flex items-center justify-between border-t border-border/40 bg-muted/20 p-4 pt-2 text-xs">
-              <span className="max-w-42.5 truncate text-[11px] text-muted-foreground/80">
+            <CardFooter
+              className="flex items-center justify-between border-t
+                border-border/40 bg-muted/20 p-4 pt-2 text-xs"
+            >
+              <span
+                className="max-w-42.5 truncate text-[11px]
+                  text-muted-foreground/80"
+              >
                 {device.applicableModels.split(",")[0]}...
               </span>
               <div
@@ -99,7 +120,8 @@ export function DeviceGrid({ devices, onSelectDevice }) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                  className="h-7 w-7 text-muted-foreground
+                    hover:text-foreground"
                   onClick={(e) => handleCopy(e, device.id)}
                   title={`Sao chép ${device.id}`}
                 >

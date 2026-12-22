@@ -5,7 +5,8 @@ export default function Separator({ className }) {
     <div
       className={cn(
         "separator-pattern relative isolate flex h-8 w-full border-edge",
-        "before:absolute before:left-[-100vw] before:z-[-1] before:h-8 before:w-[200vw] before:border-y before:border-edge before:content-['']",
+        `before:absolute before:left-[-100vw] before:z-[-1] before:h-8
+        before:w-[200vw] before:border-y before:border-edge before:content-['']`,
         className,
       )}
     />

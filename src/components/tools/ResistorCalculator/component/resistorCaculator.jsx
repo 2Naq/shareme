@@ -161,7 +161,10 @@ function ColorPickerContent({
               : "Chọn dung sai"}
         </DialogTitle>
       </DialogHeader>
-      <div className="grid max-h-[60vh] grid-cols-2 gap-2 overflow-y-auto p-1 pr-1 sm:grid-cols-3 md:grid-cols-4">
+      <div
+        className="grid max-h-[60vh] grid-cols-2 gap-2 overflow-y-auto p-1 pr-1
+          sm:grid-cols-3 md:grid-cols-4"
+      >
         {colors.map((color, idx) => (
           <button
             key={color.nameEn}
@@ -169,10 +172,13 @@ function ColorPickerContent({
               onSelect(idx);
               onClose();
             }}
-            className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all hover:bg-accent/80 ${selectedIndex === idx ? "bg-accent ring-2 ring-primary" : "bg-transparent"}`}
+            className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5
+            py-1.5 text-xs font-medium transition-all hover:bg-accent/80
+            ${selectedIndex === idx ? "bg-accent ring-2 ring-primary" : "bg-transparent"}`}
           >
             <span
-              className="size-5 shrink-0 rounded-md border border-border/60 shadow-sm"
+              className="size-5 shrink-0 rounded-md border border-border/60
+                shadow-sm"
               style={{
                 backgroundColor:
                   color.hex === "transparent" ? "transparent" : color.hex,
@@ -319,21 +325,23 @@ export default function ResistorCaculator() {
         <div className="flex gap-2">
           <button
             onClick={() => setBandCount(4)}
-            className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-              bandCount === 4
-                ? "bg-primary text-primary-foreground shadow-md"
-                : "bg-muted text-muted-foreground hover:bg-accent"
-            } `}
+            className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-medium
+              transition-all ${
+                bandCount === 4
+                  ? "bg-primary text-primary-foreground shadow-md"
+                  : "bg-muted text-muted-foreground hover:bg-accent"
+              } `}
           >
             4 Vòng Màu
           </button>
           <button
             onClick={() => setBandCount(5)}
-            className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-medium transition-all ${
-              bandCount === 5
-                ? "bg-primary text-primary-foreground shadow-md"
-                : "bg-muted text-muted-foreground hover:bg-accent"
-            } `}
+            className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-medium
+              transition-all ${
+                bandCount === 5
+                  ? "bg-primary text-primary-foreground shadow-md"
+                  : "bg-muted text-muted-foreground hover:bg-accent"
+              } `}
           >
             5 Vòng Màu
           </button>
@@ -362,7 +370,10 @@ export default function ResistorCaculator() {
                 open={pickerOpen !== null}
                 onOpenChange={(open) => !open && setPickerOpen(null)}
               >
-                <DialogContent className="w-[95vw] gap-2 rounded-xl p-4 sm:max-w-lg md:max-w-2xl">
+                <DialogContent
+                  className="w-[95vw] gap-2 rounded-xl p-4 sm:max-w-lg
+                    md:max-w-2xl"
+                >
                   {pickerOpen !== null && (
                     <ColorPickerContent
                       colors={getColorsForBand(pickerOpen.bandIndex)}
@@ -381,17 +392,29 @@ export default function ResistorCaculator() {
         {/* Result */}
         <Card className="border-primary/20 bg-primary/5">
           <CardContent className="pt-6">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div
+              className="flex flex-col justify-between gap-4 sm:flex-row
+                sm:items-center"
+            >
               <div>
-                <p className="mb-1 text-xs tracking-wider text-muted-foreground uppercase">
+                <p
+                  className="mb-1 text-xs tracking-wider text-muted-foreground
+                    uppercase"
+                >
                   Giá trị điện trở
                 </p>
-                <p className="font-mono text-4xl font-black text-primary transition-all duration-300">
+                <p
+                  className="font-mono text-4xl font-black text-primary
+                    transition-all duration-300"
+                >
                   {formatResistance(resistance)}
                 </p>
               </div>
               <div className="text-left sm:text-right">
-                <p className="mb-1 text-xs tracking-wider text-muted-foreground uppercase">
+                <p
+                  className="mb-1 text-xs tracking-wider text-muted-foreground
+                    uppercase"
+                >
                   Dung sai
                 </p>
                 <Badge
@@ -415,7 +438,8 @@ export default function ResistorCaculator() {
                 return (
                   <div key={i} className="flex items-center gap-1.5">
                     <span
-                      className="size-4 rounded border border-border/60 shadow-sm"
+                      className="size-4 rounded border border-border/60
+                        shadow-sm"
                       style={{
                         backgroundColor:
                           color.hex === "transparent" ? "#E5E7EB" : color.hex,
@@ -459,12 +483,14 @@ export default function ResistorCaculator() {
               {COLOR_BANDS.map((color) => (
                 <tr
                   key={color.nameEn}
-                  className="border-b border-border/50 transition-colors hover:bg-accent/50"
+                  className="border-b border-border/50 transition-colors
+                    hover:bg-accent/50"
                 >
                   <td className="px-2 py-2">
                     <div className="flex items-center gap-2">
                       <span
-                        className="size-5 shrink-0 rounded border border-border/60 shadow-sm"
+                        className="size-5 shrink-0 rounded border
+                          border-border/60 shadow-sm"
                         style={{
                           backgroundColor:
                             color.hex === "transparent" ? "#E5E7EB" : color.hex,

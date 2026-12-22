@@ -19,7 +19,9 @@ export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
       title: (
-        <span className="inline-flex items-center gap-2 font-bold tracking-tight">
+        <span
+          className="inline-flex items-center gap-2 font-bold tracking-tight"
+        >
           <BrandLogo />
           <span>{myData.brand_name}</span>
         </span>

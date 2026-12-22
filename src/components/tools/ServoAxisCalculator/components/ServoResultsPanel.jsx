@@ -25,7 +25,10 @@ function formatFreq(hz) {
 
 function CopyParamRow({ label, subLabel, value, onCopy }) {
   return (
-    <div className="flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-muted/30 px-3.5 py-2.5">
+    <div
+      className="flex items-center justify-between gap-2 rounded-xl border
+        border-border/70 bg-muted/30 px-3.5 py-2.5"
+    >
       <div>
         <div className="text-sm font-semibold text-foreground">{label}</div>
         {subLabel && (
@@ -33,7 +36,10 @@ function CopyParamRow({ label, subLabel, value, onCopy }) {
         )}
       </div>
       <div className="flex items-center gap-2">
-        <code className="rounded-md border border-border bg-background px-2.5 py-1 font-mono text-sm font-bold">
+        <code
+          className="rounded-md border border-border bg-background px-2.5 py-1
+            font-mono text-sm font-bold"
+        >
           {value}
         </code>
         <Button
@@ -77,10 +83,13 @@ export default function ServoResultsPanel({ result }) {
           {result.warnings.map((w, idx) => (
             <div
               key={idx}
-              className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-sm ${
+              className={`flex items-start gap-2.5 rounded-xl border p-3.5
+              text-sm ${
                 w.level === "error"
-                  ? "border-red-500/45 bg-red-500/10 text-red-600 dark:text-red-400"
-                  : "border-amber-500/45 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                  ? `border-red-500/45 bg-red-500/10 text-red-600
+                    dark:text-red-400`
+                  : `border-amber-500/45 bg-amber-500/10 text-amber-700
+                    dark:text-amber-300`
               }`}
             >
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
@@ -93,11 +102,17 @@ export default function ServoResultsPanel({ result }) {
       {/* 4 Thẻ KPI chính: Số xung, Tần số phát, Tốc độ RPM & Thời gian bước chạy */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs text-muted-foreground sm:text-sm">
+          <div
+            className="flex items-center justify-between text-xs
+              text-muted-foreground sm:text-sm"
+          >
             <span>Tổng số xung cần phát</span>
             <Zap className="h-4 w-4 text-blue-500" />
           </div>
-          <div className="mt-1.5 font-mono text-xl font-bold text-blue-600 sm:text-2xl dark:text-blue-400">
+          <div
+            className="mt-1.5 font-mono text-xl font-bold text-blue-600
+              sm:text-2xl dark:text-blue-400"
+          >
             {Math.round(result.totalCommandPulses).toLocaleString("en-US")}
           </div>
           <div className="mt-1 text-xs text-muted-foreground">
@@ -107,11 +122,17 @@ export default function ServoResultsPanel({ result }) {
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs text-muted-foreground sm:text-sm">
+          <div
+            className="flex items-center justify-between text-xs
+              text-muted-foreground sm:text-sm"
+          >
             <span>Tần số phát xung đỉnh</span>
             <Activity className="h-4 w-4 text-amber-500" />
           </div>
-          <div className="mt-1.5 font-mono text-xl font-bold text-amber-600 sm:text-2xl dark:text-amber-400">
+          <div
+            className="mt-1.5 font-mono text-xl font-bold text-amber-600
+              sm:text-2xl dark:text-amber-400"
+          >
             {formatFreq(result.commandPulseFreqHz)}
           </div>
           <div className="mt-1 text-xs text-muted-foreground">
@@ -121,11 +142,17 @@ export default function ServoResultsPanel({ result }) {
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs text-muted-foreground sm:text-sm">
+          <div
+            className="flex items-center justify-between text-xs
+              text-muted-foreground sm:text-sm"
+          >
             <span>Tốc độ Động cơ Servo</span>
             <RotateCw className="h-4 w-4 text-emerald-500" />
           </div>
-          <div className="mt-1.5 font-mono text-xl font-bold text-emerald-600 sm:text-2xl dark:text-emerald-400">
+          <div
+            className="mt-1.5 font-mono text-xl font-bold text-emerald-600
+              sm:text-2xl dark:text-emerald-400"
+          >
             {result.motorRpm.toFixed(1)} <span className="text-sm">RPM</span>
           </div>
           <div className="mt-1 text-xs text-muted-foreground">
@@ -135,11 +162,17 @@ export default function ServoResultsPanel({ result }) {
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs text-muted-foreground sm:text-sm">
+          <div
+            className="flex items-center justify-between text-xs
+              text-muted-foreground sm:text-sm"
+          >
             <span>Thời gian & Bước mịn</span>
             <Clock className="h-4 w-4 text-purple-500" />
           </div>
-          <div className="mt-1.5 font-mono text-xl font-bold text-purple-600 sm:text-2xl dark:text-purple-400">
+          <div
+            className="mt-1.5 font-mono text-xl font-bold text-purple-600
+              sm:text-2xl dark:text-purple-400"
+          >
             {(result.totalMoveTimeSec * 1000).toFixed(0)}{" "}
             <span className="text-sm">ms</span>
           </div>
@@ -171,7 +204,11 @@ export default function ServoResultsPanel({ result }) {
 
         <CardContent className="space-y-4">
           {/* Biểu thức Toán học KaTeX thay số trực tiếp theo cấu hình hiện tại */}
-          <div className="bg-grid flex min-h-16 items-center justify-center overflow-x-auto rounded-xl border border-border bg-background px-4 py-3">
+          <div
+            className="bg-grid flex min-h-16 items-center justify-center
+              overflow-x-auto rounded-xl border border-border bg-background px-4
+              py-3"
+          >
             <MathRendererBlock formula={liveLatexFormula} />
           </div>
 

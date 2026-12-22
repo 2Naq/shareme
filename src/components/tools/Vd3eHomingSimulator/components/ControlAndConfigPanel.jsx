@@ -118,7 +118,10 @@ export default function ControlAndConfigPanel({
               <MapPin className="h-4 w-4 text-primary" />
               Vị trí xuất phát bàn trượt
             </Label>
-            <span className="rounded bg-muted px-2.5 py-0.5 font-mono text-sm font-semibold">
+            <span
+              className="rounded bg-muted px-2.5 py-0.5 font-mono text-sm
+                font-semibold"
+            >
               {startPos} mm
             </span>
           </div>
@@ -140,12 +143,15 @@ export default function ControlAndConfigPanel({
                   key={preset.id}
                   type="button"
                   onClick={() => onStartPosChange(preset.pos)}
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-all ${
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium
+                  transition-all ${
                     isSelected
                       ? "border-primary bg-primary text-primary-foreground"
                       : isRec
-                        ? "border-border bg-muted/60 text-foreground hover:bg-muted"
-                        : "border-border/60 bg-background text-muted-foreground hover:bg-muted/40"
+                        ? `border-border bg-muted/60 text-foreground
+                          hover:bg-muted`
+                        : `border-border/60 bg-background text-muted-foreground
+                          hover:bg-muted/40`
                   }`}
                 >
                   {preset.label}

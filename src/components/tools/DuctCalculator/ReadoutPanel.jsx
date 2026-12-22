@@ -14,7 +14,10 @@ export default function ReadoutPanel({ items = [] }) {
           key={i}
           className="rounded-md border border-border bg-[#0d1418] px-3 py-2.5"
         >
-          <div className="mb-1 text-[10.5px] tracking-wider text-muted-foreground uppercase">
+          <div
+            className="mb-1 text-[10.5px] tracking-wider text-muted-foreground
+              uppercase"
+          >
             {item.label}
           </div>
           <div className="font-mono text-xl font-bold text-amber-400">

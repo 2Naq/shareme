@@ -66,9 +66,15 @@ export function DevicePagination({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card p-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:p-4">
+    <div
+      className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card
+        p-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:p-4"
+    >
       {/* Left: Summary & Page Size Select */}
-      <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-start">
+      <div
+        className="flex flex-wrap items-center justify-between gap-3
+          sm:justify-start"
+      >
         <div className="text-muted-foreground">
           Hiển thị{" "}
           <span className="font-bold text-foreground">
@@ -105,7 +111,10 @@ export function DevicePagination({
 
       {/* Right: Navigation Controls */}
       {!isAll && totalPages > 1 && (
-        <div className="flex items-center justify-center gap-1 self-center sm:self-auto">
+        <div
+          className="flex items-center justify-center gap-1 self-center
+            sm:self-auto"
+        >
           {/* First Page */}
           <Button
             variant="outline"
@@ -146,7 +155,8 @@ export function DevicePagination({
                   variant={currentPage === num ? "default" : "ghost"}
                   size="sm"
                   onClick={() => setCurrentPage(Number(num))}
-                  className="h-8 w-8 rounded-lg p-0 font-mono text-xs font-medium"
+                  className="h-8 w-8 rounded-lg p-0 font-mono text-xs
+                    font-medium"
                 >
                   {num}
                 </Button>

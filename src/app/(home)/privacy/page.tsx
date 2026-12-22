@@ -18,12 +18,21 @@ export default function PrivacyPolicyPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <article className="space-y-8 rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-10">
+      <article
+        className="space-y-8 rounded-2xl border border-border bg-card p-6
+          shadow-xs sm:p-10"
+      >
         <header className="space-y-3 border-b border-border pb-6">
-          <div className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+          <div
+            className="inline-flex items-center rounded-full bg-primary/10 px-3
+              py-1 text-xs font-semibold text-primary"
+          >
             Privacy Policy · Chính sách Quyền riêng tư
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1
+            className="text-2xl font-bold tracking-tight text-foreground
+              sm:text-3xl"
+          >
             Chính Sách Quyền Riêng Tư — ShareMe ({myData.brand_name})
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -39,7 +48,9 @@ export default function PrivacyPolicyPage() {
         </header>
 
         {/* 1. Overview */}
-        <section className="space-y-3 text-sm leading-relaxed text-foreground/90">
+        <section
+          className="space-y-3 text-sm leading-relaxed text-foreground/90"
+        >
           <h2 className="text-lg font-bold text-foreground">
             1. Giới thiệu chung (Overview)
           </h2>
@@ -67,7 +78,9 @@ export default function PrivacyPolicyPage() {
         </section>
 
         {/* 2. Data Accessed & Collected */}
-        <section className="space-y-3 text-sm leading-relaxed text-foreground/90">
+        <section
+          className="space-y-3 text-sm leading-relaxed text-foreground/90"
+        >
           <h2 className="text-lg font-bold text-foreground">
             2. Dữ liệu chúng tôi truy cập và thu thập (Information We Collect
             &amp; Google User Data Accessed)
@@ -116,7 +129,9 @@ export default function PrivacyPolicyPage() {
         </section>
 
         {/* 3. How We Use Data */}
-        <section className="space-y-3 text-sm leading-relaxed text-foreground/90">
+        <section
+          className="space-y-3 text-sm leading-relaxed text-foreground/90"
+        >
           <h2 className="text-lg font-bold text-foreground">
             3. Mục đích sử dụng dữ liệu (How We Use Your Information)
           </h2>
@@ -143,7 +158,9 @@ export default function PrivacyPolicyPage() {
         </section>
 
         {/* 4. Data Storage & Security */}
-        <section className="space-y-3 text-sm leading-relaxed text-foreground/90">
+        <section
+          className="space-y-3 text-sm leading-relaxed text-foreground/90"
+        >
           <h2 className="text-lg font-bold text-foreground">
             4. Lưu trữ và Bảo mật dữ liệu (Data Storage &amp; Security)
           </h2>
@@ -164,7 +181,9 @@ export default function PrivacyPolicyPage() {
         </section>
 
         {/* 5. Data Sharing */}
-        <section className="space-y-3 text-sm leading-relaxed text-foreground/90">
+        <section
+          className="space-y-3 text-sm leading-relaxed text-foreground/90"
+        >
           <h2 className="text-lg font-bold text-foreground">
             5. Chia sẻ dữ liệu với bên thứ ba (Data Sharing &amp; Disclosure)
           </h2>
@@ -194,7 +213,9 @@ export default function PrivacyPolicyPage() {
         </section>
 
         {/* 6. Retention & Deletion */}
-        <section className="space-y-3 text-sm leading-relaxed text-foreground/90">
+        <section
+          className="space-y-3 text-sm leading-relaxed text-foreground/90"
+        >
           <h2 className="text-lg font-bold text-foreground">
             6. Lưu giữ, Xuất dữ liệu và Quyền xóa dữ liệu (Data Retention &amp;
             Deletion)
@@ -243,7 +264,10 @@ export default function PrivacyPolicyPage() {
         </section>
 
         {/* 7. Contact */}
-        <section className="space-y-3 border-t border-border pt-6 text-sm leading-relaxed text-foreground/90">
+        <section
+          className="space-y-3 border-t border-border pt-6 text-sm
+            leading-relaxed text-foreground/90"
+        >
           <h2 className="text-lg font-bold text-foreground">
             7. Thông tin liên hệ (Contact Information)
           </h2>

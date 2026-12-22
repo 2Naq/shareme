@@ -37,7 +37,9 @@ export default function RS2ChannelCard({ selectedChannel, onSelectChannel }) {
               <div
                 key={ch.id}
                 onClick={() => onSelectChannel(ch.id)}
-                className={`relative flex cursor-pointer flex-col justify-between rounded-lg border p-3 transition-all hover:border-primary/50 ${
+                className={`relative flex cursor-pointer flex-col
+                justify-between rounded-lg border p-3 transition-all
+                hover:border-primary/50 ${
                   isSelected
                     ? "border-primary bg-primary/5 ring-1 ring-primary/30"
                     : "border-border bg-background/50"

@@ -8,10 +8,18 @@ function ToolLoadingSkeleton() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10">
       <div className="h-8 w-64 animate-pulse rounded-lg bg-muted" />
-      <div className="mt-3 h-4 w-96 max-w-full animate-pulse rounded bg-muted/70" />
+      <div
+        className="mt-3 h-4 w-96 max-w-full animate-pulse rounded bg-muted/70"
+      />
       <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="h-64 animate-pulse rounded-2xl border border-border bg-card" />
-        <div className="h-64 animate-pulse rounded-2xl border border-border bg-card" />
+        <div
+          className="h-64 animate-pulse rounded-2xl border border-border
+            bg-card"
+        />
+        <div
+          className="h-64 animate-pulse rounded-2xl border border-border
+            bg-card"
+        />
       </div>
     </div>
   );

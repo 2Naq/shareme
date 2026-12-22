@@ -37,7 +37,10 @@ export default function ToolsHomePage() {
     <ToolLayout maxWidth="max-w-5xl">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 py-6">
         <div className="mb-2 space-y-4 text-left">
-          <h1 className="text-4xl font-bold tracking-tight text-foreground lg:text-5xl">
+          <h1
+            className="text-4xl font-bold tracking-tight text-foreground
+              lg:text-5xl"
+          >
             Tổng hợp 1 số công cụ{" "}
             <AboutHighlight
               text="Tự động héo"
@@ -62,20 +65,29 @@ export default function ToolsHomePage() {
                 key={tool.path}
                 href={tool.path}
                 className={cn(
-                  "group relative flex min-h-55 overflow-hidden rounded-3xl border bg-card text-card-foreground no-underline transition-all duration-300 hover:-translate-y-1 hover:shadow-xl",
+                  `group relative flex min-h-55 overflow-hidden rounded-3xl
+                  border bg-card text-card-foreground no-underline
+                  transition-all duration-300 hover:-translate-y-1
+                  hover:shadow-xl`,
                   isFeatured
-                    ? "border-primary/20 bg-primary/5 md:col-span-2 md:row-span-2 md:min-h-114"
+                    ? `border-primary/20 bg-primary/5 md:col-span-2
+                      md:row-span-2 md:min-h-114`
                     : "",
                   isWide
                     ? "bg-secondary/30 md:col-span-2 lg:col-span-2"
                     : "lg:col-span-1",
                 )}
               >
-                <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-foreground/5 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                <div
+                  className="pointer-events-none absolute inset-0 bg-linear-to-t
+                    from-foreground/5 to-transparent opacity-0
+                    transition-opacity group-hover:opacity-100"
+                />
 
                 <Card
                   className={cn(
-                    "flex h-full w-full flex-col gap-0 border-0 bg-transparent p-6 shadow-none ring-0",
+                    `flex h-full w-full flex-col gap-0 border-0 bg-transparent
+                    p-6 shadow-none ring-0`,
                     (isFeatured || isWide) && "sm:p-8",
                     !isFeatured && "justify-between",
                   )}
@@ -83,9 +95,12 @@ export default function ToolsHomePage() {
                   <div className="flex items-start justify-between">
                     <div
                       className={cn(
-                        "flex shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3",
+                        `flex shrink-0 items-center justify-center rounded-2xl
+                        transition-transform duration-300 group-hover:scale-110
+                        group-hover:rotate-3`,
                         isFeatured
-                          ? "h-16 w-16 bg-primary text-primary-foreground shadow-lg shadow-primary/20"
+                          ? `h-16 w-16 bg-primary text-primary-foreground
+                            shadow-lg shadow-primary/20`
                           : "h-12 w-12 bg-muted text-muted-foreground",
                       )}
                     >
@@ -93,7 +108,12 @@ export default function ToolsHomePage() {
                         <Icon className={isFeatured ? "h-8 w-8" : "h-6 w-6"} />
                       )}
                     </div>
-                    <ArrowRight className="h-5 w-5 shrink-0 -translate-x-4 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0 group-hover:text-primary group-hover:opacity-100" />
+                    <ArrowRight
+                      className="h-5 w-5 shrink-0 -translate-x-4
+                        text-muted-foreground opacity-0 transition-all
+                        group-hover:translate-x-0 group-hover:text-primary
+                        group-hover:opacity-100"
+                    />
                   </div>
 
                   <div className="mt-4">

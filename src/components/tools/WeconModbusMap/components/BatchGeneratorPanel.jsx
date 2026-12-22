@@ -58,7 +58,10 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs sm:p-6">
+    <div
+      className="space-y-4 rounded-2xl border border-border/60 bg-card p-4
+        shadow-xs sm:p-6"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
@@ -100,22 +103,24 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
             <button
               type="button"
               onClick={() => handleSpaceChange("bit")}
-              className={`rounded-lg py-1.5 text-xs font-medium transition-all ${
-                space === "bit"
-                  ? "bg-background font-semibold text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              className={`rounded-lg py-1.5 text-xs font-medium transition-all
+                ${
+                  space === "bit"
+                    ? "bg-background font-semibold text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
             >
               Bit (Coil 0x)
             </button>
             <button
               type="button"
               onClick={() => handleSpaceChange("word")}
-              className={`rounded-lg py-1.5 text-xs font-medium transition-all ${
-                space === "word"
-                  ? "bg-background font-semibold text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              className={`rounded-lg py-1.5 text-xs font-medium transition-all
+                ${
+                  space === "word"
+                    ? "bg-background font-semibold text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
             >
               Word (Reg 4x)
             </button>
@@ -133,10 +138,12 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
                 key={item.prefix}
                 type="button"
                 onClick={() => setPrefix(item.prefix)}
-                className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs font-bold transition-all ${
+                className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs
+                font-bold transition-all ${
                   prefix === item.prefix
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border/60 bg-background text-muted-foreground hover:text-foreground"
+                    : `border-border/60 bg-background text-muted-foreground
+                      hover:text-foreground`
                 }`}
               >
                 {item.prefix}
@@ -155,7 +162,10 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
             )
           </label>
           <div className="relative">
-            <span className="absolute top-1/2 left-3 -translate-y-1/2 font-mono text-sm font-bold text-muted-foreground">
+            <span
+              className="absolute top-1/2 left-3 -translate-y-1/2 font-mono
+                text-sm font-bold text-muted-foreground"
+            >
               {prefix}
             </span>
             <Input
@@ -179,10 +189,12 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
                 key={preset}
                 type="button"
                 onClick={() => setCount(preset)}
-                className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs transition-all ${
+                className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs
+                transition-all ${
                   Number(count) === preset
                     ? "border-primary bg-primary/10 font-bold text-primary"
-                    : "border-border/60 bg-background text-muted-foreground hover:text-foreground"
+                    : `border-border/60 bg-background text-muted-foreground
+                      hover:text-foreground`
                 }`}
               >
                 {preset}
@@ -201,14 +213,23 @@ export function BatchGeneratorPanel({ onSelectDevice }) {
       </div>
 
       {batchResult.error ? (
-        <div className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+        <div
+          className="flex items-center gap-2 rounded-xl border
+            border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-700
+            dark:text-amber-300"
+        >
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{batchResult.error}</span>
         </div>
       ) : (
-        <div className="max-h-96 overflow-auto rounded-xl border border-border/60">
+        <div
+          className="max-h-96 overflow-auto rounded-xl border border-border/60"
+        >
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="sticky top-0 border-b bg-muted/80 text-xs font-semibold text-muted-foreground uppercase backdrop-blur-xs">
+            <thead
+              className="sticky top-0 border-b bg-muted/80 text-xs font-semibold
+                text-muted-foreground uppercase backdrop-blur-xs"
+            >
               <tr>
                 <th className="px-4 py-2.5">#</th>
                 <th className="px-4 py-2.5">Thiết bị PLC</th>

@@ -18,12 +18,21 @@ export default function TermsOfServicePage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <article className="space-y-7 rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-10">
+      <article
+        className="space-y-7 rounded-2xl border border-border bg-card p-6
+          shadow-xs sm:p-10"
+      >
         <header className="space-y-3 border-b border-border pb-6">
-          <div className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+          <div
+            className="inline-flex items-center rounded-full bg-primary/10 px-3
+              py-1 text-xs font-semibold text-primary"
+          >
             Terms of Service · Điều khoản Sử dụng &amp; Quy chế Pháp lý
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1
+            className="text-2xl font-bold tracking-tight text-foreground
+              sm:text-3xl"
+          >
             Điều Khoản Sử Dụng — ShareMe ({myData.brand_name})
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground">
@@ -43,7 +52,9 @@ export default function TermsOfServicePage() {
         </header>
 
         {/* 1. Phạm vi & Bản chất dịch vụ */}
-        <section className="space-y-2.5 text-sm leading-relaxed text-foreground/90">
+        <section
+          className="space-y-2.5 text-sm leading-relaxed text-foreground/90"
+        >
           <h2 className="text-lg font-bold text-foreground">
             1. Bản chất dịch vụ &amp; Mục đích sử dụng hợp pháp
           </h2>
@@ -65,7 +76,9 @@ export default function TermsOfServicePage() {
         </section>
 
         {/* 2. Nội dung & Hành vi bị nghiêm cấm tuyệt đối */}
-        <section className="space-y-3 text-sm leading-relaxed text-foreground/90">
+        <section
+          className="space-y-3 text-sm leading-relaxed text-foreground/90"
+        >
           <h2 className="text-lg font-bold text-foreground">
             2. Các nội dung và hành vi bị NGHIÊM CẤM TUYỆT ĐỐI
           </h2>
@@ -119,7 +132,9 @@ export default function TermsOfServicePage() {
         </section>
 
         {/* 3. Trách nhiệm pháp lý độc lập của người dùng & Miễn trừ trách nhiệm */}
-        <section className="space-y-3 text-sm leading-relaxed text-foreground/90">
+        <section
+          className="space-y-3 text-sm leading-relaxed text-foreground/90"
+        >
           <h2 className="text-lg font-bold text-foreground">
             3. Trách nhiệm pháp lý cá nhân &amp; Miễn trừ trách nhiệm của Quản
             trị viên
@@ -154,7 +169,9 @@ export default function TermsOfServicePage() {
         </section>
 
         {/* 4. Hạn mức kỹ thuật & Quyền khóa tài khoản / xóa dữ liệu tức thì */}
-        <section className="space-y-3 text-sm leading-relaxed text-foreground/90">
+        <section
+          className="space-y-3 text-sm leading-relaxed text-foreground/90"
+        >
           <h2 className="text-lg font-bold text-foreground">
             4. Hạn mức lưu trữ chống lạm dụng &amp; Quyền xử lý vi phạm
           </h2>
@@ -192,7 +209,9 @@ export default function TermsOfServicePage() {
         </section>
 
         {/* 5. Miễn trừ an toàn kỹ thuật điện */}
-        <section className="space-y-2.5 text-sm leading-relaxed text-foreground/90">
+        <section
+          className="space-y-2.5 text-sm leading-relaxed text-foreground/90"
+        >
           <h2 className="text-lg font-bold text-foreground">
             5. Miễn trừ trách nhiệm vận hành kỹ thuật điện – công nghiệp
           </h2>
@@ -209,7 +228,10 @@ export default function TermsOfServicePage() {
         </section>
 
         {/* 6. Bảo vệ dữ liệu & Liên hệ */}
-        <section className="space-y-2 border-t border-border pt-5 text-sm text-muted-foreground">
+        <section
+          className="space-y-2 border-t border-border pt-5 text-sm
+            text-muted-foreground"
+        >
           <p>
             Quy định về bảo mật thông tin đăng nhập được trình bày tại{" "}
             <Link

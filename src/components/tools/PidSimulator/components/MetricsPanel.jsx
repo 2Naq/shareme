@@ -79,7 +79,8 @@ export default function MetricsPanel({ metrics }) {
             return (
               <div
                 key={item.label}
-                className="flex flex-col items-center gap-1.5 rounded-lg bg-muted/40 p-3 text-center"
+                className="flex flex-col items-center gap-1.5 rounded-lg
+                  bg-muted/40 p-3 text-center"
               >
                 <Icon className={`h-5 w-5 ${item.color}`} />
                 <p className="text-[11px] leading-tight text-muted-foreground">

@@ -36,7 +36,10 @@ export default function ResultCard({ calculations, statusEvaluation }) {
         {/* Tỉ lệ sụt áp chính */}
         <div className="flex items-baseline justify-between">
           <div>
-            <span className="block text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            <span
+              className="block text-xs font-semibold tracking-wider
+                text-muted-foreground uppercase"
+            >
               Độ sụt áp sấp xỉ
             </span>
             <div className="mt-1 font-mono text-4xl font-black text-primary">
@@ -44,7 +47,10 @@ export default function ResultCard({ calculations, statusEvaluation }) {
             </div>
           </div>
           <div className="text-right">
-            <span className="block text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            <span
+              className="block text-xs font-semibold tracking-wider
+                text-muted-foreground uppercase"
+            >
               Tỷ lệ sụt áp %
             </span>
             <div
@@ -54,7 +60,7 @@ export default function ResultCard({ calculations, statusEvaluation }) {
                   : deltaU_percent > 3
                     ? "text-amber-500"
                     : "text-green-600 dark:text-green-400"
-              }`}
+                }`}
             >
               {deltaU_percent.toFixed(2)}%
             </div>
@@ -79,10 +85,15 @@ export default function ResultCard({ calculations, statusEvaluation }) {
               />
             )}
             {deltaU_percent > 5 && (
-              <div className="h-full flex-1 bg-red-500 transition-all duration-300" />
+              <div
+                className="h-full flex-1 bg-red-500 transition-all duration-300"
+              />
             )}
           </div>
-          <div className="flex justify-between px-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+          <div
+            className="flex justify-between px-0.5 font-mono text-[10px]
+              font-semibold text-muted-foreground"
+          >
             <span>0%</span>
             <span>Tối ưu (3%)</span>
             <span>Tối đa (5%)</span>
@@ -91,7 +102,8 @@ export default function ResultCard({ calculations, statusEvaluation }) {
 
         {/* Trạng thái đánh giá */}
         <div
-          className={`flex items-start gap-3 rounded-lg border p-3 ${statusEvaluation.color}`}
+          className={`flex items-start gap-3 rounded-lg border p-3
+            ${statusEvaluation.color}`}
         >
           {StatusIcon && <StatusIcon className="mt-0.5 size-5 shrink-0" />}
           <div>
@@ -107,7 +119,9 @@ export default function ResultCard({ calculations, statusEvaluation }) {
         {/* Chi tiết phụ tải nhận được */}
         <div className="grid grid-cols-2 gap-4 border-t pt-2 text-sm">
           <div>
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+            <span
+              className="flex items-center gap-1 text-xs text-muted-foreground"
+            >
               Điện áp tại phụ tải {MathRenderInline("$U_{tải}$")}
             </span>
             <span className="font-mono text-base font-bold text-foreground">
@@ -115,7 +129,9 @@ export default function ResultCard({ calculations, statusEvaluation }) {
             </span>
           </div>
           <div>
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+            <span
+              className="flex items-center gap-1 text-xs text-muted-foreground"
+            >
               Dòng điện tải {MathRenderInline("$I_{tải}$")}
             </span>
             <span className="font-mono text-base font-bold text-foreground">
@@ -143,7 +159,10 @@ export default function ResultCard({ calculations, statusEvaluation }) {
         </div>
 
         {/* Hiệu suất truyền tải */}
-        <div className="flex items-center justify-between rounded-xl border bg-background p-3">
+        <div
+          className="flex items-center justify-between rounded-xl border
+            bg-background p-3"
+        >
           <div>
             <span className="block text-xs font-medium text-muted-foreground">
               Hiệu suất truyền tải đường dây
@@ -154,7 +173,8 @@ export default function ResultCard({ calculations, statusEvaluation }) {
           </div>
           <Badge
             variant="outline"
-            className="border-primary/20 bg-primary/5 px-3 py-1 font-mono text-lg text-primary"
+            className="border-primary/20 bg-primary/5 px-3 py-1 font-mono
+              text-lg text-primary"
           >
             {efficiency.toFixed(2)}%
           </Badge>

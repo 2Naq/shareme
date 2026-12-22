@@ -127,10 +127,16 @@ export function DownloadBox({
   if (downloadItems.length === 0) return null;
 
   return (
-    <div className="not-prose my-6 rounded-2xl border border-border/80 bg-linear-to-br from-primary/5 via-background to-primary/10 p-4 sm:p-5">
+    <div
+      className="not-prose my-6 rounded-2xl border border-border/80
+        bg-linear-to-br from-primary/5 via-background to-primary/10 p-4 sm:p-5"
+    >
       {(headerTitle || headerDescription) && (
         <div className="mb-3.5 border-b border-border/60 pb-3">
-          <div className="flex items-center gap-2 text-base font-bold text-foreground sm:text-lg">
+          <div
+            className="flex items-center gap-2 text-base font-bold
+              text-foreground sm:text-lg"
+          >
             <span className="text-xl">🗂️</span>
             <span>{headerTitle}</span>
           </div>
@@ -149,24 +155,40 @@ export function DownloadBox({
           return (
             <div
               key={index}
-              className="group flex flex-col justify-between gap-3 rounded-xl border border-border/60 bg-card p-3.5 transition-all hover:border-primary/50 hover:shadow-md sm:flex-row sm:items-center sm:gap-4 sm:p-4"
+              className="group flex flex-col justify-between gap-3 rounded-xl
+                border border-border/60 bg-card p-3.5 transition-all
+                hover:border-primary/50 hover:shadow-md sm:flex-row
+                sm:items-center sm:gap-4 sm:p-4"
             >
               <div className="flex min-w-0 items-start gap-3">
-                <div className="mt-0.5 rounded-lg bg-muted/70 p-2 ring-1 ring-border/50">
+                <div
+                  className="mt-0.5 rounded-lg bg-muted/70 p-2 ring-1
+                    ring-border/50"
+                >
                   <FileTypeIcon type={itemType} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-foreground transition-colors group-hover:text-primary sm:text-base">
+                    <span
+                      className="text-sm font-semibold text-foreground
+                        transition-colors group-hover:text-primary sm:text-base"
+                    >
                       {item.title}
                     </span>
                     {(item.badge || item.size) && (
-                      <span className="hidden items-center rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary ring-1 ring-primary/20 ring-inset sm:inline-flex">
+                      <span
+                        className="hidden items-center rounded-md bg-primary/10
+                          px-2 py-0.5 text-[11px] font-medium text-primary
+                          ring-1 ring-primary/20 ring-inset sm:inline-flex"
+                      >
                         {item.badge || item.size}
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 mb-0 line-clamp-2 text-xs text-muted-foreground">
+                  <p
+                    className="mt-1 mb-0 line-clamp-2 text-xs
+                      text-muted-foreground"
+                  >
                     {item.description || item.title}
                   </p>
                 </div>
@@ -177,11 +199,16 @@ export function DownloadBox({
                   href={item.url || "#"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group/btn inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground no-underline shadow-xs transition-all hover:scale-102 hover:bg-primary/90 active:scale-98 sm:text-sm"
+                  className="group/btn inline-flex items-center gap-2 rounded-lg
+                    bg-primary px-3.5 py-2 text-xs font-semibold
+                    text-primary-foreground no-underline shadow-xs
+                    transition-all hover:scale-102 hover:bg-primary/90
+                    active:scale-98 sm:text-sm"
                 >
                   {!item.hideIcon && (
                     <svg
-                      className="size-4 shrink-0 transition-transform group-hover/btn:translate-y-0.5"
+                      className="size-4 shrink-0 transition-transform
+                        group-hover/btn:translate-y-0.5"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"

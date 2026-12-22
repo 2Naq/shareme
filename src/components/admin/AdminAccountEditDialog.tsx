@@ -201,10 +201,12 @@ export function AdminAccountEditDialog({
                   key={preset.value}
                   type="button"
                   onClick={() => setNoteLimit(preset.value)}
-                  className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                  className={`cursor-pointer rounded-full border px-2.5 py-0.5
+                  text-[11px] font-medium transition-colors ${
                     noteLimit === preset.value
                       ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-muted/60 text-muted-foreground hover:text-foreground"
+                      : `border-border bg-muted/60 text-muted-foreground
+                        hover:text-foreground`
                   }`}
                 >
                   {preset.label}
@@ -226,7 +228,9 @@ export function AdminAccountEditDialog({
                     type="button"
                     disabled={!canChangeRoleOrSuspend}
                     onClick={() => setRole(r)}
-                    className={`cursor-pointer rounded-md py-1 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
+                    className={`cursor-pointer rounded-md py-1 text-xs
+                    font-semibold transition-all disabled:cursor-not-allowed
+                    disabled:opacity-60 ${
                       role === r
                         ? "bg-background text-foreground shadow-xs"
                         : "text-muted-foreground hover:text-foreground"
@@ -246,11 +250,16 @@ export function AdminAccountEditDialog({
                 type="button"
                 disabled={!canSuspendTarget}
                 onClick={() => setIsSuspended((v) => !v)}
-                className={`flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                  isSuspended
-                    ? "border-destructive/40 bg-destructive/10 text-destructive"
-                    : "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                }`}
+                className={`flex h-8 w-full cursor-pointer items-center
+                  justify-center gap-1.5 rounded-lg border text-xs font-semibold
+                  transition-colors disabled:cursor-not-allowed
+                  disabled:opacity-60 ${
+                    isSuspended
+                      ? `border-destructive/40 bg-destructive/10
+                        text-destructive`
+                      : `border-emerald-500/30 bg-emerald-500/10
+                        text-emerald-600 dark:text-emerald-400`
+                  }`}
               >
                 {isSuspended ? (
                   <>
@@ -279,9 +288,15 @@ export function AdminAccountEditDialog({
 
           {/* Vùng khẩn cấp: Dọn sạch ghi chú spam */}
           {account.active_notes_count + account.deleted_notes_count > 0 && (
-            <div className="space-y-2 rounded-xl border border-destructive/25 bg-destructive/5 p-3">
+            <div
+              className="space-y-2 rounded-xl border border-destructive/25
+                bg-destructive/5 p-3"
+            >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-destructive">
+                <div
+                  className="flex items-center gap-1.5 text-xs font-semibold
+                    text-destructive"
+                >
                   <AlertTriangle className="size-3.5 shrink-0" />
                   <span>Xử lý dữ liệu vi phạm / Spam</span>
                 </div>
@@ -291,7 +306,8 @@ export function AdminAccountEditDialog({
                     variant="outline"
                     size="sm"
                     onClick={() => setConfirmPurge(true)}
-                    className="h-7 gap-1 border-destructive/30 text-[11px] text-destructive hover:bg-destructive hover:text-white"
+                    className="h-7 gap-1 border-destructive/30 text-[11px]
+                      text-destructive hover:bg-destructive hover:text-white"
                   >
                     <Trash2 className="size-3" />
                     <span>Xóa toàn bộ ghi chú</span>

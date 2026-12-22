@@ -89,7 +89,10 @@ export function SocialLinks({
             target="_blank"
             rel="noopener noreferrer"
             title={label}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-medium text-foreground no-underline transition-colors hover:border-primary/40 hover:bg-muted"
+            className="inline-flex items-center gap-1.5 rounded-full border
+              border-border bg-background px-2.5 py-0.5 text-xs font-medium
+              text-foreground no-underline transition-colors
+              hover:border-primary/40 hover:bg-muted"
           >
             {IconComp ? (
               <IconComp className="size-3.5 shrink-0" />

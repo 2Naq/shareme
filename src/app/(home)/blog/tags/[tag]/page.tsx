@@ -30,18 +30,25 @@ export default async function BlogTagDetailPage({
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <Link
         href="/blog/tags"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold
+          text-muted-foreground hover:text-primary"
       >
         <ArrowLeft className="size-3.5" />
         Tất cả chủ đề Blog
       </Link>
 
       <div className="mt-4 border-b border-border pb-6">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary">
+        <div
+          className="inline-flex items-center gap-1.5 rounded-full bg-primary/10
+            px-3 py-1 font-mono text-xs font-semibold text-primary"
+        >
           <Tag className="size-3.5" />
           {cards.length} bài viết
         </div>
-        <h1 className="mt-2.5 text-3xl font-extrabold tracking-tight text-foreground">
+        <h1
+          className="mt-2.5 text-3xl font-extrabold tracking-tight
+            text-foreground"
+        >
           Chủ đề: #{tag.label}
         </h1>
         {tag.description && (

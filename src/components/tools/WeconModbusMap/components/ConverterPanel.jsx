@@ -29,8 +29,14 @@ export function ConverterPanel({
   analysis,
 }) {
   return (
-    <div className="space-y-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs sm:p-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+    <div
+      className="space-y-4 rounded-2xl border border-border/60 bg-card p-4
+        shadow-xs sm:p-6"
+    >
+      <div
+        className="flex flex-col justify-between gap-3 sm:flex-row
+          sm:items-center"
+      >
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <ArrowLeftRight className="h-5 w-5 text-primary" />
@@ -57,7 +63,10 @@ export function ConverterPanel({
         </div>
 
         {/* Chế độ hiển thị Offset cho tra cứu ngược */}
-        <div className="flex shrink-0 items-center gap-1 self-start rounded-xl border border-border/50 bg-muted/60 p-1 sm:self-auto">
+        <div
+          className="flex shrink-0 items-center gap-1 self-start rounded-xl
+            border border-border/50 bg-muted/60 p-1 sm:self-auto"
+        >
           {[
             { id: "both", label: "Cả 2 chuẩn (0 & +1)" },
             { id: "1-based", label: "Weintek (+1)" },
@@ -67,7 +76,8 @@ export function ConverterPanel({
               key={mode.id}
               type="button"
               onClick={() => setOffsetPreference(mode.id)}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${
+              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium
+              transition-all ${
                 offsetPreference === mode.id
                   ? "bg-primary font-semibold text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -81,15 +91,22 @@ export function ConverterPanel({
 
       {/* Ô nhập liệu chính */}
       <div className="relative">
-        <Search className="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+        <Search
+          className="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2
+            text-muted-foreground"
+        />
         <Input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Nhập M0, D100, X10, Y20, LC0, D2000.E hoặc 4097, 4096, 0x1000..."
-          className="h-12 rounded-xl pr-28 pl-12 font-mono text-base font-semibold focus-visible:ring-primary/30 sm:h-14 sm:text-lg"
+          className="h-12 rounded-xl pr-28 pl-12 font-mono text-base
+            font-semibold focus-visible:ring-primary/30 sm:h-14 sm:text-lg"
         />
-        <div className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-1.5">
+        <div
+          className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center
+            gap-1.5"
+        >
           {analysis?.isValid && (
             <Badge
               variant="secondary"
@@ -103,7 +120,8 @@ export function ConverterPanel({
               variant="ghost"
               size="icon"
               onClick={() => setQuery("")}
-              className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
+              className="h-8 w-8 rounded-full text-muted-foreground
+                hover:text-foreground"
               title="Xóa ô nhập"
             >
               <X className="h-4 w-4" />
@@ -114,7 +132,10 @@ export function ConverterPanel({
 
       {/* Các gợi ý thử nhanh */}
       <div className="flex flex-wrap items-center gap-1.5 pt-1">
-        <span className="mr-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
+        <span
+          className="mr-1 flex items-center gap-1 text-xs font-medium
+            text-muted-foreground"
+        >
           <Sparkles className="h-3.5 w-3.5 text-primary" />
           Thử nhanh:
         </span>
@@ -126,10 +147,12 @@ export function ConverterPanel({
               key={item.value}
               type="button"
               onClick={() => setQuery(item.value)}
-              className={`rounded-lg border px-2.5 py-1 font-mono text-xs transition-all ${
+              className={`rounded-lg border px-2.5 py-1 font-mono text-xs
+              transition-all ${
                 isActive
                   ? "border-primary bg-primary/10 font-bold text-primary"
-                  : "border-border/60 bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+                  : `border-border/60 bg-background text-muted-foreground
+                    hover:border-foreground/30 hover:text-foreground`
               }`}
             >
               {item.label}

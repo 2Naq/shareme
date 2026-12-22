@@ -12,7 +12,10 @@ export function DeviceStats({ devices }) {
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3.5">
+      <div
+        className="flex items-center gap-3 rounded-2xl border border-border/60
+          bg-card p-3.5"
+      >
         <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
           <Cpu className="h-5 w-5" />
         </div>
@@ -24,7 +27,10 @@ export function DeviceStats({ devices }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3.5">
+      <div
+        className="flex items-center gap-3 rounded-2xl border border-border/60
+          bg-card p-3.5"
+      >
         <div className="rounded-xl bg-indigo-500/10 p-2.5 text-indigo-500">
           <Binary className="h-5 w-5" />
         </div>
@@ -41,7 +47,10 @@ export function DeviceStats({ devices }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3.5">
+      <div
+        className="flex items-center gap-3 rounded-2xl border border-border/60
+          bg-card p-3.5"
+      >
         <div className="rounded-xl bg-emerald-500/10 p-2.5 text-emerald-500">
           <Radio className="h-5 w-5" />
         </div>
@@ -55,7 +64,10 @@ export function DeviceStats({ devices }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3.5">
+      <div
+        className="flex items-center gap-3 rounded-2xl border border-border/60
+          bg-card p-3.5"
+      >
         <div className="rounded-xl bg-amber-500/10 p-2.5 text-amber-500">
           <AlertTriangle className="h-5 w-5" />
         </div>

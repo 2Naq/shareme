@@ -24,7 +24,8 @@ export default function BlogAuthorsIndexPage() {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
       <Link
         href="/blog"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground no-underline hover:text-primary"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold
+          text-muted-foreground no-underline hover:text-primary"
       >
         <ArrowLeft className="size-3.5" />
         Quay lại Blog
@@ -35,7 +36,9 @@ export default function BlogAuthorsIndexPage() {
         <p className="mt-2 text-sm text-muted-foreground">
           Những người đóng góp nội dung cho blog{" "}
           <AboutHighlight
-            className="relative mx-1 inline px-1.5 py-0.5 font-medium before:absolute before:inset-0 before:block before:-skew-y-2 before:rounded before:bg-green-500"
+            className="relative mx-1 inline px-1.5 py-0.5 font-medium
+              before:absolute before:inset-0 before:block before:-skew-y-2
+              before:rounded before:bg-green-500"
             text="shareme"
           />
         </p>

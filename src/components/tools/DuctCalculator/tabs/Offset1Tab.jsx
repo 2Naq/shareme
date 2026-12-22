@@ -95,7 +95,10 @@ export default function Offset1Tab() {
     <div className="grid grid-cols-1 gap-4 md:grid-cols-[280px_1fr]">
       {/* Panel bên trái */}
       <div className="space-y-5 rounded-lg border border-border bg-card p-4">
-        <h3 className="flex items-center gap-2 text-sm font-semibold tracking-wider text-card-foreground uppercase">
+        <h3
+          className="flex items-center gap-2 text-sm font-semibold
+            tracking-wider text-card-foreground uppercase"
+        >
           <span className="inline-block h-1.5 w-1.5 rotate-45 bg-red-400" />
           Thông số
         </h3>
@@ -127,7 +130,10 @@ export default function Offset1Tab() {
             onValueChange={(v) => setBeta(Array.isArray(v) ? v[0] : v)}
           />
         </div>
-        <p className="border-t border-dashed border-border pt-3 text-xs text-muted-foreground">
+        <p
+          className="border-t border-dashed border-border pt-3 text-xs
+            text-muted-foreground"
+        >
           Dùng khi cần nâng/hạ cao độ máng bằng một đoạn chéo duy nhất (1 khúc
           gấp). Góc càng nhỏ, đường chéo càng dài nhưng độ dốc càng thấp.
         </p>
@@ -138,19 +144,34 @@ export default function Offset1Tab() {
         <div className="flex gap-1.5">
           <button
             onClick={() => setView("2d")}
-            className={`rounded border px-3 py-1.5 font-mono text-xs transition-colors ${view === "2d" ? "border-red-400 bg-red-400/10 text-red-400" : "border-border text-muted-foreground hover:text-foreground"}`}
+            className={`rounded border px-3 py-1.5 font-mono text-xs
+              transition-colors ${
+                view === "2d"
+                  ? "border-red-400 bg-red-400/10 text-red-400"
+                  : "border-border text-muted-foreground hover:text-foreground"
+              }`}
           >
             2D mặt cắt
           </button>
           <button
             onClick={() => setView("flat")}
-            className={`rounded border px-3 py-1.5 font-mono text-xs transition-colors ${view === "flat" ? "border-red-400 bg-red-400/10 text-red-400" : "border-border text-muted-foreground hover:text-foreground"}`}
+            className={`rounded border px-3 py-1.5 font-mono text-xs
+              transition-colors ${
+                view === "flat"
+                  ? "border-red-400 bg-red-400/10 text-red-400"
+                  : "border-border text-muted-foreground hover:text-foreground"
+              }`}
           >
             ✂ Trải tấm
           </button>
           <button
             onClick={() => setView("3d")}
-            className={`rounded border px-3 py-1.5 font-mono text-xs transition-colors ${view === "3d" ? "border-red-400 bg-red-400/10 text-red-400" : "border-border text-muted-foreground hover:text-foreground"}`}
+            className={`rounded border px-3 py-1.5 font-mono text-xs
+              transition-colors ${
+                view === "3d"
+                  ? "border-red-400 bg-red-400/10 text-red-400"
+                  : "border-border text-muted-foreground hover:text-foreground"
+              }`}
           >
             3D mô phỏng
           </button>
@@ -167,7 +188,10 @@ export default function Offset1Tab() {
           />
         )}
 
-        <div className="flex flex-wrap gap-4 px-0.5 text-[11px] text-muted-foreground">
+        <div
+          className="flex flex-wrap gap-4 px-0.5 text-[11px]
+            text-muted-foreground"
+        >
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-0.5 w-4 bg-gray-400" />
             Đoạn máng giữ nguyên

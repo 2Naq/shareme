@@ -30,11 +30,17 @@ export function SectionTagsIndexView({ section }: { section: DocSectionId }) {
             <Link
               key={t.slug}
               href={`/${section}/tags/${t.slug}`}
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground no-underline transition-all hover:border-primary/50 hover:text-primary"
+              className="inline-flex items-center gap-2 rounded-xl border
+                border-border bg-card px-3.5 py-2 text-sm font-medium
+                text-foreground no-underline transition-all
+                hover:border-primary/50 hover:text-primary"
             >
               <Tag className="size-3.5 text-primary" />
               <span>{t.label}</span>
-              <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
+              <span
+                className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs
+                  text-muted-foreground"
+              >
                 {t.count}
               </span>
             </Link>
@@ -69,7 +75,8 @@ export function SectionTagDetailView({
         <div className="not-prose space-y-4">
           <Link
             href={`/${section}/tags`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary no-underline hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold
+              text-primary no-underline hover:underline"
           >
             <ArrowLeft className="size-3.5" /> Xem tất cả thẻ trong{" "}
             {DOC_SECTIONS_META[section].shortLabel}
@@ -80,15 +87,23 @@ export function SectionTagDetailView({
               <Link
                 key={p.url}
                 href={p.url}
-                className="group flex flex-col justify-between rounded-xl border border-border bg-card p-4 no-underline transition-all hover:border-primary/50 hover:shadow-sm"
+                className="group flex flex-col justify-between rounded-xl border
+                  border-border bg-card p-4 no-underline transition-all
+                  hover:border-primary/50 hover:shadow-sm"
               >
                 <div>
-                  <div className="flex items-center gap-2 text-sm font-semibold text-foreground group-hover:text-primary">
+                  <div
+                    className="flex items-center gap-2 text-sm font-semibold
+                      text-foreground group-hover:text-primary"
+                  >
                     <FileText className="size-4 shrink-0 text-primary" />
                     <span>{p.title}</span>
                   </div>
                   {p.description && (
-                    <p className="mt-1.5 mb-0 line-clamp-2 text-xs text-muted-foreground">
+                    <p
+                      className="mt-1.5 mb-0 line-clamp-2 text-xs
+                        text-muted-foreground"
+                    >
                       {p.description}
                     </p>
                   )}

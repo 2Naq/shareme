@@ -11,7 +11,10 @@ export function InverterStats({ faults, registers, selectedBrand }) {
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3.5 shadow-xs">
+      <div
+        className="flex items-center gap-3 rounded-2xl border border-border/60
+          bg-card p-3.5 shadow-xs"
+      >
         <div className="rounded-xl bg-red-500/10 p-2.5 text-red-500">
           <AlertCircle className="h-5 w-5" />
         </div>
@@ -23,7 +26,10 @@ export function InverterStats({ faults, registers, selectedBrand }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3.5 shadow-xs">
+      <div
+        className="flex items-center gap-3 rounded-2xl border border-border/60
+          bg-card p-3.5 shadow-xs"
+      >
         <div className="rounded-xl bg-cyan-500/10 p-2.5 text-cyan-500">
           <Database className="h-5 w-5" />
         </div>
@@ -35,7 +41,10 @@ export function InverterStats({ faults, registers, selectedBrand }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3.5 shadow-xs">
+      <div
+        className="flex items-center gap-3 rounded-2xl border border-border/60
+          bg-card p-3.5 shadow-xs"
+      >
         <div className="rounded-xl bg-purple-500/10 p-2.5 text-purple-500">
           <Radio className="h-5 w-5" />
         </div>
@@ -52,12 +61,17 @@ export function InverterStats({ faults, registers, selectedBrand }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3.5 shadow-xs">
+      <div
+        className="flex items-center gap-3 rounded-2xl border border-border/60
+          bg-card p-3.5 shadow-xs"
+      >
         <div className="rounded-xl bg-emerald-500/10 p-2.5 text-emerald-500">
           <Layers className="h-5 w-5" />
         </div>
         <div>
-          <div className="font-mono text-xl font-bold text-foreground capitalize">
+          <div
+            className="font-mono text-xl font-bold text-foreground capitalize"
+          >
             {selectedBrand === "all" ? "10+ Hãng" : selectedBrand}
           </div>
           <div className="text-xs text-muted-foreground">Hãng biến tần</div>

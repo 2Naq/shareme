@@ -154,7 +154,10 @@ export function NotesCloudSyncPanel() {
       : 100;
 
   return (
-    <div className="space-y-3.5 rounded-2xl border border-border/80 bg-muted/25 p-3.5 text-xs">
+    <div
+      className="space-y-3.5 rounded-2xl border border-border/80 bg-muted/25
+        p-3.5 text-xs"
+    >
       {/* 1. Đồng bộ tài khoản đa thiết bị */}
       {isCloudConfigured && (
         <div className="space-y-2.5">
@@ -166,7 +169,10 @@ export function NotesCloudSyncPanel() {
               <Link
                 href="/admin"
                 onClick={() => setIsDrawerOpen(false)}
-                className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary no-underline transition-colors hover:bg-primary/20"
+                className="inline-flex items-center gap-1 rounded-full border
+                  border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px]
+                  font-semibold text-primary no-underline transition-colors
+                  hover:bg-primary/20"
               >
                 <ShieldCheck className="size-3 shrink-0" />
                 <span>Quản trị hệ thống</span>
@@ -175,10 +181,15 @@ export function NotesCloudSyncPanel() {
           </div>
 
           {user ? (
-            <div className="space-y-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-2.5">
+            <div
+              className="space-y-2.5 rounded-xl border border-emerald-500/25
+                bg-emerald-500/5 p-2.5"
+            >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex min-w-0 flex-1 items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-500" />
+                  <CheckCircle2
+                    className="mt-0.5 size-4 shrink-0 text-emerald-500"
+                  />
                   <div className="min-w-0 flex-1">
                     {editingName ? (
                       <form
@@ -221,7 +232,9 @@ export function NotesCloudSyncPanel() {
                         <button
                           type="button"
                           onClick={handleStartEditName}
-                          className="cursor-pointer rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                          className="cursor-pointer rounded p-0.5
+                            text-muted-foreground hover:bg-muted
+                            hover:text-foreground"
                           title="Đổi tên hiển thị"
                         >
                           <Pencil className="size-3" />
@@ -229,7 +242,9 @@ export function NotesCloudSyncPanel() {
                       </div>
                     )}
                     {profile?.displayName && user.email && (
-                      <div className="truncate text-[11px] text-muted-foreground">
+                      <div
+                        className="truncate text-[11px] text-muted-foreground"
+                      >
                         {user.email}
                       </div>
                     )}
@@ -267,7 +282,8 @@ export function NotesCloudSyncPanel() {
                     variant="ghost"
                     size="sm"
                     onClick={() => signOut()}
-                    className="h-7 px-2 text-[11px] text-muted-foreground hover:text-destructive"
+                    className="h-7 px-2 text-[11px] text-muted-foreground
+                      hover:text-destructive"
                     title="Đăng xuất tài khoản"
                   >
                     <LogOut className="size-3.5" />
@@ -277,13 +293,18 @@ export function NotesCloudSyncPanel() {
 
               {/* Thanh hạn mức ghi chú của tài khoản */}
               <div className="space-y-1 border-t border-border/50 pt-2">
-                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                <div
+                  className="flex items-center justify-between text-[11px]
+                    text-muted-foreground"
+                >
                   <span>Hạn mức ghi chú đồng bộ</span>
                   <span className="font-mono font-medium text-foreground">
                     {notes.length} / {noteLimit}
                   </span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                <div
+                  className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+                >
                   <div
                     style={{ width: `${usagePct}%` }}
                     className={`h-full rounded-full transition-all ${
@@ -292,21 +313,32 @@ export function NotesCloudSyncPanel() {
                         : usagePct >= 75
                           ? "bg-amber-500"
                           : "bg-emerald-500"
-                    }`}
+                      }`}
                   />
                 </div>
               </div>
 
               {syncError && (
-                <p className="rounded-lg bg-destructive/10 px-2 py-1 text-[11px] text-destructive">
+                <p
+                  className="rounded-lg bg-destructive/10 px-2 py-1 text-[11px]
+                    text-destructive"
+                >
                   {syncError}
                 </p>
               )}
             </div>
           ) : (
-            <div className="space-y-2.5 rounded-xl border border-border bg-background p-3">
-              <div className="flex items-start gap-2 rounded-lg bg-muted/60 px-2.5 py-2 text-[11px] leading-relaxed text-muted-foreground">
-                <HardDrive className="mt-0.5 size-3.5 shrink-0 text-foreground/75" />
+            <div
+              className="space-y-2.5 rounded-xl border border-border
+                bg-background p-3"
+            >
+              <div
+                className="flex items-start gap-2 rounded-lg bg-muted/60 px-2.5
+                  py-2 text-[11px] leading-relaxed text-muted-foreground"
+              >
+                <HardDrive
+                  className="mt-0.5 size-3.5 shrink-0 text-foreground/75"
+                />
                 <span>
                   <strong className="font-semibold text-foreground">
                     Ghi chú luôn được lưu sẵn trên thiết bị này.
@@ -362,12 +394,15 @@ export function NotesCloudSyncPanel() {
                 </Button>
               </form>
 
-              <p className="text-[11px] leading-relaxed text-muted-foreground/85">
+              <p
+                className="text-[11px] leading-relaxed text-muted-foreground/85"
+              >
                 Khi đăng nhập đồng bộ (hạn mức mặc định 300 ghi chú/tài khoản),
                 bạn cam kết tuân thủ{" "}
                 <Link
                   href="/terms"
-                  className="font-medium text-foreground underline underline-offset-2 hover:text-primary"
+                  className="font-medium text-foreground underline
+                    underline-offset-2 hover:text-primary"
                 >
                   Điều khoản sử dụng &amp; Quy định nội dung
                 </Link>
@@ -380,7 +415,8 @@ export function NotesCloudSyncPanel() {
 
       {/* 2. Lưu nhanh từ trang web bất kỳ */}
       <div
-        className={`space-y-1.5 ${isCloudConfigured ? "border-t border-border/60 pt-3" : ""}`}
+        className={`space-y-1.5
+          ${isCloudConfigured ? "border-t border-border/60 pt-3" : ""}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-semibold text-foreground">
@@ -395,7 +431,10 @@ export function NotesCloudSyncPanel() {
                 "Hãy kéo và thả nút này lên thanh Dấu trang (Bookmarks Bar) của trình duyệt.",
               );
             }}
-            className="inline-flex shrink-0 cursor-grab items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary no-underline transition-colors hover:bg-primary/20"
+            className="inline-flex shrink-0 cursor-grab items-center gap-1.5
+              rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1
+              text-[11px] font-semibold text-primary no-underline
+              transition-colors hover:bg-primary/20"
             title="Kéo nút này thả lên thanh Dấu trang (Ctrl+Shift+B) của trình duyệt"
           >
             <Bookmark className="size-3 shrink-0" />

@@ -14,7 +14,10 @@ export function AppHeader() {
   const isHome = pathname === "/tools";
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-background px-4">
+    <header
+      className="flex h-16 shrink-0 items-center justify-between gap-2 border-b
+        bg-background px-4"
+    >
       <div className="flex items-center gap-2">
         <SidebarTrigger className="-ml-1" />
         {!isHome && (
@@ -25,7 +28,8 @@ export function AppHeader() {
             />
             <Link
               href="/tools"
-              className="text-lg font-bold text-primary no-underline hover:text-primary/80"
+              className="text-lg font-bold text-primary no-underline
+                hover:text-primary/80"
             >
               <span className="hidden sm:flex">Về trang chủ</span>
               <Home className="block size-5 sm:hidden" />

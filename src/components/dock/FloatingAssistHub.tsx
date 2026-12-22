@@ -153,7 +153,8 @@ export function FloatingAssistHub() {
             {badgeText && (
               <Badge
                 variant="secondary"
-                className="h-4 bg-amber-500/15 px-1.5 py-0 font-mono text-[10px] text-amber-600 dark:text-amber-400"
+                className="h-4 bg-amber-500/15 px-1.5 py-0 font-mono text-[10px]
+                  text-amber-600 dark:text-amber-400"
               >
                 {badgeText}
               </Badge>
@@ -164,7 +165,11 @@ export function FloatingAssistHub() {
           </p>
         </div>
         {item.shortcut && (
-          <kbd className="hidden shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block">
+          <kbd
+            className="hidden shrink-0 rounded border border-border bg-muted
+              px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground
+              sm:inline-block"
+          >
             {item.shortcut}
           </kbd>
         )}
@@ -187,7 +192,9 @@ export function FloatingAssistHub() {
             key={item.id}
             href={item.href}
             onClick={() => setOpenHub(false)}
-            className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 no-underline transition-colors hover:bg-muted/80"
+            className="flex w-full cursor-pointer items-center gap-2.5
+              rounded-xl px-2.5 py-2 no-underline transition-colors
+              hover:bg-muted/80"
           >
             {inner}
           </Link>
@@ -200,7 +207,8 @@ export function FloatingAssistHub() {
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => setOpenHub(false)}
-          className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 no-underline transition-colors hover:bg-muted/80"
+          className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl
+            px-2.5 py-2 no-underline transition-colors hover:bg-muted/80"
         >
           {inner}
         </a>
@@ -218,7 +226,8 @@ export function FloatingAssistHub() {
               item.onSelect?.(actionCtx);
             }
           }}
-          className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-muted/80"
+          className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl
+            px-2.5 py-2 transition-colors hover:bg-muted/80"
         >
           {inner}
         </button>
@@ -246,7 +255,11 @@ export function FloatingAssistHub() {
         <button
           type="button"
           onClick={() => setIsDrawerOpen(true)}
-          className="hidden cursor-pointer items-center gap-1.5 rounded-full border border-amber-500/35 bg-card/95 px-3 py-1.5 text-xs font-semibold text-foreground shadow-md backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-amber-500/60 hover:shadow-lg sm:inline-flex"
+          className="hidden cursor-pointer items-center gap-1.5 rounded-full
+            border border-amber-500/35 bg-card/95 px-3 py-1.5 text-xs
+            font-semibold text-foreground shadow-md backdrop-blur-md
+            transition-all hover:-translate-y-0.5 hover:border-amber-500/60
+            hover:shadow-lg sm:inline-flex"
           title="Mở ngay các ghi chú bạn đã lưu ở trang này"
         >
           <NotebookPen className="size-3.5 text-amber-500" />
@@ -264,18 +277,32 @@ export function FloatingAssistHub() {
                   <button
                     type="button"
                     aria-label="Mở Trung tâm Tiện ích & Sổ tay Ghi chú (Alt+N)"
-                    className="group relative flex size-11 cursor-pointer items-center justify-center rounded-full border border-border/70 bg-card/95 text-foreground shadow-lg ring-1 ring-foreground/5 backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-primary/40 hover:bg-accent hover:shadow-xl focus:outline-hidden active:scale-95"
+                    className="group relative flex size-11 cursor-pointer
+                      items-center justify-center rounded-full border
+                      border-border/70 bg-card/95 text-foreground shadow-lg
+                      ring-1 ring-foreground/5 backdrop-blur-md transition-all
+                      duration-200 hover:scale-105 hover:border-primary/40
+                      hover:bg-accent hover:shadow-xl focus:outline-hidden
+                      active:scale-95"
                   />
                 }
               >
-                <Layers className="size-5 text-foreground transition-transform duration-200 group-hover:rotate-6 group-hover:text-primary" />
+                <Layers
+                  className="size-5 text-foreground transition-transform
+                    duration-200 group-hover:rotate-6 group-hover:text-primary"
+                />
                 {pageNotesCount > 0 ? (
-                  <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-amber-500 px-1 font-mono text-[10px] font-bold text-white shadow-xs">
+                  <span
+                    className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5
+                      items-center justify-center rounded-full bg-amber-500 px-1
+                      font-mono text-[10px] font-bold text-white shadow-xs"
+                  >
                     {pageNotesCount}
                   </span>
                 ) : user ? (
                   <span
-                    className="absolute right-0 bottom-0 size-2.5 rounded-full bg-emerald-500 ring-2 ring-background"
+                    className="absolute right-0 bottom-0 size-2.5 rounded-full
+                      bg-emerald-500 ring-2 ring-background"
                     title="Đã kết nối đồng bộ Cloud"
                   />
                 ) : null}
@@ -291,10 +318,14 @@ export function FloatingAssistHub() {
           align="end"
           side="top"
           sideOffset={10}
-          className="w-80 rounded-2xl border-border/70 bg-popover/95 p-2 shadow-2xl backdrop-blur-md"
+          className="w-80 rounded-2xl border-border/70 bg-popover/95 p-2
+            shadow-2xl backdrop-blur-md"
         >
           {/* Hub Header */}
-          <div className="flex items-center justify-between border-b border-border/60 px-2.5 pt-1 pb-2">
+          <div
+            className="flex items-center justify-between border-b
+              border-border/60 px-2.5 pt-1 pb-2"
+          >
             <div>
               <div className="text-xs font-bold text-foreground">
                 Trung tâm Trợ giúp Nhanh
@@ -304,7 +335,11 @@ export function FloatingAssistHub() {
               </div>
             </div>
             {user && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+              <span
+                className="inline-flex items-center gap-1 rounded-full
+                  bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium
+                  text-emerald-600 dark:text-emerald-400"
+              >
                 <Cloud className="size-3" />
                 Cloud
               </span>
@@ -320,7 +355,10 @@ export function FloatingAssistHub() {
               if (items.length === 0) return null;
               return (
                 <div key={grp.id} className="space-y-0.5">
-                  <div className="px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-muted-foreground/80 uppercase">
+                  <div
+                    className="px-2.5 py-0.5 text-[10px] font-semibold
+                      tracking-wider text-muted-foreground/80 uppercase"
+                  >
                     {grp.label}
                   </div>
                   {items.map((item) => renderItem(item))}
