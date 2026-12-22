@@ -43,14 +43,30 @@ const buttonVariants = cva(
 );
 
 function Button({
-  className,
+  className = undefined,
   variant = "default",
   size = "default",
+  nativeButton = undefined,
   ...props
 }) {
+  const isNonButtonIntrinsic =
+    props.render &&
+    typeof props.render === "object" &&
+    "type" in props.render &&
+    typeof props.render.type === "string" &&
+    props.render.type !== "button";
+
+  const resolvedNativeButton =
+    nativeButton !== undefined
+      ? nativeButton
+      : isNonButtonIntrinsic
+        ? false
+        : undefined;
+
   return (
     <ButtonPrimitive
       data-slot="button"
+      nativeButton={resolvedNativeButton}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />

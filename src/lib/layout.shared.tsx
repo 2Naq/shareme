@@ -2,6 +2,7 @@ import React from "react";
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
 import { myData } from "@/constants/my-data";
 import { withBasePath } from "@/lib/base-path";
+// import { UserNavMenu } from "@/components/account/UserNavMenu";
 
 /** Logo gốc của Automation Notes (`/favicon.svg`) — giữ nguyên như bản Docusaurus cũ. */
 export function BrandLogo({ className = "size-8" }: { className?: string }) {
@@ -34,6 +35,11 @@ export function baseOptions(): BaseLayoutProps {
       { text: "Blog", url: "/blog", active: "nested-url" },
       { text: "Tool", url: "/tools", active: "nested-url" },
       { text: "About Me", url: "/about", active: "url" },
+      // {
+      //   type: "custom",
+      //   secondary: true,
+      //   children: <UserNavMenu />,
+      // },
     ],
   };
 }

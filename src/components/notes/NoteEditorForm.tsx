@@ -170,6 +170,7 @@ export function NoteEditorForm({
             <Input
               type="url"
               required
+              maxLength={2048}
               placeholder="https://docs.we-con.com.cn/..."
               value={externalUrl}
               onChange={(e) => setExternalUrl(e.target.value)}
@@ -201,6 +202,7 @@ export function NoteEditorForm({
       <div className="space-y-1">
         <Input
           type="text"
+          maxLength={300}
           placeholder="Tiêu đề gợi nhớ (ví dụ: Cấu hình Modbus VC FC.01=5)..."
           value={noteTitle}
           onChange={(e) => setNoteTitle(e.target.value)}
@@ -212,6 +214,7 @@ export function NoteEditorForm({
       <div className="space-y-1">
         <Textarea
           rows={2}
+          maxLength={3000}
           placeholder={
             sourceType === "internal"
               ? "Đoạn trích trên trang (để nhảy thẳng & tô sáng đúng câu khi mở lại)..."
@@ -228,11 +231,15 @@ export function NoteEditorForm({
         <Textarea
           rows={3}
           autoFocus
+          maxLength={8000}
           placeholder="Ghi chú cá nhân của bạn (lưu ý đấu dây, thông số thực tế, kinh nghiệm sửa lỗi...)"
           value={content}
           onChange={(e) => setContent(e.target.value)}
           className="min-h-18 resize-y text-xs"
         />
+        <div className="text-right text-[10px] text-muted-foreground/75">
+          {content.length}/8000 ký tự
+        </div>
       </div>
 
       {/* Tags & Color Picker */}

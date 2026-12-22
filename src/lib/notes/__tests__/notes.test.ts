@@ -10,7 +10,12 @@ import {
   formatNotesAsMarkdown,
   mergeNotesLww,
   parseImportedNotesJson,
+  rowToProfile,
 } from "../notes-sync-utils";
+import {
+  isDockBubbleHiddenRoute,
+  isNoteFeatureIgnoredRoute,
+} from "../notes-route-config";
 import type { SharemeNote } from "../types";
 
 function makeNote(overrides: Partial<SharemeNote> = {}): SharemeNote {
@@ -204,5 +209,70 @@ describe("Notes Two-Way Cloud Sync (Last-Write-Wins + Tombstones) & Backup", () 
 
     expect(merged).toHaveLength(3);
     expect(toPushRemote.map((n) => n.id)).toEqual(["offline-1", "offline-2"]);
+  });
+
+  it("maps user profile row with default note_limit = 300 and custom admin note_limit", () => {
+    const defaultProfile = rowToProfile({
+      user_id: "u-1",
+      email: "user@example.com",
+      display_name: "Kỹ sư A",
+      avatar_url: "",
+      provider: "google",
+      role: "user",
+      note_limit: Number.NaN,
+      is_suspended: false,
+      created_at: "2026-12-22T00:00:00.000Z",
+      updated_at: "2026-12-22T00:00:00.000Z",
+    });
+    expect(defaultProfile.noteLimit).toBe(300);
+    expect(defaultProfile.role).toBe("user");
+
+    const adminProfile = rowToProfile({
+      user_id: "u-admin",
+      email: "annguyen.bluedot@gmail.com",
+      display_name: "An Nguyễn",
+      avatar_url: "",
+      provider: "google",
+      role: "admin",
+      note_limit: 5000,
+      is_suspended: false,
+      created_at: "2026-12-22T00:00:00.000Z",
+      updated_at: "2026-12-22T00:00:00.000Z",
+    });
+    expect(adminProfile.noteLimit).toBe(5000);
+    expect(adminProfile.role).toBe("admin");
+  });
+
+  it("ignores note selection on system, index, and admin routes while allowing docs, blog articles, and tools", () => {
+    // Ignored routes
+    expect(isNoteFeatureIgnoredRoute("/")).toBe(true);
+    expect(isNoteFeatureIgnoredRoute("/shareme/admin")).toBe(true);
+    expect(isNoteFeatureIgnoredRoute("/admin/users")).toBe(true);
+    expect(isNoteFeatureIgnoredRoute("/about")).toBe(true);
+    expect(isNoteFeatureIgnoredRoute("/privacy")).toBe(true);
+    expect(isNoteFeatureIgnoredRoute("/terms")).toBe(true);
+    expect(isNoteFeatureIgnoredRoute("/docs")).toBe(true);
+    expect(isNoteFeatureIgnoredRoute("/tools")).toBe(true);
+    expect(isNoteFeatureIgnoredRoute("/blog")).toBe(true);
+    expect(isNoteFeatureIgnoredRoute("/blog/page/2")).toBe(true);
+    expect(isNoteFeatureIgnoredRoute("/blog/authors/an-nguyen")).toBe(true);
+    expect(isNoteFeatureIgnoredRoute("/plc/tags/modbus")).toBe(true);
+    expect(isNoteFeatureIgnoredRoute("/inverter/category/wecon")).toBe(true);
+
+    // Allowed reading & engineering routes
+    expect(isNoteFeatureIgnoredRoute("/plc/wecon/04-program-flow")).toBe(false);
+    expect(isNoteFeatureIgnoredRoute("/inverter/wecon/wecon-manual")).toBe(
+      false,
+    );
+    expect(
+      isNoteFeatureIgnoredRoute(
+        "/blog/dau-noi-limit-home-plc-lx6v-servo-vd3e-ethercat",
+      ),
+    ).toBe(false);
+    expect(isNoteFeatureIgnoredRoute("/tools/inverter-faults")).toBe(false);
+
+    // Dock bubble hidden on /admin
+    expect(isDockBubbleHiddenRoute("/admin")).toBe(true);
+    expect(isDockBubbleHiddenRoute("/plc/intro")).toBe(false);
   });
 });

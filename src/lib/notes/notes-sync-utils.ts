@@ -1,6 +1,42 @@
 import { BASE_PATH } from "@/lib/base-path";
 import { buildExternalJumpUrl } from "./anchor-locator";
-import type { NoteColor, SharemeNote } from "./types";
+import type {
+  NoteColor,
+  SharemeNote,
+  SharemeUserProfile,
+  UserRole,
+} from "./types";
+
+export interface DbProfileRow {
+  user_id: string;
+  email: string;
+  display_name: string;
+  avatar_url: string;
+  provider: string;
+  role: UserRole;
+  note_limit: number;
+  is_suspended: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export function rowToProfile(row: DbProfileRow): SharemeUserProfile {
+  return {
+    userId: row.user_id,
+    email: row.email || "",
+    displayName: row.display_name || "",
+    avatarUrl: row.avatar_url || "",
+    provider: row.provider || "email",
+    role: row.role === "admin" ? "admin" : "user",
+    noteLimit:
+      typeof row.note_limit === "number" && !Number.isNaN(row.note_limit)
+        ? row.note_limit
+        : 300,
+    isSuspended: Boolean(row.is_suspended),
+    createdAt: row.created_at || new Date().toISOString(),
+    updatedAt: row.updated_at || new Date().toISOString(),
+  };
+}
 
 export interface DbNoteRow {
   id: string;
@@ -145,23 +181,30 @@ export function formatNotesAsMarkdown(
   return lines.join("\n");
 }
 
-export function parseImportedNotesJson(rawJson: string): SharemeNote[] {
+export function parseImportedNotesJson(
+  rawJson: string,
+  maxItems = 300,
+): SharemeNote[] {
   const parsed = JSON.parse(rawJson);
   if (!Array.isArray(parsed)) {
     throw new Error("Định dạng file JSON không hợp lệ.");
   }
+  const safeLimit = Math.max(1, Math.min(50000, maxItems));
   return parsed
     .filter((item) => item && typeof item === "object" && item.url)
+    .slice(0, safeLimit)
     .map((item) => ({
       id: item.id || generateUuid(),
       sourceType: item.sourceType === "external" ? "external" : "internal",
-      url: String(item.url),
-      pageTitle: String(item.pageTitle || ""),
-      noteTitle: String(item.noteTitle || ""),
-      content: String(item.content || ""),
-      quote: String(item.quote || ""),
+      url: String(item.url).slice(0, 2048),
+      pageTitle: String(item.pageTitle || "").slice(0, 300),
+      noteTitle: String(item.noteTitle || "").slice(0, 300),
+      content: String(item.content || "").slice(0, 8000),
+      quote: String(item.quote || "").slice(0, 3000),
       anchor: item.anchor || {},
-      tags: Array.isArray(item.tags) ? item.tags.map(String) : [],
+      tags: Array.isArray(item.tags)
+        ? item.tags.slice(0, 15).map((t: unknown) => String(t).slice(0, 40))
+        : [],
       color: (item.color as NoteColor) || "amber",
       isPinned: Boolean(item.isPinned),
       deletedAt: item.deletedAt || null,

@@ -5,13 +5,13 @@ import { myData } from "@/constants/my-data";
 import { withBasePath } from "@/lib/base-path";
 import { ClassicNavbar } from "@/components/classic/ClassicNavbar";
 
-/** Trang chủ giữ nguyên giao diện cũ (Docusaurus): chào mừng + gif + nút "Get started". */
+/** Trang chủ giữ nguyên giao diện cũ (Docusaurus): chào mừng + gif + nút "Get started", footer nhỏ luôn neo sát cuối trang. */
 export default function HomePage() {
   return (
     <>
       <ClassicNavbar />
-      <div className="custom-layout-wrapper bg-background">
-        <main className="container mx-auto flex min-h-[calc(100vh-60px)] flex-col items-center justify-center px-4 text-center">
+      <div className="custom-layout-wrapper flex min-h-[calc(100vh-60px)] flex-col bg-background">
+        <main className="container mx-auto flex flex-1 flex-col items-center justify-center px-4 py-6 text-center">
           <h1 className="text-6xl font-bold text-primary">
             Welcom to {myData.brand_name}
           </h1>
@@ -33,8 +33,10 @@ export default function HomePage() {
             <span className="mb-0.5 leading-none">Get started</span>
             <ArrowRight className="size-5" />
           </Link>
+        </main>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground/80">
+        <footer className="mt-auto py-4 text-center">
+          <div className="container mx-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 text-xs text-muted-foreground/80">
             <span>ShareMe · {myData.brand_name}</span>
             <span>·</span>
             <Link
@@ -48,7 +50,7 @@ export default function HomePage() {
               Terms of Service
             </Link>
           </div>
-        </main>
+        </footer>
       </div>
     </>
   );

@@ -13,7 +13,12 @@ import { usePathname, useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { BASE_PATH } from "@/lib/base-path";
-import type { NoteDraftInput, SharemeNote, SyncState } from "./types";
+import type {
+  NoteDraftInput,
+  SharemeNote,
+  SharemeUserProfile,
+  SyncState,
+} from "./types";
 import {
   buildExternalJumpUrl,
   normalizeInternalNoteUrl,
@@ -21,12 +26,14 @@ import {
 } from "./anchor-locator";
 import {
   type DbNoteRow,
+  type DbProfileRow,
   formatNotesAsMarkdown,
   generateUuid,
   mergeNotesLww,
   noteToRow,
   parseImportedNotesJson,
   rowToNote,
+  rowToProfile,
 } from "./notes-sync-utils";
 import {
   getSupabaseBrowserClient,
@@ -36,32 +43,28 @@ import {
 export { mergeNotesLww } from "./notes-sync-utils";
 
 const LOCAL_STORAGE_KEY = "shareme:notes:v1";
+const DEFAULT_NOTE_LIMIT = 300;
 
 interface NotesContextValue {
-  /** Danh sách ghi chú đang hoạt động (đã lọc bỏ `deletedAt !== null`) */
   notes: SharemeNote[];
-  /** Ghi chú thuộc đúng trang hiện tại trên ShareMe */
   currentPageNotes: SharemeNote[];
   currentInternalUrl: string;
-  /** Trạng thái mở ngăn Sổ tay Ghi chú */
   isDrawerOpen: boolean;
   setIsDrawerOpen: (open: boolean) => void;
-  /** Bản nháp đang mở trong Form (khi bấm từ Selection Popover, Bookmarklet hoặc Sửa) */
   activeDraft: NoteDraftInput | null;
   openDrawerWithDraft: (draft?: NoteDraftInput | null) => void;
   closeDraft: () => void;
-  /** CRUD Local-First + Tự động đẩy Cloud */
-  saveNote: (draft: NoteDraftInput) => SharemeNote;
+  saveNote: (draft: NoteDraftInput) => SharemeNote | null;
   deleteNote: (id: string) => void;
   togglePinNote: (id: string) => void;
   jumpToNote: (note: SharemeNote) => void;
-  /** Xuất / Nhập dữ liệu */
   exportJson: () => void;
   exportMarkdown: () => void;
   importJsonText: (rawJson: string) => number;
-  /** Auth & Cloud Sync */
   isCloudConfigured: boolean;
+  isAuthReady: boolean;
   user: User | null;
+  profile: SharemeUserProfile | null;
   syncState: SyncState;
   lastSyncedAt: string | null;
   syncError: string | null;
@@ -69,6 +72,8 @@ interface NotesContextValue {
   signInWithMagicLink: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
   syncNow: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
+  updateOwnDisplayName: (displayName: string) => Promise<boolean>;
 }
 
 const NotesContext = createContext<NotesContextValue | null>(null);
@@ -79,12 +84,14 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
 
   const [allRecords, setAllRecords] = useState<SharemeNote[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const [isAuthReady, setIsAuthReady] = useState(false);
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [activeDraft, setActiveDraft] = useState<NoteDraftInput | null>(null);
 
   const isCloudConfigured = hasEnvSupabaseConfig();
   const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<SharemeUserProfile | null>(null);
   const [syncState, setSyncState] = useState<SyncState>("idle");
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -94,6 +101,9 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
 
   const userRef = useRef<User | null>(null);
   userRef.current = user;
+
+  const profileRef = useRef<SharemeUserProfile | null>(null);
+  profileRef.current = profile;
 
   const pendingJumpNoteRef = useRef<SharemeNote | null>(null);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -106,7 +116,7 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
     );
   }, [pathname]);
 
-  // 1. Khởi tạo từ localStorage + đồng bộ đa tab trình duyệt
+  // 1. Khởi tạo từ localStorage + đồng bộ đa tab
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
@@ -148,7 +158,30 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // 2. Đồng bộ 2 chiều với Cloud
+  // 2. Tải hồ sơ tài khoản (`shareme_profiles`) lấy `role`, `note_limit`, `display_name`, `is_suspended`
+  const refreshProfile = useCallback(async () => {
+    const client = getSupabaseBrowserClient();
+    if (!client) return;
+    const {
+      data: { session },
+    } = await client.auth.getSession();
+    if (!session?.user) {
+      setProfile(null);
+      return;
+    }
+
+    const { data } = await client
+      .from("shareme_profiles")
+      .select("*")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    if (data) {
+      setProfile(rowToProfile(data as DbProfileRow));
+    }
+  }, []);
+
+  // 3. Đồng bộ 2 chiều với Cloud
   const syncNow = useCallback(async () => {
     const client = getSupabaseBrowserClient();
     if (!client) return;
@@ -166,25 +199,55 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
     setSyncError(null);
 
     try {
-      const { data: rows, error } = await client
-        .from("shareme_notes")
-        .select("*")
-        .eq("user_id", session.user.id);
+      const [profileRes, notesRes] = await Promise.all([
+        client
+          .from("shareme_profiles")
+          .select("*")
+          .eq("user_id", session.user.id)
+          .maybeSingle(),
+        client.from("shareme_notes").select("*").eq("user_id", session.user.id),
+      ]);
 
-      if (error) throw error;
+      let activeLimit = DEFAULT_NOTE_LIMIT;
+      let isSuspended = false;
 
-      const remoteNotes = ((rows || []) as DbNoteRow[]).map(rowToNote);
+      if (profileRes.data) {
+        const prof = rowToProfile(profileRes.data as DbProfileRow);
+        setProfile(prof);
+        profileRef.current = prof;
+        activeLimit = prof.noteLimit;
+        isSuspended = prof.isSuspended;
+      }
+
+      if (notesRes.error) throw notesRes.error;
+
+      const remoteNotes = ((notesRes.data || []) as DbNoteRow[]).map(rowToNote);
       const { merged, toPushRemote } = mergeNotesLww(
         allRecordsRef.current,
         remoteNotes,
       );
 
+      if (isSuspended) {
+        persistRecords(merged);
+        setSyncState("error");
+        setSyncError(
+          "Tài khoản của bạn đã bị tạm khóa quyền đồng bộ do vi phạm Điều khoản sử dụng.",
+        );
+        return;
+      }
+
       if (toPushRemote.length > 0) {
-        const payload = toPushRemote.map((n) => noteToRow(n, session.user.id));
-        const { error: upsertErr } = await client
-          .from("shareme_notes")
-          .upsert(payload, { onConflict: "id" });
-        if (upsertErr) throw upsertErr;
+        // Chỉ đẩy trong phạm vi hạn mức note_limit của tài khoản
+        const slicedToPush = toPushRemote.slice(0, Math.max(0, activeLimit));
+        if (slicedToPush.length > 0) {
+          const payload = slicedToPush.map((n) =>
+            noteToRow(n, session.user.id),
+          );
+          const { error: upsertErr } = await client
+            .from("shareme_notes")
+            .upsert(payload, { onConflict: "id" });
+          if (upsertErr) throw upsertErr;
+        }
       }
 
       persistRecords(merged);
@@ -201,7 +264,6 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
   }, [persistRecords]);
 
   const scheduleCloudSync = useCallback(() => {
-    // Khi chưa đăng nhập, dữ liệu đã được lưu an toàn trong localStorage — không gọi mạng
     if (!userRef.current || !getSupabaseBrowserClient()) return;
     if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
     syncTimerRef.current = setTimeout(() => {
@@ -209,31 +271,41 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
     }, 650);
   }, [syncNow]);
 
-  // 3. Lắng nghe phiên đăng nhập & tự động đồng bộ
+  // 4. Lắng nghe phiên đăng nhập
   useEffect(() => {
     if (!hydrated) return;
     const client = getSupabaseBrowserClient();
     if (!client) {
       setUser(null);
+      setProfile(null);
+      setIsAuthReady(true);
       return;
     }
 
-    client.auth.getSession().then(({ data }) => {
-      const currentUser = data.session?.user || null;
-      setUser(currentUser);
-      if (currentUser) {
-        syncNow();
-      }
-    });
+    client.auth
+      .getSession()
+      .then(({ data }) => {
+        const currentUser = data.session?.user || null;
+        setUser(currentUser);
+        setIsAuthReady(true);
+        if (currentUser) {
+          syncNow();
+        }
+      })
+      .catch(() => {
+        setIsAuthReady(true);
+      });
 
     const {
       data: { subscription },
     } = client.auth.onAuthStateChange((_event, session) => {
       const nextUser = session?.user || null;
       setUser(nextUser);
+      setIsAuthReady(true);
       if (nextUser) {
         syncNow();
       } else {
+        setProfile(null);
         setSyncState("idle");
       }
     });
@@ -249,7 +321,7 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
     };
   }, [hydrated, syncNow]);
 
-  // 4. Bắt tham số `?quicknote=1` từ Bookmarklet trang ngoài & thực thi pending jump khi chuyển route
+  // 5. Bắt tham số `?quicknote=1` từ Bookmarklet & thực thi pending jump
   useEffect(() => {
     if (!hydrated || typeof window === "undefined") return;
 
@@ -298,37 +370,63 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
     }
   }, [hydrated, pathname]);
 
-  // 5. CRUD Operations
+  // 6. CRUD Operations
   const saveNote = useCallback(
-    (draft: NoteDraftInput): SharemeNote => {
+    (draft: NoteDraftInput): SharemeNote | null => {
       const nowIso = new Date().toISOString();
       const cleanTags = Array.from(
         new Set(
           (draft.tags || [])
-            .map((t) => t.trim().replace(/^#/, ""))
+            .map((t) => t.trim().replace(/^#/, "").slice(0, 40))
             .filter(Boolean),
         ),
-      );
+      ).slice(0, 15);
 
-      const normalizedUrl =
+      const normalizedUrl = (
         draft.sourceType === "internal"
           ? normalizeInternalNoteUrl(draft.url || currentInternalUrl)
-          : (draft.url || "").trim();
+          : (draft.url || "").trim()
+      ).slice(0, 2048);
 
       const existing = draft.id
         ? allRecordsRef.current.find((n) => n.id === draft.id)
         : undefined;
 
+      if (!existing && userRef.current) {
+        if (profileRef.current?.isSuspended) {
+          toast.error(
+            "Tài khoản của bạn đã bị tạm khóa quyền đồng bộ do vi phạm Điều khoản sử dụng.",
+          );
+          return null;
+        }
+        const effectiveLimit =
+          profileRef.current?.noteLimit ?? DEFAULT_NOTE_LIMIT;
+        const activeCount = allRecordsRef.current.filter(
+          (n) => !n.deletedAt,
+        ).length;
+        if (activeCount >= effectiveLimit) {
+          toast.error(
+            `Bạn đã đạt hạn mức tối đa ${effectiveLimit} ghi chú của tài khoản. Vui lòng xóa bớt ghi chú cũ hoặc tải bản sao lưu.`,
+          );
+          return null;
+        }
+      }
+
       const saved: SharemeNote = {
         id: existing?.id || draft.id || generateUuid(),
         sourceType: draft.sourceType,
         url: normalizedUrl,
-        pageTitle:
+        pageTitle: (
           (draft.pageTitle ?? existing?.pageTitle ?? "").trim() ||
-          (typeof document !== "undefined" ? document.title : ""),
-        noteTitle: (draft.noteTitle ?? existing?.noteTitle ?? "").trim(),
-        content: (draft.content ?? existing?.content ?? "").trim(),
-        quote: (draft.quote ?? existing?.quote ?? "").trim(),
+          (typeof document !== "undefined" ? document.title : "")
+        ).slice(0, 300),
+        noteTitle: (draft.noteTitle ?? existing?.noteTitle ?? "")
+          .trim()
+          .slice(0, 300),
+        content: (draft.content ?? existing?.content ?? "")
+          .trim()
+          .slice(0, 8000),
+        quote: (draft.quote ?? existing?.quote ?? "").trim().slice(0, 3000),
         anchor: draft.anchor ?? existing?.anchor ?? {},
         tags: cleanTags,
         color: draft.color || existing?.color || "amber",
@@ -411,7 +509,7 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
     setActiveDraft(null);
   }, []);
 
-  // 6. Export / Import
+  // 7. Export / Import
   const activeNotes = useMemo(() => {
     return allRecords
       .filter((n) => !n.deletedAt)
@@ -453,7 +551,9 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
 
   const importJsonText = useCallback(
     (rawJson: string): number => {
-      const validIncoming = parseImportedNotesJson(rawJson);
+      const effectiveLimit =
+        profileRef.current?.noteLimit ?? DEFAULT_NOTE_LIMIT;
+      const validIncoming = parseImportedNotesJson(rawJson, effectiveLimit);
       const { merged } = mergeNotesLww(allRecordsRef.current, validIncoming);
       persistRecords(merged);
       scheduleCloudSync();
@@ -462,7 +562,32 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
     [persistRecords, scheduleCloudSync],
   );
 
-  // 7. Auth Actions
+  // 8. Profile & Auth Actions
+  const updateOwnDisplayName = useCallback(
+    async (displayName: string): Promise<boolean> => {
+      const client = getSupabaseBrowserClient();
+      if (!client) return false;
+      const clean = displayName.trim();
+      if (!clean || clean.length > 120) {
+        toast.error("Tên hiển thị phải từ 1 đến 120 ký tự.");
+        return false;
+      }
+      const { data, error } = await client.rpc("update_own_display_name", {
+        p_display_name: clean,
+      });
+      if (error) {
+        toast.error(error.message || "Không thể cập nhật tên hiển thị.");
+        return false;
+      }
+      if (data) {
+        setProfile(rowToProfile(data as DbProfileRow));
+      }
+      toast.success("Đã cập nhật tên hiển thị!");
+      return true;
+    },
+    [],
+  );
+
   const signInWithOAuth = useCallback(async (provider: "github" | "google") => {
     const client = getSupabaseBrowserClient();
     if (!client) {
@@ -512,6 +637,7 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
       await client.auth.signOut();
     }
     setUser(null);
+    setProfile(null);
     setSyncState("idle");
     toast.success(
       "Đã đăng xuất tài khoản (ghi chú trên thiết bị này vẫn được giữ nguyên).",
@@ -536,7 +662,9 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
       exportMarkdown,
       importJsonText,
       isCloudConfigured,
+      isAuthReady,
       user,
+      profile,
       syncState,
       lastSyncedAt,
       syncError,
@@ -544,6 +672,8 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
       signInWithMagicLink,
       signOut,
       syncNow,
+      refreshProfile,
+      updateOwnDisplayName,
     }),
     [
       activeNotes,
@@ -561,7 +691,9 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
       exportMarkdown,
       importJsonText,
       isCloudConfigured,
+      isAuthReady,
       user,
+      profile,
       syncState,
       lastSyncedAt,
       syncError,
@@ -569,6 +701,8 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
       signInWithMagicLink,
       signOut,
       syncNow,
+      refreshProfile,
+      updateOwnDisplayName,
     ],
   );
 

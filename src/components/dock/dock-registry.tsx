@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Bug,
+  FolderKanban,
   GitPullRequest,
   Globe,
   MessageSquare,
@@ -18,6 +19,7 @@ export type DockGroupId = "workspace" | "quick-tools" | "community";
 export interface DockActionContext {
   notesCount: number;
   currentPageNotesCount: number;
+  isPageNoteAllowed: boolean;
   isCloudSynced: boolean;
   openNotesDrawer: () => void;
   openQuickPageNote: () => void;
@@ -35,6 +37,7 @@ export interface DockAppletItem {
   iconToneClass: string;
   shortcut?: string;
   href?: string;
+  isHidden?: (ctx: DockActionContext) => boolean;
   getBadge?: (ctx: DockActionContext) => string | null;
   onSelect?: (ctx: DockActionContext) => void;
   children?: Omit<DockAppletItem, "group" | "children">[];
@@ -56,7 +59,7 @@ export const DOCK_APPLETS: DockAppletItem[] = [
   {
     id: "notes-drawer",
     group: "workspace",
-    label: "Mở Sổ tay ghi chú",
+    label: "Mở ngăn Sổ tay nhanh",
     description: "Xem ghi chú đã lưu, nhảy tới đoạn văn & đồng bộ",
     icon: NotebookPen,
     iconToneClass: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
@@ -70,12 +73,22 @@ export const DOCK_APPLETS: DockAppletItem[] = [
     onSelect: (ctx) => ctx.openNotesDrawer(),
   },
   {
+    id: "notes-workspace-page",
+    group: "workspace",
+    label: "Trang quản lý Ghi chú",
+    description: "Không gian toàn màn hình, lọc màu, thẻ & sao lưu",
+    icon: FolderKanban,
+    iconToneClass: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
+    href: "/notes",
+  },
+  {
     id: "quick-note-page",
     group: "workspace",
     label: "Ghi chú nhanh trang này",
     description: "Tạo note mới gắn với bài đang đọc",
     icon: PlusCircle,
     iconToneClass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+    isHidden: (ctx) => !ctx.isPageNoteAllowed,
     onSelect: (ctx) => ctx.openQuickPageNote(),
   },
   {

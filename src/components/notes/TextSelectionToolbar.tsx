@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { BookmarkPlus, NotebookPen } from "lucide-react";
 import { toast } from "sonner";
 import { captureCurrentSelection } from "@/lib/notes/anchor-locator";
+import { isNoteFeatureIgnoredRoute } from "@/lib/notes/notes-route-config";
 import type { NoteAnchor } from "@/lib/notes/types";
 import { useNotes } from "@/lib/notes/notes-store";
 
@@ -18,8 +19,13 @@ export function TextSelectionToolbar() {
   const { currentInternalUrl, saveNote, openDrawerWithDraft, setIsDrawerOpen } =
     useNotes();
   const [popup, setPopup] = useState<SelectionPopupState | null>(null);
+  const isIgnoredRoute = isNoteFeatureIgnoredRoute(currentInternalUrl);
 
   const updateSelectionPopup = useCallback(() => {
+    if (isIgnoredRoute) {
+      setPopup(null);
+      return;
+    }
     const captured = captureCurrentSelection();
     if (!captured) {
       setPopup(null);
@@ -46,7 +52,10 @@ export function TextSelectionToolbar() {
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || isIgnoredRoute) {
+      setPopup(null);
+      return;
+    }
 
     let rafId = 0;
     const scheduleCheck = () => {
@@ -78,9 +87,9 @@ export function TextSelectionToolbar() {
       window.removeEventListener("resize", handleClearOnScroll);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [updateSelectionPopup]);
+  }, [updateSelectionPopup, isIgnoredRoute]);
 
-  if (!popup) return null;
+  if (!popup || isIgnoredRoute) return null;
 
   const pageTitle =
     typeof document !== "undefined"
@@ -112,7 +121,7 @@ export function TextSelectionToolbar() {
     setPopup(null);
     window.getSelection()?.removeAllRanges();
 
-    saveNote({
+    const saved = saveNote({
       sourceType: "internal",
       url: currentInternalUrl,
       pageTitle,
@@ -121,6 +130,8 @@ export function TextSelectionToolbar() {
       anchor: snap.anchor,
       color: "amber",
     });
+
+    if (!saved) return;
 
     toast.success("Đã lưu đoạn trích vào Sổ tay!", {
       action: {

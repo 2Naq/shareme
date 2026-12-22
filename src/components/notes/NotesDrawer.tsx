@@ -28,6 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useNotes } from "@/lib/notes/notes-store";
+import { isNoteFeatureIgnoredRoute } from "@/lib/notes/notes-route-config";
 import { NOTE_COLORS, type SharemeNote } from "@/lib/notes/types";
 import { NoteEditorForm } from "./NoteEditorForm";
 import { NotesCloudSyncPanel } from "./NotesCloudSyncPanel";
@@ -64,6 +65,7 @@ export function NotesDrawer() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [showSyncSettings, setShowSyncSettings] = useState(false);
+  const isPageNoteIgnored = isNoteFeatureIgnoredRoute(currentInternalUrl);
 
   const defaultPageTitle =
     typeof document !== "undefined"
@@ -128,14 +130,14 @@ export function NotesDrawer() {
     <Sheet open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
       <SheetContent
         side="right"
-        className="flex h-full w-full flex-col gap-0 p-0 data-[side=right]:sm:max-w-md"
+        className="flex h-full flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:max-w-full data-[side=right]:sm:w-112 data-[side=right]:sm:max-w-md"
       >
         {/* Header */}
         <SheetHeader className="border-b border-border/70 px-4 pt-4 pb-3">
-          <div className="flex items-center justify-between gap-2 pr-8">
-            <SheetTitle className="flex min-w-0 items-center gap-2 text-base font-bold">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pr-9">
+            <SheetTitle className="flex items-center gap-2 text-sm font-bold whitespace-nowrap sm:text-base">
               <NotebookPen className="size-4 shrink-0 text-primary" />
-              <span className="truncate">Sổ tay ghi chú</span>
+              <span>Sổ tay ghi chú</span>
               <Badge
                 variant="secondary"
                 className="shrink-0 font-mono text-[11px]"
@@ -182,24 +184,30 @@ export function NotesDrawer() {
 
           {/* Quick Create Action Row */}
           {!activeDraft && (
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
-              <Button
-                type="button"
-                size="sm"
-                onClick={() =>
-                  openDrawerWithDraft({
-                    sourceType: "internal",
-                    url: currentInternalUrl,
-                    pageTitle: defaultPageTitle,
-                    noteTitle: defaultPageTitle,
-                    color: "amber",
-                  })
-                }
-                className="h-8 gap-1.5 text-xs"
-              >
-                <Plus className="size-3.5" />
-                Ghi chú trang này
-              </Button>
+            <div
+              className={`mt-2.5 grid grid-cols-1 gap-2 ${
+                isPageNoteIgnored ? "" : "min-[340px]:grid-cols-2"
+              }`}
+            >
+              {!isPageNoteIgnored && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() =>
+                    openDrawerWithDraft({
+                      sourceType: "internal",
+                      url: currentInternalUrl,
+                      pageTitle: defaultPageTitle,
+                      noteTitle: defaultPageTitle,
+                      color: "amber",
+                    })
+                  }
+                  className="h-8 min-w-0 gap-1.5 overflow-hidden px-2.5 text-xs"
+                >
+                  <Plus className="size-3.5 shrink-0" />
+                  <span className="truncate">Ghi chú trang này</span>
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="outline"
@@ -211,10 +219,10 @@ export function NotesDrawer() {
                     color: "blue",
                   })
                 }
-                className="h-8 gap-1.5 text-xs"
+                className="h-8 min-w-0 gap-1.5 overflow-hidden px-2.5 text-xs"
               >
-                <Globe className="size-3.5" />
-                Lưu link web ngoài
+                <Globe className="size-3.5 shrink-0" />
+                <span className="truncate">Lưu link web ngoài</span>
               </Button>
             </div>
           )}
@@ -237,8 +245,8 @@ export function NotesDrawer() {
                 defaultInternalUrl={currentInternalUrl}
                 defaultPageTitle={defaultPageTitle}
                 onSave={(draft) => {
-                  saveNote(draft);
-                  closeDraft();
+                  const saved = saveNote(draft);
+                  if (saved) closeDraft();
                 }}
                 onCancel={closeDraft}
               />
@@ -246,7 +254,7 @@ export function NotesDrawer() {
 
             {/* Filter Tabs + Search */}
             <div className="space-y-2">
-              <div className="grid grid-cols-4 gap-1 rounded-xl bg-muted/70 p-1 text-[11px] font-medium">
+              <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted/70 p-1 text-[11px] font-medium min-[360px]:grid-cols-4">
                 {(
                   [
                     {

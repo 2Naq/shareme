@@ -23,7 +23,7 @@ function DropdownMenuContent({
   alignOffset = 0,
   side = "bottom",
   sideOffset = 4,
-  className,
+  className = undefined,
   ...props
 }) {
   return (
@@ -52,7 +52,11 @@ function DropdownMenuGroup({ ...props }) {
   return <div data-slot="dropdown-menu-group" {...props} />;
 }
 
-function DropdownMenuLabel({ className, inset, ...props }) {
+function DropdownMenuLabel({
+  className = undefined,
+  inset = undefined,
+  ...props
+}) {
   return (
     <div
       data-slot="dropdown-menu-label"
@@ -66,7 +70,12 @@ function DropdownMenuLabel({ className, inset, ...props }) {
   );
 }
 
-function DropdownMenuItem({ className, inset, variant = "default", ...props }) {
+function DropdownMenuItem({
+  className = undefined,
+  inset = undefined,
+  variant = "default",
+  ...props
+}) {
   return (
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
@@ -190,7 +199,7 @@ function DropdownMenuRadioItem({ className, children, inset, ...props }) {
   );
 }
 
-function DropdownMenuSeparator({ className, ...props }) {
+function DropdownMenuSeparator({ className = undefined, ...props }) {
   return (
     <MenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
@@ -200,7 +209,7 @@ function DropdownMenuSeparator({ className, ...props }) {
   );
 }
 
-function DropdownMenuShortcut({ className, ...props }) {
+function DropdownMenuShortcut({ className = undefined, ...props }) {
   return (
     <span
       data-slot="dropdown-menu-shortcut"

@@ -52,6 +52,48 @@ export interface NoteDraftInput {
 
 export type SyncState = "idle" | "syncing" | "synced" | "error" | "offline";
 
+export type UserRole = "user" | "admin";
+
+export interface SharemeUserProfile {
+  userId: string;
+  email: string;
+  displayName: string;
+  avatarUrl: string;
+  provider: string;
+  role: UserRole;
+  noteLimit: number;
+  isSuspended: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminDashboardSummary {
+  total_users: number;
+  suspended_users: number;
+  admin_users: number;
+  total_active_notes: number;
+  total_storage_bytes: number;
+  caller_is_owner?: boolean;
+}
+
+export interface AdminAccountRow {
+  user_id: string;
+  email: string;
+  display_name: string;
+  avatar_url: string;
+  provider: string;
+  role: UserRole;
+  is_owner?: boolean;
+  note_limit: number;
+  is_suspended: boolean;
+  created_at: string;
+  updated_at: string;
+  active_notes_count: number;
+  deleted_notes_count: number;
+  storage_bytes: number;
+  last_synced_at: string | null;
+}
+
 export const NOTE_COLORS: {
   id: NoteColor;
   label: string;

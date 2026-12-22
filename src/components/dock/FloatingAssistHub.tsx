@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
 import {
   ChevronDown,
@@ -23,6 +24,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useNotes } from "@/lib/notes/notes-store";
 import {
+  isDockBubbleHiddenRoute,
+  isNoteFeatureIgnoredRoute,
+} from "@/lib/notes/notes-route-config";
+import {
   DOCK_APPLETS,
   DOCK_GROUPS,
   type DockActionContext,
@@ -43,6 +48,8 @@ export function FloatingAssistHub() {
 
   const [openHub, setOpenHub] = useState(false);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+  const isBubbleHidden = isDockBubbleHiddenRoute(currentInternalUrl);
+  const isPageNoteAllowed = !isNoteFeatureIgnoredRoute(currentInternalUrl);
 
   // Phím tắt toàn cục `Alt + N` để bật/tắt nhanh Sổ tay Ghi chú từ mọi trang
   useEffect(() => {
@@ -66,6 +73,7 @@ export function FloatingAssistHub() {
     return {
       notesCount: notes.length,
       currentPageNotesCount: currentPageNotes.length,
+      isPageNoteAllowed,
       isCloudSynced: Boolean(user),
       openNotesDrawer: () => {
         setOpenHub(false);
@@ -102,12 +110,15 @@ export function FloatingAssistHub() {
   }, [
     notes.length,
     currentPageNotes.length,
+    isPageNoteAllowed,
     user,
     currentInternalUrl,
     setIsDrawerOpen,
     openDrawerWithDraft,
     setOpenSearch,
   ]);
+
+  if (isBubbleHidden) return null;
 
   const toggleExpand = (id: string) => {
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -157,7 +168,7 @@ export function FloatingAssistHub() {
             {item.shortcut}
           </kbd>
         )}
-        {item.href && (
+        {item.href && item.href.startsWith("http") && (
           <ExternalLink className="size-3.5 shrink-0 text-muted-foreground/50" />
         )}
         {hasChildren &&
@@ -170,6 +181,18 @@ export function FloatingAssistHub() {
     );
 
     if (item.href) {
+      if (item.href.startsWith("/")) {
+        return (
+          <Link
+            key={item.id}
+            href={item.href}
+            onClick={() => setOpenHub(false)}
+            className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 no-underline transition-colors hover:bg-muted/80"
+          >
+            {inner}
+          </Link>
+        );
+      }
       return (
         <a
           key={item.id}
@@ -291,7 +314,9 @@ export function FloatingAssistHub() {
           {/* Dynamic Grouped Applets from dock-registry.tsx */}
           <div className="max-h-105 space-y-2.5 overflow-y-auto py-1.5 pr-0.5">
             {DOCK_GROUPS.map((grp) => {
-              const items = DOCK_APPLETS.filter((a) => a.group === grp.id);
+              const items = DOCK_APPLETS.filter(
+                (a) => a.group === grp.id && !a.isHidden?.(actionCtx),
+              );
               if (items.length === 0) return null;
               return (
                 <div key={grp.id} className="space-y-0.5">

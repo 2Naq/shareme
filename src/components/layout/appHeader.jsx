@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CommandMenu } from "./commandMenu";
 import { ThemeToggle } from "../ThemeToggle";
+import { UserNavMenu } from "@/components/account/UserNavMenu";
 import { Home } from "lucide-react";
 
 export function AppHeader() {
@@ -14,7 +15,6 @@ export function AppHeader() {
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-background px-4">
-      <div></div>
       <div className="flex items-center gap-2">
         <SidebarTrigger className="-ml-1" />
         {!isHome && (
@@ -27,18 +27,20 @@ export function AppHeader() {
               href="/tools"
               className="text-lg font-bold text-primary no-underline hover:text-primary/80"
             >
-              <span className="hidden sm:flex"> Về trang chủ</span>
-              <Home className="block size-5 sm:hidden"></Home>
+              <span className="hidden sm:flex">Về trang chủ</span>
+              <Home className="block size-5 sm:hidden" />
             </Link>
           </>
         )}
       </div>
       <div className="flex flex-1 sm:justify-end">
-        {" "}
         <CommandMenu />
       </div>
-      <div className="hidden items-center sm:flex">
-        <ThemeToggle />
+      <div className="flex items-center gap-2">
+        <div className="hidden items-center sm:flex">
+          <ThemeToggle />
+        </div>
+        <UserNavMenu />
       </div>
     </header>
   );

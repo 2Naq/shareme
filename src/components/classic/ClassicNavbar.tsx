@@ -7,6 +7,7 @@ import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { Moon, Search, Sun } from "lucide-react";
 import { myData } from "@/constants/my-data";
 import { withBasePath } from "@/lib/base-path";
+import { UserNavMenu } from "@/components/account/UserNavMenu";
 
 /**
  * Thanh điều hướng giữ nguyên bố cục Docusaurus cũ:
@@ -82,6 +83,9 @@ export function ClassicNavbar() {
         >
           {isDark ? <Sun className="size-5" /> : <Moon className="size-5" />}
         </button>
+        <div className="ml-1">
+          <UserNavMenu />
+        </div>
       </div>
     </nav>
   );

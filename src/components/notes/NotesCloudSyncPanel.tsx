@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import Link from "next/link";
 import {
   Bookmark,
+  Check,
   CheckCircle2,
   Download,
   FileText,
@@ -10,8 +12,11 @@ import {
   Loader2,
   LogOut,
   Mail,
+  Pencil,
   RefreshCw,
+  ShieldCheck,
   Upload,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -19,7 +24,7 @@ import { Input } from "@/components/ui/input";
 import { useNotes } from "@/lib/notes/notes-store";
 import { buildSharemeBookmarkletHref } from "@/lib/notes/anchor-locator";
 
-function GitHubIcon({ className }: { className?: string }) {
+export function GitHubIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -32,7 +37,7 @@ function GitHubIcon({ className }: { className?: string }) {
   );
 }
 
-function GoogleIcon({ className }: { className?: string }) {
+export function GoogleIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
       <path
@@ -57,8 +62,11 @@ function GoogleIcon({ className }: { className?: string }) {
 
 export function NotesCloudSyncPanel() {
   const {
+    notes,
     isCloudConfigured,
+    setIsDrawerOpen,
     user,
+    profile,
     syncState,
     lastSyncedAt,
     syncError,
@@ -66,6 +74,7 @@ export function NotesCloudSyncPanel() {
     signInWithMagicLink,
     signOut,
     syncNow,
+    updateOwnDisplayName,
     exportJson,
     exportMarkdown,
     importJsonText,
@@ -73,6 +82,10 @@ export function NotesCloudSyncPanel() {
 
   const [email, setEmail] = useState("");
   const [sendingEmail, setSendingEmail] = useState(false);
+
+  const [editingName, setEditingName] = useState(false);
+  const [draftName, setDraftName] = useState("");
+  const [savingName, setSavingName] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const bookmarkletRef = useRef<HTMLAnchorElement | null>(null);
@@ -98,6 +111,27 @@ export function NotesCloudSyncPanel() {
     }
   };
 
+  const handleStartEditName = () => {
+    setDraftName(
+      profile?.displayName ||
+        user?.user_metadata?.full_name ||
+        user?.email?.split("@")[0] ||
+        "",
+    );
+    setEditingName(true);
+  };
+
+  const handleSaveName = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingName(true);
+    try {
+      const ok = await updateOwnDisplayName(draftName);
+      if (ok) setEditingName(false);
+    } finally {
+      setSavingName(false);
+    }
+  };
+
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -113,27 +147,93 @@ export function NotesCloudSyncPanel() {
     }
   };
 
+  const noteLimit = profile?.noteLimit ?? 300;
+  const usagePct =
+    noteLimit > 0
+      ? Math.min(100, Math.round((notes.length / noteLimit) * 100))
+      : 100;
+
   return (
     <div className="space-y-3.5 rounded-2xl border border-border/80 bg-muted/25 p-3.5 text-xs">
       {/* 1. Đồng bộ tài khoản đa thiết bị */}
       {isCloudConfigured && (
         <div className="space-y-2.5">
-          <div className="font-semibold text-foreground">
-            Đồng bộ giữa các thiết bị
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-foreground">
+              Đồng bộ giữa các thiết bị
+            </span>
+            {profile?.role === "admin" && (
+              <Link
+                href="/admin"
+                onClick={() => setIsDrawerOpen(false)}
+                className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary no-underline transition-colors hover:bg-primary/20"
+              >
+                <ShieldCheck className="size-3 shrink-0" />
+                <span>Quản trị hệ thống</span>
+              </Link>
+            )}
           </div>
 
           {user ? (
-            <div className="space-y-2 rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
-                  <div className="min-w-0">
-                    <div className="truncate font-medium text-foreground">
-                      {user.email ||
-                        user.user_metadata?.user_name ||
-                        "Tài khoản đã kết nối"}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">
+            <div className="space-y-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-2.5">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="flex min-w-0 flex-1 items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-500" />
+                  <div className="min-w-0 flex-1">
+                    {editingName ? (
+                      <form
+                        onSubmit={handleSaveName}
+                        className="flex items-center gap-1"
+                      >
+                        <Input
+                          type="text"
+                          maxLength={120}
+                          autoFocus
+                          value={draftName}
+                          onChange={(e) => setDraftName(e.target.value)}
+                          className="h-7 text-xs"
+                        />
+                        <Button
+                          type="submit"
+                          size="sm"
+                          disabled={savingName}
+                          className="h-7 px-2"
+                        >
+                          <Check className="size-3" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setEditingName(false)}
+                          className="h-7 px-1.5"
+                        >
+                          <X className="size-3" />
+                        </Button>
+                      </form>
+                    ) : (
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate font-semibold text-foreground">
+                          {profile?.displayName ||
+                            user.email ||
+                            "Tài khoản đã kết nối"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleStartEditName}
+                          className="cursor-pointer rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                          title="Đổi tên hiển thị"
+                        >
+                          <Pencil className="size-3" />
+                        </button>
+                      </div>
+                    )}
+                    {profile?.displayName && user.email && (
+                      <div className="truncate text-[11px] text-muted-foreground">
+                        {user.email}
+                      </div>
+                    )}
+                    <div className="mt-0.5 text-[11px] text-muted-foreground">
                       {syncState === "syncing"
                         ? "Đang đồng bộ ghi chú..."
                         : syncState === "error"
@@ -172,6 +272,28 @@ export function NotesCloudSyncPanel() {
                   >
                     <LogOut className="size-3.5" />
                   </Button>
+                </div>
+              </div>
+
+              {/* Thanh hạn mức ghi chú của tài khoản */}
+              <div className="space-y-1 border-t border-border/50 pt-2">
+                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                  <span>Hạn mức ghi chú đồng bộ</span>
+                  <span className="font-mono font-medium text-foreground">
+                    {notes.length} / {noteLimit}
+                  </span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                  <div
+                    style={{ width: `${usagePct}%` }}
+                    className={`h-full rounded-full transition-all ${
+                      usagePct >= 90
+                        ? "bg-destructive"
+                        : usagePct >= 75
+                          ? "bg-amber-500"
+                          : "bg-emerald-500"
+                    }`}
+                  />
                 </div>
               </div>
 
@@ -239,6 +361,18 @@ export function NotesCloudSyncPanel() {
                   <span>Gửi link</span>
                 </Button>
               </form>
+
+              <p className="text-[11px] leading-relaxed text-muted-foreground/85">
+                Khi đăng nhập đồng bộ (hạn mức mặc định 300 ghi chú/tài khoản),
+                bạn cam kết tuân thủ{" "}
+                <Link
+                  href="/terms"
+                  className="font-medium text-foreground underline underline-offset-2 hover:text-primary"
+                >
+                  Điều khoản sử dụng &amp; Quy định nội dung
+                </Link>
+                .
+              </p>
             </div>
           )}
         </div>
@@ -248,7 +382,7 @@ export function NotesCloudSyncPanel() {
       <div
         className={`space-y-1.5 ${isCloudConfigured ? "border-t border-border/60 pt-3" : ""}`}
       >
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-semibold text-foreground">
             Lưu nhanh từ trang web khác
           </span>

@@ -5,7 +5,7 @@ import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 
 import { cn } from "@/lib/utils";
 
-function Avatar({ className, size = "default", ...props }) {
+function Avatar({ className = undefined, size = "default", ...props }) {
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
@@ -19,7 +19,7 @@ function Avatar({ className, size = "default", ...props }) {
   );
 }
 
-function AvatarImage({ className, ...props }) {
+function AvatarImage({ className = undefined, ...props }) {
   return (
     <AvatarPrimitive.Image
       data-slot="avatar-image"
@@ -32,7 +32,7 @@ function AvatarImage({ className, ...props }) {
   );
 }
 
-function AvatarFallback({ className, ...props }) {
+function AvatarFallback({ className = undefined, ...props }) {
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
